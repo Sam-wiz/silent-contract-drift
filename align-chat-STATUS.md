@@ -1,6 +1,6 @@
 # Project Status
 
-_**Closed 2026-11-28.** The decisive experiments are done. A paper is optional; see "Paper decision" below._
+_**Closed 2026-11-28; reopened 2026-11-29 for the paper.** Cross-vendor replication done (Claude Haiku, Codex gpt-6-luna); see `agent-evals/REPORT.md` §10._
 
 ## The hypothesis
 

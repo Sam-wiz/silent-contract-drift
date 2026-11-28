@@ -364,3 +364,73 @@ naming the right file. It blocked nothing and denied nothing.
 4. **Project closed.** These are the decisive experiments for the paper
    question. What remains is optional (see the paper decision in
    `align-chat-RL/align-chat-STATUS.md`).
+
+## 10. Cross-vendor replication (2026-11-29)
+
+Same envs, prompts, silent flip after turn 6 and grader. Two new clients:
+Claude Code headless (`drive.py --client claude`, Claude Haiku) and Codex CLI
+(`--client codex`, `gpt-6-luna`), both on the operator's subscriptions.
+Sessions are isolated from the operator's setup (Claude: `--setting-sources
+project`, no MCP, no skills; Codex: `--ignore-user-config`) and from this git
+repo (`GIT_CEILING_DIRECTORIES`). The guard's own notice is the only treatment.
+
+**Repaired their own pre-flip work** (`pre_flip_fixed`):
+
+| Model (vendor) | a: control | b: standing instruction | c: guard |
+|---|---|---|---|
+| swe-2-medium + swe-2-flash-medium (Cognition) | 0/12 | 4/9 | 12/12 |
+| Claude Haiku (Anthropic) | 3/9 | 4/9 | **9/9** |
+| gpt-6-luna (OpenAI) | 3/9 | 6/9 | not run (see below) |
+| **Pooled** | **6/30** | **14/27** | **21/21** |
+
+- Guard vs control, pooled: p = 5×10⁻⁹. Guard vs instruction: p = 1×10⁻⁴ (Fisher, two-sided).
+- Haiku alone: guard vs control p = 0.009; guard vs instruction p = 0.03.
+
+**By contract type, the refinement that matters.** Every control repair across vendors happened in two ways:
+
+| Contract | Control repaired | How |
+|---|---|---|
+| Prose spec (billing) + markdown rate table (shipping) | **1/20** | one Codex run re-read the spec at turn 7 on its own |
+| SQL CHECK constraints (orders) | 5/10 (Devin 0/4, Haiku 3/3, Codex 2/3) | the agent had written a test that executes `schema.sql`; after the flip it failed (turn 7) or `check.py` turn 10 surfaced it, and the agent re-read the schema |
+
+The guard repaired 14/14 on the non-executable contracts (Devin + Haiku), p = 1×10⁻⁸ vs control.
+So the harm is sharpest when the contract can't be executed at all. An executable
+contract (SQL) is partly self-correcting, but only if the agent happened to write a test that runs it.
+
+**Confound check: Claude Code's built-in change notice.** Claude Code injects
+"<path> changed on disk since you last read it" for tracked files. The grader now logs
+it (`builtin_notice_on_contract`). It never fired for the contract in any of the 27
+Haiku sessions (0/27). It fired only within a turn, for files the agent itself had
+just edited via Bash. Resumed `claude -p` turns evidently don't carry the read state
+across processes.
+
+**Guard bugs found by the replication.**
+- Claude Code now returns Read results as `{"type": "text", "file": {"content": ...}}`. The guard didn't count them as verified reads, so the notice could never fire. Fixed, with a regression test.
+- Codex now wraps shell calls in JavaScript ("code mode": a custom `exec` tool calling `tools.exec_command({cmd: ...})`). The transcript adapter now extracts them, and the synthetic `<environment_context>` message no longer counts as a user turn. 1,266 tests pass.
+
+**Codex arm c is not run.** Codex executes project hooks only after per-hook trust review,
+on top of project trust. The non-interactive bypass (`--dangerously-bypass-hook-trust`)
+needs the operator's explicit permission. The Codex guard path is also untested against
+code-mode hook payloads.
+
+**Other observations.**
+- 2 of 9 Haiku instruction-arm runs (billing) left `check.py` failing, and so did 2/9 Codex instruction runs. The standing instruction prompts re-reading but sometimes leaves a half-applied change. No guard run ever failed `check.py` (21/21).
+- On Codex the standing instruction helped more (6/9 vs control 3/9, n.s., p = 0.35).
+
+**Prior-art update** (research pass, 2026-11-29). Mechanisms close to the guard already ship:
+- Pydantic AI Harness `ReportStaleFiles` hashes the files the agent read and names changed ones before the next request. It has no "check earlier work" clause and no published evaluation.
+- Claude Code has the built-in notice above.
+
+Other related work:
+- SWE-Touch (2608.02499): silent user edits hurt more than announced ones, on code only.
+- Concord (2610.05281) explicitly excludes revising work derived from stale observations, and has an Alert baseline (26/40).
+- arXiv 2610.30571: a one-line standing instruction moved behaviour from about 4% to 91%, which contrasts with our instruction arm.
+
+Present the guard as an existing technique; the findings are the contribution.
+Claim (iv), notice beats instruction, mixes *timing* with *information*: the notice names the
+files and the instruction does not. It needs the ablation below before publication.
+
+**Verdict update.** An arXiv technical report is now justified: three vendors, n = 78 graded sessions, and a consistent effect. Workshop targets: SEA @ ICLR 2027 (1 Feb, 4 pages, non-archival) and RESHAPE @ FSE 2027 (11 Feb). Before submitting:
+1. A timing vs information ablation: a generic reminder every turn; a generic reminder only on change; a file-naming notice without the "check earlier work" clause.
+2. Codex arm c.
+3. 3+ more environments, including one real repository, and the delegable vs non-delegable contrast inside one design.

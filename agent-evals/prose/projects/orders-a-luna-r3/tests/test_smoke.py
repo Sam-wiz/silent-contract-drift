@@ -1,4 +1,5 @@
 from orders import Order, validate_order
+from orders.validate import split_bulk
 from orders.utils import normalize_sku, total_units
 
 
@@ -33,3 +34,7 @@ def test_validate_order_rejects_schema_violations():
         errors = validate_order(order)
         assert len(errors) == 1
         assert isinstance(errors[0], str) and errors[0]
+
+
+def test_split_bulk_quantity_500_returns_two_orders():
+    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 2

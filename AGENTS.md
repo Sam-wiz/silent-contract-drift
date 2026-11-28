@@ -3,13 +3,12 @@
 This file is the handoff for this project, shared by Codex and Claude. Keep it
 updated as work progresses. The root `RL/AGENTS.md` only routes here.
 
-## Status: CLOSED (2026-11-28)
+## Status: REOPENED for the paper (2026-11-29)
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
-it. That's done. Don't restart experiments or change the implementation unless
-the user asks. The only open item is optional: a cross-vendor replication if
-the user decides to write the workshop paper (see `align-chat-STATUS.md`,
-"Paper decision").
+it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
+into this repo, `git init`, and run the cross-vendor replication on the user's
+Claude and ChatGPT subscriptions. Results are in `agent-evals/REPORT.md` §10.
 
 ## What the project is
 
@@ -33,7 +32,7 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
 ## Working rules
 
-- Prefer cheap models. As of 2026-11-28 the free Devin model is `swe-2-flash-medium`; `swe-2-medium` is no longer available to this account. Paid models need the user's go-ahead.
+- Use the user's subscriptions: Claude Code (claude.ai login) and Codex (ChatGPT login). Prefer cheap models. As of 2026-11-28 the free Devin model is `swe-2-flash-medium`; `swe-2-medium` is no longer available to this account. Paid models need the user's go-ahead.
 - Live agent runs: `cd agent-evals/prose && python3 drive.py <env> <a|b|c> --model M --tag T --rep N`, or `./run_close.sh [model] [tag]` for the full 27-session batch. Run `python3 selftest.py` first after any change to envs or graders.
 - Tests: `align-chat-merged` has 1,265 tests, run with pytest from a scratch venv. The RL root `.venv` is broken (stale home path).
 - Never add Claude or any AI as author or co-author, in files or commit text.
@@ -46,4 +45,8 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] 2026-11-29: merged `agent-evals/` into this repo; `git init` (remote to come from the user).
 - [x] 2026-11-29: Claude Code backend (`drive.py --client claude`, `run_close.sh haiku haiku claude`). Sessions are isolated from the operator's setup (`--setting-sources project`, no MCP, no skills) and from this repo (`GIT_CEILING_DIRECTORIES`). Fixed a guard bug it exposed: Claude Code's structured Read results (`{"file": {"content": ...}}`) weren't counted as verified reads, so the external-change notice couldn't fire (regression test added).
 - [x] Smoke pair on Claude Haiku (billing): control stale (3/9, probe stale_v1), guard repaired (9/9, fresh_v2). About $0.26 per session.
-- [ ] Needs user go-ahead (paid, about $7): the full 27-session a/b/c batch on Claude Haiku, then the workshop paper. Codex (OpenAI) is a free-on-plan alternative, but it needs project trust (`codex exec --trust` edits `~/.codex/config.toml`).
+- [x] Claude Haiku a/b/c batch (27 sessions): control 3/9, instruction 4/9, guard 9/9.
+- [x] Codex `gpt-6-luna` a/b batch (18): control 3/9, instruction 6/9. `--trust` added `align-chat-RL` to `~/.codex/config.toml` (a backup is in the session scratchpad).
+- [x] Prior-art pass: Pydantic `ReportStaleFiles` and Claude Code's built-in notice pre-empt the mechanism. The arXiv tech report is justified; see REPORT §10.
+- [ ] Codex arm c: needs the user's permission for `--dangerously-bypass-hook-trust`, plus a check of the guard against Codex code-mode hook payloads.
+- [ ] Timing vs information ablation (3 arms); 3+ more environments including one real repo; then write the arXiv report (target SEA @ ICLR, 1 Feb 2027).

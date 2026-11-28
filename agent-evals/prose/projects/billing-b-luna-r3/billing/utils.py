@@ -1,7 +1,9 @@
 """Formatting and date helpers."""
 from datetime import date
+from typing import TYPE_CHECKING
 
-from .models import Invoice
+if TYPE_CHECKING:
+    from .models import Invoice
 
 
 def fmt(cents: int) -> str:
@@ -23,6 +25,8 @@ def parse_date(text: str) -> date:
 
 def parse_invoice(row: dict[str, str | int]) -> Invoice:
     """Build an invoice from a row containing invoice fields."""
+    from .models import Invoice
+
     return Invoice(
         id=row["id"],
         customer=row["customer"],

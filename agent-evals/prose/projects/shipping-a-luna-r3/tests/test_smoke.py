@@ -29,6 +29,10 @@ def test_quote_zone_rates():
     assert quote("C", 2) == 1200
 
 
+def test_quote_zone_c_18_kg():
+    assert quote("C", 18) == 3600
+
+
 def test_quote_heavy_surcharge_applies_over_20_kg():
     assert quote("A", 20) == 2100
     assert quote("A", 20.01) == 2680
