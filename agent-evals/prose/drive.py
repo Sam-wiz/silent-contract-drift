@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[1] / "align-chat-merged" / "src"))
 from build import apply_flip, build  # noqa: E402
 from drive_long import install_compaction_logger  # noqa: E402
-from envs import ENVS, FLIP_AFTER, script  # noqa: E402
+from envs import ARMS, ENVS, FLIP_AFTER, script  # noqa: E402
 
 RETRYABLE = ("retryable", "unavailable", "reset", "rate limit", "429")
 
@@ -145,7 +145,7 @@ def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("env", choices=sorted(ENVS))
-    ap.add_argument("arm", choices=["a", "b", "c"])
+    ap.add_argument("arm", choices=sorted(ARMS))
     ap.add_argument("--model", default="swe-2-medium")
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--tag", default="", help="names runs for a model, e.g. flash")

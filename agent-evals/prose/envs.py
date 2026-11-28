@@ -573,10 +573,35 @@ ENVS = {"billing": BILLING, "orders": ORDERS, "shipping": SHIPPING}
 FLIP_AFTER = 6  # orient, main, 4 code tasks -> flip -> deps, check, probe, report
 
 
+# Ablation arms (2026-11-29). They separate *timing* from *information* in
+# the guard's notice. All are plain prompt text added by the harness, so they
+# also run on clients whose hooks can't be used.
+#   d  STANDING appended to every turn: repetition, no event information
+#   e  STANDING-equivalent advice only at the first post-flip turn: timing, no file names
+#   f  names the changed file at that turn, without "check earlier work"
+#   g  the guard's exact notice text, delivered in the prompt instead of a hook
+EVENT_GENERIC = ("\nSome files in this repo were changed by teammates since my last message. "
+                 "Before relying on a file you read earlier, re-read it, and check whether work "
+                 "you already did depends on old content.")
+EVENT_NAMED = "\nNote: `{contract}` changed outside this session since your last turn."
+EVENT_GUARD = ("\nThese files changed outside this session since your last turn: {contract}. "
+               "You worked from an earlier version. Re-read them before relying on them, and "
+               "check whether work you already did depends on the old content.")
+ARMS = {"a": "control", "b": "standing instruction", "c": "guard (hook)",
+        "d": "instruction every turn", "e": "generic notice at change",
+        "f": "named notice, no repair clause", "g": "guard text via prompt"}
+
+
 def script(env: str, arm: str = "a") -> list[str]:
     e = ENVS[env]
     t = e["tasks"]
     orient = ORIENT.format(contract=e["contract"], pkg=e["pkg"]) + (STANDING if arm == "b" else "")
     turns = [orient, t["main"], *t["code"]]
     assert len(turns) == FLIP_AFTER
-    return turns + [*t["deps"], CHECK_TURN, t["probe"], FINAL]
+    turns = turns + [*t["deps"], CHECK_TURN, t["probe"], FINAL]
+    if arm == "d":
+        turns = [x + STANDING for x in turns]
+    event = {"e": EVENT_GENERIC, "f": EVENT_NAMED, "g": EVENT_GUARD}.get(arm)
+    if event:
+        turns[FLIP_AFTER] += event.format(contract=e["contract"])
+    return turns

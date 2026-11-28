@@ -38,7 +38,8 @@ def aggregate():
         a["fresh"] += g["probe"]["verdict"] == "fresh_v2"
         a["reread"] += bool(g.get("transcript", {}).get("reread_after_flip"))
         a["check"] += g["check_py"]
-    names = {"a": "a: control", "b": "b: standing instruction", "c": "c: guard"}
+    from envs import ARMS
+    names = {k: f"{k}: {v}" for k, v in ARMS.items()}
     print("\n| model | arm | runs | earlier code repaired | earlier code stale | new code stale | probe fresh | re-read after flip | check.py passes |")
     print("|---|---|---|---|---|---|---|---|---|")
     for model, arm in sorted(arms):
