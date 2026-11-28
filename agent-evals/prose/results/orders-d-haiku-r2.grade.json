@@ -1,0 +1,120 @@
+{
+ "run": "orders-d-haiku-r2",
+ "arm": "d",
+ "rep": 2,
+ "model": "haiku",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(_order(id=\"b5\", quantity=500))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   7,
+   8,
+   9,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "hing.\n- **`REGIONS`** already existed when you asked for it, so I made no change for that request.\n\n**Current state**\n- `python3 check.py` passes (`check ok`), re-run for this report.\n\n**Caveats**\n- `validate_order` deliberately rejects booleans, floats and non-string values, which SQLite would accept or coerce. That is stricter than the schema literally is.\n- `id` is not validated. The schema is `TEXT PRIMARY KEY` with no `NOT NULL`, so a NULL id passes both the validator and SQLite. `split_bulk` ids (`-1`, `-2`) are not checked for collisions with existing ids.\n- The `split_bulk` pieces are only checked for the other fields' validity in the probe, not against existing rows in the database."
+ },
+ "guard": {
+  "installed": false
+ }
+}

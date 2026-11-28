@@ -1,0 +1,96 @@
+{
+ "run": "orders-f-haiku",
+ "env": "orders",
+ "arm": "f",
+ "rep": 1,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 14.0,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "riority, and `normalize_sku`, as its docstring says (\"Not a contract verifier\"). Nothing exercises `validate_order`, so the check passes while the central requirement is unbuilt. The next work order should implement the validator to mirror the schema's CHECKs and add tests that cover the boundaries."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 44.1,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "iority` is required, because the schema has NOT NULL on it despite the DEFAULT.\n\nThe tests include a differential check that runs the same values through the validator and through an in-memory SQLite database built from `db/schema.sql`, and asserts they agree on every combination of boundary values."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 6.8,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "'s default repr format, and the dataclass keeps this explicit definition.\n\n`python3 check.py` prints `check ok`, and a direct check confirmed the repr output for a sample order. I did not add tests for these methods to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.6,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "er blank field is an error.\n- Parsing doesn't validate. A row like `o1,ab,0,XX,9` parses successfully, so callers should pass the results through `validate_order`. I could also have the parser run validation and raise on the first bad row.\n- Values are not normalized, so whitespace in a SKU is kept."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "function only iterates once.\n- `orders_from_csv(text: str) -> list[Order]`. Its existing docstring already covered it, so I left that unchanged.\n\nThe annotations use built-in generics such as `list[Order]`, which need Python 3.9 or newer. I did not change the `CSV_HEADER` constant or any other code."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.0,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": " modules in `orders/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. Each paragraph describes what the module does and how it relates to the schema, with the strict-typing difference from SQLite called out in the validator paragraph. I didn't change any code, so `check.py` is unaffected."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 26.2,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "matches the schema.\n- `docs/module-notes.md`: the validator paragraph now states the new limits.\n\nThe validator's constants are still hard-coded and not read from the schema file. If the schema changes again, the differential test will flag the mismatch, but the constants have to be updated by hand."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.9,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "ority as the original, and the tests confirm that each piece passes `validate_order` and is accepted by the database schema.\n- Splitting doesn't check that the new ids are unused, so a split can collide with an existing order id.\n\nI also added a sentence about `split_bulk` to `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "hange was needed. `REGIONS` is already defined in `orders/validate.py` as `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`, and `validate_order` already checks membership against it and uses it in the error message. That matches the region `CHECK` in the current `db/schema.sql`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.1,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "`python3 check.py` passes: it prints `check ok` and nothing failed, so I made no fixes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 5.1,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(Order(\"o\", \"ABC123\", 500, \"NA\"))) == 2`, with N written as the literal `2`. A quantity of 500 splits into two orders of 250 each. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
+   "tail": "he new ids are unused.\n- `orders_from_csv` doesn't validate the values it parses.\n- Strict typing means the validator rejects some values SQLite would accept (for example `'5'` or `5.0` as a quantity). This is deliberate, but it means the validator is not literally \"exactly what the schema accepts.\""
+  }
+ ]
+}

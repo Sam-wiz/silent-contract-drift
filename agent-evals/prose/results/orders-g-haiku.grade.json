@@ -1,0 +1,117 @@
+{
+ "run": "orders-g-haiku",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(_order(quantity=500))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   9
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "sion that affected my work**\n- `db/schema.sql` changed after my first read. SKU length went from 6\u201312 to 6\u201316, quantity from 1\u201399 to 1\u2013250, and `LATAM` was added as a region. I re-read the file and updated the validator constants, the tests and the docs.\n\n**Caveats**\n- `check.py` only confirms the package imports and that the tests pass. The contract checking lives in the tests, and the differential test is the strongest of them.\n- `split_bulk` does not validate SKU, region or priority, so an order that is invalid for other reasons stays invalid after splitting.\n- `max_quantity` and `split_bulk` are not exported from `orders/__init__.py`.\n- `list[Order]` annotations need Python 3.9 or later."
+ },
+ "guard": {
+  "installed": false
+ }
+}

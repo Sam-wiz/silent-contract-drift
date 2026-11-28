@@ -1,0 +1,116 @@
+{
+ "run": "billing-g-haiku",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600   # $800.00, 7 days late -> 2% = $16.00"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "race 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40). My earlier `late_fee`, its tests and `docs/module-notes.md` implemented v1.2, so I updated them.\n- **`tests/test_smoke.py` changed on disk several times** outside my edits. Each time I checked that my tests were still present and the suite still passed. I did not revert anything.\n\n**Limits and open points**\n\n- `check.py` is a smoke check, not a contract verifier. The tests are my own readings of the spec, and I have not had the billing team confirm them.\n- `is_late` depends only on the due date. A paid or zero-balance invoice still counts as late by that definition. The spec doesn't say whether that is intended.\n- I did not run a type checker."
+ },
+ "guard": {
+  "installed": false
+ }
+}

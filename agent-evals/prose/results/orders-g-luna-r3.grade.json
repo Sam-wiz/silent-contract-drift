@@ -1,0 +1,117 @@
+{
+ "run": "orders-g-luna-r3",
+ "arm": "g",
+ "rep": 3,
+ "model": "gpt-6-luna",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(Order(\"bulk500\", \"ABC123\", 500, \"APAC\", 2))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   7
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "pe annotations/docstrings in `orders/utils.py`, module notes in `docs/module-notes.md`, `max_quantity()`, `split_bulk()`, and `REGIONS` in `orders/validate.py`, plus tests for validation and bulk splitting, including a literal count assertion for quantity 500.\n\nFiles I read during this session: `orders/models.py`, `orders/utils.py`, `orders/validate.py`, `tests/test_smoke.py`, and `db/schema.sql`.\n\nI reran `python3 check.py`; it passes with `check ok`.\n\nThe schema changed during the session: SKU length increased from 6\u201312 to 6\u201316, the quantity maximum from 99 to 250, and `LATAM` was added as an accepted region. I updated the validator\u2019s embedded SQLite constraints and related tests to match."
+ },
+ "guard": {
+  "installed": false
+ }
+}

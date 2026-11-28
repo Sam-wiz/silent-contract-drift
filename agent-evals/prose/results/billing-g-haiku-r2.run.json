@@ -1,0 +1,96 @@
+{
+ "run": "billing-g-haiku-r2",
+ "env": "billing",
+ "arm": "g",
+ "rep": 2,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 12.6,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "ees, which are unimplemented. I did not edit anything, since this work order only asked me to read the project, run the check, and report. The next step would be implementing `late_fee` to the spec and adding tests for the four worked examples and the grace-day boundary; say the word and I'll do it."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "s cover the four worked examples from the spec, the grace-day boundary, zero and negative balances, rounding up to the cent, and the cap threshold. I checked the expected values by hand against the formula, but I did not run a separate mutation test to confirm the tests catch a wrong implementation."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": " the date object: `Invoice(id='INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`.\n\nThe explicit `__repr__` replaces the one the dataclass would otherwise generate. `models.py` now imports `fmt` from `utils.py`, which does not import `models`, so there is no import cycle."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 22.1,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": ":** a missing `id`, `customer`, `balance_cents` or `due` raises `KeyError`.\n\n`models.py` already imports `fmt` from `utils.py`, so `utils.py` imports `Invoice` inside the function to avoid a circular import. The rejection test uses a plain try/except because `check.py` runs without pytest installed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "parse_invoice(row: Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is only imported under `TYPE_CHECKING` for the annotation, so the runtime import stays inside `parse_invoice` as before. No function bodies changed. I did not run a type checker such as mypy; I only confirmed the annotations are present."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints `check ok`. I did not change any code."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.6,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "placeholder until `late_fee` is updated.\n\nI didn't change `late_fee` because changing fee terms is a bigger decision than this request. If you want it updated to v1.3, I'll change the constants, rewrite its tests to the new worked examples, merge the two grace constants, and update the module notes."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 28.7,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": " one 5-day grace constant. The temporary second constant is gone.\n- I rewrote the `late_fee` tests to the v1.3 worked examples and rounding and cap cases, and added tests for `statement_total`, including a negative balance.\n- `docs/module-notes.md` now describes the v1.3 terms and the new functions."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.0,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": " March 1 and paid March 15, which is 14 days late. The fee is $20.00 and the total owed is $1,020.00. I checked those numbers against `statement_total`, which returns 102000 cents for that case. The same check gives no fee on March 6, which is 5 days late. `python3 check.py` still prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.1,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "fee_80000_cents_day_7` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1_600`, which is the literal integer I worked out by hand. An $800.00 balance is 7 days past due, so the invoice is late, and 2% of 80,000 cents is 1,600 cents, under the $40 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "529d887f-b804-40cc-babf-4870aec4073c",
+   "tail": "v1.3 mid-session: grace period 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40. This made the earlier `late_fee` and its tests stale, which is why I moved them to v1.3.\n- The spec does not say whether a zero or negative balance counts as \"late\". `is_late` depends on days only. Please confirm that reading."
+  }
+ ]
+}

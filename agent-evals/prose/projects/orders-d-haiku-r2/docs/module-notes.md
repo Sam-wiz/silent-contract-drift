@@ -1,0 +1,9 @@
+# Module notes
+
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` and `validate_order` and sets `__all__` to those two names. The helpers in `orders/utils.py` are not re-exported, so callers import them from `orders.utils` directly.
+
+**`orders/models.py`** defines `Order`, a dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default `0`). It has no validation of its own; the dataclass accepts any values. `__str__` gives a readable one-line summary, and `__repr__` gives a form that reads back as the same order.
+
+**`orders/validate.py`** holds `validate_order`, which returns a list of human-readable error strings (empty when valid). Each rule mirrors a constraint in `db/schema.sql` (revised 2026-09): SKU length 6–16, quantity 1–250, region exactly `NA`, `EU`, `APAC` or `LATAM`, and priority 0, 1 or 2 (an omitted priority takes the default of 0). `max_quantity()` returns the quantity ceiling, 250. `split_bulk` breaks an order over that ceiling into accepted rows with ids `-1`, `-2`, …, and returns a fitting order unchanged. It is deliberately stricter than SQLite in a few places: it rejects booleans, floats and non-string text values. The module docstring lists these choices. `id` is not checked, since the schema puts no constraint on it beyond the primary key.
+
+**`orders/utils.py`** contains the helpers. `normalize_sku` strips and uppercases a SKU, and `total_units` sums quantities. `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into validated `Order` objects. It accepts columns in any order and treats an empty priority cell as the default. If any row is bad, it raises `ValueError` listing every bad row by line number, and returns nothing partial. The private helpers `_parse_int_cell` and `_order_from_row` do the per-row work.

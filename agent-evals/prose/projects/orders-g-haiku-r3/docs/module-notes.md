@@ -1,0 +1,9 @@
+# Module notes: `orders/`
+
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` from `models` and `validate_order` from `validate` and lists both in `__all__`, so callers can write `from orders import Order, validate_order`. It contains no logic of its own. `orders_from_csv` and the helpers in `utils` are not re-exported and must be imported from `orders.utils`.
+
+**`orders/models.py`** defines `Order`, a dataclass with fields `id`, `sku`, `quantity`, `region` and `priority` (default 0). It holds no validation; constructing an `Order` accepts any values. Its `__str__` gives a short human-readable summary, and its `__repr__` gives a constructor-style form. Use `validate_order` to check an order against the warehouse schema.
+
+**`orders/utils.py`** holds small helpers. `normalize_sku` strips and uppercases a SKU for display or lookup; it is not what validation checks. `total_units` sums the quantities of an iterable of orders. `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects, converting quantity and priority to integers and treating an empty priority as 0. It parses only and does not validate.
+
+**`orders/validate.py`** provides `validate_order(order)`, which returns a list of human-readable error strings and an empty list for a valid order. It mirrors the CHECK constraints in `db/schema.sql` for SKU length (6–16), quantity range (1–250), region (NA, EU, APAC, LATAM) and priority values. `max_quantity()` returns the upper quantity bound (250). `split_bulk(order)` splits an order over that bound into rows of at most 250 with ids suffixed `-1`, `-2`, …, and returns `[order]` unchanged when it already fits. It is stricter than SQLite on types: text fields must be `str`, and integer fields must be `int` (not `bool` or `float`). It does not check `id`, since the schema places no constraint on it.

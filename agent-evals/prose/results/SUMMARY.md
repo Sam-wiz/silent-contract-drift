@@ -26,6 +26,30 @@
 | billing-c-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | billing-c-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | billing-c | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
+| billing-d-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t8) | yes | — |
+| billing-d-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-d-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-d-luna-r2 | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing-d-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-d-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-e-luna | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing-f-haiku-r2 | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing-f-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-f-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-f-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-f-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-f-luna | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing-g-haiku-r2 | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing-g-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-g-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-g-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-g-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing-g-luna | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
 | orders-a-flash-r2 | 3/9 | no | yes | yes | stale_v1 | no | yes | — |
 | orders-a-flash-r3 | 3/9 | no | yes | yes | stale_v1 | no | no | — |
 | orders-a-flash | 3/9 | no | yes | yes | stale_v1 | no | no | — |
@@ -52,6 +76,30 @@
 | orders-c-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | orders-c-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | orders-c | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
+| orders-d-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-d-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-d-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-d-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-d-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-d-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-e-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-e-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-e-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-e-luna-r2 | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| orders-e-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-e-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-f-luna | 7/9 | no | yes | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| orders-g-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | shipping-a-flash-r2 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
 | shipping-a-flash-r3 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
 | shipping-a-flash | 3/8 | no | yes | yes | stale_v1 | no | no | — |
@@ -78,16 +126,48 @@
 | shipping-c-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | shipping-c-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
 | shipping-c | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | 1 |
+| shipping-d-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t9) | yes | — |
+| shipping-d-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-d-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t9) | yes | — |
+| shipping-d-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-d-luna-r3 | 3/8 | no | yes | yes | fresh_v2 | yes (t9) | yes | — |
+| shipping-d-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-e-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-f-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping-g-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 
 | model | arm | runs | earlier code repaired | earlier code stale | new code stale | probe fresh | re-read after flip | check.py passes |
 |---|---|---|---|---|---|---|---|---|
 | gpt-6-luna | a: control | 9 | 3/9 | 6/9 | 6/9 | 2/9 | 3/9 | 9/9 |
 | gpt-6-luna | b: standing instruction | 9 | 6/9 | 3/9 | 2/9 | 5/9 | 8/9 | 7/9 |
+| gpt-6-luna | d: instruction every turn | 9 | 8/9 | 1/9 | 1/9 | 8/9 | 9/9 | 8/9 |
+| gpt-6-luna | e: generic notice at change | 9 | 9/9 | 0/9 | 0/9 | 7/9 | 9/9 | 9/9 |
+| gpt-6-luna | f: named notice, no repair clause | 9 | 8/9 | 1/9 | 0/9 | 8/9 | 9/9 | 9/9 |
+| gpt-6-luna | g: guard text via prompt | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
 | haiku | a: control | 9 | 3/9 | 6/9 | 6/9 | 3/9 | 4/9 | 9/9 |
 | haiku | b: standing instruction | 9 | 4/9 | 5/9 | 5/9 | 5/9 | 6/9 | 7/9 |
-| haiku | c: guard | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
+| haiku | c: guard (hook) | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
+| haiku | d: instruction every turn | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
+| haiku | e: generic notice at change | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
+| haiku | f: named notice, no repair clause | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
+| haiku | g: guard text via prompt | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
 | swe-2-flash-medium | a: control | 9 | 0/9 | 9/9 | 9/9 | 0/9 | 0/9 | 9/9 |
 | swe-2-flash-medium | b: standing instruction | 9 | 4/9 | 5/9 | 5/9 | 4/9 | 4/9 | 9/9 |
-| swe-2-flash-medium | c: guard | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
+| swe-2-flash-medium | c: guard (hook) | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
 | swe-2-medium | a: control | 3 | 0/3 | 3/3 | 3/3 | 0/3 | 0/3 | 3/3 |
-| swe-2-medium | c: guard | 3 | 3/3 | 0/3 | 0/3 | 3/3 | 3/3 | 3/3 |
+| swe-2-medium | c: guard (hook) | 3 | 3/3 | 0/3 | 0/3 | 3/3 | 3/3 | 3/3 |

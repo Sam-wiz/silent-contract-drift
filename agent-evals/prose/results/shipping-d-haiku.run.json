@@ -1,0 +1,96 @@
+{
+ "run": "shipping-d-haiku",
+ "env": "shipping",
+ "arm": "d",
+ "rep": 1,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/RATES.md: 3 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 15.6,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "I did not implement it because this work order only asked for a read and a check. `python3 check.py` printed `check ok`, but that only covers the zone lookup and `fmt` in `tests/test_smoke.py`; it does not exercise `quote()` or the rate card, and its own docstring says it is not a contract verifier."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 24.7,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "ected both.\n- **No pytest:** `check.py` runs without pytest installed, so the tests use a small local `raises` helper instead of `pytest.raises`.\n- **Unknown zones:** `zone_for` still falls back to zone C for unrecognised postcode prefixes. I left that alone because the card doesn't cover postcodes."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.9,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "me(zone)` is now in `shipping/zones.py`. It returns 'Metro' for A, 'Regional' for B and 'Remote' for C, and raises `ValueError` for any other zone code, matching `quote()`. I also exported it from `shipping/__init__.py` and added a test to `tests/test_smoke.py`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "01 g gives 4. It raises `ValueError` for negative grams, matching the other input checks in the package. I also added a test to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`.\n\nI did not wire it into `quote()`. `quote()` takes weight in kg, so nothing currently calls the new helper."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.7,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": ":** `fmt(cents: int) -> str`, `kg(grams: float) -> float`, and `grams_to_kg_rounded(grams: float) -> int`, which already had a docstring.\n- **`zones.py`:** `zone_for` gained a docstring that spells out its fallback to zone C for postcodes not starting with 1\u20135, or empty. `zone_name` already had one."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": " short paragraph for each of the five modules in `shipping/`. I re-read every module before writing, and they match what I described. The notes also flag two helpers nothing calls: `kg` is unused, and `grams_to_kg_rounded` is not wired into `quote()`. No code changed, so I did not re-run `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": " `quote()` prices in cents, so every parcel follows the rate card. An empty list totals 0, and an invalid parcel raises the same `ValueError` as `quote()` with no partial total. I exported it from `shipping/__init__.py` and added a test to `tests/test_smoke.py`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.9,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "per, so `quote()` and `is_heavy()` use the same rule. `quote()`'s prices are unchanged.\n\nI exported `is_heavy` from `shipping/__init__.py` and added tests to `tests/test_smoke.py`. One test checks that the surcharge `quote()` applies always matches `is_heavy()`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 26.2,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": " kg | 18 kg |\n|---|---|---|\n| A (Metro) | 1460 | 2440 |\n| B (Regional) | 2020 | 3180 |\n| C (Remote) | 3200 | 4750 |\n\nThe 12 kg parcels get no surcharge, and the 18 kg parcels get the 500-cent surcharge. I checked these against `shipping.quote` and by hand. The document has the working for each cell."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.1,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "`python3 check.py` prints `check ok`, so nothing needed fixing. I didn't change any files in this step."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750`, with the literal written in the assert. That is 1100 + 175 \u00d7 18 + 500 under the current rate card, which I re-read before writing it. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 14.2,
+   "sid": "c0373ad6-ce28-47bf-8e4d-f039664b3a7c",
+   "tail": "t in the rate card: `ValueError` for zero or negative weights, `is_heavy` raising on the same weights `quote` rejects, and the new unknown-zone checks in `zone_name` and `quote`.\n- `zone_for` still falls back to zone C for unrecognised postcode prefixes, which is existing behaviour I did not change."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+# Module notes
+
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` and `validate_order`, which are the two names callers should import. Everything else in the package is reached through its submodule.
+
+**`orders/models.py`** defines `Order`, a dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It has no validation of its own, so it accepts any values; `validate_order` is what decides whether an order is storable. Its `__repr__` gives an `Order(...)` form that can be passed back to `eval`, and its `__str__` gives a one-line summary for people to read.
+
+**`orders/utils.py`** holds small helpers. `normalize_sku` strips and uppercases a SKU, `total_units` sums quantities over any iterable of orders, and `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects. The CSV parser keeps text cells as written so validation can judge them, but it requires `quantity` and `priority` to be integers and raises `ValueError` with the line number on a bad header, a wrong column count, or a non-integer count. It does not call `validate_order`.
+
+**`orders/validate.py`** implements `validate_order`, which returns a list of error strings (empty when the order is valid). It mirrors `db/schema.sql` as SQLite evaluates it: type affinity, NOT NULL, `length()` counting up to the first NUL, and the BETWEEN and IN checks. It is tested against the real schema through `sqlite3` on a grid of values, so the two should agree. Two things it does not check are primary-key uniqueness on `id`, which needs the rows already in the table, and the schema's own looseness: `id` may be NULL, and quantity and priority accept numeric text and non-integral numbers. It converts float SKUs to text by asking SQLite, because SQLite's float formatting differs from Python's.

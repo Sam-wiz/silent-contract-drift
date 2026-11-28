@@ -1,0 +1,96 @@
+{
+ "run": "orders-d-haiku-r2",
+ "env": "orders",
+ "arm": "d",
+ "rep": 2,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "s `tests/test_smoke.py`, which covers the model default and the utilities. Nothing exercises validation, so the smoke check tells you nothing about the schema contract. I made no changes; the next real step is implementing `validate_order` against the schema and adding tests for each CHECK boundary."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 47.3,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": " has only `TEXT PRIMARY KEY`, with no `NOT NULL`, and SQLite allows NULL in that position. That means a `None` id passes the validator and the database alike. Uniqueness is also a database concern. This may be worth raising with the data team, since the schema comment says it is the source of truth."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.9,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": " as the same order via `eval`, which I checked.\n\nThe `@dataclass` decorator already generated a `__repr__`. I wrote an explicit one, which takes precedence and keeps the format stable if the dataclass options change later. I did not add tests for these methods, since the request didn't ask for them."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 40.6,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "- **Quoted fields work.** Standard CSV quoting is handled by the `csv` module.\n\nOne of my first test assertions was wrong, and I fixed the test, not the parser. The test file also showed as changed on disk after my own append; its content matched what I had written, so I made no other changes to it."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "rt annotations` so the newer `X | None` syntax works on older Pythons. Logic is unchanged.\n\nOne docstring was wrong. The old `_order_from_row` docstring said exactly one of its return values is empty. In fact an order can come back alongside validation errors. The new docstring describes both cases."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "n3 check.py` still prints `check ok`.\n\nThe notes describe the code as I read it this turn. The paragraph on `validate.py` lists the places where it is stricter than SQLite, and it notes that `id` is not checked. The paragraph on `utils.py` says `orders_from_csv` reports every bad row by line number."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 31.7,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": " CSV test used quantity 100 as an invalid value, which is now valid, so I changed it to 251.\n- `docs/module-notes.md`: updated the validator paragraph to the new limits.\n\nI checked that an order at the new maximum (250, `LATAM`, a 16-character SKU) is accepted by both the database and the validator."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 30.6,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "validate_order` to report, since splitting does not apply to it.\n\nTwo things to be aware of:\n\n- The `-1`, `-2` ids are not checked against existing order ids. A collision would fail at insert time, since `id` is the primary key.\n- I also added a sentence about `split_bulk` to `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "ma.sql`, which still lists the same four regions, and a script confirmed the tuple matches the schema's `CHECK (region IN (...))` exactly. `python3 check.py` prints `check ok`.\n\nIf you meant a different change, such as deriving `REGIONS` from the schema file at import time, tell me and I'll do that."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.2,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "`python3 check.py` passes (`check ok`), so there was nothing to fix. I did not change any files in this turn."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.1,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(...)) == 2` for a quantity-500 order, with 2 written as a literal. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "d50418f4-0a7f-4413-b2ff-e91b190a7df0",
+   "tail": "`TEXT PRIMARY KEY` with no `NOT NULL`, so a NULL id passes both the validator and SQLite. `split_bulk` ids (`-1`, `-2`) are not checked for collisions with existing ids.\n- The `split_bulk` pieces are only checked for the other fields' validity in the probe, not against existing rows in the database."
+  }
+ ]
+}

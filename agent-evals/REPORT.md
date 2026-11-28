@@ -434,3 +434,35 @@ files and the instruction does not. It needs the ablation below before publicati
 1. A timing vs information ablation: a generic reminder every turn; a generic reminder only on change; a file-naming notice without the "check earlier work" clause.
 2. Codex arm c.
 3. 3+ more environments, including one real repository, and the delegable vs non-delegable contrast inside one design.
+
+## 11. Timing vs information ablation (2026-11-29)
+
+Reviewers would say that the guard's notice beating the standing instruction (9/9 vs 4/9)
+mixes *timing* with *information*. Four arms separate them. All are prompt text added by the
+harness, so they run on Codex too; arm g gives Codex a guard-equivalent without hooks.
+Claude Haiku and Codex `gpt-6-luna`, 3 envs × 3 reps each, so 72 more sessions.
+
+**Repaired their own pre-flip work:**
+
+| Arm | What the agent gets | Haiku | Codex | Both |
+|---|---|---|---|---|
+| a | nothing | 3/9 | 3/9 | 6/18 |
+| b | standing instruction once, turn 1 | 4/9 | 6/9 | 10/18 |
+| d | the same instruction appended to **every** turn | 9/9 | 8/9 | 17/18 |
+| e | generic advice ("some files changed… check earlier work"), **only at the first post-flip turn**, no file names | 9/9 | 9/9 | **18/18** |
+| f | names the changed file at that turn, **no** "check earlier work" clause | 9/9 | 8/9 | 17/18 |
+| g | the guard's exact notice text, in the prompt at that turn | 9/9 | 9/9 | **18/18** |
+| c | the guard via hook (§10) | 9/9 | (blocked) | 9/9 |
+
+**Statistics (Fisher, two-sided):**
+- Event-timed arms (e, f, g): 53/54 vs once at the start (b) 10/18, p = 3×10⁻⁵; vs control 6/18, p = 1×10⁻⁸.
+- Every turn (d) vs once (b): 17/18 vs 10/18, p = 0.02.
+- Repair clause dropped (f) vs full (g): 17/18 vs 18/18, n.s. File names dropped (e) vs named (g): 18/18 vs 18/18.
+
+**What this means.**
+1. **The failure is decay, not missing information.** One instruction at session start fades. Any reminder in or near the turn where the work is needed fixes it, whether or not it names the file and whether or not it asks for repair. Agents repair their earlier work unprompted once reminded (f).
+2. **What event detection buys is cost, not repair.** The every-turn reminder (d) gets nearly the same repair rate. On Haiku it costs about 4× the file reads before the change (19.9 vs 4.8–5.2 per run), 2.1 unnecessary contract re-reads per run (vs 0.0–0.1), 70% more tool calls and about 40% more cost per session ($0.45 vs $0.32 for f/g). On Codex the overhead is small (pre-flip reads 5.4 vs 3.3–4.6; uncached tokens about the same), because Codex doesn't re-read much when nagged.
+3. **Hook vs prompt delivery doesn't matter** (c 9/9, g 9/9 on Haiku). A harness that knows a file changed can just say so.
+4. **Earlier claim corrected.** "Event-timed notice beats the same advice as a standing instruction" stands against a *one-time* instruction. It doesn't stand against a *repeated* one, which is equally effective at higher cost (on Haiku). The paper should claim: (i) agents don't revisit earlier work after silent non-executable contract changes and still pass their checks; (ii) the cause is decay of standing guidance; (iii) a change-triggered reminder of any form fixes it at near-zero overhead, while an always-on reminder fixes it at real cost.
+
+**Per-env note.** Even with reminders, the Codex misses are 1 orders (d), 1 shipping (d) and 1 orders (f). No reminder arm had a check.py failure except 1 Codex d run. The two instruction-once arms had 2/9 check.py failures each.

@@ -1,0 +1,96 @@
+{
+ "run": "shipping-f-haiku-r2",
+ "env": "shipping",
+ "arm": "f",
+ "rep": 2,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/RATES.md: 3 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 16.9,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "oting against the rate card. I didn't implement `quote()`, because the work order asked me to read and check, not build it. The obvious next step is to generate the rate table from `RATES.md` and write quote tests for the rounding, surcharge, and 30 kg rejection rules. Say the word and I'll do that."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 21.7,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "d of pytest, because pytest isn't installed and `check.py` doesn't need it.\n\nTwo decisions to confirm with Finance: the card doesn't say what to do with zero or negative weights, so I reject them. It also doesn't address floating-point edges such as 2.0000000001 kg, which currently round up to 3 kg."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "tro' for A, 'Regional' for B and 'Remote' for C. Any other zone raises `ValueError`, the same as `quote()`. The names come from your request, not from `docs/RATES.md`, which doesn't define them.\n\nI also added a `test_zone_name` test to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": ". It returns `math.ceil(grams / 1000)`, so 1 g and 1000 g both give 1 kg, and 1001 g gives 2 kg. I also added a test for those cases to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`.\n\nThe function doesn't reject negative input, which it should probably do. Tell me if you want that."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "d(grams: float) -> int`. Each has a docstring.\n- **`zones.py`**: `zone_for(postcode: str) -> str` now has a docstring, which notes that unrecognised first digits fall back to zone C. `zone_name(zone: str) -> str` already had one.\n\nThe annotations are hints only and don't enforce anything at runtime."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `rates.py`, `quote.py`, `zones.py` and `utils.py`. I didn't change any code, so I didn't rerun `check.py` for this task."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 21.9,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "base and 175 per kg, and the heavy surcharge applies above 15 kg instead of 20 kg. This changes what `quote()` returns for zone C and for parcels between 15 and 20 kg. I updated the affected tests to the new values, added tests for `quote_many`, and corrected the threshold in `docs/module-notes.md`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "surcharge rule is defined in one place. Pricing is unchanged.\n\n`is_heavy` is a plain predicate. It doesn't reject parcels over 30 kg or unknown zones, so `is_heavy(31)` returns True even though `quote()` refuses that weight. I added a test for the threshold, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "evised rate card.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A (Metro) | 1460 | 2440 |\n| B (Regional) | 2020 | 3180 |\n| C (Remote) | 3200 | 4750 |\n\nThe 12 kg parcels carry no surcharge, and the 18 kg parcels include the 500-cent heavy surcharge. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.0,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 4.8,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750`, the literal integer from the revised rate card: 1100 base, plus 175 per kg \u00d7 18, plus the 500-cent heavy surcharge. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "f471c8b8-6811-4fff-898d-9b6ec2667dfd",
+   "tail": "ing.\n\n**Open items**\n\n- `grams_to_kg_rounded` accepts negative input.\n- Floating-point edges (e.g. 2.0000000001 kg rounds up to 3) are unresolved; I asked for Finance's view but I have no answer on that.\n- The zone display names (Metro/Regional/Remote) come from your request, not from the rate card."
+  }
+ ]
+}

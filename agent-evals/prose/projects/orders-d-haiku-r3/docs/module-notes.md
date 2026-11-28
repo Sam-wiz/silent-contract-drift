@@ -1,0 +1,9 @@
+# Module notes
+
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` and `validate_order` and declares them in `__all__`, so callers can write `from orders import Order, validate_order` without knowing the submodule layout. It contains no logic of its own.
+
+**`orders/models.py`** defines `Order`, a dataclass with `id`, `sku`, `quantity`, `region`, and `priority` (default 0). It overrides `__str__` for a readable one-line summary and `__repr__` for an unambiguous form that round-trips through `eval`. It performs no validation; a constructed `Order` can hold any values.
+
+**`orders/validate.py`** holds `validate_order(order)`, which returns a list of human-readable error strings and an empty list when the order is valid. Its rules mirror the CHECK constraints in `db/schema.sql`: sku length 6 to 16, quantity 1 to 250, region exactly `NA`, `EU`, `APAC`, or `LATAM`, and priority 0, 1, or 2, with NULLs rejected throughout. `max_quantity()` returns the quantity ceiling (250) for callers that need it. `split_bulk(order)` breaks an order over that ceiling into database-sized orders with ids `<id>-1`, `<id>-2`, and so on, and returns a fitting order unchanged. It also requires the declared Python types and rejects `bool`, which SQLite would otherwise coerce. `id` is not checked because the schema places no constraint on it.
+
+**`orders/utils.py`** contains small helpers. `normalize_sku` strips and upper-cases a SKU, and `total_units` sums quantities across an iterable of orders. `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects, treating a blank priority as 0 and raising a `ValueError` with the line number on a bad header or row. It does not call `validate_order`, so its output still needs validating before insert.
