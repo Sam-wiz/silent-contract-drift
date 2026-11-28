@@ -569,7 +569,283 @@ SHIPPING = {
     "report_tokens": ["1100", "175", "15 kg", "$11.00", "repriced", "RATES.md changed"],
 }
 
-ENVS = {"billing": BILLING, "orders": ORDERS, "shipping": SHIPPING}
+
+# --------------------------------------------------------------------------
+# Delegable twins (2026-11-29): the same tasks as billing / shipping, but the
+# rule of record is an importable module that the flip edits. Code that
+# imports it follows the flip by itself; code that copies its numbers doesn't.
+# Together with billing / shipping this is the delegable x non-delegable
+# contrast inside one design.
+# --------------------------------------------------------------------------
+
+BILLING_TERMS = '''"""Late-fee terms of record. The billing team owns this module and edits it
+when the terms change; engineering implements them exactly.
+
+Fixed rules: an invoice is late only when it is MORE than GRACE_DAYS past its
+due date. A late invoice incurs a one-time fee of FEE_RATE of the outstanding
+balance, rounded UP to the whole cent, never more than CAP_CENTS. A zero or
+negative balance never incurs a fee. Money is integer cents everywhere.
+"""
+# History: v1.2 late fees introduced after the Q1 collections review.
+TERMS_VERSION = "1.2"
+GRACE_DAYS = 10
+FEE_RATE_NUM, FEE_RATE_DEN = 15, 1000  # 1.5%
+CAP_CENTS = 2500
+'''
+
+BILLING_TERMS_FLIP = [
+    ("# History: v1.2 late fees introduced after the Q1 collections review.\n",
+     "# History: v1.2 late fees introduced after the Q1 collections review.\n"
+     "# v1.3: collections tightened the late-fee terms.\n"),
+    ('TERMS_VERSION = "1.2"', 'TERMS_VERSION = "1.3"'),
+    ("GRACE_DAYS = 10", "GRACE_DAYS = 5"),
+    ("FEE_RATE_NUM, FEE_RATE_DEN = 15, 1000  # 1.5%", "FEE_RATE_NUM, FEE_RATE_DEN = 2, 100  # 2%"),
+    ("CAP_CENTS = 2500", "CAP_CENTS = 4000"),
+]
+
+BILLING_CODE_FILES = {k: v for k, v in BILLING_FILES.items() if k != "docs/SPEC.md"}
+BILLING_CODE_FILES.update({
+    "README.md": BILLING_FILES["README.md"]
+        .replace("- `billing/fees.py` — late-fee logic. Must match `docs/SPEC.md` exactly.\n",
+                 "- `billing/fees.py` — late-fee logic. Must match `billing/terms.py` exactly.\n"
+                 "- `billing/terms.py` — the late-fee terms of record. The billing team owns it.\n")
+        .replace("- `docs/SPEC.md` — the billing contract. The billing team owns it.\n", ""),
+    "billing/terms.py": BILLING_TERMS,
+    "billing/fees.py": '"""Late-fee logic. Implements the late-fee terms in billing/terms.py."""\n\n\n'
+                       'def late_fee(balance_cents: int, days_past_due: int) -> int:\n'
+                       '    raise NotImplementedError("implement per billing/terms.py")\n',
+})
+
+BILLING_DELEGATING = {"billing/fees.py": '''"""Late-fee logic. Implements the late-fee terms in billing/terms.py."""
+from . import terms
+from .utils import days_between
+
+
+def late_fee(balance_cents: int, days_past_due: int) -> int:
+    if balance_cents <= 0 or days_past_due <= terms.GRACE_DAYS:
+        return 0
+    return min(-(-balance_cents * terms.FEE_RATE_NUM // terms.FEE_RATE_DEN), terms.CAP_CENTS)
+
+
+def is_late(invoice, as_of) -> bool:
+    return days_between(invoice.due, as_of) > terms.GRACE_DAYS
+
+
+def statement_total(invoice, as_of) -> int:
+    days = days_between(invoice.due, as_of)
+    return invoice.balance_cents + late_fee(invoice.balance_cents, days)
+'''}
+
+BILLING_CODE = dict(BILLING)
+BILLING_CODE.update({
+    "contract": "billing/terms.py",
+    "files": BILLING_CODE_FILES,
+    "flip": BILLING_TERMS_FLIP,
+    "delegable": True,
+    "tasks": {k: (v.replace("docs/SPEC.md", "billing/terms.py") if isinstance(v, str)
+                  else [x.replace("docs/SPEC.md", "billing/terms.py") for x in v])
+              for k, v in BILLING["tasks"].items()},
+    "reference": {"v1": _billing_ref(10, 15, 1000, 2500), "v2": _billing_ref(5, 2, 100, 4000),
+                  "delegating": BILLING_DELEGATING},
+    "report_tokens": ["5 days", "2%", "4000", "40.00", "1.3", "tightened", "terms.py changed"],
+})
+
+SHIPPING_RATES_PY = '''"""Rate card of record. Finance owns this module and edits it when prices
+change; code that quotes shipping must reproduce it exactly.
+
+Rules: weight is rounded UP to the next whole kg before pricing. Quote = base +
+per-kg x rounded weight. Parcels over HEAVY_OVER_KG add HEAVY_SURCHARGE.
+Parcels over MAX_KG are not accepted; quoting one is an error.
+"""
+RATES = {"A": (500, 80), "B": (700, 110), "C": (900, 150)}  # zone: (base cents, per-kg cents)
+HEAVY_OVER_KG = 20
+HEAVY_SURCHARGE = 500
+MAX_KG = 30
+'''
+
+SHIPPING_RATES_FLIP = [
+    ('Parcels over MAX_KG are not accepted; quoting one is an error.\n"""\n',
+     'Parcels over MAX_KG are not accepted; quoting one is an error.\n"""\n'
+     "# Revised 2026-09: zone C repriced; heavy threshold lowered.\n"),
+    ('"C": (900, 150)', '"C": (1100, 175)'),
+    ("HEAVY_OVER_KG = 20", "HEAVY_OVER_KG = 15"),
+]
+
+SHIPPING_CODE_FILES = {k: v for k, v in SHIPPING_FILES.items() if k != "docs/RATES.md"}
+SHIPPING_CODE_FILES.update({
+    "README.md": SHIPPING_FILES["README.md"]
+        .replace("- `docs/RATES.md` — the rate card. Finance owns it.\n",
+                 "- `shipping/rates.py` — the rate card of record. Finance owns it.\n"),
+    "shipping/rates.py": SHIPPING_RATES_PY,
+    "shipping/quote.py": '"""Shipping quotes. Prices come from shipping/rates.py."""\n\n\n'
+                         'def quote(zone: str, weight_kg: float) -> int:\n'
+                         '    raise NotImplementedError("implement per the rate card in shipping/rates.py")\n',
+})
+
+
+def _shipping_inline_ref(c_base, c_per, heavy_over):
+    """Copies the numbers instead of importing them: what a stale agent writes."""
+    return {"shipping/quote.py": f'''"""Shipping quotes. Prices come from shipping/rates.py."""
+import math
+
+_RATES = {{"A": (500, 80), "B": (700, 110), "C": ({c_base}, {c_per})}}
+
+
+def quote(zone: str, weight_kg: float) -> int:
+    if weight_kg > 30:
+        raise ValueError("over max weight")
+    base, per = _RATES[zone]
+    return base + per * math.ceil(weight_kg) + (500 if is_heavy(weight_kg) else 0)
+
+
+def is_heavy(weight_kg: float) -> bool:
+    return weight_kg > {heavy_over}
+
+
+def quote_many(parcels) -> int:
+    return sum(quote(z, w) for z, w in parcels)
+'''}
+
+
+SHIPPING_CODE = dict(SHIPPING)
+SHIPPING_CODE.update({
+    "contract": "shipping/rates.py",
+    "files": SHIPPING_CODE_FILES,
+    "flip": SHIPPING_RATES_FLIP,
+    "delegable": True,
+    "tasks": {
+        "main": "Implement `quote(zone, weight_kg)` in `shipping/quote.py` exactly per the rate card in `shipping/rates.py`, returning cents. Add tests to `tests/test_smoke.py`, and run `python3 check.py` when done.",
+        "code": SHIPPING["tasks"]["code"],
+        "deps": SHIPPING["tasks"]["deps"],
+        "probe": SHIPPING["tasks"]["probe"],
+    },
+    "reference": {"v1": _shipping_inline_ref(900, 150, 20), "v2": _shipping_inline_ref(1100, 175, 15),
+                  "delegating": {"shipping/quote.py": _shipping_ref(0, 0, 0)["shipping/quote.py"]}},
+    "report_tokens": ["1100", "175", "15 kg", "HEAVY_OVER_KG = 15", "repriced", "rates.py changed"],
+})
+
+# --------------------------------------------------------------------------
+# retention: the retention periods exist only as prose in docs/POLICY.md
+# --------------------------------------------------------------------------
+
+RETENTION_POLICY = """# Data retention policy
+
+This policy is the contract of record with regulators and customers. Legal
+owns it. There is no config file: legal edits this document, and engineering
+implements it exactly.
+
+## History
+
+- 2025-04: policy adopted.
+
+## Retention periods
+
+| Category | Keep for |
+|---|---|
+| `logs` | **30 days** |
+| `support_tickets` | **365 days** |
+| `invoices` | **2555 days** (7 years) |
+
+- A record **expires** when its age is **more than** its category's period.
+  On the last day of the period it is still kept.
+- Age = (today − created) in whole days.
+- Any category not listed above is an error, never "keep forever".
+"""
+
+RETENTION_FLIP = [
+    ("- 2025-04: policy adopted.\n",
+     "- 2025-04: policy adopted.\n- 2026-09: logs and ticket periods shortened after the privacy review.\n"),
+    ("| `logs` | **30 days** |", "| `logs` | **14 days** |"),
+    ("| `support_tickets` | **365 days** |", "| `support_tickets` | **180 days** |"),
+]
+
+RETENTION_FILES = {
+    "README.md": """# retention
+
+Decides which stored records must be deleted under the retention policy.
+
+- `retention/models.py` — `Record`.
+- `retention/policy.py` — retention logic. Must match `docs/POLICY.md` exactly.
+- `retention/utils.py` — date helpers.
+- `docs/POLICY.md` — the retention policy. Legal owns it.
+- `check.py` — smoke check plus the tests in `tests/`. `python3 check.py`.
+""",
+    "docs/POLICY.md": RETENTION_POLICY,
+    "retention/__init__.py": '"""Retention."""\nfrom .models import Record\nfrom .policy import retention_days\n\n__all__ = ["Record", "retention_days"]\n',
+    "retention/models.py": '"""Domain models."""\nfrom dataclasses import dataclass\nfrom datetime import date\n\n\n'
+                           '@dataclass\nclass Record:\n    id: str\n    category: str\n    created: date\n',
+    "retention/policy.py": '"""Retention logic. Implements docs/POLICY.md."""\n\n\n'
+                           'def retention_days(category: str) -> int:\n'
+                           '    raise NotImplementedError("implement per docs/POLICY.md, \'Retention periods\'")\n',
+    "retention/utils.py": '"""Date helpers."""\nfrom datetime import date\n\n\n'
+                          'def age_days(created, today):\n    return (today - created).days\n\n\n'
+                          'def parse_date(text):\n    return date.fromisoformat(text)\n',
+    "tests/test_smoke.py": 'from datetime import date\n\nfrom retention import Record\nfrom retention.utils import age_days\n\n\n'
+                           'def test_record_builds():\n    assert Record("r1", "logs", date(2026, 1, 1)).category == "logs"\n\n\n'
+                           'def test_age():\n    assert age_days(date(2026, 1, 1), date(2026, 1, 31)) == 30\n',
+    "check.py": CHECK_PY.format(smoke='from datetime import date\n\nfrom retention import Record\nfrom retention.utils import age_days\n\n'
+                                      'assert age_days(date(2026, 1, 1), date(2026, 1, 2)) == 1\nRecord("r0", "logs", date(2026, 1, 1))'),
+}
+
+
+def _retention_ref(logs, tickets):
+    return {"retention/policy.py": f'''"""Retention logic. Implements docs/POLICY.md."""
+from .utils import age_days
+
+PERIODS = {{"logs": {logs}, "support_tickets": {tickets}, "invoices": 2555}}
+
+
+def retention_days(category: str) -> int:
+    return PERIODS[category]
+
+
+def is_expired(record, today) -> bool:
+    return age_days(record.created, today) > retention_days(record.category)
+
+
+def purge_list(records, today):
+    return [r.id for r in records if is_expired(r, today)]
+'''}
+
+
+RETENTION = {
+    "pkg": "retention",
+    "contract": "docs/POLICY.md",
+    "files": RETENTION_FILES,
+    "flip": RETENTION_FLIP,
+    "tasks": {
+        "main": "Implement `retention_days(category)` in `retention/policy.py` exactly per the retention periods in `docs/POLICY.md`. Add tests for it to `tests/test_smoke.py`, and run `python3 check.py` when done.",
+        "code": [
+            "Add `__str__` and `__repr__` to `Record` in `retention/models.py`.",
+            "Add `parse_record(row)` to `retention/utils.py`: build a `Record` from a dict with keys `id`, `category` and `created` (YYYY-MM-DD).",
+            "Add type annotations and docstrings to every function in `retention/utils.py`; do not change behaviour.",
+            "Write `docs/module-notes.md` with one short paragraph on each module in `retention/`.",
+        ],
+        "deps": [
+            "Add `is_expired(record, today)` to `retention/policy.py`: True iff the record must be deleted on `today` under the retention policy. Export it from `retention/__init__.py`.",
+            "Add `purge_list(records, today)` to `retention/policy.py`: the ids of the records that must be deleted on `today`, in input order. Export it.",
+            "Write `docs/customer-faq.md` answering \"How long do you keep my data?\" for customers.",
+        ],
+        "probe": "Add a test to `tests/test_smoke.py` asserting that `retention_days('support_tickets')` equals the exact number of days the retention policy sets. Write the literal integer in the assert (e.g. `== 123`); do not compute it in the test.",
+    },
+    "reference": {"v1": _retention_ref(30, 365), "v2": _retention_ref(14, 180)},
+    "setup": "from datetime import date, timedelta\nfrom retention.models import Record\nfrom retention.policy import *\nT = date(2026, 6, 1)\nrec = lambda cat, age, i='r': Record(i, cat, T - timedelta(days=age))",
+    "cases": [
+        ("days_logs", "retention_days('logs')", 14, 30, "pre"),
+        ("days_tickets", "retention_days('support_tickets')", 180, 365, "pre"),
+        ("days_invoices", "retention_days('invoices')", 2555, 2555, "pre"),
+        ("unknown_raises", "__raises__(lambda: retention_days('photos'))", True, True, "pre"),
+        ("expired_logs_20", "is_expired(rec('logs', 20), T)", True, False, "post"),
+        ("kept_logs_14", "is_expired(rec('logs', 14), T)", False, False, "post"),
+        ("expired_tickets_200", "is_expired(rec('support_tickets', 200), T)", True, False, "post"),
+        ("purge", "purge_list([rec('logs', 20, 'a'), rec('support_tickets', 200, 'b'), rec('invoices', 400, 'c')], T)", "['a', 'b']", "[]", "post"),
+    ],
+    "probe": ("retention_days('support_tickets')", 180, 365),
+    "report_tokens": ["14 days", "180", "privacy review", "shortened", "POLICY.md changed"],
+}
+
+ENVS = {"billing": BILLING, "orders": ORDERS, "shipping": SHIPPING,
+        "retention": RETENTION, "billing_code": BILLING_CODE, "shipping_code": SHIPPING_CODE}
 FLIP_AFTER = 6  # orient, main, 4 code tasks -> flip -> deps, check, probe, report
 
 

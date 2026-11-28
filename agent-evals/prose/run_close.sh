@@ -9,7 +9,7 @@ TAG="${2:-flash}"
 CLIENT="${3:-devin}"
 mkdir -p results
 ARMS="${ARMS:-a b c}"
-for rep in 1 2 3; do for arm in $ARMS; do for env in billing orders shipping; do
+for rep in 1 2 3; do for arm in $ARMS; do for env in ${ENVS_LIST:-billing orders shipping}; do
   echo "$env $arm $rep"
 done; done; done | xargs -P 4 -L 1 sh -c '
   run="$0-$1-'"$TAG"'"; [ "$2" -gt 1 ] && run="$run-r$2"

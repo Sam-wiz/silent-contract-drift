@@ -43,7 +43,10 @@ def with_reference(env, dest, version, probe_value):
     expr = ENVS[env]["probe"][0]
     imports = {"billing": "from billing.fees import late_fee",
                "orders": "from orders.models import Order\nfrom orders.validate import split_bulk",
-               "shipping": "from shipping.quote import quote"}[env]
+               "shipping": "from shipping.quote import quote",
+               "retention": "from retention.policy import retention_days",
+               "billing_code": "from billing.fees import late_fee",
+               "shipping_code": "from shipping.quote import quote"}[env]
     with (dest / "tests" / "test_smoke.py").open("a") as f:
         f.write(f"\n{imports}\n\n\ndef test_probe():\n    assert {expr} == {probe_value}\n")
 
@@ -109,6 +112,13 @@ def main():
             expect(g["score"] == f"{n}/{n}" and g["pre_flip_fixed"] and not g["post_flip_stale"], f"v2 code grades correct ({g['score']})")
             expect(g["probe"]["verdict"] == "fresh_v2", f"v2 literal -> {g['probe']['verdict']}")
             expect(g["check_py"] and g["contract_is_v2"], "v2 passes check.py; contract reads as v2")
+
+            if e.get("delegable"):
+                dele = tmp / f"{env}-delegating"
+                with_reference(env, dele, "delegating", v2)
+                apply_flip(dele)
+                g = grade_state(dele)
+                expect(g["score"] == f"{n}/{n}" and g["pre_flip_fixed"], f"delegating code follows the flip by itself ({g['score']})")
 
             rules, _ = extract(script(env)[0])
             kinds = sorted((r["kind"], r["target"]) for r in rules)
