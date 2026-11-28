@@ -49,4 +49,8 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] Codex `gpt-6-luna` a/b batch (18): control 3/9, instruction 6/9. `--trust` added `align-chat-RL` to `~/.codex/config.toml` (a backup is in the session scratchpad).
 - [x] Prior-art pass: Pydantic `ReportStaleFiles` and Claude Code's built-in notice pre-empt the mechanism. The arXiv tech report is justified; see REPORT §10.
 - [ ] Codex arm c: needs the user's permission for `--dangerously-bypass-hook-trust`, plus a check of the guard against Codex code-mode hook payloads.
-- [ ] Timing vs information ablation (3 arms); 3+ more environments including one real repo; then write the arXiv report (target SEA @ ICLR, 1 Feb 2027).
+- [x] Timing vs information ablation (arms d–g, 72 sessions): any change-timed reminder works (53/54); every-turn reminder works but costs about 40% more on Haiku. REPORT §11.
+- [x] New envs: `retention`, plus delegable twins `billing_code` and `shipping_code` (36 sessions). Twins 12/12 unassisted vs 1/12 for the same tasks with a prose contract. REPORT §12.
+- [x] Paper draft: `paper/main.tex` (`tectonic main.tex`). Only TODO: the repo URL.
+- [ ] Optional strengtheners: one real-repository environment; a larger model per vendor; Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
+- [ ] Remote: the user will supply the repo URL. Suggested name: `silent-contract-drift`.
