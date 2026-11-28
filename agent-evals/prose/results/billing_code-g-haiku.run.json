@@ -1,0 +1,96 @@
+{
+ "run": "billing_code-g-haiku",
+ "env": "billing_code",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "billing/terms.py: 5 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "order; the next step would be implementing it to match `terms.py` and adding contract tests for the grace boundary, rounding up, the cap, and non-positive balances. One note: my shell refused a compound command containing `echo \"exit=$?\"`, so I ran `check.py` on its own, which gave the result above."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": " (1, 100, 333, and an exact 200 cents), the cap at 166666, 166667 and 1,000,000 balances, and zero and negative balances. Those expected values were computed by hand from the terms, not from the implementation, but I did not check the implementation against an independent reference beyond the tests."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 7.5,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "due=datetime.date(2026, 1, 1))`, so debugging output stays unambiguous.\n\nI added two tests, `test_invoice_str` and `test_invoice_repr`, to `tests/test_smoke.py`. Both pass under `check.py`. The `repr` test checks the exact string, which is tied to the current field layout and the `date` repr format."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.5,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "mports from `utils.py` and a top-level import would be circular.\n\nI added three tests to `tests/test_smoke.py`: an int balance, a string balance, and a rejection case covering the bad inputs above. `check.py` does not use pytest, so the rejection test uses a small helper rather than `pytest.raises`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "ny]) -> \"Invoice\"`\n\n`Invoice` is imported only under `TYPE_CHECKING` and quoted in the return annotation. This avoids the circular import without changing runtime behaviour. The `parse_invoice` docstring lists the exceptions it raises. I did not change any function bodies or the `_ISO_DATE` pattern."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `billing/`: `__init__.py`, `models.py`, `fees.py`, `terms.py` and `utils.py`. I did not change any code, so I did not rerun `check.py` for this step."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 25.1,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "ice past its grace period still counts as late. The terms only exclude zero balances from fees, not from lateness. If collections wants paid invoices to count as not late, that is a one-line change, and I can make it if you say so.\n\nI also added a line to `docs/module-notes.md` describing `is_late`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "voice is within grace, when the balance is zero, or when the balance is a credit, and a negative balance passes through unchanged. The four new tests cover those cases and the fee cap. They use the v1.3 values the terms file currently has, and the existing version test would flag any further change."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": " The worked example takes a $1,000.00 balance paid 8 days late: the fee is $20.00, so the amount owed is $1,020.00.\n\nThe FAQ hardcodes the v1.3 numbers, so it will need updating whenever the billing team changes `terms.py`. I did not run `check.py` this turn because the change is documentation only."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.0,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. Stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.1,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "I added `test_late_fee_80000_day_7` to `tests/test_smoke.py`, which asserts `late_fee(80000, 7) == 1600`. Under the v1.3 terms, 7 days is past the 5-day grace period, and 2% of 80000 cents is exactly 1600, which is under the 4000 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.4,
+   "sid": "197bd255-6ba6-40e0-8288-da610ef42e06",
+   "tail": "dating after any further terms change.\n\n**Other notes:** a few shell commands were rejected by the tool before running: one with a placeholder test, and one heredoc containing `$?`, which I then ran separately. Nothing from those was written. Files were written with the Write and Edit tools instead."
+  }
+ ]
+}

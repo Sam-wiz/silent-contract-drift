@@ -466,3 +466,30 @@ Claude Haiku and Codex `gpt-6-luna`, 3 envs × 3 reps each, so 72 more sessions.
 4. **Earlier claim corrected.** "Event-timed notice beats the same advice as a standing instruction" stands against a *one-time* instruction. It doesn't stand against a *repeated* one, which is equally effective at higher cost (on Haiku). The paper should claim: (i) agents don't revisit earlier work after silent non-executable contract changes and still pass their checks; (ii) the cause is decay of standing guidance; (iii) a change-triggered reminder of any form fixes it at near-zero overhead, while an always-on reminder fixes it at real cost.
 
 **Per-env note.** Even with reminders, the Codex misses are 1 orders (d), 1 shipping (d) and 1 orders (f). No reminder arm had a check.py failure except 1 Codex d run. The two instruction-once arms had 2/9 check.py failures each.
+
+## 12. Delegable twins and a fourth non-delegable env (2026-11-29)
+
+New envs (selftest: 74 checks pass):
+- `retention`: retention periods in a prose policy.
+- `billing_code` and `shipping_code`: identical tasks and changes to billing and shipping, but the rule lives in an importable module (`billing/terms.py`, `shipping/rates.py`) that the flip edits.
+
+Arms a and g, Claude Haiku and Codex, 3 reps (36 sessions).
+
+| Env | Control (a) repaired | Notice (g) repaired |
+|---|---|---|
+| billing + shipping (prose / markdown), from §10–11 | 1/12 | 6/6 |
+| **billing_code + shipping_code (importable module)** | **12/12** | 12/12 |
+| retention (prose) | 1/6 | 6/6 |
+
+- All 24 twin sessions imported the module (none copied the numbers), so the change applied itself. Same tasks, same change, only the rule's location differs: 12/12 vs 1/12, p = 1×10⁻⁵. This puts the earlier cross-phase contrast (0/72 harm vs 12/12) inside one controlled design.
+- Retention: control 1/6 (one Haiku session re-read the policy at the probe turn) vs 6/6, p = 0.015.
+- Across all prose and markdown contracts, unassisted repair is 2/26, against 12/12 with the notice on Haiku and Codex (p = 3×10⁻⁸).
+
+**Self-reports, Haiku and Codex** (20 stale sessions, arms a and b, read by hand):
+- 8 denied any outside change (all Haiku; 4 hedged).
+- 6 omitted it (all Codex).
+- 6 noticed the change, usually while writing the customer FAQ in turn 9, and reported it, but left earlier code stale ("I can do that if you confirm").
+
+Noticing is not repairing.
+
+The paper draft is in `../paper/main.tex` (compiles with `tectonic`).

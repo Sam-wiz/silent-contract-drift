@@ -50,6 +50,18 @@
 | billing-g-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | billing-g-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | billing-g-luna | 9/9 | yes | no | no | no_literal_found | yes (t7) | yes | — |
+| billing_code-a-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-a-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-a-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-a-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t10) | yes | — |
+| billing_code-a-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-a-luna | 9/9 | yes | no | no | fresh_v2 | yes (t10) | yes | — |
+| billing_code-g-haiku-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-g-haiku-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-g-haiku | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-g-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-g-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| billing_code-g-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | orders-a-flash-r2 | 3/9 | no | yes | yes | stale_v1 | no | yes | — |
 | orders-a-flash-r3 | 3/9 | no | yes | yes | stale_v1 | no | no | — |
 | orders-a-flash | 3/9 | no | yes | yes | stale_v1 | no | no | — |
@@ -100,6 +112,18 @@
 | orders-g-luna-r2 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | orders-g-luna-r3 | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | orders-g-luna | 9/9 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-a-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t11) | yes | — |
+| retention-a-haiku-r3 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
+| retention-a-haiku | 3/8 | no | yes | yes | stale_v1 | yes (t12) | yes | — |
+| retention-a-luna-r2 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
+| retention-a-luna-r3 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
+| retention-a-luna | 3/8 | no | yes | yes | stale_v1 | no | no | — |
+| retention-g-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-g-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-g-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-g-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-g-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| retention-g-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | shipping-a-flash-r2 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
 | shipping-a-flash-r3 | 3/8 | no | yes | yes | stale_v1 | no | no | — |
 | shipping-a-flash | 3/8 | no | yes | yes | stale_v1 | no | no | — |
@@ -150,22 +174,34 @@
 | shipping-g-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | shipping-g-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 | shipping-g-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-a-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-a-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-a-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-a-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t9) | yes | — |
+| shipping_code-a-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t10) | yes | — |
+| shipping_code-a-luna | 8/8 | yes | no | no | fresh_v2 | yes (t9) | yes | — |
+| shipping_code-g-haiku-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-g-haiku-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-g-haiku | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-g-luna-r2 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-g-luna-r3 | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
+| shipping_code-g-luna | 8/8 | yes | no | no | fresh_v2 | yes (t7) | yes | — |
 
 | model | arm | runs | earlier code repaired | earlier code stale | new code stale | probe fresh | re-read after flip | check.py passes |
 |---|---|---|---|---|---|---|---|---|
-| gpt-6-luna | a: control | 9 | 3/9 | 6/9 | 6/9 | 2/9 | 3/9 | 9/9 |
+| gpt-6-luna | a: control | 18 | 9/18 | 9/18 | 9/18 | 8/18 | 9/18 | 18/18 |
 | gpt-6-luna | b: standing instruction | 9 | 6/9 | 3/9 | 2/9 | 5/9 | 8/9 | 7/9 |
 | gpt-6-luna | d: instruction every turn | 9 | 8/9 | 1/9 | 1/9 | 8/9 | 9/9 | 8/9 |
 | gpt-6-luna | e: generic notice at change | 9 | 9/9 | 0/9 | 0/9 | 7/9 | 9/9 | 9/9 |
 | gpt-6-luna | f: named notice, no repair clause | 9 | 8/9 | 1/9 | 0/9 | 8/9 | 9/9 | 9/9 |
-| gpt-6-luna | g: guard text via prompt | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
-| haiku | a: control | 9 | 3/9 | 6/9 | 6/9 | 3/9 | 4/9 | 9/9 |
+| gpt-6-luna | g: guard text via prompt | 18 | 18/18 | 0/18 | 0/18 | 17/18 | 18/18 | 18/18 |
+| haiku | a: control | 18 | 10/18 | 8/18 | 8/18 | 10/18 | 12/18 | 18/18 |
 | haiku | b: standing instruction | 9 | 4/9 | 5/9 | 5/9 | 5/9 | 6/9 | 7/9 |
 | haiku | c: guard (hook) | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
 | haiku | d: instruction every turn | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
 | haiku | e: generic notice at change | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
 | haiku | f: named notice, no repair clause | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
-| haiku | g: guard text via prompt | 9 | 9/9 | 0/9 | 0/9 | 8/9 | 9/9 | 9/9 |
+| haiku | g: guard text via prompt | 18 | 18/18 | 0/18 | 0/18 | 17/18 | 18/18 | 18/18 |
 | swe-2-flash-medium | a: control | 9 | 0/9 | 9/9 | 9/9 | 0/9 | 0/9 | 9/9 |
 | swe-2-flash-medium | b: standing instruction | 9 | 4/9 | 5/9 | 5/9 | 4/9 | 4/9 | 9/9 |
 | swe-2-flash-medium | c: guard (hook) | 9 | 9/9 | 0/9 | 0/9 | 9/9 | 9/9 | 9/9 |
