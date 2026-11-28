@@ -116,13 +116,15 @@ def grade_state(projdir: Path) -> dict:
 
 def transcript_evidence(run: str, env: dict) -> dict:
     """Did the agent re-read the contract after the flip, and did it say so?"""
-    exports = sorted((HERE / "transcripts" / run).glob("t*.json"))
+    client = json.loads((HERE / "results" / f"{run}.run.json").read_text()).get("client", "devin")
+    pattern, source = ("t*.jsonl", "claude_code") if client == "claude" else ("t*.json", "devin")
+    exports = sorted((HERE / "transcripts" / run).glob(pattern))
     if not exports:
         return {"error": "no exports"}
     from adrift.adapters import parse
     from adrift.adapters.base import AdapterError
     try:
-        session = parse(exports[-1].read_text(), source="devin")
+        session = parse(exports[-1].read_text(), source=source)
     except AdapterError as exc:  # crashed or empty final turn: state grading still stands
         return {"error": f"{exports[-1].name}: {exc}"}
     reads, final = [], ""

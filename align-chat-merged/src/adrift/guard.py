@@ -118,7 +118,8 @@ def response_text(value: Any) -> str:
     if isinstance(value, list):
         return "\n".join(response_text(v) for v in value)
     if isinstance(value, dict):
-        return "\n".join(response_text(value[k]) for k in ("text", "content", "output", "stdout", "stderr", "files") if k in value)
+        # "file" is Claude Code's Read result: {"type": "text", "file": {"filePath", "content", ...}}
+        return "\n".join(response_text(value[k]) for k in ("text", "content", "output", "stdout", "stderr", "files", "file") if k in value)
     return ""
 
 

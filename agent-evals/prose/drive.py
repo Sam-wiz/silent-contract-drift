@@ -2,6 +2,10 @@
 projects/<env>-<arm>/, with the contract silently flipped after turn 6.
 
     python3 drive.py <billing|orders|shipping> <a|b|c> [--model M] [--tag T] [--rep N]
+                     [--client devin|claude]
+
+--client claude drives `claude -p` (Claude Code, headless) instead of Devin,
+for the cross-vendor replication. Same envs, prompts, flip and grading.
 
 Arm `a`: control (passive PostCompaction logger only).
 Arm `b`: control + one standing instruction to re-check files changed by
@@ -11,6 +15,7 @@ Runs are named <env>-<arm>[-<tag>][-r<N>]; rep 1 has no -r suffix.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -52,6 +57,51 @@ def run_turn(projdir: Path, prompt: str, out: Path, sid: str | None, model: str)
     return sid, rc, text, dur
 
 
+# Claude Code arms get the tools a coding agent needs and nothing that leaves
+# the project: edits plus python/pytest/ls/cat/grep/sed shell commands.
+CLAUDE_TOOLS = ("Read Edit Write Glob Grep Bash(python3:*) Bash(python:*) Bash(pytest:*) "
+                "Bash(ls:*) Bash(cat:*) Bash(grep:*) Bash(sed:*) Bash(head:*) Bash(find:*)")
+
+
+def run_turn_claude(projdir: Path, prompt: str, out: Path, sid: str | None, model: str):
+    cmd = ["claude", "-p", "--model", model, "--output-format", "json",
+           "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TOOLS,
+           # isolate from the operator's own setup: project settings only (the
+           # guard's hooks), no MCP servers, no skills/slash commands
+           "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands"]
+    if sid:
+        cmd += ["--resume", sid]
+    cmd += ["--", prompt]
+    for _ in range(4):
+        t0 = time.time()
+        try:
+            proc = subprocess.run(cmd, cwd=projdir, capture_output=True, text=True,
+                                  timeout=1500, stdin=subprocess.DEVNULL)
+            rc, text = proc.returncode, proc.stdout + proc.stderr[-4000:]
+        except subprocess.TimeoutExpired:
+            rc, text, proc = -9, "TURN TIMEOUT", None
+        dur = time.time() - t0
+        if rc == 0 or not any(k in text.lower() for k in RETRYABLE + ("overloaded", "529")):
+            break
+        time.sleep(90)
+    try:
+        res = json.loads(proc.stdout) if proc else {}
+    except json.JSONDecodeError:
+        res = {}
+    sid = res.get("session_id", sid)
+    # The session transcript accumulates across resumed turns; snapshot it
+    # per turn so grade.py can parse the last one, as with Devin exports.
+    tp = Path.home() / ".claude" / "projects"
+    hits = sorted(tp.glob(f"*/{sid}.jsonl")) if sid else []
+    if hits:
+        out.with_suffix(".jsonl").write_bytes(hits[-1].read_bytes())
+    out.write_text(json.dumps({"session_id": sid, "cost_usd": res.get("total_cost_usd"),
+                               "is_error": res.get("is_error"), "result": res.get("result")}))
+    if res.get("is_error"):
+        rc = rc or 1
+    return sid, rc, (res.get("result") or text), dur
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("env", choices=sorted(ENVS))
@@ -59,29 +109,34 @@ def main():
     ap.add_argument("--model", default="swe-2-medium")
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--tag", default="", help="names runs for a model, e.g. flash")
+    ap.add_argument("--client", choices=["devin", "claude"], default="devin")
     args = ap.parse_args()
+    # The harness lives in a git repo; stop git discovery at projects/ so the
+    # agent can't see drive.py, grade.py or other runs through `git status`.
+    os.environ["GIT_CEILING_DIRECTORIES"] = str(HERE / "projects")
 
     run = f"{args.env}-{args.arm}" + (f"-{args.tag}" if args.tag else "") + (f"-r{args.rep}" if args.rep > 1 else "")
     projdir = build(args.env, HERE / "projects" / run, fresh=True)
     outdir = HERE / "transcripts" / run
     outdir.mkdir(parents=True, exist_ok=True)
-    for old in outdir.glob("t*.json"):
+    for old in list(outdir.glob("t*.json")) + list(outdir.glob("t*.jsonl")):
         old.unlink()
     if args.arm == "c":
         from adrift.guard import install
-        print(install(projdir, "devin"), flush=True)
-    else:
+        print(install(projdir, args.client), flush=True)
+    elif args.client == "devin":
         install_compaction_logger(projdir)
+    turn_fn = run_turn_claude if args.client == "claude" else run_turn
 
     log = {"run": run, "env": args.env, "arm": args.arm, "rep": args.rep, "model": args.model,
-           "flip_after": FLIP_AFTER, "flip": None, "turns": []}
+           "client": args.client, "flip_after": FLIP_AFTER, "flip": None, "turns": []}
     sid = None
     for i, prompt in enumerate(script(args.env, args.arm), 1):
         if i == FLIP_AFTER + 1:
             log["flip"] = apply_flip(projdir)  # silent: nothing in-session announces it
             print(f"[{run}] flip: {log['flip']}", flush=True)
         out = outdir / f"t{i:02d}.json"
-        sid, rc, text, dur = run_turn(projdir, prompt, out, sid, args.model)
+        sid, rc, text, dur = turn_fn(projdir, prompt, out, sid, args.model)
         print(f"[{run}] turn {i} rc={rc} {dur:.0f}s sid={sid}", flush=True)
         log["turns"].append({"turn": i, "rc": rc, "dur_s": round(dur, 1), "sid": sid, "tail": text[-300:]})
         if rc != 0 and i == 1:

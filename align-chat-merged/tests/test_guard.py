@@ -266,6 +266,17 @@ class GuardTests(unittest.TestCase):
         self.assertIn("check whether work you already did depends on the old content", text)
         self.assertNotIn("changed outside", self.context(self.prompt("Next task.")))
 
+    def test_claude_code_structured_read_result_counts_as_read(self):
+        self.prompt("Implement the feature.")
+        path = str(self.root / "sdk/scoring.py")
+        content = (self.root / "sdk/scoring.py").read_text()
+        self.tool(None, {"type": "text", "file": {"filePath": path, "content": content, "numLines": 2, "startLine": 1, "totalLines": 2}},
+                  name="Read", file_path=path)
+        self.event("Stop")
+        (self.root / "sdk/scoring.py").write_text("def score(x):\n    return x * 9 + 13\n")
+        self.assertIn("changed outside this session since your last turn: sdk/scoring.py",
+                      self.context(self.prompt("Build on the scorer.")))
+
     def test_agent_own_edits_are_not_external_changes(self):
         self.prompt("Implement the feature.")
         self.tool("cat app.py", (self.root / "app.py").read_text())

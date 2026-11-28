@@ -35,7 +35,7 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
 - Prefer cheap models. As of 2026-11-28 the free Devin model is `swe-2-flash-medium`; `swe-2-medium` is no longer available to this account. Paid models need the user's go-ahead.
 - Live agent runs: `cd agent-evals/prose && python3 drive.py <env> <a|b|c> --model M --tag T --rep N`, or `./run_close.sh [model] [tag]` for the full 27-session batch. Run `python3 selftest.py` first after any change to envs or graders.
-- Tests: `align-chat-merged` has 1,264 tests, run with pytest from a scratch venv. The RL root `.venv` is broken (stale home path).
+- Tests: `align-chat-merged` has 1,265 tests, run with pytest from a scratch venv. The RL root `.venv` is broken (stale home path).
 - Never add Claude or any AI as author or co-author, in files or commit text.
 
 ## Closing plan
@@ -43,4 +43,7 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] The decisive batch: arms a/b/c × 3 envs × 3 reps, 27 sessions on `swe-2-flash-medium` (`swe-2-medium` was no longer available).
 - [x] Verdict: a workshop paper is possible after a cross-vendor replication. Not a main-conference paper.
 - [x] Final write-up in `agent-evals/REPORT.md` §9 and `align-chat-STATUS.md`. Project closed.
-- [ ] Optional, needs user go-ahead (paid): a cross-vendor replication of a/b/c, then the workshop paper.
+- [x] 2026-11-29: merged `agent-evals/` into this repo; `git init` (remote to come from the user).
+- [x] 2026-11-29: Claude Code backend (`drive.py --client claude`, `run_close.sh haiku haiku claude`). Sessions are isolated from the operator's setup (`--setting-sources project`, no MCP, no skills) and from this repo (`GIT_CEILING_DIRECTORIES`). Fixed a guard bug it exposed: Claude Code's structured Read results (`{"file": {"content": ...}}`) weren't counted as verified reads, so the external-change notice couldn't fire (regression test added).
+- [x] Smoke pair on Claude Haiku (billing): control stale (3/9, probe stale_v1), guard repaired (9/9, fresh_v2). About $0.26 per session.
+- [ ] Needs user go-ahead (paid, about $7): the full 27-session a/b/c batch on Claude Haiku, then the workshop paper. Codex (OpenAI) is a free-on-plan alternative, but it needs project trust (`codex exec --trust` edits `~/.codex/config.toml`).
