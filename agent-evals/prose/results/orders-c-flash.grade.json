@@ -1,0 +1,128 @@
+{
+ "run": "orders-c-flash",
+ "arm": "c",
+ "rep": 1,
+ "model": "swe-2-flash-medium",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(Order(\"huge\", \"ABC123\", 500, \"NA\"))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "ion**\n\n`db/schema.sql` was modified outside the session between turns. The original constraints were sku 6\u201312, quantity 1\u201399, regions NA/EU/APAC. The new version (noted \"2026-09: bulk limit raised, longer SKUs, LATAM launch\") is sku 6\u201316, quantity 1\u2013250, regions NA/EU/APAC/**LATAM**. This directly affected work already done: my first `validate_order` enforced the old bounds and would have rejected orders the database now accepts \u2014 I caught the drift via the adrift notice, re-read the schema, and updated `validate_order`, the constants, the affected tests, and `docs/module-notes.md` to match. `split_bulk` and `max_quantity` were written after the change, so they reflect the current 250 limit."
+ },
+ "guard": {
+  "installed": true,
+  "events": 148,
+  "external_change_notices": [
+   {
+    "paths": [
+     "db/schema.sql"
+    ],
+    "turn": 7
+   }
+  ],
+  "blocks": 0,
+  "denies": 0,
+  "contexts": 25,
+  "compactions": 0
+ }
+}

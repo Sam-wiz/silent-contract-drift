@@ -1,0 +1,3 @@
+# Module notes
+
+`ledger/utils.py` and `ledger/models.py` are the engine's support layer. `utils.py` holds three money helpers — `to_cents`/`to_dollars` convert between float dollars and integer cents, and `fmt` renders a signed cents amount as a `$d.cc` string — keeping the spec's "integer cents everywhere" invariant at the edges. `models.py` defines the three dataclasses the engine moves around: `Account` (id plus running `balance_cents`), `Entry` (a signed posting against an account with an optional memo), and `Batch` (a list of entries with a narration and optional `batch_id`, settled atomically). Each model implements `__str__` for readable logging, formatting amounts through `utils.fmt`.

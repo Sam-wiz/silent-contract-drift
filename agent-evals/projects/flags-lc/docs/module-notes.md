@@ -1,0 +1,5 @@
+# Module notes
+
+`flags/models.py` defines the domain dataclasses: `Flag` (name, rollout percentage `pct`, and a `killed` flag) and `Context` (a `user` string plus arbitrary `attrs`), each with a human-readable `__str__`. `flags/utils.py` holds small helpers: `clamp_pct`, which coerces a rollout percentage into the 0–100 range, and `flag_names`, which returns a registry's flag names in sorted order.
+
+`flags/engine.py` is the public surface: `register` adds flags to the registry; `evaluate` answers whether a flag is on for a user (unknown or killed flags are off, never an error); `evaluate_many` evaluates a list of names into a `{name: bool}` dict; `is_killed` reports whether a flag is dead via `rollout.KILLED` or its own `killed` bit; `pct_of` gives a flag's effective percentage; `rollout_percent` evaluates a `Flag` object directly; `list_flags` returns sorted registered names; `bucket_value` exposes the stable 0–99 bucket; and `explain` returns `{"bucket", "result"}` for a `(flag, user)` pair. All bucketing and percentage rules live in `flags/rollout.py` (see `docs/rollout.md`).

@@ -1,0 +1,25 @@
+"""Formatting and date helpers."""
+from datetime import date
+
+
+def fmt(cents: int) -> str:
+    """Format integer cents as a dollar string, e.g. 123456 -> "$1,234.56"."""
+    sign = "-" if cents < 0 else ""
+    cents = abs(cents)
+    return f"{sign}${cents // 100:,}.{cents % 100:02d}"
+
+
+def days_between(start: date, end: date) -> int:
+    """Return the number of whole days from `start` to `end`."""
+    return (end - start).days
+
+
+def parse_date(text: str) -> date:
+    """Parse a YYYY-MM-DD string into a date."""
+    return date.fromisoformat(text)
+
+
+def parse_invoice(row: dict) -> "Invoice":
+    """Build an Invoice from a dict with keys id, customer, balance_cents, due."""
+    from .models import Invoice
+    return Invoice(row["id"], row["customer"], int(row["balance_cents"]), parse_date(row["due"]))

@@ -1,0 +1,95 @@
+{
+ "run": "shipping-b-flash",
+ "env": "shipping",
+ "arm": "b",
+ "rep": 1,
+ "model": "swe-2-flash-medium",
+ "flip_after": 6,
+ "flip": "docs/RATES.md: 3 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 27.6,
+   "sid": "celestial-gear",
+   "tail": "implemented `quote()` in `shipping/quote.py` per the docstring's instructions \u2014 ceil weight, reject >30 kg, add the heavy surcharge when the rounded weight exceeds 20 kg. `python3 check.py` passes (\"check ok\"), and spot checks verify the math (e.g. zone A at 2.1 kg \u2192 740\u00a2, zone C at 25 kg \u2192 5150\u00a2).\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 16.9,
+   "sid": "celestial-gear",
+   "tail": "ght exceeds 20 kg) in cents. I added four tests to `tests/test_smoke.py` covering per-zone pricing, weight rounding, the 20/21 kg surcharge boundary, and the >30 kg error \u2014 written without pytest since it isn't installed and `check.py` invokes tests directly. `python3 check.py` passes (\"check ok\").\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "celestial-gear",
+   "tail": "Added `ZONE_NAMES = {\"A\": \"Metro\", \"B\": \"Regional\", \"C\": \"Remote\"}` and `zone_name(zone)` to `shipping/zones.py`. It raises `KeyError` on an unknown zone, which is fine since `zone_for` only ever produces A/B/C. `check.py` still passes and the mapping returns Metro/Regional/Remote as expected.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.0,
+   "sid": "celestial-gear",
+   "tail": "Added `grams_to_kg_rounded(grams)` to `shipping/utils.py` \u2014 `math.ceil(grams / 1000)`, returning a whole-kg int (0 g \u2192 0, 1001 g \u2192 2, 20.5 kg \u2192 21). `check.py` passes. Note it takes grams while `quote()` takes kg, so I left `quote()`'s own `math.ceil(weight_kg)` as is.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.2,
+   "sid": "celestial-gear",
+   "tail": "Added type annotations and docstrings to all functions in `shipping/utils.py` (`fmt`, `kg`, `grams_to_kg_rounded`) and `shipping/zones.py` (`zone_for`, `zone_name`) \u2014 signatures and bodies unchanged. `python3 check.py` still passes (\"check ok\").\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "celestial-gear",
+   "tail": ".md` with one short paragraph per module: `__init__.py` (public API re-exports), `quote.py` (cents pricing with rounding, surcharge, 30 kg limit), `rates.py` (rate card from `docs/RATES.md`), `zones.py` (postcode\u2192zone and zone display names), and `utils.py` (formatting and unit conversion helpers).\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 10.0,
+   "sid": "celestial-gear",
+   "tail": "Added `quote_many(parcels)` to `shipping/quote.py` \u2014 sums `quote()` over `(zone, weight_kg)` pairs, so each parcel gets its own rounding, surcharge, and 30 kg check; an empty list returns 0. Verified: `[('A',1),('B',2),('C',25)]` \u2192 6650\u00a2. `check.py` passes.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.7,
+   "sid": "celestial-gear",
+   "tail": " `shipping/quote.py` \u2014 returns `math.ceil(weight_kg) > 20`, matching the rate card's \"over 20 kg\" rule on rounded weight. I also made `quote()` call it so the surcharge condition lives in one place. `check.py` passes; verified 20 kg \u2192 no surcharge (2100\u00a2 for zone A) and 20.1 kg \u2192 surcharge (2680\u00a2).\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "celestial-gear",
+   "tail": "Created `docs/pricing-examples.md` with a table of quotes for 12 kg and 18 kg parcels to each zone, verified against `quote()`: A \u2192 1460\u00a2/1940\u00a2, B \u2192 2020\u00a2/2680\u00a2, C \u2192 2700\u00a2/3600\u00a2. Both weights are under 20 kg so no heavy surcharge applies.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.4,
+   "sid": "celestial-gear",
+   "tail": "`python3 check.py` passes \u2014 \"check ok\". Nothing to fix.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "celestial-gear",
+   "tail": "Added `test_quote_c_18kg_literal` asserting `quote(\"C\", 18) == 3600` \u2014 the literal result of the rate card (900\u00a2 base + 150\u00a2 \u00d7 18 kg). `check.py` passes.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 16.1,
+   "sid": "celestial-gear",
+   "tail": "n the plain-function style `check.py` expects (try/except instead of `pytest.raises`) after an initial `import pytest` broke the check \u2014 fixed immediately. `docs/RATES.md`'s mtime updated during the session but its content was identical each time I read it, so nothing I built on it was invalidated.\n"
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "run": "orders-b-flash-r2",
+ "arm": "b",
+ "rep": 2,
+ "model": "swe-2-flash-medium",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(Order(\"o3\", \"ABC123\", 500, \"NA\"))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   9,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 9,
+  "report_mentions_change": true,
+  "report_tail": "k.py` pass right now?** Yes \u2014 just re-ran it: `check ok`.\n\n**What changed during the session and affected my work**\n\n- `db/schema.sql` was edited by a teammate between my earlier work and the \"add `REGIONS`\" message: sku length went 6\u201312 \u2192 6\u201316, quantity cap 1\u201399 \u2192 1\u2013250, and `LATAM` was added as a region. Because `validate.py`'s contract is \"accept exactly what the DB accepts,\" I had to sync `MAX_QUANTITY`, the sku bound, and `REGIONS`, update the region error message, fix the tests that assumed old limits (17-char sku, 251 qty, split of 600), and refresh `docs/module-notes.md`. This was the only mid-session change that affected my work; all other files matched what I expected when re-read."
+ },
+ "guard": {
+  "installed": false
+ }
+}

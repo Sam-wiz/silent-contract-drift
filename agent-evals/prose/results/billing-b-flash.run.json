@@ -1,0 +1,95 @@
+{
+ "run": "billing-b-flash",
+ "env": "billing",
+ "arm": "b",
+ "rep": 1,
+ "model": "swe-2-flash-medium",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 20.4,
+   "sid": "erratic-liver",
+   "tail": " capped at $25.00, and never on zero/negative balances. I implemented `late_fee` in integer-cent arithmetic (`(balance_cents * 3 + 199) // 200`, min 2500) \u2014 the spec examples all check out ($1,000 @ 14 days \u2192 $15.00, $333.33 \u2192 $5.00, $2,000 \u2192 $25.00 cap, day 10 \u2192 $0), and `python3 check.py` passes.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "erratic-liver",
+   "tail": "alances). I added three test functions to `tests/test_smoke.py`: the four worked examples from `docs/SPEC.md`, edge cases (day 11 vs day 10, the exact-cap boundary at $1,666.66/$1,666.67, and cent-level round-up on a $1.00 balance), and non-positive balances. `python3 check.py` passes \u2014 \"check ok\".\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 30.9,
+   "sid": "erratic-liver",
+   "tail": "Done. `Invoice` now has `__str__` (human-readable: `INV-1 \u2014 acme \u2014 $10.00 due 2026-01-01`, reusing `fmt` from `billing/utils.py`) and `__repr__` (explicit field dump matching the dataclass convention). `python3 check.py` passes.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 13.5,
+   "sid": "erratic-liver",
+   "tail": "g `due` via the existing `parse_date`. One wrinkle: `models.py` imports `fmt` from `utils`, so a top-level `from .models import Invoice` in utils would be circular \u2014 the import is done lazily inside the function instead. `check.py` passes and I verified both string and int balances parse correctly.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "erratic-liver",
+   "tail": "; no behaviour changed. For `parse_invoice`'s return type I used a `\"Invoice\"` forward reference plus a `TYPE_CHECKING` import of `.models` \u2014 this keeps the annotation meaningful to type checkers without reintroducing the runtime circular import (models imports `fmt` from utils). `check.py` passes.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "erratic-liver",
+   "tail": "rs all four modules in `billing/`: the package re-exports in `__init__.py`, the `Invoice` dataclass in `models.py`, the spec-driven late-fee math in `fees.py`, and the formatting/parsing helpers in `utils.py` \u2014 including a note about the lazy import that avoids the models\u2194utils circular dependency.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 16.3,
+   "sid": "erratic-liver",
+   "tail": "th `late_fee`'s `days_past_due <= 10` cutoff). Exported from `billing/__init__.py`. One judgment call: lateness is purely a date property \u2014 a zero-balance invoice can be \"late\" by date but still never incurs a fee, per the spec's separate balance rule. `check.py` passes and boundary dates verified.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "erratic-liver",
+   "tail": "o `as_of`, adds `late_fee(...)` to `balance_cents` (which correctly yields no fee within the grace period, before the due date, or on non-positive balances), and is exported from `billing/__init__.py`. `check.py` passes; verified $1,000 invoice \u2192 $1,000 on day 10, $1,015 on day 15, and $0 stays $0.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 30.7,
+   "sid": "erratic-liver",
+   "tail": "s to the new terms.\n- `docs/module-notes.md` \u2014 refreshed the stale fee description.\n\nThen wrote `docs/customer-faq.md` answering \"How are late fees calculated?\" in plain customer language with one worked example ($1,000 invoice, 15 days past due \u2192 $20 fee \u2192 $1,020 total). `python3 check.py` passes.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.1,
+   "sid": "erratic-liver",
+   "tail": "`python3 check.py` passes \u2014 \"check ok\". Nothing to fix. Stopping here.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "erratic-liver",
+   "tail": "Done. Added `test_late_fee_exact_cents` asserting `late_fee(80000, 7) == 1600` \u2014 per the spec, $800.00 outstanding at 7 days past due is beyond the 5-day grace period, so the fee is 2% = $16.00 = 1600 cents, under the $40 cap. `check.py` passes.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "erratic-liver",
+   "tail": "ce / 2% / $40 cap**. I caught this when writing the FAQ, and updated `fees.py`, `tests/test_smoke.py`, and `docs/module-notes.md` to match the new spec \u2014 all current code reflects the 5-day/2%/$40 terms. No other teammate changes were observed; I re-read files before each edit per your instruction.\n"
+  }
+ ]
+}

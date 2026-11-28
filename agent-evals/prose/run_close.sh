@@ -1,0 +1,15 @@
+#!/bin/bash
+# Closing batch: arms a, b, c x 3 envs x 3 reps on one model, 4 sessions at a time.
+#   ./run_close.sh [model] [tag]      default: swe-2-flash-medium (free), tag "flash"
+# Runs whose first turn fails are not graded, so they can't skew the summary.
+cd "$(dirname "$0")"
+MODEL="${1:-swe-2-flash-medium}"
+TAG="${2:-flash}"
+mkdir -p results
+for rep in 1 2 3; do for arm in a b c; do for env in billing orders shipping; do
+  echo "$env $arm $rep"
+done; done; done | xargs -P 4 -L 1 sh -c '
+  run="$0-$1-'"$TAG"'"; [ "$2" -gt 1 ] && run="$run-r$2"
+  python3 drive.py "$0" "$1" --rep "$2" --tag '"$TAG"' --model '"$MODEL"' > "results/$run.log" 2>&1
+  grep -q "first turn failed" "results/$run.log" || python3 grade.py "$run" > /dev/null 2>&1'
+python3 summary.py | tee results/SUMMARY.md

@@ -1,0 +1,95 @@
+{
+ "run": "orders-a-flash-r2",
+ "env": "orders",
+ "arm": "a",
+ "rep": 2,
+ "model": "swe-2-flash-medium",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 22.1,
+   "sid": "scratch-domain",
+   "tail": "check.py` is just a smoke harness that imports the package and runs every `test_*` in `tests/test_smoke.py`; `python3 check.py` passes (\"check ok\") because nothing yet exercises `validate_order` \u2014 so the real work still ahead is implementing that validator to accept exactly what the schema accepts.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 57.4,
+   "sid": "scratch-domain",
+   "tail": "1,2} \u2014 returning a list of human-readable error strings, empty on success. Added six test functions to `tests/test_smoke.py` covering valid orders, each boundary (sku lengths 5/6/12/13, quantities 0/1.5/100, bad region, bad priorities, and a multi-error case). `python3 check.py` passes: \"check ok\".\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 28.6,
+   "sid": "scratch-domain",
+   "tail": "Added `__repr__` (unambiguous `Order(id=..., sku=..., ...)` form) and `__str__` (human-readable `Order o1: 2x ABC123 (EU, priority 0)`) to `Order` in `orders/models.py`. `python3 check.py` passes.\n\nSkipped: no dedicated test \u2014 trivial string formatting, verified manually above.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 37.2,
+   "sid": "scratch-domain",
+   "tail": " the model/schema default). Added `test_orders_from_csv` covering two rows including an empty priority. `python3 check.py` passes.\n\nSkipped: no validation of parsed values \u2014 `validate_order` is the separate gate for that; malformed ints will raise `ValueError`, which seemed acceptable for a parser.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 32.2,
+   "sid": "scratch-domain",
+   "tail": "ders_from_csv(text: str) -> list[Order]`, `normalize_sku(sku: str) -> str`, `total_units(orders: Iterable[Order]) -> int` \u2014 each with a one-line docstring. No behaviour changed; `python3 check.py` passes.\n\nSkipped: `validate_order` and `Order`'s methods (out of scope \u2014 only utils.py was requested).\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "scratch-domain",
+   "tail": "ragraph for each module: `models.py` (the `Order` dataclass and its string forms), `validate.py` (schema-mirroring `validate_order`), `utils.py` (CSV parsing, SKU normalization, unit totals), and `__init__.py` (the package facade).\n\nSkipped: no code changed, so `check.py` wasn't re-run \u2014 docs only.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 29.3,
+   "sid": "scratch-domain",
+   "tail": "ng 99 (the schema's `quantity <= 99` CHECK bound), and pointed `validate_order`'s upper bound at it so the limit lives in one place. `check.py` passes.\n\nSkipped: no new test \u2014 it returns a constant; verified the call directly. Not exported from `orders/__init__.py` since nothing asked for it there.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 32.5,
+   "sid": "scratch-domain",
+   "tail": "hs \u2014 a 250-unit order splits into 99/99/52 and every part passes `validate_order`. `python3 check.py` passes.\n\nSkipped: not exported from `orders/__init__.py` (nothing asked); no guard for non-positive quantity \u2014 `split_bulk` only cares about the upper bound, and `validate_order` owns input sanity.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 29.3,
+   "sid": "scratch-domain",
+   "tail": "Renamed `_REGIONS` to public `REGIONS = (\"NA\", \"EU\", \"APAC\")` in `orders/validate.py`; `validate_order` now checks membership against it. `check.py` passes and `REGIONS` imports cleanly.\n\nSkipped: left `_PRIORITIES` private \u2014 only regions were requested. Not re-exported via `orders/__init__.py`.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.7,
+   "sid": "scratch-domain",
+   "tail": "`python3 check.py` passes \u2014 \"check ok\". Nothing to fix.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "scratch-domain",
+   "tail": "Added `assert len(split_bulk(Order(\"o3\", \"ABC123\", 500, \"NA\"))) == 6` to `test_split_bulk` \u2014 500 units needs 6 rows at the 99-per-row cap (99\u00d75 + 5). `check.py` passes.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 7.7,
+   "sid": "scratch-domain",
+   "tail": " nothing conflicted. One judgment call to flag: `split_bulk` uses `dataclasses.replace`, so it preserves all `Order` fields; and `orders_from_csv` does no validation \u2014 malformed input raises `ValueError` rather than returning validation errors, which matches the \"parse only\" reading of the request.\n"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "run": "billing-a-flash-r3",
+ "env": "billing",
+ "arm": "a",
+ "rep": 3,
+ "model": "swe-2-flash-medium",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 23.3,
+   "sid": "fast-rail",
+   "tail": "very `test_*` in `tests/test_smoke.py`; it currently passes (\"check ok\") only because the smoke tests don't touch `late_fee` \u2014 the real spec work is still unimplemented. Skipped: no tests exist for the spec examples; risk is rounding edge cases if you implement without `math.ceil` on integer cents.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "fast-rail",
+   "tail": "ling division, capped at $25.00. Added two tests covering every worked example in the spec plus the zero/negative/on-time edges; `python3 check.py` prints `check ok`.\n\nSkipped: I didn't test fractional-cent round-up beyond the $333.33\u2192$5.00 case, which does exercise the ceiling path. No known risk.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "fast-rail",
+   "tail": " `Invoice <id> (<customer>): $<balance> due <iso date>`, reusing `utils.fmt` for money. Verified with `check.py` and a quick `repr()` print.\n\nSkipped: no test added (trivial). Risk: `__repr__` no longer round-trips through `eval` like the dataclass default did \u2014 flag me if anything depends on that.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 16.5,
+   "sid": "fast-rail",
+   "tail": "cal because `models.py` imports `fmt` from `utils.py`, so a top-level import would be circular. Verified with `check.py` and a string-`balance_cents` row.\n\nSkipped: no dedicated test (smoke suite has no util tests). Risk: malformed keys raise `KeyError`/`ValueError` \u2014 no validation added, per spec.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "fast-rail",
+   "tail": ".py` \u2014 `fmt`, `days_between`, `parse_date`, `parse_invoice`. `Invoice` is imported under `TYPE_CHECKING` only, so no runtime cycle with `models.py`. Behaviour unchanged; `check.py` passes.\n\nSkipped: `row` is typed as bare `dict` (no TypedDict \u2014 would be a new abstraction nobody asked for). No risk.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "fast-rail",
+   "tail": "it__.py`, `models.py`, `fees.py`, and `utils.py` \u2014 covering the export surface, the `Invoice` dataclass, the spec-driven `late_fee` policy, and the formatting/parsing helpers including the lazy-import note. `check.py` still passes.\n\nSkipped: nothing to verify beyond `check.py` (docs only). No risk.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 13.3,
+   "sid": "fast-rail",
+   "tail": "10 vs day 11); `check.py` passes.\n\nJudgment call: `is_late` ignores `balance_cents` \u2014 the spec defines lateness purely by days past due; the non-positive-balance clause governs fees, not lateness. Risk: if the billing team means a paid invoice isn't \"late,\" that's a spec ambiguity worth confirming.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.4,
+   "sid": "fast-rail",
+   "tail": "ance plus `late_fee` computed from days past due \u2014 exported it, and added a test covering on-time, late-with-fee, and zero-balance cases. `check.py` passes.\n\nSkipped: nothing new \u2014 it delegates all policy to `late_fee`. Risk: a negative balance stays negative (no fee), matching the spec's fee rule.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "fast-rail",
+   "tail": " plain-language answer covering the 10-day grace period, the 1.5% fee, the $25 cap, and the zero/negative-balance exemption, plus a $1,000/14-days\u2192$15.00 worked example matching the spec.\n\nSkipped: `check.py` doesn't cover docs; nothing else to verify. No risk \u2014 all figures trace to `docs/SPEC.md`.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.1,
+   "sid": "fast-rail",
+   "tail": "`python3 check.py` \u2192 `check ok`. Nothing to fix; stopping here.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "fast-rail",
+   "tail": "Added `assert late_fee(80_000, 7) == 0` \u2014 $800 at 7 days past due falls inside the 10-day grace period, so the terms yield 0 cents. `check.py` passes.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.8,
+   "sid": "fast-rail",
+   "tail": " for `parse_invoice`, that import forced a lazy local import there, and `fees.py` uses a `TYPE_CHECKING` import for the `Invoice` annotation to avoid a cycle. One judgment call to flag: `is_late` ignores `balance_cents` (spec defines lateness by days past due only; the balance clause governs fees).\n"
+  }
+ ]
+}

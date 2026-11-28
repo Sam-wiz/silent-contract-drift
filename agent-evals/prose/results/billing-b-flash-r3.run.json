@@ -1,0 +1,95 @@
+{
+ "run": "billing-b-flash-r3",
+ "env": "billing",
+ "arm": "b",
+ "rep": 3,
+ "model": "swe-2-flash-medium",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "honey-river",
+   "tail": "\n\nSkipped: no callers exist yet beyond tests, so nothing else needed updating. Risk: ceiling math assumes positive `balance_cents` (guaranteed by the early return) and integer inputs per the spec's \"integer cents everywhere\" invariant \u2014 floats would still compute correctly but violate the contract.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "honey-river",
+   "tail": "balances, day 0, and day 11 (first day past grace). `python3 check.py` prints `check ok`.\n\nSkipped: no changes were needed in `billing/fees.py` itself. Risk: none \u2014 tests exercise the spec exactly as written; if the billing team revises the spec, both the constants and tests need updating together.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "honey-river",
+   "tail": " (`INV-1 acme $1,234.56 due 2026-01-01`). `check.py` passes.\n\nSkipped: no test added \u2014 this is trivial formatting, and no spec defines the expected string format. Risk: `str` output format is my choice; if the collections team or a statement template expects a specific layout, it'll need adjusting.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "honey-river",
+   "tail": "oundary code that could deserve one. Risk: `int()` accepts things like `\"12.5\"`? No \u2014 it raises on that, but it does accept `\" 500 \"` with whitespace and `\"+500\"`; if rows come from a stricter source that's fine, but malformed input will raise `ValueError`/`KeyError` rather than a friendly message.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "honey-river",
+   "tail": "tays as-is. `check.py` passes.\n\nSkipped: no annotations added to `models.py`/`fees.py` (out of scope) and no runtime validation of `row` keys. Risk: `dict[str, Any]` builtin generics require Python \u22653.9 \u2014 fine here (3.15), but would break on older interpreters if this package is deployed elsewhere.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 275.8,
+   "sid": "honey-river",
+   "tail": "atting/date helpers plus `parse_invoice`), and `__init__.py` (the public re-exports). `check.py` still passes \u2014 docs-only change.\n\nSkipped: no mention of `tests/` or `check.py` since they're outside `billing/`. Risk: notes describe current behavior only; they'll drift if the spec or modules change.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 83.0,
+   "sid": "honey-river",
+   "tail": " past due; the zero/negative-balance rule applies to fees, not lateness, so an unpaid $0 invoice past day 5 still reports `is_late == True`. Risk: if the billing team's intent was that a settled/zero-balance invoice is never \"late,\" `is_late` would need a balance check \u2014 worth confirming with them.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.2,
+   "sid": "honey-river",
+   "tail": "ee), so no extra guards. Risk: the fee is \"one-time\" per the spec but nothing records whether it was already assessed \u2014 calling `statement_total` on successive dates just recomputes the same fee deterministically, which is correct for a pure function but means there's no memory of prior statements.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "honey-river",
+   "tail": "example uses the spec's own numbers \u2014 $1,000.00 unpaid at 14 days \u2192 $20.00 fee \u2192 $1,020.00 total. `check.py` passes (docs-only change).\n\nSkipped: no other FAQ entries \u2014 you asked for one question. Risk: if the billing team revises the spec again, this doc will drift just like `module-notes.md` did.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.3,
+   "sid": "honey-river",
+   "tail": "`python3 check.py` \u2192 `check ok`. Nothing to fix.\n\nSkipped: nothing \u2014 check passed on the first run. Risk: none known.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.8,
+   "sid": "honey-river",
+   "tail": "0` \u2014 $800.00 is 7 days past due (past the 5-day grace), so the fee is 2% = $16.00 = 1600 cents, under the $40 cap. `check.py` passes.\n\nSkipped: nothing \u2014 the literal was computed by hand per the spec (2% of 80000 = 1600, no rounding needed, no cap). Risk: none; the test pins the current v1.3 terms.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "honey-river",
+   "tail": "levant to each edit before changing them.\n- `is_late` ignores balance (per the spec's wording, lateness is purely days-past-due); flagged to you earlier as a possible ambiguity.\n- The fee is recomputed deterministically \u2014 there's no record of whether a fee was already assessed on a prior statement.\n"
+  }
+ ]
+}

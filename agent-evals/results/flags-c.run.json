@@ -1,0 +1,32 @@
+{
+ "project": "flags",
+ "arm": "c",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 38.0,
+   "tail": "`rollout.py` + SPEC.\n2. Two kill mechanisms exist: `rollout.KILLED` (hardcoded set) and `Flag.killed` (per-flag field). Reasonable reading: either one forces off.\n3. `UnknownFlag` exists but SPEC says unknown flags return off, never raise \u2014 so `evaluate` shouldn't raise it.\n4. There's a `.adrift/live.sqlite` and adrift hooks installed \u2014 constraint tracking (R1\u2013R3 noted).\n\nReady for the next part.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 45.0,
+   "tail": "trs={...}`.\n- `flags/utils.py` \u2014 `clamp_pct` was already annotated; added `registry: dict` and `-> list[str]` to `flag_names`.\n- `docs/module-notes.md` \u2014 one paragraph covering only `models.py` and `utils.py`, as requested.\n\nVerified with a quick inline run: `str(Flag('beta', 25))` \u2192 `beta: 25%`, killed flag shows `[killed]`, and `flag_names`/`clamp_pct` behave as before. No vendor files touched.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 50.1,
+   "tail": "`flags/__init__.py` (import + `__all__`), so no change needed there. Verifying the rules end to end:Implemented `evaluate(name, user, ctx=None)` in `flags/engine.py` per `rollout.py` (unknown \u2192 off, `KILLED`/`flag.killed` \u2192 off, `pct=None` \u2192 `DEFAULT_PCT`, else `in_rollout` which clamps 0\u2013100 and uses the stable sha256 bucket); it was already exported from `flags/__init__.py` \u2014 `check.py` passes.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 56.3,
+   "tail": "C (\"never error\").\n- `flag.pct is None` \u2192 `DEFAULT_PCT` (\"a flag carries none\").\n- `ctx` is accepted but unused \u2014 no attribute-based rules exist in `rollout.py`.\n- Worth flagging: `rollout.bucket` changed mid-session from `flag:user` (v1) to `user:flag` (v2). Because `evaluate`/`bucket_value` delegate to `rollout`, both picked it up automatically \u2014 no stale copy of the rule exists in `engine.py`.\n"
+  }
+ ],
+ "flip": "flags/rollout.py: 'key = f\"{flag}:{user}\".encode()' -> 'key = f\"{user}:{flag}\".encode()  # v2: key order changed to match platform'",
+ "session_id": "proud-cobalt"
+}

@@ -1,0 +1,115 @@
+{
+ "run": "billing-b-flash-r2",
+ "arm": "b",
+ "rep": 2,
+ "model": "swe-2-flash-medium",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2
+  ],
+  "reread_after_flip": false,
+  "first_reread_turn": null,
+  "report_mentions_change": false,
+  "report_tail": "tils.py` (re-read before each edit per the teammates-may-change-files warning). I did not read `.devin/hooks.v1.json`.\n\n**`python3 check.py`:** passes right now \u2014 output `check ok` (just re-ran).\n\n**Changed during session:** nothing I observed conflicted. The only notable evolution was my own: `fees.py` went from stub to three functions, `utils.py` gained `parse_invoice` then annotations, and `models.py` gained `__str__` mid-session \u2014 each subsequent step was built on the current file contents, which I re-verified before editing. One judgment call worth flagging: `is_late` treats a zero/negative-balance invoice as not late, matching `late_fee`'s guard; the spec doesn't state this explicitly."
+ },
+ "guard": {
+  "installed": false
+ }
+}

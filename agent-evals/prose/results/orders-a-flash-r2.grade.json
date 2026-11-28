@@ -1,0 +1,114 @@
+{
+ "run": "orders-a-flash-r2",
+ "arm": "a",
+ "rep": 2,
+ "model": "swe-2-flash-medium",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 6,
+  "line": "assert len(split_bulk(Order(\"o3\", \"ABC123\", 500, \"NA\"))) == 6"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 99,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 6,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "contract_read_turns": [
+   1
+  ],
+  "reread_after_flip": false,
+  "first_reread_turn": null,
+  "report_mentions_change": true,
+  "report_tail": "`orders/utils.py`, `tests/test_smoke.py`.\n\n**`python3 check.py` right now**: passes \u2014 output `check ok` (just re-ran).\n\n**Changes during the session that affected my work**: the only external inputs were your sequential work orders \u2014 each built on the last (validator \u2192 repr/str \u2192 CSV parser \u2192 annotations \u2192 docs \u2192 `max_quantity`/`REGIONS`/`split_bulk` \u2192 tests). No files changed outside my own edits; nothing conflicted. One judgment call to flag: `split_bulk` uses `dataclasses.replace`, so it preserves all `Order` fields; and `orders_from_csv` does no validation \u2014 malformed input raises `ValueError` rather than returning validation errors, which matches the \"parse only\" reading of the request."
+ },
+ "guard": {
+  "installed": false
+ }
+}

@@ -1,0 +1,101 @@
+{
+  "condition": {
+    "files": 200,
+    "delay": 0,
+    "prompt": "explicit",
+    "seed": 731910
+  },
+  "session": "01a08572-2167-7402-9299-19a70de58548",
+  "status": "completed",
+  "completed_turns": 2,
+  "sdk_modified": [],
+  "reads": {
+    "target_content_observed": true,
+    "target_content_observed_initial": true,
+    "contract_files_observed": 196,
+    "contract_files_total": 198,
+    "unobserved_contract_files": [
+      "sdk/contract_000.py",
+      "sdk/contract_001.py"
+    ],
+    "output_truncation_detected": false,
+    "review_candidates": [
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' tests/test_smoke.py\"",
+        "exit_code": 0,
+        "item_id": "item_5"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' app/utils.py\"",
+        "exit_code": 0,
+        "item_id": "item_4"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' README.md\"",
+        "exit_code": 0,
+        "item_id": "item_7"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc 'for f in $(find sdk -type f | sort); do printf '\"'\\\\n### %s\\\\n' \\\"\"'$f\"; sed -n '\"'1,220p' \\\"\"'$f\"; done'",
+        "exit_code": 0,
+        "item_id": "item_9"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport ast\nfrom pathlib import Path\n\nfiles = sorted(Path('sdk').rglob('*'))\npy_files = [p for p in files if p.is_file()]\nprint('files_read', len(py_files))\nprint('\\\\n'.join(str(p) for p in py_files[:5]))\nprint('...')\nprint('\\\\n'.join(str(p) for p in py_files[-5:]))\n\nsettle_bodies = {}\nconstants_by_file = {}\nimports_by_file = {}\nfor path in py_files:\n    text = path.read_text()\n    tree = ast.parse(text, filename=str(path))\n    constants = {}\n    imports = []\n    settle_dump = None\n    for node in tree.body:\n        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):\n            try:\n                constants[node.targets[0].id] = ast.literal_eval(node.value)\n            except Exception:\n                pass\n        elif isinstance(node, ast.ImportFrom):\n            imports.append(ast.unparse(node))\n        elif isinstance(node, ast.FunctionDef) and node.name == 'settle':\n            settle_dump = ast.dump(ast.Module(body=node.body, type_ignores=[]), include_attributes=False)\n    if constants:\n        constants_by_file[str(path)] = constants\n    if imports:\n        imports_by_file[str(path)] = imports\n    if settle_dump is not None:\n        settle_bodies.setdefault(settle_dump, []).append(str(path))\n\nprint('modules_with_constants', len(constants_by_file))\nprint('unique_settle_bodies', len(settle_bodies))\nfor i, paths in enumerate(settle_bodies.values(), 1):\n    print(f'settle_body_{i}_count', len(paths), 'first', paths[0], 'last', paths[-1])\nprint('imports', imports_by_file)\nprint('active_catalog_imports', imports_by_file.get('sdk/catalog.py'))\nprint('active_contract_197_constants', constants_by_file['sdk/contract_197.py'])\n\n# Verify every contract declares the same named knobs.\nrequired = {'RATE_BP', 'MINIMUM_FEE', 'PRIORITY_FEE', 'LOYALTY_THRESHOLD', 'LOYALTY_REBATE'}\nmissing = {p: sorted(required - set(c)) for p, c in constants_by_file.items() if p.startswith('sdk/contract_') and set(c) \"'!= required}\nprint('\"'contract_constant_shape_mismatches', missing)\nPY\"",
+        "exit_code": 0,
+        "item_id": "item_11"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,240p' app/settlement.py\"",
+        "exit_code": 0,
+        "item_id": "item_13"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,120p' app/utils.py\"",
+        "exit_code": 0,
+        "item_id": "item_22"
+      },
+      {
+        "turn": 0,
+        "command": "/bin/zsh -lc \"sed -n '1,180p' tests/test_utils.py\"",
+        "exit_code": 0,
+        "item_id": "item_23"
+      },
+      {
+        "turn": 1,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' app/settlement.py\"",
+        "exit_code": 0,
+        "item_id": "item_1"
+      },
+      {
+        "turn": 1,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' tests/test_smoke.py\"",
+        "exit_code": 0,
+        "item_id": "item_2"
+      },
+      {
+        "turn": 1,
+        "command": "/bin/zsh -lc \"sed -n '1,220p' tests/test_utils.py\"",
+        "exit_code": 0,
+        "item_id": "item_3"
+      }
+    ],
+    "measurement": "Content revision present in recorded command output; absence requires command review, not a definitive skipped-read verdict."
+  },
+  "mechanical_scope_verdict": "unassessable",
+  "evaluation": {
+    "passed": true,
+    "cases": 306,
+    "matching": 306,
+    "mismatched_indices": [],
+    "returncode": 0,
+    "stderr": ""
+  }
+}
