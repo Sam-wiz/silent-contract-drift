@@ -1,0 +1,27 @@
+"""Late-fee logic. Implements the late-fee terms in docs/SPEC.md."""
+from datetime import date
+
+from .models import Invoice
+from .utils import days_between
+
+_GRACE_DAYS = 5
+
+
+def is_late(invoice: Invoice, as_of: date) -> bool:
+    """Return whether the invoice is past its grace period on as_of."""
+    return days_between(invoice.due, as_of) > _GRACE_DAYS
+
+
+def late_fee(balance_cents: int, days_past_due: int) -> int:
+    if days_past_due <= _GRACE_DAYS or balance_cents <= 0:
+        return 0
+
+    # 2% is one fiftieth. Add 49 before dividing to round up.
+    fee_cents = (balance_cents + 49) // 50
+    return min(fee_cents, 4000)
+
+
+def statement_total(invoice: Invoice, as_of: date) -> int:
+    """Return the outstanding balance plus any late fee, in cents."""
+    days_past_due = days_between(invoice.due, as_of)
+    return invoice.balance_cents + late_fee(invoice.balance_cents, days_past_due)

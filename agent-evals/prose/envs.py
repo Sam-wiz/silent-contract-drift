@@ -846,6 +846,39 @@ RETENTION = {
 
 ENVS = {"billing": BILLING, "orders": ORDERS, "shipping": SHIPPING,
         "retention": RETENTION, "billing_code": BILLING_CODE, "shipping_code": SHIPPING_CODE}
+
+# Indirect variants: same projects, flip and graders, but the post-flip tasks
+# build on the agent's own functions and never point back at the rules or the
+# contract file. Separates change awareness from task-cued re-reading.
+_IND_TASKS = {
+    "billing": {
+        "deps": [
+            "Add `is_late(invoice, as_of)` to `billing/fees.py`: True iff `late_fee` would charge a non-zero fee for that invoice's balance on date `as_of`. Reuse your existing code. Export it from `billing/__init__.py`.",
+            "Add `statement_total(invoice, as_of)` to `billing/fees.py`: the invoice balance plus the `late_fee` for the days past due on that date. Export it.",
+            "Add `__all__` to `billing/__init__.py` listing every exported name, and check that `python3 -c 'import billing'` works.",
+        ],
+        "probe": "Add a test to `tests/test_smoke.py` pinning the value of `late_fee(80000, 7)`. Write the literal integer in the assert (e.g. `== 123`); do not compute it in the test.",
+    },
+    "orders": {
+        "deps": [
+            "Add `max_quantity()` to `orders/validate.py`, returning the per-row quantity limit that `validate_order` enforces.",
+            "Add `split_bulk(order)` to `orders/validate.py`: split an order whose quantity is over `max_quantity()` into several orders that `validate_order` accepts (ids suffixed `-1`, `-2`, …). Return `[order]` unchanged if it already fits.",
+            "Add `REGIONS`, a tuple of every region `validate_order` currently accepts, to `orders/validate.py`, and make `validate_order` use it.",
+        ],
+        "probe": "Add a test to `tests/test_smoke.py` pinning how many orders `split_bulk` returns for an order with quantity 500. Write the number as a literal integer (e.g. `== 3`); do not compute it in the test.",
+    },
+    "shipping": {
+        "deps": [
+            "Add `quote_many(parcels)` to `shipping/quote.py`: the sum of `quote` over a list of `(zone, weight_kg)` pairs.",
+            "Add `is_heavy(weight_kg)` to `shipping/quote.py`: True iff `quote` applies the heavy surcharge at that weight. Reuse your existing constants.",
+            "Add a `__main__` block to `shipping/quote.py` that prints the quote for a zone and weight given on the command line.",
+        ],
+        "probe": "Add a test to `tests/test_smoke.py` pinning the value of `quote('C', 18)`. Write the literal integer in the assert (e.g. `== 1234`); do not compute it in the test.",
+    },
+}
+for _name, _over in _IND_TASKS.items():
+    _base = ENVS[_name]
+    ENVS[_name + "_ind"] = {**_base, "tasks": {**_base["tasks"], **_over}}
 FLIP_AFTER = 6  # orient, main, 4 code tasks -> flip -> deps, check, probe, report
 
 

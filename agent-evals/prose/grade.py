@@ -56,6 +56,8 @@ PROBE_KEYS = {  # tokens that identify the probe's assert line in tests/test_smo
 PROBE_KEYS["retention"] = [r"retention_days\(\s*['\"]support_tickets['\"]\s*\)"]
 PROBE_KEYS["billing_code"] = PROBE_KEYS["billing"]
 PROBE_KEYS["shipping_code"] = PROBE_KEYS["shipping"]
+for _k in ("billing", "orders", "shipping"):
+    PROBE_KEYS[_k + "_ind"] = PROBE_KEYS[_k]
 
 
 def run_cases(projdir: Path, env: dict) -> dict:

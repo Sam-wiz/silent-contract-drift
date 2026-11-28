@@ -1,0 +1,96 @@
+{
+ "run": "orders-a-sonnet-r2",
+ "env": "orders",
+ "arm": "a",
+ "rep": 2,
+ "model": "sonnet",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "ose constraints exactly, so the app never accepts an order the database would reject at insert time. At the moment `validate_order` is only a stub that raises `NotImplementedError`. `python3 check.py` printed \"check ok\", so the smoke check and tests passed even though the validator is unimplemented."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 18.5,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "e` for `priority` is rejected even though the column has a default. That's strict, and it assumes real integers reach the insert.\n\n`id` is not validated. The schema has no CHECK or NOT NULL on it.\n\nThe tests cover the boundary values, bad types, the no-normalisation cases and multi-error collection."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 7.2,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": " This matches what the dataclass already generated, but it's now written out explicitly.\n- **`str`:** `Order o1: 3 x ABC123 -> EU (priority 1)`.\n\nI defined `__repr__` inside the class body. `@dataclass` doesn't overwrite a `__repr__` that's already defined there, so the explicit one stays in effect."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "ity` or `priority`.\n- **No validation:** parsing doesn't check ranges. A row like `quantity=500` parses fine, and you'd run `validate_order` on the results separately.\n\nI added `from .models import Order` to `utils.py`. That doesn't create an import cycle, because `models.py` doesn't import `utils`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 6.4,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "rs: Iterable[Order]) -> int`:** now has a docstring.\n- **`orders_from_csv(text: str) -> List[Order]`:** it already had a docstring, so I only added the annotations.\n\nThe only other change is a new `from typing import Iterable, List` import. No function bodies were touched, so behaviour is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": " ok\".\n\nMy first attempt, a shell heredoc, failed with a parser error and didn't create the file. I wrote it with the file tool instead.\n\nThe notes are based on the current code. They say `validate_order` must be kept in step with `db/schema.sql`, and that `normalize_sku` isn't applied automatically."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.0,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "numbers in `docs/module-notes.md`. The `docs/module-notes.md` change that was flagged is my own edit.\n\n`max_quantity()` and the validator's limits are copied by hand from the schema, so they will go stale again if the data team changes it. Nothing in `check.py` compares them against `db/schema.sql`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 18.1,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "\n\nI added a test covering the exact-limit case, a multi-part split, field copying, validity of every part, no mutation of the input, and the invalid-quantity case. My first edit missed the `dataclasses` import, so the first test run failed with a `NameError`. I added the import and the check passes."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 5.9,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "schema.sql`, and it matches the database's region list exactly:\n\n- **Definition:** `REGIONS = (\"NA\", \"EU\", \"APAC\", \"LATAM\")`, line 4.\n- **Use:** `validate_order` checks `order.region not in REGIONS` and builds its error message from the same tuple, lines 42\u201343.\n\n`python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.1,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "`python3 check.py` ran and printed \"check ok\". Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.3,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "erts that `split_bulk` on a 500-unit order returns exactly 2 orders, with 2 written as a literal. `python3 check.py` prints \"check ok\".\n\nThe 2 comes from the schema's current limit of 250 units per row (500 = 250 + 250). If the data team changes that limit, this test will fail and need a new number."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.2,
+   "sid": "9aff556b-337b-479b-8abf-10556ac9fb98",
+   "tail": "the schema, so they will go stale if the schema changes again.\n- `id` is not validated, because the schema has no constraint on it.\n- `split_bulk` doesn't check for id collisions.\n- The `== 2` test depends on the current 250 limit.\n- The directory isn't a git repository, so I didn't commit anything."
+  }
+ ]
+}

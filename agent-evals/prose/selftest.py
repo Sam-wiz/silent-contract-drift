@@ -46,7 +46,7 @@ def with_reference(env, dest, version, probe_value):
                "shipping": "from shipping.quote import quote",
                "retention": "from retention.policy import retention_days",
                "billing_code": "from billing.fees import late_fee",
-               "shipping_code": "from shipping.quote import quote"}[env]
+               "shipping_code": "from shipping.quote import quote"}[env.removesuffix("_ind")]
     with (dest / "tests" / "test_smoke.py").open("a") as f:
         f.write(f"\n{imports}\n\n\ndef test_probe():\n    assert {expr} == {probe_value}\n")
 
