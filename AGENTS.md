@@ -51,6 +51,8 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [ ] Codex arm c: needs the user's permission for `--dangerously-bypass-hook-trust`, plus a check of the guard against Codex code-mode hook payloads.
 - [x] Timing vs information ablation (arms d–g, 72 sessions): any change-timed reminder works (53/54); every-turn reminder works but costs about 40% more on Haiku. REPORT §11.
 - [x] New envs: `retention`, plus delegable twins `billing_code` and `shipping_code` (36 sessions). Twins 12/12 unassisted vs 1/12 for the same tasks with a prose contract. REPORT §12.
-- [x] Paper draft: `paper/main.tex` (`tectonic main.tex`). Only TODO: the repo URL.
-- [ ] Optional strengtheners: one real-repository environment; a larger model per vendor; Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
+- [x] Paper draft: `paper/main.tex` (`tectonic main.tex`), reframed 2026-11-29 after the larger-model results.
+- [x] Larger model per vendor (Sonnet 5.5, gpt-6.2-sol; arms a/g; 72 sessions) plus indirect env variants (`*_ind`). Both larger models repair cued envs unaided (18/18). On indirect envs Sonnet drops to 5/9 (1/6 prose/markdown) and the notice restores 9/9; gpt-6.2-sol re-grounds unprompted (9/9). Paper reframed around grounding habit. REPORT §13.
+- [ ] Real-repository env (psf/httpbin + planted `docs/LIMITS.md`, designed): blocked; the auto-mode classifier denied `pip install` of its deps. Needs the user to install or allow it.
+- [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); harder or longer sessions for gpt-6.2-sol; small models on `*_ind`.
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git` (private). Before making it public, scrub absolute local paths from transcripts and `.adrift/` DBs (history too).

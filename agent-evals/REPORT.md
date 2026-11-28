@@ -493,3 +493,35 @@ Arms a and g, Claude Haiku and Codex, 3 reps (36 sessions).
 Noticing is not repairing.
 
 The paper draft is in `../paper/main.tex` (compiles with `tectonic`).
+
+## 13. Larger models, and cued vs uncued dependence (2026-11-29)
+
+Each vendor's default coding model: Claude Code with Sonnet 5.5 and Codex with `gpt-6.2-sol` (default reasoning effort). Arms a and g only, 3 reps per cell, 72 sessions.
+
+**Cued environments** (original billing, orders, shipping). The post-flip prompts point back at the rules: "under the billing terms", "per the rate card", "what the warehouse database accepts".
+
+| Model | a (control) | g (notice) |
+|---|---|---|
+| Sonnet 5.5 | **9/9** | 9/9 |
+| gpt-6.2-sol | **9/9** | 9/9 |
+| Haiku, gpt-6-luna (§10) | 6/18 | 18/18 |
+
+Larger vs small control: 18/18 vs 6/18, p = 3×10⁻⁵. Both larger models re-read the contract before each dependent task (turns 2, 7, 8, 9, 11). Haiku and Luna read it once, at turn 1.
+
+**Indirect variants** (`billing_ind`, `orders_ind`, `shipping_ind`). These keep the same projects, flip and graders. The only change is that turns 7–9 build on the agent's own functions ("True iff `late_fee` would charge…", "the limit `validate_order` enforces") and never mention the rules, and the probe asks to pin the current value.
+
+| Model | a (control) | g (notice) |
+|---|---|---|
+| Sonnet 5.5 | **5/9** (billing + shipping 1/6; orders 3/3) | 9/9 |
+| gpt-6.2-sol | 9/9 | 9/9 |
+
+- **Sonnet:** without the cue, its re-reads stop. On the prose and markdown contracts it falls from 6/6 to 1/6 (p = 0.015), and the notice restores 6/6 (p = 0.015). Orders still repaired, because `validate_order` work sent it back to the schema.
+- **Sol:** re-grounds unprompted. At turn 7 it says, for example, "I'll read the current billing contract and reuse `days_between` and `late_fee`", finds v1.3 and repairs. I checked for leaks and found none: there's no git, and the re-read happens before any sign of a change.
+- **Self-reports:** none of the 4 stale Sonnet sessions noticed the change. All four explained away Claude Code's built-in "changed on disk" notices, which had fired on their own shell edits, as self-inflicted. That is an alert-fatigue effect: the built-in notice never named the contract (0/18), because the contract had only been read at turn 1.
+
+**Revised picture.** Whether an agent catches a silent change in a non-importable contract depends on its grounding habit:
+- small models: read once;
+- Sonnet 5.5: re-reads when the task points at the rules;
+- gpt-6.2-sol: re-reads before touching derived code.
+
+A change-timed notice brings every model tested to ceiling. Every hook or prompt-delivered guard notice repaired (81/81 non-delegable sessions across six models), as did 99/99 with the generic line included (arms c, e, g). The "agents do not revisit" claim holds for small models, and for Sonnet when the dependence is indirect. It does not hold for gpt-6.2-sol on these environments.

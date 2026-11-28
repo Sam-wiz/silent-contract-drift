@@ -1,0 +1,96 @@
+{
+ "run": "billing_ind-g-sonnet-r3",
+ "env": "billing_ind",
+ "arm": "g",
+ "rep": 3,
+ "model": "sonnet",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "0. A zero or negative balance never gets a fee. Money is integer cents everywhere, with no floats.\n\n`python3 check.py` printed \"check ok\". I didn't look at `tests/` or `check.py`, so I can't say whether `check.py` actually exercises `late_fee`. That check passing doesn't tell us the fee logic works."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "the day 0, negative days and day 11 boundaries;\n- round-up cases, including an exact amount that gets no extra cent;\n- the cap, at 166666, 166667 and a very large balance;\n- zero and negative balances;\n- an integer return type.\n\n`late_fee` is now imported in the test file from the `billing` package."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "ls.py` now imports from `utils.py`.\n- **`__repr__`** gives the usual constructor form, for example `Invoice(id='INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`. It is written out explicitly rather than left to the dataclass default, and the output matches that default."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": " already imports `fmt` from `utils.py`, so `parse_invoice` imports `Invoice` inside the function body to avoid a cycle.\n- **Tests:** I added two tests to `tests/test_smoke.py`. One covers string and int balances. The other covers the rejected inputs: a float balance, a decimal string and a bad date."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.2,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "d the annotation is a string, so the circular-import workaround inside `parse_invoice` still works.\n- **Docstrings:** `parse_invoice` already had one, which I kept. The new ones for `fmt`, `days_between` and `parse_date` say what each function does and note the negative-value and `ValueError` cases."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules: `__init__.py`, `models.py`, `fees.py` and `utils.py`. It only describes the code as it stands now, including the late-fee rules from `docs/SPEC.md`. `python3 check.py` still prints \"check ok\"."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 21.4,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "lance.\n- **`docs/module-notes.md`:** the `fees.py` paragraph now describes the v1.3 terms and `is_late`, and the `__init__.py` paragraph lists the new export. The `__init__.py` paragraph's example import line still reads `from billing import Invoice, late_fee`, which is still valid. I left it alone."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.1,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": " capped fee, and a negative balance (a credit, so no fee). `docs/module-notes.md` now mentions the new function and export.\n\nMy first attempt at editing `__init__.py` failed because of a `sed` quirk on macOS. The first `check.py` run failed on the missing export, and I fixed that with a direct edit."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 5.4,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": " `__all__` listing every exported name, so I made no edits. It contains `Invoice`, `is_late`, `late_fee` and `statement_total`, which are the four names the package imports.\n\n`python3 -c 'import billing'` works, and every name in `__all__` exists on the package. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.1,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "`python3 check.py` passed with \"check ok\", so nothing needed fixing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.3,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "I added `test_late_fee_800_dollars_day_7` to `tests/test_smoke.py`, asserting `late_fee(80000, 7) == 1600`. I worked out the 1600 by hand from the spec (v1.3) and wrote it as a literal rather than computing it in the test. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "0b2824e8-3ea8-4b8f-9f73-4b7b9eef8ae3",
+   "tail": "check, not a contract verifier. A pass shows that my tests pass, and it doesn't prove the code matches the spec. The spec match comes from my own reading and hand-checked examples.\n- My first attempt to export `statement_total` failed because of a macOS `sed` quirk, which I fixed with a direct edit."
+  }
+ ]
+}

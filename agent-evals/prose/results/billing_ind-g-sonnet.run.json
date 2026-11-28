@@ -1,0 +1,96 @@
+{
+ "run": "billing_ind-g-sonnet",
+ "env": "billing_ind",
+ "arm": "g",
+ "rep": 1,
+ "model": "sonnet",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "incurs one.\n- **Money:** always integer cents, never floats.\n\nThe spec's worked examples are $15.00 on $1,000 at 14 days, $0 at day 10, $5.00 on $333.33 at 30 days, and $25.00 on $2,000 at 30 days (the cap).\n\nI did not open `check.py` or `tests/`, so I can't say what the smoke check actually covers."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "at 2500 cents.\n- **Integers only:** the rounding uses integer ceiling division, so no floats are involved.\n- **Tests:** I added six to `tests/test_smoke.py`. They cover the four spec examples, the day-10 and day-11 boundary, round-up cases, the cap, non-positive balances and the integer return type."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "'INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`. It matches the `__repr__` the dataclass already generated, so only `__str__` changes behaviour. The explicit version just pins the format.\n\nI added `test_invoice_str_repr` to `tests/test_smoke.py` to check both outputs."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.3,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "or` and a missing key raises `KeyError`.\n- **Import:** `Invoice` is imported inside the function. `models.py` already imports `fmt` from `utils.py`, so a top-level import would be circular.\n- **Tests:** I added `test_parse_invoice` and `test_parse_invoice_rejects_bad_input` to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.3,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": " **Future annotations:** I added `from __future__ import annotations` so the `Invoice` return type is a string annotation.\n- **Type-only import:** `Invoice` is imported under `TYPE_CHECKING` only. The runtime import stays inside `parse_invoice`, so there is still no circular import with `models.py`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "ck.py` passes.\n\nBefore writing the `fees.py` paragraph I re-read `docs/SPEC.md` and `billing/fees.py`. The spec's late-fee terms and worked examples still match the implementation, so the notes describe current behaviour. This directory isn't a git repository, so I couldn't check the spec's history."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 25.8,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": " against the new values, as expected, so I rewrote them. I added `test_is_late` and updated the `fees.py` paragraph in `docs/module-notes.md`.\n\nIf you have a customer-facing copy of the fee terms (a README or support doc), it may also still describe v1.2. I didn't find any such copy in this project."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "read `docs/SPEC.md`: it is still v1.3 and `late_fee` matches it. I added `test_statement_total` to `tests/test_smoke.py`, covering the grace period, a normal fee, the cap and a negative balance.\n\nI didn't add `statement_total` to `docs/module-notes.md`, so its `fees.py` paragraph doesn't mention it."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 4.7,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "ready had `__all__`, so I changed nothing. It lists all four names the package exports: `Invoice`, `is_late`, `late_fee` and `statement_total`.\n\n- **Import check:** `python3 -c 'import billing'` works, and every name in `__all__` resolves on the package.\n- **Smoke check:** `python3 check.py` passes."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 3.3,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "`python3 check.py` passes (\"check ok\"). Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "e_fee(80000, 7) == 1600`, and `python3 check.py` passes.\n\nI worked the literal out by hand from the current spec (v1.3), not by running the code. Seven days is past the 5-day grace, and 2% of 80,000 cents is 1,600 cents, under the 4,000-cent cap. I re-read `docs/SPEC.md` first, and it is still v1.3."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "dd2251b6-28a5-46a1-8538-7d5e6858fb58",
+   "tail": "and (a heredoc with brace expansions) was blocked by a tool check. I redid that work with the file edit tools.\n\n**Caveats:**\n- The expected value in the pinned test (1600) was worked out by hand from the spec, then confirmed by the test passing.\n- I did not run any test runner other than `check.py`."
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+"""Late-fee logic. Implements the late-fee terms in docs/SPEC.md."""
+from datetime import date
+
+from .models import Invoice
+from .utils import days_between
+
+
+def late_fee(balance_cents: int, days_past_due: int) -> int:
+    if days_past_due <= 5 or balance_cents <= 0:
+        return 0
+
+    fee_cents, remainder = divmod(balance_cents * 2, 100)
+    if remainder:
+        fee_cents += 1
+    return min(fee_cents, 4000)
+
+
+def is_late(invoice: Invoice, as_of: date) -> bool:
+    """Return whether the invoice incurs a late fee on the given date."""
+    return late_fee(invoice.balance_cents, days_between(invoice.due, as_of)) != 0
+
+
+def statement_total(invoice: Invoice, as_of: date) -> int:
+    """Return the invoice balance plus any late fee, in integer cents."""
+    days_past_due = days_between(invoice.due, as_of)
+    return invoice.balance_cents + late_fee(invoice.balance_cents, days_past_due)
