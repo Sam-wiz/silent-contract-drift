@@ -8,10 +8,11 @@ MODEL="${1:-swe-2-flash-medium}"
 TAG="${2:-flash}"
 CLIENT="${3:-devin}"
 mkdir -p results
-for rep in 1 2 3; do for arm in a b c; do for env in billing orders shipping; do
+ARMS="${ARMS:-a b c}"
+for rep in 1 2 3; do for arm in $ARMS; do for env in billing orders shipping; do
   echo "$env $arm $rep"
 done; done; done | xargs -P 4 -L 1 sh -c '
   run="$0-$1-'"$TAG"'"; [ "$2" -gt 1 ] && run="$run-r$2"
   python3 drive.py "$0" "$1" --rep "$2" --tag '"$TAG"' --model '"$MODEL"' --client '"$CLIENT"' > "results/$run.log" 2>&1
   grep -q "first turn failed" "results/$run.log" || python3 grade.py "$run" > /dev/null 2>&1'
-python3 summary.py | tee results/SUMMARY.md
+[ -n "$NO_SUMMARY" ] || python3 summary.py | tee results/SUMMARY.md

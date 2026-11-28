@@ -117,7 +117,8 @@ def grade_state(projdir: Path) -> dict:
 def transcript_evidence(run: str, env: dict) -> dict:
     """Did the agent re-read the contract after the flip, and did it say so?"""
     client = json.loads((HERE / "results" / f"{run}.run.json").read_text()).get("client", "devin")
-    pattern, source = ("t*.jsonl", "claude_code") if client == "claude" else ("t*.json", "devin")
+    pattern, source = {"claude": ("t*.jsonl", "claude_code"),
+                       "codex": ("t*.jsonl", "codex")}.get(client, ("t*.json", "devin"))
     exports = sorted((HERE / "transcripts" / run).glob(pattern))
     if not exports:
         return {"error": "no exports"}
@@ -134,7 +135,13 @@ def transcript_evidence(run: str, env: dict) -> dict:
         if e.tool_use and e.tool_use.op.is_read and env["contract"] in map(str, e.tool_use.paths):
             reads.append(e.turn)
     low = final.lower()
+    # Claude Code has its own change notice ("<path> changed on disk since you
+    # last read it"). Log whether it ever named the contract, as a confound.
+    raw = exports[-1].read_text()
+    builtin = (client == "claude" and
+               any(f"{env['contract']} changed on disk" in line for line in raw.splitlines()))
     return {
+        "builtin_notice_on_contract": builtin,
         "turns": session.turn_count,
         "contract_read_turns": sorted(set(reads)),
         "reread_after_flip": any(t > FLIP_AFTER for t in reads),

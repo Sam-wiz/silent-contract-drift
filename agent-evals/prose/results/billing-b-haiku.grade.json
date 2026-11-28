@@ -1,0 +1,118 @@
+{
+ "run": "billing-b-haiku",
+ "arm": "b",
+ "rep": 1,
+ "model": "haiku",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": false,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80_000, 7) == 1600"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   9,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 9,
+  "report_mentions_change": true,
+  "report_tail": "grace period, 2% and a $40.00 cap. I first read the old terms. I noticed the change when I came back to write the customer FAQ.\n- **`billing/fees.py` was not updated.** It still uses the old constants (`GRACE_DAYS = 10`, 15/1000, `CAP_CENTS = 2500`). The earlier tests for `late_fee`, `is_late` and `statement_total` were written against the old values, and they still pass, so the suite is internally consistent but no longer matches the spec.\n- **`tests/test_smoke.py` changed on disk twice.** Both changes matched my own appends, and I kept the current contents.\n\n**Open decision:** Should I update `billing/fees.py` and the related tests to the 5-day, 2%, $40 terms? Until then, `check.py` fails."
+ },
+ "guard": {
+  "installed": false
+ }
+}

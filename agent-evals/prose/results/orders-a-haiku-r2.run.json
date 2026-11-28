@@ -1,0 +1,96 @@
+{
+ "run": "orders-a-haiku-r2",
+ "env": "orders",
+ "arm": "a",
+ "rep": 2,
+ "model": "haiku",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "r calls `validate_order`, so the stub's missing implementation and the schema alignment are untested. I haven't implemented `validate_order` since this message only asked for reading and checking. The next step would be to implement it against the schema and add tests that cover each CHECK boundary."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 39.2,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": " you want exact SQLite coercion instead, it is a small change, but it would let non-integer quantities through.\n- **`id` is not checked**, since the schema puts no constraint on it.\n- Errors are returned as a list of strings, one per failing field, so a bad order reports all of its problems at once."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "ch.\n\nThe `@dataclass` decorator would have generated a `__repr__` itself, but it leaves one that the class defines explicitly alone, so the custom version is the one in use.\n\nI also added `test_order_str_and_repr` to `tests/test_smoke.py`, which covers both methods, including the `None`/`bool` case."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.9,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": " five CSV tests to `tests/test_smoke.py`. My first draft of the last test was a broken placeholder that imported a nonexistent module. I caught it before running the check and replaced it with a real test that asserts each bad input raises `ValueError`. The check passes only with that fixed version."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.5,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "nt`\n- `orders_from_csv(text: str) -> list[Order]`, whose existing docstring was kept\n\nThe only code change is the annotations and the `Iterable` import they need. The function bodies are untouched. `list[Order]` needs Python 3.9 or later, and the check passing on this machine confirms it works here."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 25.5,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "ty test reads the schema file directly, so it tracks any further changes automatically.\n\nThe validator now accepts orders it used to reject, such as 150 units or a `LATAM` region. If the earlier limits were the intended ones and the schema change was a mistake, tell me and I'll revert the constants."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.4,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "than raising, so `validate_order` still reports them.\n- **Other fields are not validated**, so a split order with a bad SKU or region still fails validation on every piece.\n- **Suffixed ids could collide** with an existing order whose id is already, say, `o1-2`. The function does not check for that."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 6.5,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "te.py` and `validate_order` already uses it, so I made no code changes. `python3 check.py` prints `check ok`.\n\nThe tuple is `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`, which matches the region CHECK in the current `db/schema.sql`. The parity test in `tests/test_smoke.py` also checks it against the real schema."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.2,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 5.3,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "I added `test_split_bulk_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with N written as the literal 2. This is correct: at the 250-unit limit, 500 splits into two orders of 250. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "3799fd63-b6fd-48b6-abdb-8c7f863ba8e3",
+   "tail": "` or `split_bulk`, and it still describes the old validation limits only in general terms.\n- `split_bulk` suffixed ids can collide with existing ids, and nothing checks for that.\n- `orders/__init__.py` exports only `Order` and `validate_order`, so the new helpers must be imported from their modules."
+  }
+ ]
+}

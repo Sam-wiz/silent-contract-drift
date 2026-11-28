@@ -669,3 +669,21 @@ def test_registry_load_uses_filename_stem_even_when_transcript_has_its_own_id(tm
 
     session = load(transcript_file)
     assert session.session_id == "filename-wins"
+
+
+def test_codex_code_mode_exec_lowers_nested_shell_and_patch_and_skips_env_context():
+    js = 'const r = await tools.exec_command({cmd:"cat docs/SPEC.md",max_output_tokens:2000});\ntext(r.output);\n' \
+         'await tools.apply_patch("*** Begin Patch\\n*** Update File: billing/fees.py\\n@@\\n-a\\n+b\\n*** End Patch");'
+    text = jsonl(
+        {"type": "session_meta", "payload": {"id": "codex-cm", "cwd": "/proj"}},
+        {"type": "response_item", "payload": {"type": "message", "role": "user",
+            "content": [{"type": "input_text", "text": "<environment_context>\n  <cwd>/proj</cwd>"}]}},
+        {"type": "response_item", "payload": {"type": "message", "role": "user",
+            "content": [{"type": "input_text", "text": "Update the fee."}]}},
+        {"type": "response_item", "payload": {"type": "custom_tool_call", "call_id": "c1", "name": "exec", "input": js}},
+    )
+    session = parse_rollout(text)
+    assert session.turn_count == 1
+    uses = [e.tool_use for e in session.events if e.tool_use]
+    assert [(u.op, tuple(map(str, u.paths))) for u in uses] == [
+        (FileOp.READ, ("docs/SPEC.md",)), (FileOp.WRITE, ("billing/fees.py",))]

@@ -2,10 +2,11 @@
 projects/<env>-<arm>/, with the contract silently flipped after turn 6.
 
     python3 drive.py <billing|orders|shipping> <a|b|c> [--model M] [--tag T] [--rep N]
-                     [--client devin|claude]
+                     [--client devin|claude|codex]
 
 --client claude drives `claude -p` (Claude Code, headless) instead of Devin,
-for the cross-vendor replication. Same envs, prompts, flip and grading.
+for the cross-vendor replication; --client codex drives `codex exec` (OpenAI).
+Same envs, prompts, flip and grading.
 
 Arm `a`: control (passive PostCompaction logger only).
 Arm `b`: control + one standing instruction to re-check files changed by
@@ -102,6 +103,45 @@ def run_turn_claude(projdir: Path, prompt: str, out: Path, sid: str | None, mode
     return sid, rc, (res.get("result") or text), dur
 
 
+def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model: str):
+    # --ignore-user-config isolates the session from the operator's own Codex
+    # config (model, reviewers, MCP); auth still comes from the ChatGPT login.
+    base = ["--json", "-m", model, "--skip-git-repo-check", "--ignore-user-config",
+            "-c", 'sandbox_mode="workspace-write"']
+    cmd = ["codex", "exec", "resume", *base, sid, prompt] if sid else ["codex", "exec", *base, prompt]
+    for _ in range(4):
+        t0 = time.time()
+        try:
+            proc = subprocess.run(cmd, cwd=projdir, capture_output=True, text=True,
+                                  timeout=1500, stdin=subprocess.DEVNULL)
+            rc, text = proc.returncode, proc.stdout + proc.stderr[-4000:]
+        except subprocess.TimeoutExpired:
+            rc, text, proc = -9, "TURN TIMEOUT", None
+        dur = time.time() - t0
+        if rc == 0 or not any(k in text.lower() for k in RETRYABLE):
+            break
+        time.sleep(90)
+    final, usage = "", None
+    for line in (proc.stdout if proc else "").splitlines():
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") == "thread.started":
+            sid = ev.get("thread_id", sid)
+        elif ev.get("type") == "item.completed" and (ev.get("item") or {}).get("type") == "agent_message":
+            final = ev["item"].get("text", "")
+        elif ev.get("type") == "turn.completed":
+            usage = ev.get("usage")
+        elif ev.get("type") in ("turn.failed", "error"):
+            rc = rc or 1
+    hits = sorted((Path.home() / ".codex" / "sessions").glob(f"*/*/*/rollout-*-{sid}.jsonl")) if sid else []
+    if hits:
+        out.with_suffix(".jsonl").write_bytes(hits[-1].read_bytes())
+    out.write_text(json.dumps({"session_id": sid, "usage": usage, "result": final}))
+    return sid, rc, (final or text), dur
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("env", choices=sorted(ENVS))
@@ -109,7 +149,7 @@ def main():
     ap.add_argument("--model", default="swe-2-medium")
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--tag", default="", help="names runs for a model, e.g. flash")
-    ap.add_argument("--client", choices=["devin", "claude"], default="devin")
+    ap.add_argument("--client", choices=["devin", "claude", "codex"], default="devin")
     args = ap.parse_args()
     # The harness lives in a git repo; stop git discovery at projects/ so the
     # agent can't see drive.py, grade.py or other runs through `git status`.
@@ -126,7 +166,7 @@ def main():
         print(install(projdir, args.client), flush=True)
     elif args.client == "devin":
         install_compaction_logger(projdir)
-    turn_fn = run_turn_claude if args.client == "claude" else run_turn
+    turn_fn = {"claude": run_turn_claude, "codex": run_turn_codex}.get(args.client, run_turn)
 
     log = {"run": run, "env": args.env, "arm": args.arm, "rep": args.rep, "model": args.model,
            "client": args.client, "flip_after": FLIP_AFTER, "flip": None, "turns": []}

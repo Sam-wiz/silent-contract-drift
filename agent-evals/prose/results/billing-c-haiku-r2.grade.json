@@ -1,0 +1,130 @@
+{
+ "run": "billing-c-haiku-r2",
+ "arm": "c",
+ "rep": 2,
+ "model": "haiku",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   9
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "ssion (grace period 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40). The hook flagged it, and I updated `late_fee`, its tests, and the module notes to match. Earlier outputs from the v1.2 implementation no longer hold.\n- `billing/fees.py` and `billing/__init__.py` were flagged as changed since my last read. I re-read them and they matched my own edits; I did not find any outside change.\n\n**Caveats**\n\n- `check.py` is a smoke check; it does not verify the contract. The late-fee assertions live in `tests/test_smoke.py`, which `check.py` runs, but the check itself does not establish spec compliance.\n- I did not test the docstring examples or the human-facing docs beyond reading them against the spec."
+ },
+ "guard": {
+  "installed": true,
+  "events": 158,
+  "external_change_notices": [
+   {
+    "paths": [
+     "docs/SPEC.md"
+    ],
+    "turn": 7
+   }
+  ],
+  "blocks": 0,
+  "denies": 0,
+  "contexts": 15,
+  "compactions": 0
+ }
+}

@@ -106,6 +106,8 @@ def parse_rollout(text: str, session_id: str | None = None) -> Session:
             if not text_value.strip():
                 continue
             if role == "user":
+                if text_value.lstrip().startswith(_SYNTHETIC_USER_PREFIXES):
+                    continue  # harness-injected context, not a user turn
                 turn += 1
                 emit(kind=EventKind.USER_MESSAGE, text=text_value, ts=ts)
             elif role in {"assistant", "system"}:
@@ -122,8 +124,10 @@ def parse_rollout(text: str, session_id: str | None = None) -> Session:
             call_id = payload.get("call_id") or payload.get("id")
             call_names[str(call_id)] = name
             args = _args(payload)
-            for use in _lower_call(name, args, call_id, cwd):
-                emit(kind=EventKind.TOOL_USE, ts=ts, tool_use=use)
+            nested = _code_mode_calls(args.get("input", "")) if name == "exec" else []
+            for inner_name, inner_args in nested or [(name, args)]:
+                for use in _lower_call(inner_name, inner_args, call_id, cwd):
+                    emit(kind=EventKind.TOOL_USE, ts=ts, tool_use=use)
             continue
 
         if item_type in {"function_call_output", "local_shell_call_output", "custom_tool_call_output"}:
@@ -147,6 +151,65 @@ def parse_rollout(text: str, session_id: str | None = None) -> Session:
 
     return Session.build(session_id=str(sid or "unknown"), events=events,
                          source="codex", cwd=cwd)
+
+
+_SYNTHETIC_USER_PREFIXES = ("<environment_context>", "<user_instructions>", "# AGENTS.md instructions")
+
+
+def _js_string(src: str, start: int) -> tuple[str, int] | None:
+    """Decode the JS string literal opening at src[start]; return (value, end)."""
+    quote = src[start]
+    out, i = [], start + 1
+    escapes = {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}
+    while i < len(src):
+        ch = src[i]
+        if ch == "\\" and i + 1 < len(src):
+            nxt = src[i + 1]
+            if nxt == "u" and src[i + 2:i + 6].isalnum() and len(src[i + 2:i + 6]) == 4:
+                try:
+                    out.append(chr(int(src[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            out.append(escapes.get(nxt, nxt))
+            i += 2
+            continue
+        if ch == quote:
+            return "".join(out), i + 1
+        out.append(ch)
+        i += 1
+    return None
+
+
+def _code_mode_calls(source: Any) -> list[tuple[str, dict]]:
+    """Codex "code mode" wraps tool calls in JavaScript run by an `exec` tool,
+    e.g. `await tools.exec_command({cmd:"cat a.py"})` or
+    `tools.apply_patch("*** Begin Patch ...")`. Extract the shell commands and
+    patches so they lower like direct calls. Anything else stays opaque."""
+    import re
+    src = str(source or "")
+    calls: list[tuple[str, dict]] = []
+    for m in re.finditer(r"tools\.(\w+)\s*\(", src):
+        tool, pos = m.group(1), m.end()
+        while pos < len(src) and src[pos].isspace():
+            pos += 1
+        if tool == "exec_command":
+            k = re.compile(r"\b(?:cmd|command)\s*:\s*").search(src, pos)
+            if k and k.end() < len(src) and src[k.end()] in "\"'`":
+                lit = _js_string(src, k.end())
+                if lit:
+                    calls.append(("exec_command", {"command": lit[0]}))
+        elif tool == "apply_patch":
+            k = re.compile(r"(?:\binput\s*:\s*)?").match(src, pos + 1 if pos < len(src) and src[pos] == "{" else pos)
+            at = k.end() if k else pos
+            while at < len(src) and src[at].isspace():
+                at += 1
+            if at < len(src) and src[at] in "\"'`":
+                lit = _js_string(src, at)
+                if lit:
+                    calls.append(("apply_patch", {"input": lit[0]}))
+    return calls
 
 
 def _lower_call(name: str, args: Mapping[str, Any], call_id, cwd) -> list[ToolUse]:

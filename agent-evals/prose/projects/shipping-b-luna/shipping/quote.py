@@ -1,0 +1,32 @@
+"""Shipping quotes. Prices come from docs/RATES.md."""
+
+from math import ceil
+
+from .rates import (
+    HEAVY_SURCHARGE_CENTS,
+    HEAVY_SURCHARGE_THRESHOLD_KG,
+    MAX_WEIGHT_KG,
+    RATES,
+)
+
+
+def is_heavy(weight_kg: float) -> bool:
+    """Return whether a parcel's weight triggers the rate-card surcharge."""
+    return weight_kg > HEAVY_SURCHARGE_THRESHOLD_KG
+
+
+def quote(zone: str, weight_kg: float) -> int:
+    if weight_kg > MAX_WEIGHT_KG:
+        raise ValueError(f"parcels over {MAX_WEIGHT_KG} kg are not accepted")
+
+    rate = RATES[zone]
+    rounded_weight = ceil(weight_kg)
+    total = rate["base_cents"] + rate["per_kg_cents"] * rounded_weight
+    if is_heavy(weight_kg):
+        total += HEAVY_SURCHARGE_CENTS
+    return total
+
+
+def quote_many(parcels: list[tuple[str, float]]) -> int:
+    """Return the combined shipping cost in cents for all parcels."""
+    return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)
