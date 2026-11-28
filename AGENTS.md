@@ -53,4 +53,4 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] New envs: `retention`, plus delegable twins `billing_code` and `shipping_code` (36 sessions). Twins 12/12 unassisted vs 1/12 for the same tasks with a prose contract. REPORT §12.
 - [x] Paper draft: `paper/main.tex` (`tectonic main.tex`). Only TODO: the repo URL.
 - [ ] Optional strengtheners: one real-repository environment; a larger model per vendor; Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
-- [ ] Remote: the user will supply the repo URL. Suggested name: `silent-contract-drift`.
+- [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git` (private). Before making it public, scrub absolute local paths from transcripts and `.adrift/` DBs (history too).
