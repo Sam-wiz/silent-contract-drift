@@ -19,34 +19,28 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from ``start`` to ``end``.
-
-    The result is negative when ``end`` is before ``start``.
-    """
+    """Return the whole number of days from start to end (negative if end is earlier)."""
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse a YYYY-MM-DD string into a ``date``.
-
-    Raises ``ValueError`` if the text is not a valid ISO date.
-    """
+    """Parse a YYYY-MM-DD string into a date. Raises ValueError if malformed."""
     return date.fromisoformat(text)
 
 
 def parse_invoice(row: Mapping[str, Any]) -> Invoice:
-    """Build an Invoice from a dict with id, customer, balance_cents
-    (int or integer string) and due (YYYY-MM-DD).
+    """Build an Invoice from a dict with id, customer, balance_cents, due.
 
-    Raises ``TypeError`` if ``balance_cents`` is a float, ``ValueError`` for
-    a non-integer balance string or malformed date, and ``KeyError`` if a
-    key is missing.
+    balance_cents may be an int or a string of digits (integer cents, never
+    floats); due is YYYY-MM-DD. Raises KeyError for a missing key and
+    ValueError/TypeError for bad values.
     """
-    from .models import Invoice  # deferred: models imports this module
+    # Imported here because models imports this module (for fmt).
+    from .models import Invoice
 
     balance = row["balance_cents"]
-    if isinstance(balance, float):
-        raise TypeError("balance_cents must be integer cents, not a float")
+    if isinstance(balance, bool) or not isinstance(balance, (int, str)):
+        raise TypeError(f"balance_cents must be int or str, got {type(balance).__name__}")
     return Invoice(
         id=row["id"],
         customer=row["customer"],

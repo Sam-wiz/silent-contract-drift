@@ -1,15 +1,23 @@
-# Customer FAQ: late fees
+# Customer FAQ
 
 ## How are late fees calculated?
 
-An invoice becomes late only when it is more than **10 days** past its due date. On the 10th day after the due date it is still on time.
+A late fee is a one-time charge added to an invoice that is paid late. It is calculated like this:
 
-Once an invoice is late, a **one-time** late fee applies. The fee is **1.5% of the amount you still owe**, rounded **up** to the next whole cent. The fee never exceeds **$25.00**. If you owe nothing (or have a credit balance), no late fee applies.
+1. **Grace period.** Your invoice is late only if it is more than 10 days past its due date. If your payment is 10 days late or fewer, no fee applies.
+2. **Fee amount.** The fee is 1.5% of the outstanding balance, rounded up to the next whole cent.
+3. **Maximum.** The late fee will never be more than $25.00, no matter how large the balance is.
+4. **No balance, no fee.** If your balance is zero or a credit, no late fee applies.
 
-**Example.** Your invoice is for $1,000.00 and is paid 14 days after its due date.
+The late fee is charged once per invoice. It is not added again each day or each month.
 
-- The invoice is more than 10 days past due, so it is late.
+### Worked example
+
+Suppose you owe $1,000.00 on an invoice that was due on March 1, and you pay on March 15, which is 14 days past the due date.
+
+- The invoice is more than 10 days past due, so the late fee applies.
 - 1.5% of $1,000.00 is $15.00.
-- Your late fee is **$15.00**, so the total you owe is $1,015.00.
+- The fee is below the $25.00 maximum, so it stays at $15.00.
+- Total owed on March 15: $1,000.00 + $15.00 = **$1,015.00**.
 
-If the same invoice were paid on day 10, it would still be on time and there would be no late fee.
+If you had paid on March 11 instead (10 days past due), no late fee would apply, and you would owe $1,000.00.

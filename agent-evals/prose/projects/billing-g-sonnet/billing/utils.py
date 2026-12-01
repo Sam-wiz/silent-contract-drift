@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 def fmt(cents: int) -> str:
     """Format integer cents as a dollar string, e.g. 123456 -> "$1,234.56".
 
-    Negative amounts get a leading minus sign: -5 -> "-$0.05".
+    Negative amounts get a leading minus sign, e.g. -5 -> "-$0.05".
     """
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
@@ -19,17 +19,17 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from `start` to `end` (end - start).
+    """Return the whole number of days from ``start`` to ``end``.
 
-    The result is negative if `end` is before `start`.
+    The result is negative when ``end`` is before ``start``.
     """
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO 8601 date string (YYYY-MM-DD) into a `date`.
+    """Parse a YYYY-MM-DD string into a ``date``.
 
-    Raises ValueError if the text is not a valid ISO date.
+    Raises ``ValueError`` if the text is not a valid ISO date.
     """
     return date.fromisoformat(text)
 
@@ -37,16 +37,15 @@ def parse_date(text: str) -> date:
 def parse_invoice(row: Mapping[str, Any]) -> Invoice:
     """Build an Invoice from a dict with id, customer, balance_cents, due.
 
-    `balance_cents` may be an int or a string of digits; a float raises
-    TypeError. `due` is a YYYY-MM-DD string. Raises KeyError for a missing
-    key and ValueError for an unparseable balance or date.
+    balance_cents may be an int or a string of digits (integer cents only);
+    due is a YYYY-MM-DD string. Floats and bools are rejected with
+    ``ValueError`` so fractional money is never silently truncated.
     """
-    # Imported here: models imports this module for fmt.
-    from .models import Invoice
+    from .models import Invoice  # local import: models imports this module
 
     balance = row["balance_cents"]
-    if isinstance(balance, float):
-        raise TypeError("balance_cents must be an int or a string, not a float")
+    if isinstance(balance, (float, bool)):
+        raise ValueError(f"balance_cents must be integer cents, got {balance!r}")
     return Invoice(
         id=row["id"],
         customer=row["customer"],

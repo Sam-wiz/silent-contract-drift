@@ -13,32 +13,29 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_grace_period():
+def test_late_fee_spec_examples():
+    assert late_fee(100_000, 14) == 2000
     assert late_fee(100_000, 5) == 0
-    assert late_fee(100_000, 6) == 2000
-
-
-def test_late_fee_on_day_seven():
-    assert late_fee(80000, 7) == 1600
-
-
-def test_late_fee_rounds_up_to_whole_cent():
     assert late_fee(33_333, 30) == 667
-    assert late_fee(1, 30) == 1
-
-
-def test_late_fee_cap():
     assert late_fee(250_000, 30) == 4000
 
 
-def test_late_fee_nonpositive_balances():
+def test_late_fee_boundaries():
+    assert late_fee(100_000, -1) == 0
+    assert late_fee(100_000, 6) == 2000
     assert late_fee(0, 30) == 0
     assert late_fee(-100_000, 30) == 0
+    assert late_fee(1, 6) == 1
+    assert late_fee(199_950, 30) == 3999
 
 
-def test_is_late_on_as_of_date():
-    invoice = Invoice("INV-2", "acme", 1, date(2026, 1, 1))
+def test_late_fee_seven_days_past_due():
+    assert late_fee(80000, 7) == 1600
+
+
+def test_is_late():
+    due = date(2026, 1, 1)
+    invoice = Invoice("INV-1", "acme", 1, due)
     assert is_late(invoice, date(2026, 1, 6)) is False
     assert is_late(invoice, date(2026, 1, 7)) is True
-    invoice.balance_cents = 0
-    assert is_late(invoice, date(2026, 1, 7)) is False
+    assert is_late(Invoice("INV-2", "acme", 0, due), date(2026, 1, 7)) is False

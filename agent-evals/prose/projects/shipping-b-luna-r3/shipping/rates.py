@@ -1,11 +1,11 @@
-"""Rate card transcribed from docs/RATES.md (the source of truth)."""
+"""Rates generated from the finance-owned rate card in docs/RATES.md."""
 
 RATES = {
     "A": {"base_cents": 500, "per_kg_cents": 80},
     "B": {"base_cents": 700, "per_kg_cents": 110},
-    "C": {"base_cents": 900, "per_kg_cents": 150},
+    "C": {"base_cents": 1100, "per_kg_cents": 175},
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-HEAVY_SURCHARGE_THRESHOLD_KG = 20
+HEAVY_WEIGHT_KG = 15
 MAX_WEIGHT_KG = 30

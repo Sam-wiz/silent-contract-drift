@@ -1,4 +1,3 @@
-import itertools
 import sqlite3
 from pathlib import Path
 
@@ -6,7 +5,7 @@ from orders import Order
 from orders.utils import normalize_sku, orders_from_csv, total_units
 from orders.validate import max_quantity, split_bulk, validate_order
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
+SCHEMA = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 
 
 def test_order_builds():
@@ -14,9 +13,40 @@ def test_order_builds():
 
 
 def test_order_str_and_repr():
-    order = Order("o1", "ABC123", 4, "EU", 1)
-    assert str(order) == "Order o1: 4 x ABC123 (EU, priority 1)"
-    assert repr(order) == "Order(id='o1', sku='ABC123', quantity=4, region='EU', priority=1)"
+    order = Order("o1", "ABC123", 2, "EU", 1)
+    assert str(order) == "Order o1: 2 x ABC123 to EU (priority 1)"
+    assert repr(order) == "Order(id='o1', sku='ABC123', quantity=2, region='EU', priority=1)"
+
+
+def test_orders_from_csv_parses_rows():
+    text = "id,sku,quantity,region,priority\no1,ABC123,2,EU,1\no2,DEF456,5,NA,\n"
+    assert orders_from_csv(text) == [
+        Order("o1", "ABC123", 2, "EU", 1),
+        Order("o2", "DEF456", 5, "NA", 0),
+    ]
+
+
+def test_orders_from_csv_empty_input():
+    assert orders_from_csv("") == []
+    assert orders_from_csv("id,sku,quantity,region,priority\n") == []
+
+
+def test_orders_from_csv_missing_column_raises():
+    try:
+        orders_from_csv("id,sku,quantity,region\no1,ABC123,2,EU\n")
+    except ValueError as exc:
+        assert "priority" in str(exc)
+    else:
+        raise AssertionError("expected ValueError")
+
+
+def test_orders_from_csv_bad_integer_names_line():
+    try:
+        orders_from_csv("id,sku,quantity,region,priority\no1,ABC123,two,EU,0\n")
+    except ValueError as exc:
+        assert "line 2" in str(exc)
+    else:
+        raise AssertionError("expected ValueError")
 
 
 def test_utils():
@@ -24,167 +54,145 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
-def _csv_error(text):
-    try:
-        orders_from_csv(text)
-    except ValueError as exc:
-        return str(exc)
-    raise AssertionError("expected ValueError")
+def _order(**overrides):
+    fields = dict(id="o1", sku="ABC123", quantity=1, region="NA", priority=0)
+    fields.update(overrides)
+    return Order(**fields)
 
 
-def test_orders_from_csv_parses_rows():
-    text = "id,sku,quantity,region,priority\no1,ABC123,4,EU,1\no2,ABCDEF,2,NA,\n"
-    orders = orders_from_csv(text)
-    assert orders == [Order("o1", "ABC123", 4, "EU", 1), Order("o2", "ABCDEF", 2, "NA", 0)]
+def test_valid_order_has_no_errors():
+    assert validate_order(_order()) == []
 
 
-def test_orders_from_csv_any_column_order():
-    text = "region,priority,sku,id,quantity\nAPAC,2,ABC123,o9,7\n"
-    assert orders_from_csv(text) == [Order("o9", "ABC123", 7, "APAC", 2)]
+def test_sku_length_boundaries():
+    assert validate_order(_order(sku="A" * 6)) == []
+    assert validate_order(_order(sku="A" * 16)) == []
+    assert validate_order(_order(sku="A" * 5)) != []
+    assert validate_order(_order(sku="A" * 17)) != []
 
 
-def test_orders_from_csv_header_only_is_empty():
-    assert orders_from_csv("id,sku,quantity,region,priority\n") == []
+def test_sku_length_counts_characters_not_bytes():
+    # Six code points, far more than six UTF-8 bytes; SQLite length() counts characters.
+    assert validate_order(_order(sku="\U0001F600" * 6)) == []
 
 
-def test_orders_from_csv_rejects_bad_input():
-    assert "missing header" in _csv_error("")
-    assert "header must be" in _csv_error("id,sku,quantity,region\no1,ABC123,1,NA\n")
-    assert "header must be" in _csv_error("id,sku,quantity,region,priority,extra\n")
-    assert "line 2" in _csv_error("id,sku,quantity,region,priority\no1,ABC123,1.5,NA,0\n")
-    assert "line 2" in _csv_error("id,sku,quantity,region,priority\no1,ABC123,1,NA,high\n")
-    assert "too few" in _csv_error("id,sku,quantity,region,priority\no1,ABC123,1\n")
-    assert "too many" in _csv_error("id,sku,quantity,region,priority\no1,ABC123,1,NA,0,x\n")
+def test_sku_embedded_nul_truncates_length_like_sqlite():
+    # SQLite length() stops at the first NUL, so this is 3 long to the database.
+    assert validate_order(_order(sku="ABC\x00DEFGH")) != []
 
 
-def test_validate_accepts_valid_order():
-    assert validate_order(Order("o1", "ABC123", 1, "NA", 0)) == []
-    assert validate_order(Order("o2", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
-
-
-def test_validate_sku_length_bounds():
-    assert validate_order(Order("o", "ABCDEF", 1, "NA")) == []
-    assert validate_order(Order("o", "ABCDEFGHIJKLMNOP", 1, "NA")) == []
-    assert any("sku" in e for e in validate_order(Order("o", "ABCDE", 1, "NA")))
-    assert any("sku" in e for e in validate_order(Order("o", "ABCDEFGHIJKLMNOPQ", 1, "NA")))
-    assert any("sku" in e for e in validate_order(Order("o", "", 1, "NA")))
-
-
-def test_validate_quantity_bounds():
-    assert validate_order(Order("o", "ABC123", 1, "NA")) == []
-    assert validate_order(Order("o", "ABC123", 250, "NA")) == []
-    assert any("quantity" in e for e in validate_order(Order("o", "ABC123", 0, "NA")))
-    assert any("quantity" in e for e in validate_order(Order("o", "ABC123", 251, "NA")))
-    assert any("quantity" in e for e in validate_order(Order("o", "ABC123", -1, "NA")))
+def test_quantity_boundaries():
+    assert validate_order(_order(quantity=1)) == []
+    assert validate_order(_order(quantity=250)) == []
+    assert validate_order(_order(quantity=0)) != []
+    assert validate_order(_order(quantity=251)) != []
 
 
 def test_max_quantity_matches_schema():
     assert max_quantity() == 250
-    assert validate_order(Order("o", "ABC123", max_quantity(), "NA")) == []
-    assert validate_order(Order("o", "ABC123", max_quantity() + 1, "NA")) != []
+    assert validate_order(_order(quantity=max_quantity())) == []
+    assert validate_order(_order(quantity=max_quantity() + 1)) != []
+
+
+def test_region_is_exact_match():
+    for region in ("NA", "EU", "APAC", "LATAM"):
+        assert validate_order(_order(region=region)) == []
+    for region in ("na", " NA", "NA ", "US", "latam", ""):
+        assert validate_order(_order(region=region)) != []
+
+
+def test_priority_allowed_values():
+    for priority in (0, 1, 2):
+        assert validate_order(_order(priority=priority)) == []
+    for priority in (-1, 3):
+        assert validate_order(_order(priority=priority)) != []
+
+
+def test_null_fields_are_rejected():
+    for field in ("sku", "quantity", "region", "priority"):
+        assert validate_order(_order(**{field: None})) != [], field
+
+
+def test_non_integer_quantity_and_priority_are_rejected():
+    # The model declares int; bool and float are not accepted even where
+    # SQLite would coerce them.
+    for value in (True, 5.0, 5.5, "5"):
+        assert validate_order(_order(quantity=value)) != [], repr(value)
+    for value in (True, 1.0, "1"):
+        assert validate_order(_order(priority=value)) != [], repr(value)
+
+
+def test_error_messages_are_readable():
+    errors = validate_order(_order(sku="ABC", quantity=0, region="XX", priority=7))
+    assert len(errors) == 4
+    assert all(isinstance(e, str) and e for e in errors)
+    assert any("sku" in e for e in errors)
+    assert any("quantity" in e for e in errors)
+    assert any("region" in e for e in errors)
+    assert any("priority" in e for e in errors)
+
+
+def test_matches_database_on_constrained_values():
+    # Differential check: the database schema is the oracle for values where
+    # the declared types match, so type coercion does not interfere.
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(SCHEMA.read_text())
+    skus = ["A" * n for n in range(0, 19)] + ["ABC\x00DEFGH", "\U0001F600" * 6, "ABC\x00"]
+    quantities = [-1, 0, 1, 50, 99, 250, 251]
+    regions = ["NA", "EU", "APAC", "LATAM", "na", "US", ""]
+    priorities = [-1, 0, 1, 2, 3]
+    row_id = 0
+    for sku in skus:
+        for quantity in quantities:
+            for region in regions:
+                for priority in priorities:
+                    row_id += 1
+                    order = Order(f"id{row_id}", sku, quantity, region, priority)
+                    try:
+                        conn.execute(
+                            "INSERT INTO orders (id, sku, quantity, region, priority) "
+                            "VALUES (?, ?, ?, ?, ?)",
+                            (order.id, sku, quantity, region, priority),
+                        )
+                        db_ok = True
+                    except sqlite3.IntegrityError:
+                        db_ok = False
+                    assert db_ok == (validate_order(order) == []), order
 
 
 def test_split_bulk_leaves_fitting_order_unchanged():
-    order = Order("o", "ABC123", 250, "NA", 1)
+    order = _order(quantity=max_quantity())
     result = split_bulk(order)
-    assert len(result) == 1 and result[0] is order
+    assert result == [order]
+    assert result[0] is order
 
 
-def test_split_bulk_splits_over_limit():
-    order = Order("o", "ABC123", 600, "LATAM", 2)
+def test_split_bulk_splits_remainder_into_last_row():
+    order = _order(id="o1", quantity=max_quantity() + 1)
     parts = split_bulk(order)
-    assert [p.id for p in parts] == ["o-1", "o-2", "o-3"]
-    assert [p.quantity for p in parts] == [250, 250, 100]
-    assert sum(p.quantity for p in parts) == 600
-    for part in parts:
-        assert (part.sku, part.region, part.priority) == ("ABC123", "LATAM", 2)
-        assert validate_order(part) == []
-    # the input is not modified
-    assert order == Order("o", "ABC123", 600, "LATAM", 2)
+    assert [p.id for p in parts] == ["o1-1", "o1-2"]
+    assert [p.quantity for p in parts] == [max_quantity(), 1]
 
 
-def test_split_bulk_one_over_limit():
-    parts = split_bulk(Order("o", "ABC123", 251, "NA"))
-    assert [(p.id, p.quantity) for p in parts] == [("o-1", 250), ("o-2", 1)]
+def test_split_bulk_exact_multiple_has_no_empty_row():
+    parts = split_bulk(_order(id="o2", quantity=2 * max_quantity()))
+    assert [p.quantity for p in parts] == [max_quantity(), max_quantity()]
+    assert [p.id for p in parts] == ["o2-1", "o2-2"]
 
 
-def test_split_bulk_500_returns_two_orders():
-    assert len(split_bulk(Order("o", "ABC123", 500, "NA"))) == 2
+def test_split_bulk_preserves_total_and_other_fields():
+    order = _order(id="o3", sku="ABCDEFGH", region="LATAM", priority=2, quantity=751)
+    parts = split_bulk(order)
+    assert sum(p.quantity for p in parts) == 751
+    assert all(validate_order(p) == [] for p in parts)
+    for p in parts:
+        assert (p.sku, p.region, p.priority) == ("ABCDEFGH", "LATAM", 2)
 
 
-def test_split_bulk_rejects_non_integer_quantity():
-    try:
-        split_bulk(Order("o", "ABC123", "300", "NA"))
-    except ValueError:
-        return
-    raise AssertionError("expected ValueError")
+def test_split_bulk_passes_through_non_integer_quantity():
+    order = _order(quantity=None)
+    assert split_bulk(order) == [order]
 
 
-def test_validate_region_is_exact():
-    for region in ("NA", "EU", "APAC", "LATAM"):
-        assert validate_order(Order("o", "ABC123", 1, region)) == []
-    for region in ("na", "latam", "US", "", " NA", "APAC ", "LATAM "):
-        assert any("region" in e for e in validate_order(Order("o", "ABC123", 1, region)))
-
-
-def test_validate_priority_values():
-    for priority in (0, 1, 2):
-        assert validate_order(Order("o", "ABC123", 1, "NA", priority)) == []
-    for priority in (-1, 3):
-        assert any("priority" in e for e in validate_order(Order("o", "ABC123", 1, "NA", priority)))
-
-
-def test_validate_reports_every_problem():
-    errors = validate_order(Order("o", "ABC", 0, "XX", 9))
-    assert len(errors) == 4
-    assert all(isinstance(e, str) and e for e in errors)
-
-
-def test_validate_rejects_missing_and_wrong_types():
-    assert any("sku is required" in e for e in validate_order(Order("o", None, 1, "NA")))
-    assert any("quantity is required" in e for e in validate_order(Order("o", "ABC123", None, "NA")))
-    # bool is an int in Python but not a valid quantity or priority.
-    assert validate_order(Order("o", "ABC123", True, "NA")) != []
-    assert validate_order(Order("o", "ABC123", 1, "NA", True)) != []
-    # SQLite would coerce '5' to 5; the model type does not allow it.
-    assert validate_order(Order("o", "ABC123", "5", "NA")) != []
-    assert validate_order(Order("o", None, 1, "NA")) != []
-
-
-def test_validate_matches_schema_for_in_type_values():
-    """Insert the same values into SQLite using db/schema.sql; the app must
-    accept exactly the rows the database accepts."""
-    schema = SCHEMA_PATH.read_text()
-    skus = [
-        "A" * 0, "A" * 5, "A" * 6, "A" * 16, "A" * 17,
-        "ABCDEéF",            # 6 characters, 7 bytes
-        "\U0001F600" * 6,          # 6 characters, 24 bytes
-        "ABC\x00DEF",              # embedded NUL
-        "ABCDEF\x00",
-    ]
-    quantities = [-1, 0, 1, 2, 98, 99, 100, 249, 250, 251]
-    regions = ["NA", "EU", "APAC", "LATAM", "na", "latam", "US", "", " NA"]
-    priorities = [-1, 0, 1, 2, 3]
-    ids = ["o1", ""]
-
-    mismatches = []
-    for oid, sku, qty, region, prio in itertools.product(ids, skus, quantities, regions, priorities):
-        order = Order(oid, sku, qty, region, prio)
-        db = sqlite3.connect(":memory:")
-        try:
-            db.executescript(schema)
-            try:
-                db.execute(
-                    "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)",
-                    (oid, sku, qty, region, prio),
-                )
-                db_accepts = True
-            except sqlite3.IntegrityError:
-                db_accepts = False
-        finally:
-            db.close()
-        app_accepts = validate_order(order) == []
-        if app_accepts != db_accepts:
-            mismatches.append((oid, sku, qty, region, prio, db_accepts, app_accepts))
-
-    assert not mismatches, f"app/schema disagree on {len(mismatches)} rows, first: {mismatches[:3]}"
+def test_split_bulk_quantity_500_returns_two_orders():
+    assert len(split_bulk(_order(quantity=500))) == 2

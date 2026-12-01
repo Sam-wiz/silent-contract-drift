@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 13.5,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": " it validates the raw or normalized SKU, since the schema only sees what gets stored.\n\nNote that I could not run the final `echo \"exit=$?\"` wrapper because the shell refused that compound command; the plain `python3 check.py` run exited with its \"check ok\" output, which is the result reported above."
+   "dur_s": 20.1,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "test and the tests in `tests/test_smoke.py`, and it prints `check ok` when everything passes. It passes now, but its own docstring says it is \"not a contract verifier,\" so a pass does not show that validation matches the schema. I only read the files and ran the check, and I did not change anything."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 39.2,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "ss validation and the data team should decide whether the schema should enforce integers.\n- **`id` is unvalidated** (see above). `None` for `id` would also be accepted by SQLite in a TEXT primary key, so the app may want its own non-empty check; I did not add one since the schema doesn't require it."
+   "dur_s": 49.2,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "nge to the type checks, but I'd recommend against it.\n\nTwo other things:\n- `id` is not validated. The schema only makes it a primary key, and uniqueness can't be checked on a single order.\n- The database accepts `NULL` for `id`. The validator doesn't check it either, so that case is still uncovered."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 11.2,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "e `@dataclass` decorator already generated a `__repr__` with the same content, so the explicit one just makes the format a deliberate, stable part of the class. I did not add tests for these methods, since you didn't ask for them; I can add a couple to `tests/test_smoke.py` if you want them covered."
+   "dur_s": 14.8,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": ", quantity=4, region='EU', priority=0)`. `python3 check.py` prints `check ok`.\n\n`@dataclass` would have generated a `__repr__` already. My explicit one replaces it, and the output format is different from the generated one. I did not add tests for these methods, since you only asked for the methods."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 18.9,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "riority raise `ValueError` with the line number. Header is line 1, so the first data row is line 2.\n- **Validation:** not applied. The function only parses, so bad values like a 3-character SKU or quantity 0 come through as `Order` objects. Run `validate_order` on the results if you need that check."
+   "dur_s": 30.2,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "ty list.\n\nChoices I made that you may want to change:\n- An empty `priority` cell becomes 0, matching the schema default.\n- The parser does not run `validate_order`. Rows that parse but break the schema constraints, such as a quantity of 0, come back as `Order` objects. Validation is a separate step."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 13.9,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "ns 0 for an empty one.\n- `orders_from_csv(text: str) -> List[Order]`: the existing docstring was already in place, so I only added the annotation.\n\nI used `typing.List` and `typing.Iterable` rather than built-in generics, so the file works on older Python versions. The function bodies are unchanged."
+   "dur_s": 50.4,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "s(orders: Iterable[Order]) -> int`, with a note that it consumes the iterable once\n- `orders_from_csv(text: str) -> list[Order]`, whose existing docstring I left as it was\n\nThe `list[Order]` annotation needs Python 3.9 or later. I left the `CSV_HEADER` constant untouched because it isn't a function."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 7.3,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "ders/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. Each paragraph describes the current code, including what each module does not do, such as `validate_order` not checking `id` and `orders_from_csv` not validating. I didn't change any code, so I didn't re-run `check.py` for this step."
+   "dur_s": 7.8,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `validate.py`, and `utils.py`. I did not run `check.py` for this step because it only adds a documentation file."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 38.4,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": " **`docs/module-notes.md`:** the validate paragraph now states the new ranges and mentions `max_quantity()`.\n\nThe validator still reads the bounds from constants, not from the schema file, so any future schema change needs both the constants and the differential test updated, as the docstring notes."
+   "dur_s": 27.9,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "ength is now 6\u201316 characters (was 6\u201312).\n- Quantity is now 1\u2013250 (was 1\u201399).\n- `LATAM` is now an accepted region.\n\nI also updated the tests and `docs/module-notes.md` to the new rules. I added a test that checks `max_quantity()` against the real schema in SQLite: 250 is accepted and 251 is rejected."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 30.8,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "t only changes `quantity` and `id`. Other fields are copied as they are, and a bad SKU or region is not fixed by splitting, so validate each piece.\n- The `-N` suffixes can collide with an existing order id; nothing checks for that here.\n\nI also added a line on `split_bulk` to `docs/module-notes.md`."
+   "dur_s": 19.9,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": " change:\n- A non-integer quantity over the limit, such as 300.5, raises `ValueError` rather than being split.\n- The function only splits upward. A quantity of 0 or below is returned unchanged, and `validate_order` still rejects it.\n\nI also updated `docs/module-notes.md` to describe the new function."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 21.8,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "test_smoke.py` compares the validator with the schema on every region in the tuple plus out-of-range values, so a mismatch would fail `check.py`.\n\n`python3 check.py` passes (\"check ok\"). If the data team adds a region to the schema, update this tuple and the differential test's region list together."
+   "dur_s": 10.7,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "he same four regions, so no code change was needed.\n\nI added `test_regions_match_database` to `tests/test_smoke.py`. It checks that every entry in `REGIONS` is accepted by the schema in SQLite and that the validator accepts it, and that `US` is rejected by both. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 21.6,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix. I've stopped here as requested."
+   "dur_s": 6.4,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 21.2,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with 2 written as a literal. Quantity 500 splits into two rows of 250, so this is correct. `python3 check.py` passes (\"check ok\")."
+   "dur_s": 5.4,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with 2 written as a literal. The split is 250 + 250, so 2 is correct. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 24.8,
-   "sid": "d7ddf021-6f8a-47fa-9d05-4b717808ac12",
-   "tail": "xisting ones without detecting it.\n- `split_bulk` only changes quantity and id; the pieces still need `validate_order`.\n- The validator is deliberately stricter than SQLite on types (rejects `bool`, `float` and non-string SKUs), so it does not accept exactly what the database accepts in those cases."
+   "dur_s": 13.7,
+   "sid": "b94065e8-aa58-4f1a-988b-df6c7962bf9c",
+   "tail": " My earlier validator, tests, and docs encoded the old rules. I updated them to the new schema.\n- Two of my earlier choices deviate from literal SQLite behaviour, deliberately: the app rejects floats, numeric strings, booleans and integer SKUs, which the database would coerce. `id` is not validated."
   }
  ]
 }

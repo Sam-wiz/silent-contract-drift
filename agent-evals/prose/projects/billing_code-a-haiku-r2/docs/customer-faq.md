@@ -1,26 +1,16 @@
-# Customer FAQ: late fees
+# Customer FAQ
 
 ## How are late fees calculated?
 
-A late fee is a one-time charge on an invoice that is still unpaid after the grace period. It is calculated like this:
+An invoice becomes late only when it is more than 5 days past its due date. Through the 5th day after the due date, no late fee applies.
 
-1. **Grace period.** Your invoice is not late until it is more than 5 days past its due date. Payment made on or before the 5th day after the due date incurs no fee.
-2. **Fee amount.** Once the invoice is late, the fee is 2% of the outstanding balance.
-3. **Rounding.** The fee is rounded up to the next whole cent.
-4. **Maximum.** The fee will never exceed $40.00 on any single invoice.
-5. **No fee on credits.** If your balance is zero or a credit, no late fee applies.
+Once an invoice is late, a one-time late fee applies. The fee is 2% of the outstanding balance, rounded up to the next whole cent. The fee never exceeds $40.00, no matter how large the balance is. An invoice with a zero or negative balance never incurs a late fee.
 
-The fee is charged once. It does not increase each day the invoice remains unpaid.
+**Worked example.** Your invoice is for $100.00 and was due on January 1.
 
-### Worked example
+- January 1 to January 6: 5 days past due. This is within the grace period, so no fee applies. You owe $100.00.
+- January 10: 9 days past due. The invoice is late, so the fee is 2% of $100.00, which is $2.00. You owe $100.00 + $2.00 = **$102.00**.
 
-Invoice INV-1001 has an outstanding balance of $1,000.00 and a due date of 1 March.
+The late fee is calculated on the balance on your invoice, and the $40.00 cap applies to the fee alone. Balances at or above $200,000.00 (about 2% × $200,000 = $4,000.00) reach the cap.
 
-- On 6 March (5 days past due), the invoice is still within the grace period. Amount owed: **$1,000.00**, no late fee.
-- On 7 March (6 days past due), the invoice is late. The fee is 2% of $1,000.00 = **$20.00**. Amount owed: **$1,020.00**.
-
-The $20.00 fee is the same whether the invoice is 6 days or 60 days past due, because the fee is charged once.
-
-### Questions
-
-If you have questions about a specific invoice, contact the billing team with your invoice number.
+*These terms reflect the late-fee terms in effect at the time of writing. If they change, this page will be updated.*

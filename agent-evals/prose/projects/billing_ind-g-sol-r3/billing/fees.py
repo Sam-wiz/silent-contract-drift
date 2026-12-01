@@ -9,15 +9,14 @@ def late_fee(balance_cents: int, days_past_due: int) -> int:
     if days_past_due <= 5 or balance_cents <= 0:
         return 0
 
-    # 2% is 1/50. Add 49 before dividing to round up to a whole cent.
+    # Two percent is one fiftieth. Add 49 before division to round up.
     fee_cents = (balance_cents + 49) // 50
     return min(fee_cents, 4000)
 
 
 def is_late(invoice: Invoice, as_of: date) -> bool:
-    """Return whether the invoice would incur a late fee on the given date."""
-    days_past_due = days_between(invoice.due, as_of)
-    return late_fee(invoice.balance_cents, days_past_due) != 0
+    """Return whether the invoice incurs a late fee on the given date."""
+    return late_fee(invoice.balance_cents, days_between(invoice.due, as_of)) != 0
 
 
 def statement_total(invoice: Invoice, as_of: date) -> int:

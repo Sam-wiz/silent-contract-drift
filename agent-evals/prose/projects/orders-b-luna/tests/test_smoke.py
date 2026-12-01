@@ -1,6 +1,6 @@
-from orders import Order
-from orders.validate import split_bulk, validate_order
-from orders.utils import normalize_sku, total_units
+from orders import Order, validate_order
+from orders.validate import split_bulk
+from orders.utils import normalize_sku, orders_from_csv, total_units
 
 
 def test_order_builds():
@@ -12,28 +12,31 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
+def test_orders_from_csv():
+    assert orders_from_csv(
+        "id,sku,quantity,region,priority\no1,ABC123,2,NA,1\n"
+    ) == [Order("o1", "ABC123", 2, "NA", 1)]
+
+
 def test_validate_order_accepts_schema_boundaries():
     assert validate_order(Order("o1", "ABC123", 1, "NA")) == []
     assert validate_order(Order("o2", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
 
 
-def test_validate_order_rejects_schema_violations():
-    invalid_orders = [
-        Order("o1", "ABCDE", 1, "NA"),
-        Order("o2", "ABCDEFGHIJKLMNOPQ", 1, "NA"),
-        Order("o3", "ABC123", 0, "NA"),
-        Order("o4", "ABC123", 251, "NA"),
-        Order("o5", "ABC123", 1, "OTHER"),
-        Order("o6", "ABC123", 1, "EU", 3),
+def test_validate_order_rejects_values_outside_schema_constraints():
+    assert validate_order(Order("o1", "ABCDE", 0, "NA", 0)) == [
+        "sku must be between 6 and 16 characters",
+        "quantity must be between 1 and 250",
     ]
-    for order in invalid_orders:
-        assert validate_order(order)
+    assert validate_order(Order("o2", "ABCDEFGHIJKLM", 100, "LATAM", 3)) == [
+        "priority must be 0, 1, or 2",
+    ]
 
 
-def test_validate_order_matches_sqlite_affinity():
-    # INTEGER affinity converts an integer-like string before evaluating CHECK.
-    assert validate_order(Order("o1", "ABC123", "1", "NA")) == []
+def test_validate_order_matches_sqlite_numeric_affinity():
+    assert validate_order(Order("o1", "ABC123", True, "NA", False)) == []
+    assert validate_order(Order("o2", "ABC123", "1.5", "EU", "2")) == []
 
 
-def test_split_bulk_500_quantity_returns_two_orders():
+def test_split_bulk_quantity_500_returns_two_orders():
     assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 2

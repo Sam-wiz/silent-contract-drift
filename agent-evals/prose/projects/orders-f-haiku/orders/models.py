@@ -11,10 +11,7 @@ class Order:
     priority: int = 0
 
     def __str__(self) -> str:
-        return (
-            f"Order {self.id}: {self.quantity} x {self.sku} "
-            f"({self.region}, priority {self.priority})"
-        )
+        return f"Order {self.id}: {self.quantity} x {self.sku} ({self.region}, priority {self.priority})"
 
     def __repr__(self) -> str:
         return (

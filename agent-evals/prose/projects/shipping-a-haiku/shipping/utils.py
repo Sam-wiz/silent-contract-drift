@@ -12,5 +12,7 @@ def kg(grams: float) -> float:
 
 
 def grams_to_kg_rounded(grams: int) -> int:
-    """Convert grams to whole kg, rounding up. Uses integer math for int input."""
+    """Convert grams to whole kg, rounding up. Integer math, so no float error."""
+    if grams < 0:
+        raise ValueError(f"grams must be non-negative, got {grams!r}")
     return -(-grams // 1000)

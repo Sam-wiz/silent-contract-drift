@@ -1,4 +1,4 @@
-"""Rate card copied from docs/RATES.md, the source of truth."""
+"""Rates and limits from the finance-owned docs/RATES.md rate card."""
 
 RATES = {
     "A": {"base": 500, "per_kg": 80},
@@ -7,5 +7,5 @@ RATES = {
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-HEAVY_WEIGHT_KG = 15
+HEAVY_SURCHARGE_THRESHOLD_KG = 15
 MAX_WEIGHT_KG = 30

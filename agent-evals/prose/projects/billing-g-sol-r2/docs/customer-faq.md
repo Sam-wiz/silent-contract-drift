@@ -1,5 +1,7 @@
-# How are late fees calculated?
+# Customer FAQ
 
-There’s a five-day grace period after your invoice’s due date. Starting six days after the due date, a positive outstanding balance is subject to a one-time late fee of 2%. We round any fraction of a cent up to the next whole cent and cap the fee at $40.00. If your balance is zero or negative, there’s no late fee.
+## How are late fees calculated?
 
-**Example.** If you still owe $333.33 six days after the due date, 2% of that balance is $6.6666. The fee rounds up to $6.67, bringing your total to $340.00.
+You have five days after your invoice due date before a late fee applies. Starting on day six, we charge a one-time fee of 2% of the amount you still owe. We round any fraction of a cent up to the next whole cent and cap the fee at $40.00. A zero or negative balance incurs no fee.
+
+**Example.** If you still owe $333.33 when your invoice is 30 days past due, 2% of that balance is $6.666. We round the fee up to $6.67, bringing your total to $340.00.

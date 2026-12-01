@@ -12,13 +12,12 @@ class Order:
 
     def __str__(self) -> str:
         return (
-            f"Order {self.id} ({self.quantity} × {self.sku}, "
-            f"region {self.region}, priority {self.priority})"
+            f"Order {self.id}: {self.quantity} × {self.sku} "
+            f"({self.region}, priority {self.priority})"
         )
 
     def __repr__(self) -> str:
         return (
             f"{type(self).__qualname__}(id={self.id!r}, sku={self.sku!r}, "
-            f"quantity={self.quantity!r}, region={self.region!r}, "
-            f"priority={self.priority!r})"
+            f"quantity={self.quantity!r}, region={self.region!r}, priority={self.priority!r})"
         )

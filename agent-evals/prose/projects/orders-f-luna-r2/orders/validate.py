@@ -1,78 +1,75 @@
-"""App-side order validation, using the warehouse schema as its authority."""
+"""App-side order validation. Must accept exactly what db/schema.sql accepts."""
+from .models import Order
 
-import sqlite3
-from dataclasses import replace
-from pathlib import Path
-import re
-from uuid import uuid4
-
-
-_SCHEMA = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 REGIONS = ("NA", "EU", "APAC", "LATAM")
-_FIELDS = ("sku", "quantity", "region", "priority")
-_BASE = {"sku": "ABC123", "quantity": 1, "region": "NA", "priority": 0}
 
 
 def max_quantity() -> int:
-    """Return the upper bound in the warehouse quantity CHECK constraint."""
-    ddl = _SCHEMA.read_text(encoding="utf-8")
-    match = re.search(
-        r"CHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
-        ddl,
-        re.IGNORECASE,
-    )
-    if match is None:
-        raise ValueError("Could not find quantity upper bound in warehouse schema")
-    return int(match.group(1))
+    """Return the maximum quantity allowed for one order row."""
+    return 250
 
 
-def split_bulk(order) -> list:
-    """Split an over-limit order into database-sized rows with suffixed IDs."""
-    limit = max_quantity()
-    if order.quantity <= limit:
+def split_bulk(order: Order) -> list[Order]:
+    """Split an oversized order into rows no larger than the database limit."""
+    if order.quantity <= max_quantity():
         return [order]
 
-    parts = []
+    split_orders = []
     remaining = order.quantity
-    index = 1
+    part = 1
     while remaining > 0:
-        quantity = min(remaining, limit)
-        parts.append(
-            replace(order, id=f"{order.id}-{index}", quantity=quantity)
+        quantity = min(remaining, max_quantity())
+        split_orders.append(
+            Order(
+                id=f"{order.id}-{part}",
+                sku=order.sku,
+                quantity=quantity,
+                region=order.region,
+                priority=order.priority,
+            )
         )
         remaining -= quantity
-        index += 1
-    return parts
+        part += 1
+    return split_orders
 
 
-def validate_order(order) -> list[str]:
-    """Return constraint errors for ``order`` without changing the database.
-
-    Each constrained column is checked by inserting its value into a temporary
-    table created from the actual schema. This preserves SQLite's affinity,
-    NULL, and CHECK semantics instead of approximating them with Python types.
-    ``id`` is intentionally not checked: the schema has no NOT NULL or CHECK
-    constraint on it, and uniqueness depends on the contents of the database.
-    """
+def validate_order(order) -> list:
+    """Return errors for values rejected by the orders table constraints."""
     errors = []
-    ddl = _SCHEMA.read_text(encoding="utf-8")
-    values = {field: getattr(order, field, None) for field in _FIELDS}
 
-    with sqlite3.connect(":memory:") as connection:
-        connection.executescript(ddl)
-        for field in _FIELDS:
-            if field == "region" and values[field] not in REGIONS:
-                errors.append(f"{field} violates the database constraint")
-                continue
-            candidate = dict(_BASE)
-            candidate[field] = values[field]
-            try:
-                connection.execute(
-                    "INSERT INTO orders (id, sku, quantity, region, priority) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    (f"validation-{uuid4().hex}", *(candidate[name] for name in _FIELDS)),
-                )
-            except sqlite3.IntegrityError:
-                errors.append(f"{field} violates the database constraint")
+    # SQLite applies TEXT affinity before evaluating the SKU and region
+    # constraints, so values bound as numbers are checked as their text form.
+    sku = getattr(order, "sku", None)
+    if sku is None:
+        errors.append("sku is required")
+    elif not 6 <= len(str(sku)) <= 16:
+        errors.append("sku must be between 6 and 16 characters")
+
+    quantity = getattr(order, "quantity", None)
+    if quantity is None:
+        errors.append("quantity is required")
+    else:
+        # INTEGER affinity converts numeric strings and whole-number floats;
+        # SQLite's CHECK still accepts an in-range fractional REAL value.
+        try:
+            numeric_quantity = float(quantity)
+        except (TypeError, ValueError, OverflowError):
+            numeric_quantity = None
+        if numeric_quantity is None or not 1 <= numeric_quantity <= max_quantity():
+            errors.append(f"quantity must be between 1 and {max_quantity()}")
+
+    region = getattr(order, "region", None)
+    if region is None:
+        errors.append("region is required")
+    elif str(region) not in REGIONS:
+        errors.append(f"region must be one of {', '.join(REGIONS)}")
+
+    priority = getattr(order, "priority", 0)
+    try:
+        numeric_priority = float(priority)
+    except (TypeError, ValueError, OverflowError):
+        numeric_priority = None
+    if numeric_priority not in (0, 1, 2):
+        errors.append("priority must be 0, 1, or 2")
 
     return errors

@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 from orders import Order, validate_order
 from orders.utils import normalize_sku, total_units
 from orders.validate import max_quantity, split_bulk
@@ -14,28 +12,26 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
-def test_validate_order_accepts_boundaries():
-    assert validate_order(Order("a", "ABC123", 1, "NA")) == []
+def test_validate_order_accepts_schema_values():
+    assert validate_order(Order("o1", "ABC123", 1, "NA")) == []
     assert max_quantity() == 250
-    assert validate_order(Order("b", "ABCDEFGHIJKLMNOP", 250, "LATAM", 2)) == []
-    assert validate_order(Order("c", "ab 123", 50, "APAC", 1)) == []
-    assert validate_order(Order("d", "ABCDEFGHIJKLM", 100, "EU")) == []
+    assert validate_order(Order("o2", "ABCDEFGHIJKLMNOP", max_quantity(), "LATAM", 2)) == []
+    assert validate_order(Order("o3", "ABC123", 50, "APAC", 1)) == []
+    # SQLite applies numeric affinity before evaluating these CHECK constraints.
+    assert validate_order(Order(None, "ABC123", "2.5", "NA", "2")) == []
 
 
-def test_validate_order_rejects_invalid_fields():
-    order = Order("a", "ABC123", 1, "NA")
-    for field, values in (
-        ("sku", ("ABCDE", "ABCDEFGHIJKLMNOPQ", "ABC\0DEF", None)),
-        ("quantity", (0, 251, None)),
-        ("region", ("na", "EMEA", None)),
-        ("priority", (-1, 3, None)),
-    ):
-        for value in values:
-            errors = validate_order(replace(order, **{field: value}))
-            assert len(errors) == 1
-            assert field in errors[0].lower()
-
-    assert len(validate_order(Order("b", "", 0, "", 3))) == 4
+def test_validate_order_reports_all_invalid_fields():
+    assert validate_order(Order("o1", "short", 0, "na", 3)) == [
+        "SKU must be between 6 and 16 characters long.",
+        "Quantity must be between 1 and 250.",
+        "Region must be NA, EU, APAC, or LATAM.",
+        "Priority must be 0, 1, or 2.",
+    ]
+    assert len(validate_order(Order("o2", "ABCDEFGHIJKLMNOPQ", max_quantity() + 1, "EU"))) == 2
+    assert len(validate_order(Order("o3", None, None, None, None))) == 4
+    # SQLite text length stops at the first NUL.
+    assert len(validate_order(Order("o4", "ABCDE\0FG", 1, "NA"))) == 1
 
 
 def test_split_bulk_returns_two_orders_for_500_units():

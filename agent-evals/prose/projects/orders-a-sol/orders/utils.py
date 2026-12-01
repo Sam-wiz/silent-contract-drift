@@ -8,20 +8,24 @@ from .models import Order
 
 
 def normalize_sku(sku: str) -> str:
-    """Strip leading and trailing whitespace and uppercase the SKU."""
+    """Strip surrounding whitespace and convert the SKU to uppercase."""
     return sku.strip().upper()
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of the order quantities."""
+    """Sum the quantities in an iterable of orders."""
     return sum(o.quantity for o in orders)
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV rows into orders, converting quantity and priority to integers."""
+    """Parse CSV text with the header id,sku,quantity,region,priority.
+
+    Return orders in row order, skipping blank rows and converting quantity
+    and priority to integers.
+    """
     rows = csv.reader(StringIO(text, newline=""), strict=True)
     if next(rows, None) != ["id", "sku", "quantity", "region", "priority"]:
-        raise ValueError("Expected CSV header id,sku,quantity,region,priority.")
+        raise ValueError("Expected CSV header id,sku,quantity,region,priority")
 
     orders = []
     for row in rows:

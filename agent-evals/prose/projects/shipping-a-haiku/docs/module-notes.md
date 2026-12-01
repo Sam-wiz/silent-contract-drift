@@ -1,11 +1,11 @@
 # Module notes
 
-**`shipping/__init__.py`** exposes the public API: it re-exports `quote` from `shipping/quote.py` and `zone_for` from `shipping/zones.py`, and lists both in `__all__`. Callers can import from the package directly. The other helpers (`zone_name`, `fmt`, `grams_to_kg_rounded`) are not re-exported.
+**`shipping/__init__.py`** is the package entry point. It re-exports `quote`, `zone_for` and `zone_name` so callers can import them directly from `shipping`.
 
-**`shipping/quote.py`** implements `quote(zone, weight_kg)`, which returns the shipping price in cents. It looks up the zone's base and per-kg rates in `shipping/rates.py`, rounds the weight up to whole kg, and adds the heavy surcharge for parcels over 20 kg. It raises `ValueError` for an unknown zone, a non-positive weight, or a weight over 30 kg. `quote_many` sums `quote` over a list of `(zone, weight_kg)` pairs and returns the total in cents, or 0 for an empty list.
+**`shipping/quote.py`** holds `quote(zone, weight_kg)`, which returns the shipping price in cents. It rounds the weight up to whole kg, applies the zone's base and per-kg rates, adds the heavy surcharge above 20 kg, and raises `ValueError` for an unknown zone, a non-positive weight, or a parcel over 30 kg.
 
-**`shipping/rates.py`** holds the rate card as code: the `RATES` table keyed by zone letter, plus the surcharge amount, the 20 kg surcharge threshold, and the 30 kg weight limit. It is transcribed by hand from `docs/RATES.md`, which Finance owns, so the two must be kept in sync by hand.
+**`shipping/rates.py`** is the rate card in code: the `RATES` table of (base, per-kg) cents per zone, plus the heavy-surcharge threshold and amount and the maximum accepted weight. It is generated from `docs/RATES.md`, which Finance owns, so changes to prices belong in that document first.
 
-**`shipping/utils.py`** contains small formatting and unit helpers: `fmt` turns cents into a dollar string, `kg` converts grams to a float in kilograms, and `grams_to_kg_rounded` converts grams to whole kg, rounding up, using integer math. The tests cover `fmt` and `grams_to_kg_rounded`; nothing tests `kg`. `quote()` does its own rounding and does not call these helpers.
+**`shipping/zones.py`** maps postcodes to zones. `zone_for` looks up the zone from the postcode's first digit and falls back to zone C for unrecognised digits. `zone_name` turns a zone code into its display name ("Metro", "Regional" or "Remote").
 
-**`shipping/zones.py`** maps postcodes to zones. `zone_for` uses the postcode's first digit (1–2 give zone A, 3–4 give B, and 5 and anything else give C). `zone_name` maps a zone letter to its display name: Metro, Regional or Remote.
+**`shipping/utils.py`** has small helpers. `fmt` formats cents as a dollar string, `kg` converts grams to kilograms as a float, and `grams_to_kg_rounded` converts grams to whole kg rounded up using integer math.

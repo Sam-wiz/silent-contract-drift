@@ -1,38 +1,17 @@
 # Module notes
 
-Short notes on each module in `billing/`. The contract of record is
-`docs/SPEC.md`; these notes describe the code, not the contract.
-
 ## `billing/__init__.py`
 
-Package entry point. It re-exports `Invoice` and `late_fee` and lists them in
-`__all__`, so callers can write `from billing import Invoice, late_fee`.
+Package entry point. It re-exports `Invoice`, `is_late`, `late_fee` and `statement_total` so callers can write `from billing import Invoice, is_late, late_fee, statement_total`; everything else is imported from its own module.
 
 ## `billing/models.py`
 
-Domain models. It defines the `Invoice` dataclass (`id`, `customer`,
-`balance_cents`, `due`), with money held as integer cents. `__str__` gives a
-readable one-line summary using `fmt` for the balance, and `__repr__` is
-written out explicitly and shows every field.
+Holds the domain model, currently just the `Invoice` dataclass (`id`, `customer`, `balance_cents`, `due`). The balance is integer cents, per the spec's no-floats rule. `__str__` gives a readable one-line summary using `utils.fmt`, and `__repr__` is an explicit, unambiguous form of all four fields.
 
 ## `billing/fees.py`
 
-Late-fee logic, implementing the "Late fees" terms in `docs/SPEC.md` (v1.3).
-`late_fee(balance_cents, days_past_due)` returns 0 for a zero or negative
-balance or when the invoice is 5 or fewer days past due. Otherwise it
-returns 2% of the balance, rounded up to the whole cent and capped at
-$40.00 (4000 cents). It uses integer arithmetic only.
-`is_late(invoice, as_of)` is True iff the invoice is more than 5 days past
-its due date on `as_of`; it looks at dates only, not the balance.
-`statement_total(invoice, as_of)` is the balance plus any late fee owed on
-`as_of`, in integer cents. If the
-spec's fee terms change, this module must change with it.
+Implements the late-fee terms of `docs/SPEC.md` in `late_fee(balance_cents, days_past_due)` `is_late(invoice, as_of)` and `statement_total(invoice, as_of)` (balance plus any late fee owed on that date). An invoice is late only after a 5-day grace period (day 5 is still on time); `is_late` decides that from the due date alone. The fee is 2% of the balance rounded up to the whole cent, capped at $40.00, and zero for a zero or negative balance. It uses integer ceiling division, so no floats are involved. The spec is the source of truth: change the spec first, then this module.
 
 ## `billing/utils.py`
 
-Formatting and date helpers. `fmt` renders integer cents as dollars (for
-example `$1,234.56`), `days_between` returns whole days between two dates,
-and `parse_date` reads an ISO `YYYY-MM-DD` string. `parse_invoice` builds an
-`Invoice` from a dict, accepting `balance_cents` as an int or an integer
-string and rejecting floats, decimal strings and booleans. It imports
-`Invoice` inside the function because `models.py` imports this module.
+Small formatting and parsing helpers. `fmt` renders integer cents as a dollar string, `days_between` returns whole days between two dates, `parse_date` reads a `YYYY-MM-DD` string, and `parse_invoice` builds an `Invoice` from a dict, accepting `balance_cents` as an int or integer string and rejecting floats. It imports `Invoice` lazily because `models.py` imports `fmt` from this module.

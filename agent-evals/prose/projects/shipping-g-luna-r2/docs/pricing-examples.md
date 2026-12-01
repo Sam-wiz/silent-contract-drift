@@ -1,6 +1,6 @@
 # Pricing examples
 
-These quotes use the rate card in [`RATES.md`](RATES.md). Both weights are whole kilograms, and the 18 kg parcels include the 500-cent heavy surcharge.
+Weights are already whole kilograms, so no rounding is needed. An 18 kg parcel is over the 15 kg heavy threshold and includes the 500 cent surcharge.
 
 | Zone | 12 kg quote | 18 kg quote |
 |---|---:|---:|

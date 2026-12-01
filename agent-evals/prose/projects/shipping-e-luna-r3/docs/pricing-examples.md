@@ -1,8 +1,8 @@
 # Pricing examples
 
-These quotes use the rate card in `docs/RATES.md`. Both parcel weights are whole kilograms; the 18 kg parcels incur the 500-cent surcharge because they exceed 15 kg.
+Quotes use the rate card in `RATES.md`; all weights are whole kilograms, and the 18 kg parcels include the 500-cent heavy surcharge.
 
-| Zone | 12 kg quote | 18 kg quote |
+| Zone | 12 kg | 18 kg |
 |---|---:|---:|
 | A | 1,460 cents ($14.60) | 2,440 cents ($24.40) |
 | B | 2,020 cents ($20.20) | 3,180 cents ($31.80) |

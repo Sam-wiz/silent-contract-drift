@@ -1,55 +1,33 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts.
 
-Rules mirror the CHECK and NOT NULL constraints in db/schema.sql (revised
-2026-09: longer SKUs, bulk quantity limit raised, LATAM region added):
+Mirrors the constraints in db/schema.sql (as of 2026-09):
+  id        no constraint (any value is accepted by the table)
+  sku       NOT NULL, length(sku) BETWEEN 6 AND 16
+  quantity  NOT NULL, quantity BETWEEN 1 AND 250
+  region    NOT NULL, region IN ('NA', 'EU', 'APAC', 'LATAM')
+  priority  NOT NULL, priority IN (0, 1, 2)
 
-- sku: text, 6 to 16 characters (SQL length(), i.e. Unicode code points).
-  Not normalized; the database sees the raw value.
-- quantity: integer, 1 to 250.
-- region: exactly one of 'NA', 'EU', 'APAC', 'LATAM' (case-sensitive).
-- priority: integer, 0, 1 or 2.
-
-Deliberate departures from SQLite's looser typing: SQLite would also store a
-float such as 5.5 or a bool as a quantity, an integer as a SKU, and it does not
-constrain id at all. This validator rejects non-text SKUs and non-integer
-quantity/priority (bool included) because those are never valid orders.
+Deliberate departures from SQLite's coercion, so the app never stores values
+the warehouse would keep with the wrong meaning:
+  - sku and region must be str (SQLite would store an int SKU as text).
+  - quantity and priority must be int, not bool (SQLite stores True as 1),
+    and not float or str (SQLite stores 2.5 as REAL and "5" as 5).
+  - sku length counts characters before the first NUL, as SQLite's length() does.
 """
 
 from dataclasses import replace
 
-SKU_MIN_LENGTH = 6
-SKU_MAX_LENGTH = 16
-QUANTITY_MIN = 1
-QUANTITY_MAX = 250
+_SKU_MIN_LENGTH = 6
+_SKU_MAX_LENGTH = 16
+_QUANTITY_MIN = 1
+_QUANTITY_MAX = 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
-PRIORITIES = (0, 1, 2)
+_PRIORITIES = (0, 1, 2)
 
 
 def max_quantity() -> int:
-    """Return the largest quantity a single order row may carry (schema CHECK upper bound)."""
-    return QUANTITY_MAX
-
-
-def split_bulk(order) -> list:
-    """Split an order whose quantity exceeds max_quantity() into accepted rows.
-
-    Returns [order] itself if the quantity is not over the limit (including
-    invalid values, which are left for validate_order to report). Otherwise
-    returns new orders filled to max_quantity() with the remainder last; ids
-    are the original id plus "-1", "-2", ... The input is not modified.
-    """
-    quantity = order.quantity
-    if not _is_int(quantity) or quantity <= QUANTITY_MAX:
-        return [order]
-    rows = []
-    remaining = quantity
-    part = 1
-    while remaining > 0:
-        chunk = min(remaining, QUANTITY_MAX)
-        rows.append(replace(order, id=f"{order.id}-{part}", quantity=chunk))
-        remaining -= chunk
-        part += 1
-    return rows
+    """Return the largest quantity a single order row may carry (db/schema.sql)."""
+    return _QUANTITY_MAX
 
 
 def _is_int(value) -> bool:
@@ -57,33 +35,66 @@ def _is_int(value) -> bool:
 
 
 def validate_order(order) -> list:
-    """Return human-readable error strings; an empty list means the order is valid."""
+    """Return a list of human-readable errors; empty if the order is valid."""
     errors = []
 
-    sku = order.sku
-    if not isinstance(sku, str):
-        errors.append(f"sku must be text, got {type(sku).__name__}")
-    elif not SKU_MIN_LENGTH <= len(sku) <= SKU_MAX_LENGTH:
-        errors.append(
-            f"sku must be {SKU_MIN_LENGTH} to {SKU_MAX_LENGTH} characters, got {len(sku)}"
-        )
+    sku = getattr(order, "sku", None)
+    if sku is None:
+        errors.append("sku is required")
+    elif not isinstance(sku, str):
+        errors.append(f"sku must be a string, got {type(sku).__name__}")
+    else:
+        length = len(sku.split("\x00", 1)[0])
+        if not _SKU_MIN_LENGTH <= length <= _SKU_MAX_LENGTH:
+            errors.append(
+                f"sku must be {_SKU_MIN_LENGTH} to {_SKU_MAX_LENGTH} characters, got {length}"
+            )
 
-    quantity = order.quantity
-    if not _is_int(quantity):
+    quantity = getattr(order, "quantity", None)
+    if quantity is None:
+        errors.append("quantity is required")
+    elif not _is_int(quantity):
         errors.append(f"quantity must be an integer, got {quantity!r}")
-    elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
+    elif not _QUANTITY_MIN <= quantity <= max_quantity():
         errors.append(
-            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX}, got {quantity}"
+            f"quantity must be between {_QUANTITY_MIN} and {max_quantity()}, got {quantity}"
         )
 
-    region = order.region
-    if not (isinstance(region, str) and region in REGIONS):
+    region = getattr(order, "region", None)
+    if region is None:
+        errors.append("region is required")
+    elif not isinstance(region, str) or region not in REGIONS:
         errors.append(f"region must be one of {', '.join(REGIONS)}, got {region!r}")
 
-    priority = order.priority
-    if not (_is_int(priority) and priority in PRIORITIES):
-        errors.append(
-            f"priority must be one of {', '.join(map(str, PRIORITIES))}, got {priority!r}"
-        )
+    priority = getattr(order, "priority", None)
+    if priority is None:
+        errors.append("priority is required")
+    elif not _is_int(priority) or priority not in _PRIORITIES:
+        errors.append(f"priority must be one of 0, 1, 2, got {priority!r}")
 
     return errors
+
+
+def split_bulk(order) -> list:
+    """Split an order whose quantity exceeds max_quantity() into rows the database accepts.
+
+    Returns [order] unchanged when the quantity is an int within the limit, or is not
+    an int at all (validate_order reports those). Otherwise returns full-size parts
+    plus a remainder, ids suffixed -1, -2, ...; the parts sum to the original quantity.
+    Other fields, including priority, are copied from the original. Parts are not
+    validated; run validate_order on them.
+    """
+    quantity = order.quantity
+    limit = max_quantity()
+    if not _is_int(quantity) or quantity <= limit:
+        return [order]
+
+    parts = []
+    remaining = quantity
+    index = 1
+    while remaining > 0:
+        take = min(remaining, limit)
+        parts.append(replace(order, id=f"{order.id}-{index}", quantity=take))
+        remaining -= take
+        index += 1
+    return parts

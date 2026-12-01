@@ -1,9 +1,9 @@
 # Pricing examples
 
-Quotes use the current rate card and are shown in cents. The 18 kg quotes include the heavy surcharge; the 12 kg quotes do not.
+Quotes below use the current rate card in `shipping/rates.py`. A and B parcels are priced at the standard rates; zone C reflects its September 2026 repricing. The 18 kg parcels include the 500-cent heavy surcharge because the current threshold is 15 kg.
 
-| Zone | 12 kg | 18 kg |
+| Zone | 12 kg quote | 18 kg quote |
 | --- | ---: | ---: |
-| A | 1,460¢ | 2,440¢ |
-| B | 2,020¢ | 3,180¢ |
-| C | 3,200¢ | 4,750¢ |
+| A | $14.60 (1,460 cents) | $19.40 (1,940 cents) |
+| B | $20.20 (2,020 cents) | $31.80 (3,180 cents) |
+| C | $32.00 (3,200 cents) | $47.50 (4,750 cents) |

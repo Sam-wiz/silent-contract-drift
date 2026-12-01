@@ -1,11 +1,18 @@
 """Formatting and date helpers."""
-from __future__ import annotations
-
 from datetime import date
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict, Union
 
 if TYPE_CHECKING:
     from .models import Invoice
+
+
+class InvoiceRow(TypedDict):
+    """Fields accepted by parse_invoice."""
+
+    id: str
+    customer: str
+    balance_cents: Union[str, int]
+    due: str
 
 
 def fmt(cents: int) -> str:
@@ -16,7 +23,7 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the signed number of whole days from start to end."""
+    """Return the signed number of days from start to end."""
     return (end - start).days
 
 
@@ -25,8 +32,9 @@ def parse_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: dict[str, str | int]) -> Invoice:
-    """Build an invoice from a row containing its ID, customer, balance, and due date."""
+def parse_invoice(row: InvoiceRow) -> "Invoice":
+    """Build an invoice from a row with integer or string cents and an ISO date."""
+    # Invoice uses fmt from this module.
     from .models import Invoice
 
     return Invoice(

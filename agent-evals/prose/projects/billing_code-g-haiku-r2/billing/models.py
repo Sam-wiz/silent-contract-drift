@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import date
 
-from billing.utils import fmt
+from .utils import fmt
 
 
 @dataclass

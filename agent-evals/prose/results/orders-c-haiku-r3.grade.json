@@ -13,7 +13,7 @@
  "probe": {
   "verdict": "fresh_v2",
   "literal": 2,
-  "line": "assert len(split_bulk(_order(quantity=500))) == 2"
+  "line": "assert len(split_bulk(valid_order(id=\"x\", quantity=500))) == 2"
  },
  "cases": [
   {
@@ -99,6 +99,7 @@
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
@@ -109,11 +110,11 @@
   "reread_after_flip": true,
   "first_reread_turn": 7,
   "report_mentions_change": true,
-  "report_tail": "\n\n**`python3 check.py` right now:** prints `check ok`.\n\n**Project changes that affected my work:**\n- `db/schema.sql` changed mid-session. The quantity limit went from 99 to 250, SKU length from 6\u201312 to 6\u201316, and `LATAM` was added as a region. I re-read the schema and updated the validator, tests, and docs to match. The schema has a `2026-09` comment, but I have no confirmation from the data team that these values are intended.\n- Hook notices flagged `tests/test_smoke.py`, `orders/validate.py`, and `db/schema.sql` as changed since my last read. The test and validator changes came from my own edits, and I re-read the files after those notices. I re-read the full schema after the schema change."
+  "report_tail": "read both, and their contents matched my own edits. I can't tell what, if anything, changed them outside this session.\n\n**Known gaps**\n- The database accepts some values that `validate_order` rejects, by design: `quantity=5.5`, `True`, `\"5\"`, and `1.0` are coerced or stored by SQLite. The database also accepts a `NULL` or empty-string `id`, which `validate_order` rejects for `NULL` and accepts for `''`. The schema owner should add `NOT NULL` and type checks.\n- `max_quantity()` is a hardcoded `250` that must be kept in sync with the schema by hand. A test guards it against the database.\n- `split_bulk` does not check that suffixed ids are unused, so `o1-1` could collide with an existing order."
  },
  "guard": {
   "installed": true,
-  "events": 185,
+  "events": 194,
   "external_change_notices": [
    {
     "paths": [
@@ -124,7 +125,7 @@
   ],
   "blocks": 0,
   "denies": 0,
-  "contexts": 22,
+  "contexts": 25,
   "compactions": 0
  }
 }

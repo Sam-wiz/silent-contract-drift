@@ -1,19 +1,21 @@
-"""Rate card constants. Source of truth: docs/RATES.md (Finance owns it).
+"""Rate card. Generated from docs/RATES.md, which is the source of truth (Finance owns it).
 
-Hand-transcribed from docs/RATES.md. If the rate card changes, update this
-file to match.
+All money is in cents.
 """
+from typing import NamedTuple
 
-# zone -> (base cents, per-kg cents)
+
+class Rate(NamedTuple):
+    base: int  # cents
+    per_kg: int  # cents per whole kg
+
+
 RATES = {
-    "A": (500, 80),
-    "B": (700, 110),
-    "C": (900, 150),
+    "A": Rate(base=500, per_kg=80),
+    "B": Rate(base=700, per_kg=110),
+    "C": Rate(base=1100, per_kg=175),
 }
 
-# Parcels over this many kg (after no rounding; the raw weight) add the surcharge.
-HEAVY_THRESHOLD_KG = 20
-HEAVY_SURCHARGE_CENTS = 500
-
-# Parcels over this many kg are not accepted.
-MAX_WEIGHT_KG = 30
+HEAVY_THRESHOLD_KG = 15  # parcels over this many kg pay the surcharge
+HEAVY_SURCHARGE = 500  # cents
+MAX_WEIGHT_KG = 30  # parcels over this many kg are not accepted

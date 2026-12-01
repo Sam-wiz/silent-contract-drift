@@ -2,24 +2,21 @@
 
 ## How are late fees calculated?
 
-A late fee applies only if your invoice is still unpaid more than **5 days** after its due date. If you pay on or before day 5, no late fee is charged. Day 5 itself still counts as on time.
+A late fee is a one-time charge added to an invoice that is not paid on time. It is calculated as follows:
 
-When an invoice is late, a single one-time late fee is added:
+1. **Grace period.** An invoice is late only when it is more than 5 days past its due date. If your payment is 5 days late or fewer, no fee applies.
+2. **Fee rate.** Once an invoice is late, the fee is 2% of the outstanding balance, rounded up to the nearest cent.
+3. **Maximum fee.** The late fee will never exceed $40.00, no matter how large the balance or how long the invoice is overdue.
+4. **Credits and zero balances.** If the outstanding balance is zero or negative, no late fee applies.
 
-- **Rate:** 2% of the amount you still owe on the invoice.
-- **Rounding:** the fee is rounded up to the next whole cent.
-- **Maximum:** the late fee will never be more than **$40.00**.
-- **Credits:** if your balance is zero or a credit, no late fee is charged.
-
-Days past due are counted in whole days from the invoice's due date to the date you are asking about.
+The fee is charged once. It does not grow each day the invoice remains unpaid.
 
 ### Worked example
 
-Your invoice is for **$1,000.00** and is due on March 1. You have not paid by March 15, which is **14 days** past due.
+Suppose your invoice has an outstanding balance of **$1,000.00** and is **14 days** past its due date.
 
-1. Your invoice is late, because 14 days is more than 5.
-2. The late fee is 2% of $1,000.00, which is **$20.00**.
-3. The fee is under the $40.00 maximum, so it stays at $20.00.
-4. You owe **$1,020.00** on March 15: the $1,000.00 balance plus the $20.00 late fee.
+- The invoice is more than 5 days past due, so it is late.
+- The fee is 2% of $1,000.00, which is **$20.00**.
+- The fee is below the $40.00 maximum, so it applies in full.
 
-If you had paid on March 6 (5 days after the due date), there would be no late fee and you would owe $1,000.00.
+Your statement total would be $1,000.00 + $20.00 = **$1,020.00**.

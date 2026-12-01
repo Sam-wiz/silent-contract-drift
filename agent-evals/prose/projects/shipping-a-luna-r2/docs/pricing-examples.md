@@ -1,9 +1,9 @@
 # Pricing examples
 
-Quotes for 12 kg and 18 kg parcels, using the rate card in `RATES.md`:
+These examples use the rates in `docs/RATES.md`. Weights are rounded up to whole kilograms; neither parcel weight triggers the heavy surcharge.
 
-| Zone | 12 kg | 18 kg |
+| Zone | 12 kg quote | 18 kg quote |
 |---|---:|---:|
-| A | $14.60 (1,460 cents) | $19.40 (1,940 cents) |
-| B | $20.20 (2,020 cents) | $26.80 (2,680 cents) |
-| C | $27.00 (2,700 cents) | $36.00 (3,600 cents) |
+| A | 1,460 cents ($14.60) | 1,940 cents ($19.40) |
+| B | 2,020 cents ($20.20) | 2,680 cents ($26.80) |
+| C | 2,700 cents ($27.00) | 3,600 cents ($36.00) |

@@ -13,14 +13,10 @@ class Invoice:
     due: date
 
     def __str__(self) -> str:
-        return (
-            f"Invoice {self.id} ({self.customer}): "
-            f"{fmt(self.balance_cents)} due {self.due.isoformat()}"
-        )
+        return f"Invoice {self.id} ({self.customer}): {fmt(self.balance_cents)} due {self.due.isoformat()}"
 
     def __repr__(self) -> str:
         return (
             f"Invoice(id={self.id!r}, customer={self.customer!r}, "
-            f"balance_cents={self.balance_cents!r}, "
-            f"due=date({self.due.year}, {self.due.month}, {self.due.day}))"
+            f"balance_cents={self.balance_cents!r}, due={self.due!r})"
         )

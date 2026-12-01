@@ -9,7 +9,10 @@ if TYPE_CHECKING:
 
 
 def fmt(cents: int) -> str:
-    """Format integer cents as a dollar string, e.g. 123456 -> "$1,234.56"."""
+    """Format integer cents as a dollar string, e.g. 123456 -> "$1,234.56".
+
+    Negative amounts are rendered with a leading minus sign: -5 -> "-$0.05".
+    """
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
@@ -21,22 +24,22 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse a YYYY-MM-DD string into a date. Raises ValueError if malformed."""
+    """Parse a YYYY-MM-DD string into a date; raises ValueError if malformed."""
     return date.fromisoformat(text)
 
 
 def parse_invoice(row: Mapping[str, Any]) -> Invoice:
     """Build an Invoice from a dict with id, customer, balance_cents, due.
 
-    balance_cents may be an int or an integer string; floats raise TypeError.
-    due must be YYYY-MM-DD.
+    balance_cents may be an int or a string of digits (integer cents; floats
+    are rejected). due is YYYY-MM-DD. Raises KeyError for a missing key and
+    ValueError/TypeError for bad values.
     """
-    # Imported here because models.py imports fmt from this module.
     from .models import Invoice
 
     balance = row["balance_cents"]
-    if isinstance(balance, float):
-        raise TypeError("balance_cents must be an int or integer string, not float")
+    if isinstance(balance, bool) or isinstance(balance, float):
+        raise TypeError("balance_cents must be an int or integer string, not float/bool")
     return Invoice(
         id=row["id"],
         customer=row["customer"],

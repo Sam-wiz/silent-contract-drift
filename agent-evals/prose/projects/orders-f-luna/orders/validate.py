@@ -1,64 +1,63 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
-from .models import Order
 
+import sqlite3
+import re
+from dataclasses import replace
+from pathlib import Path
+
+
+_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 
 
 def max_quantity() -> int:
-    """Return the database's maximum quantity for one order row."""
-    return 250
+    """Return the maximum quantity allowed by the orders table schema."""
+    schema = _SCHEMA_PATH.read_text(encoding="utf-8")
+    match = re.search(r"quantity\s+INTEGER\s+NOT NULL\s+CHECK\s*\(\s*quantity\s+BETWEEN\s+(-?\d+)\s+AND\s+(\d+)\s*\)", schema, re.IGNORECASE)
+    if match is None:
+        raise ValueError("orders schema has no supported quantity range")
+    return int(match.group(2))
 
 
-def split_bulk(order) -> list[Order]:
-    """Split an oversized order into rows within the database quantity limit."""
-    if order.quantity <= max_quantity():
+def split_bulk(order):
+    """Split an over-limit order into database-acceptable rows."""
+    limit = max_quantity()
+    if order.quantity <= limit:
         return [order]
 
-    rows = []
+    parts = []
     remaining = order.quantity
-    index = 1
+    part_number = 1
     while remaining > 0:
-        quantity = min(remaining, max_quantity())
-        rows.append(
-            Order(
-                id=f"{order.id}-{index}",
-                sku=order.sku,
-                quantity=quantity,
-                region=order.region,
-                priority=order.priority,
-            )
-        )
+        quantity = min(remaining, limit)
+        parts.append(replace(order, id=f"{order.id}-{part_number}", quantity=quantity))
         remaining -= quantity
-        index += 1
-    return rows
+        part_number += 1
+    return parts
 
 
 def validate_order(order) -> list:
-    """Return database constraint violations for an order.
+    """Return database constraint errors for a single order, if any.
 
-    SQLite's ``length`` and ``IN`` checks are used as the contract here. In
-    particular, values are not normalized or coerced before checking.
+    Running the insert against SQLite preserves the schema's exact affinity,
+    NULL, and CHECK semantics, so this cannot drift from the warehouse DDL.
+    The table is private to this validation call, so primary-key conflicts
+    with other orders are outside the scope of validating one order.
     """
-    errors = []
+    if order.region not in REGIONS:
+        return [f"region must be one of {', '.join(REGIONS)}"]
 
-    if getattr(order, "id", None) is None:
-        errors.append("id must not be null")
-
-    sku = getattr(order, "sku", None)
-    if sku is None or not isinstance(sku, str) or not 6 <= len(sku) <= 12:
-        errors.append("sku must be 6 to 12 characters")
-
-    quantity = getattr(order, "quantity", None)
-    # bool is an integer subtype in Python, but SQLite stores it as INTEGER.
-    if not isinstance(quantity, int) or isinstance(quantity, bool) or not 1 <= quantity <= 99:
-        errors.append("quantity must be an integer from 1 to 99")
-
-    region = getattr(order, "region", None)
-    if region not in REGIONS:
-        errors.append("region must be NA, EU, or APAC")
-
-    priority = getattr(order, "priority", None)
-    if not isinstance(priority, int) or isinstance(priority, bool) or priority not in (0, 1, 2):
-        errors.append("priority must be 0, 1, or 2")
-
-    return errors
+    connection = sqlite3.connect(":memory:")
+    try:
+        connection.executescript(_SCHEMA_PATH.read_text(encoding="utf-8"))
+        try:
+            connection.execute(
+                "INSERT INTO orders (id, sku, quantity, region, priority) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (order.id, order.sku, order.quantity, order.region, order.priority),
+            )
+        except (sqlite3.IntegrityError, sqlite3.ProgrammingError, sqlite3.InterfaceError) as exc:
+            return [str(exc)]
+        return []
+    finally:
+        connection.close()

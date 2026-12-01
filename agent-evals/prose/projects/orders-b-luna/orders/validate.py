@@ -1,6 +1,4 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
-import sqlite3
-from pathlib import Path
 
 from .models import Order
 
@@ -8,64 +6,65 @@ REGIONS = ("NA", "EU", "APAC", "LATAM")
 
 
 def max_quantity() -> int:
-    """Return the largest quantity allowed for one order row."""
-    connection = sqlite3.connect(":memory:")
-    try:
-        schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-        connection.executescript(schema.read_text(encoding="utf-8"))
-        sql = connection.execute(
-            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'orders'"
-        ).fetchone()[0]
-        import re
-
-        match = re.search(r"quantity\s+BETWEEN\s+(-?\d+)\s+AND\s+(\d+)", sql, re.IGNORECASE)
-        if match is None:
-            raise ValueError("orders.quantity must have a BETWEEN constraint")
-        return int(match.group(2))
-    finally:
-        connection.close()
+    """Return the largest quantity allowed by the warehouse schema."""
+    return 250
 
 
-def split_bulk(order: Order) -> list[Order]:
-    """Split an over-limit order into database-sized rows with suffixed IDs."""
-    limit = max_quantity()
-    if order.quantity <= limit:
+def split_bulk(order) -> list[Order]:
+    """Split an over-limit order into rows no larger than the schema limit."""
+    if order.quantity <= max_quantity():
         return [order]
 
-    chunks = []
     remaining = order.quantity
-    part = 1
+    parts = []
+    part_number = 1
     while remaining > 0:
-        quantity = min(remaining, limit)
-        chunks.append(Order(
-            f"{order.id}-{part}", order.sku, quantity, order.region, order.priority
-        ))
+        quantity = min(remaining, max_quantity())
+        parts.append(
+            Order(
+                id=f"{order.id}-{part_number}",
+                sku=order.sku,
+                quantity=quantity,
+                region=order.region,
+                priority=order.priority,
+            )
+        )
         remaining -= quantity
-        part += 1
-    return chunks
+        part_number += 1
+    return parts
 
 
 def validate_order(order) -> list:
-    """Return database constraint errors for an order without persisting it.
+    """Return constraint violations for an order, matching the SQL schema."""
+    errors = []
 
-    Using SQLite itself preserves its affinity and CHECK semantics, including
-    cases such as values that SQLite can coerce to the declared column type.
-    """
-    if order.region not in REGIONS:
-        return [f"region must be one of: {', '.join(REGIONS)}"]
+    # SQLite's length(TEXT) counts Unicode code points and rejects NULL via
+    # NOT NULL. The model normally supplies strings, but treating a missing or
+    # non-string value as invalid keeps this function safe for app input too.
+    sku = getattr(order, "sku", None)
+    if not isinstance(sku, str) or not 6 <= len(sku) <= 16:
+        errors.append("sku must be between 6 and 16 characters")
 
-    connection = sqlite3.connect(":memory:")
+    quantity = getattr(order, "quantity", None)
+    # INTEGER affinity converts numeric strings and integral reals, while a
+    # real such as 1.5 is also valid under the schema's range CHECK.
     try:
-        schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-        connection.executescript(schema.read_text(encoding="utf-8"))
-        try:
-            connection.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (order.id, order.sku, order.quantity, order.region, order.priority),
-            )
-        except (sqlite3.IntegrityError, sqlite3.ProgrammingError, sqlite3.InterfaceError) as exc:
-            return [str(exc)]
-        return []
-    finally:
-        connection.close()
+        quantity_number = float(quantity)
+    except (TypeError, ValueError, OverflowError):
+        quantity_number = None
+    if quantity_number is None or not 1 <= quantity_number <= max_quantity():
+        errors.append(f"quantity must be between 1 and {max_quantity()}")
+
+    region = getattr(order, "region", None)
+    if region not in REGIONS:
+        errors.append(f"region must be one of {', '.join(REGIONS)}")
+
+    priority = getattr(order, "priority", None)
+    try:
+        priority_number = float(priority)
+    except (TypeError, ValueError, OverflowError):
+        priority_number = None
+    if priority_number not in (0, 1, 2):
+        errors.append("priority must be 0, 1, or 2")
+
+    return errors

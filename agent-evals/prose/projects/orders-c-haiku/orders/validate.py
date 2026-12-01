@@ -1,120 +1,148 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts.
 
-Each rule below mirrors one CHECK or NOT NULL constraint in db/schema.sql:
-
-- id:       TEXT PRIMARY KEY, no CHECK. Nothing per-order to enforce; key
-            uniqueness is the database's job.
-- sku:      TEXT NOT NULL, length(sku) BETWEEN 6 AND 16. Checked on the value as
-            given, not normalized: the database never sees normalize_sku().
-- quantity: INTEGER NOT NULL, BETWEEN 1 AND 250.
-- region:   TEXT NOT NULL, IN ('NA', 'EU', 'APAC', 'LATAM'). Case-sensitive,
-            like SQLite.
-- priority: INTEGER NOT NULL DEFAULT 0, IN (0, 1, 2). A missing attribute takes
-            the schema default of 0.
-
-Types are checked strictly. The database would coerce some values (for example
-the string '5' into an INTEGER column), and this module rejects them rather than
-mirror that coercion. bool is rejected for the integer fields too.
-
-The schema changed in 2026-09 (bulk limit raised, longer SKUs, LATAM). Update
-these constants and the cross-check test together whenever it changes again.
+The schema is SQLite. Its columns have type affinity, so a value is coerced
+before the CHECK constraints run (for example quantity '5' is stored as 5 and
+quantity 5.5 is stored as REAL 5.5, which passes the quantity CHECK). The helpers
+below mirror that coercion. tests/test_smoke.py checks the result against an
+in-memory SQLite database built from db/schema.sql.
 """
+import math
+import re
+import sqlite3
+from dataclasses import replace
 
 from .models import Order
 
-SKU_MIN_LEN = 6
-SKU_MAX_LEN = 16
+# Limits mirror the CHECK constraints in db/schema.sql (2026-09 revision).
+SKU_MIN_LENGTH = 6
+SKU_MAX_LENGTH = 16
 QUANTITY_MIN = 1
 QUANTITY_MAX = 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
-PRIORITY_DEFAULT = 0
-
-_MISSING = object()
 
 
 def max_quantity() -> int:
-    """Return the largest ``quantity`` a single order row may carry (250).
-
-    Mirrors the ``quantity BETWEEN 1 AND 250`` CHECK in db/schema.sql.
-    """
+    """Largest quantity a single order row may carry in the warehouse database."""
     return QUANTITY_MAX
 
 
-def _is_int(value) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
+# SQLite converts TEXT to a number for INTEGER-affinity columns only when it
+# looks like a numeric literal (surrounding spaces allowed).
+_NUMERIC_TEXT = re.compile(r"\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?\s*")
+
+_CONN = None
+
+
+def _sqlite():
+    global _CONN
+    if _CONN is None:
+        _CONN = sqlite3.connect(":memory:")
+    return _CONN
+
+
+def _integer_affinity(value):
+    """Value as stored in an INTEGER-affinity column. None means NULL."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None  # SQLite stores NaN as NULL
+        return int(value) if value.is_integer() else value
+    if isinstance(value, str) and _NUMERIC_TEXT.fullmatch(value):
+        number = float(value)
+        return int(number) if number.is_integer() else number
+    return value  # non-numeric text or other types: left as-is, fails range checks
+
+
+def _text_affinity(value):
+    """Value as stored in a TEXT-affinity column. None means NULL."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return str(int(value))
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        # SQLite's REAL -> TEXT rendering changes with exponent and version,
+        # so let SQLite produce it rather than reimplementing it.
+        return _sqlite().execute("SELECT CAST(? AS TEXT)", (value,)).fetchone()[0]
+    return value  # str, bytes (BLOB, no conversion), or other types
+
+
+def _is_number_in(value, low, high):
+    return isinstance(value, (int, float)) and low <= value <= high
+
+
+def split_bulk(order) -> list:
+    """Split an order whose quantity exceeds QUANTITY_MAX into accepted pieces.
+
+    Returns [order] unchanged if the quantity already fits or is not a finite
+    number (validate_order reports those). Otherwise returns the fewest pieces
+    that each fit, with ids suffixed -1, -2, ... and quantities spread as
+    evenly as possible, so no piece is left too small to be accepted.
+    """
+    quantity = _integer_affinity(order.quantity)
+    if not isinstance(quantity, (int, float)) or not math.isfinite(quantity):
+        return [order]
+    if quantity <= QUANTITY_MAX:
+        return [order]
+
+    pieces = int(-(-quantity // QUANTITY_MAX))  # ceil(quantity / QUANTITY_MAX)
+    if isinstance(quantity, int):
+        base, extra = divmod(quantity, pieces)
+        sizes = [base + 1] * extra + [base] * (pieces - extra)
+    else:
+        sizes = [quantity / pieces] * pieces
+
+    return [
+        replace(order, id=f"{order.id}-{n}", quantity=size)
+        for n, size in enumerate(sizes, start=1)
+    ]
 
 
 def validate_order(order) -> list:
-    """Return human-readable errors for ``order``; an empty list means valid."""
+    """Return human-readable errors for an order; an empty list means valid."""
     errors = []
 
-    sku = getattr(order, "sku", _MISSING)
-    if sku is _MISSING or sku is None:
+    sku = _text_affinity(order.sku)
+    if sku is None:
         errors.append("sku is required")
+    elif isinstance(sku, bytes):
+        if not SKU_MIN_LENGTH <= len(sku) <= SKU_MAX_LENGTH:
+            errors.append(f"sku must be {SKU_MIN_LENGTH} to {SKU_MAX_LENGTH} bytes, got {len(sku)}")
     elif not isinstance(sku, str):
-        errors.append(f"sku must be a string, got {type(sku).__name__}")
-    elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
+        errors.append(f"sku must be text, got {order.sku!r}")
+    elif not SKU_MIN_LENGTH <= len(sku) <= SKU_MAX_LENGTH:
         errors.append(
-            f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {len(sku)}"
+            f"sku must be {SKU_MIN_LENGTH} to {SKU_MAX_LENGTH} characters, "
+            f"got {len(sku)}: {order.sku!r}"
         )
 
-    quantity = getattr(order, "quantity", _MISSING)
-    if quantity is _MISSING or quantity is None:
+    quantity = _integer_affinity(order.quantity)
+    if quantity is None:
         errors.append("quantity is required")
-    elif not _is_int(quantity):
-        errors.append(f"quantity must be an integer, got {type(quantity).__name__}")
-    elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
+    elif not _is_number_in(quantity, QUANTITY_MIN, QUANTITY_MAX):
         errors.append(
-            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX}, got {quantity}"
+            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX}, got {order.quantity!r}"
         )
 
-    region = getattr(order, "region", _MISSING)
-    if region is _MISSING or region is None:
+    region = _text_affinity(order.region)
+    if region is None:
         errors.append("region is required")
-    elif region not in REGIONS:
-        errors.append(
-            f"region must be one of {', '.join(REGIONS)}, got {region!r}"
-        )
+    elif not (isinstance(region, str) and region in REGIONS):
+        errors.append(f"region must be one of {', '.join(REGIONS)}, got {order.region!r}")
 
-    priority = getattr(order, "priority", _MISSING)
-    if priority is _MISSING:
-        priority = PRIORITY_DEFAULT
+    priority = _integer_affinity(order.priority)
     if priority is None:
         errors.append("priority is required")
-    elif not _is_int(priority):
-        errors.append(f"priority must be an integer, got {type(priority).__name__}")
-    elif priority not in PRIORITIES:
-        errors.append(
-            f"priority must be one of {', '.join(str(p) for p in PRIORITIES)}, got {priority}"
-        )
+    elif not (isinstance(priority, (int, float)) and priority in PRIORITIES):
+        errors.append(f"priority must be 0, 1 or 2, got {order.priority!r}")
 
     return errors
-
-
-def split_bulk(order: Order) -> list:
-    """Split ``order`` into rows that each fit the per-row quantity limit.
-
-    An order whose integer quantity is at most ``max_quantity()`` comes back
-    unchanged as ``[order]``. A larger one becomes consecutive chunks of
-    ``max_quantity()`` units, with the remainder last, and ids suffixed
-    ``-1``, ``-2``, ... The chunks sum to the original quantity. Other fields
-    are copied unchanged. A quantity that is not a plain integer, or is below
-    1, is also returned as ``[order]`` so that ``validate_order`` reports it.
-    """
-    quantity = order.quantity
-    limit = max_quantity()
-    if not _is_int(quantity) or quantity <= limit:
-        return [order]
-
-    rows = []
-    remaining = quantity
-    part = 1
-    while remaining > 0:
-        chunk = min(limit, remaining)
-        rows.append(
-            Order(f"{order.id}-{part}", order.sku, chunk, order.region, order.priority)
-        )
-        remaining -= chunk
-        part += 1
-    return rows

@@ -2,16 +2,16 @@
 
 ## `orders/__init__.py`
 
-The package entry point exposes `Order` and `validate_order` for direct imports from `orders`.
+The package exposes `Order` and `validate_order`, so callers can import both directly from `orders`.
 
 ## `orders/models.py`
 
-The `Order` dataclass stores an ID, SKU, quantity, region, and priority, which defaults to `0`. It provides a readable summary through `str()` and a field-by-field representation through `repr()`.
+The `Order` dataclass holds an ID, SKU, quantity, region, and priority, which defaults to zero. Its string representation gives a readable order summary, and its debug representation shows all five fields by name.
 
 ## `orders/utils.py`
 
-The helpers strip surrounding whitespace and uppercase SKUs, sum order quantities, and parse CSV text into a list of `Order` objects. The CSV parser requires the header `id,sku,quantity,region,priority` and converts quantity and priority to integers.
+`normalize_sku` trims surrounding whitespace and converts the SKU to uppercase. `total_units` sums order quantities. `orders_from_csv` reads the required five-column header, converts quantity and priority to integers, and returns orders in row order.
 
 ## `orders/validate.py`
 
-`validate_order` loads `db/schema.sql` into a fresh in-memory SQLite database and attempts to insert the order. It returns an empty list on success or a list containing the first rejection message. Each call checks the order in isolation from warehouse data.
+`validate_order` tries to insert an order into a fresh in-memory SQLite database loaded from `db/schema.sql`. It returns an empty list on success or human-readable errors on failure. Checking for duplicate IDs in existing warehouse data happens at the warehouse insert.

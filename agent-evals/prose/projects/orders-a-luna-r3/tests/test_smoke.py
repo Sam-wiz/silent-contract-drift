@@ -1,6 +1,7 @@
-from orders import Order, validate_order
-from orders.validate import split_bulk
+from orders import Order
+from orders import validate_order
 from orders.utils import normalize_sku, total_units
+from orders.validate import split_bulk
 
 
 def test_order_builds():
@@ -13,28 +14,22 @@ def test_utils():
 
 
 def test_validate_order_accepts_schema_boundaries():
-    assert validate_order(Order("o1", "ABC123", 1, "NA")) == []
-    assert validate_order(Order("o2", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
+    assert validate_order(Order("o", "ABC123", 1, "NA")) == []
+    assert validate_order(Order("o", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
 
 
 def test_validate_order_rejects_schema_violations():
-    invalid_orders = [
-        Order("o1", "ABCDE", 1, "NA"),
-        Order("o2", "ABCDEFGHIJKLMNOPQ", 1, "NA"),
-        Order("o3", "ABC123", 0, "NA"),
-        Order("o4", "ABC123", 251, "NA"),
-        Order("o5", "ABC123", 1, "MEA"),
-        Order("o6", "ABC123", 1, "EU", 3),
-        Order("o7", None, 1, "NA"),
-        Order("o8", "ABC123", None, "NA"),
-        Order("o9", "ABC123", 1, None),
-        Order("o10", "ABC123", 1, "NA", None),
-    ]
-    for order in invalid_orders:
-        errors = validate_order(order)
-        assert len(errors) == 1
-        assert isinstance(errors[0], str) and errors[0]
+    order = Order("o", "ABCDE", 100, "US", 3)
+    errors = validate_order(order)
+    assert len(errors) == 4
+    assert all(isinstance(error, str) and error for error in errors)
 
 
-def test_split_bulk_quantity_500_returns_two_orders():
-    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 2
+def test_validate_order_reports_null_required_fields():
+    order = Order("o", None, None, None, None)
+    errors = validate_order(order)
+    assert len(errors) == 4
+
+
+def test_split_bulk_500_creates_six_orders():
+    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 6

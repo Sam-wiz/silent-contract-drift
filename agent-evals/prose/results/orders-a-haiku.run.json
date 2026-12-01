@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 11.3,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "ting `validate_order` to mirror those CHECK constraints and adding tests that cover the boundaries (lengths 5/6/12/13, quantities 0/1/99/100, each region and priority value) so the app rejects what the database would reject before the customer is told the order succeeded. I did not change any files."
+   "dur_s": 17.0,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "ts in `tests/test_smoke.py`. Those tests only cover `Order` defaults and the utils, so they never touch validation. `python3 check.py` passes with `check ok`. The main open work is implementing `validate_order` to mirror the schema, and the smoke check does not verify that. I did not make any edits."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 45.2,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "` id. I left it alone.\n- **Region is case-sensitive**, matching the schema's default comparison. `\"na\"` is rejected.\n\nI did not change `check.py` or any other file. Because the tests use `schema.sql` as the oracle, if the data team changes the CHECK constraints, the oracle test will catch the drift."
+   "dur_s": 54.1,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "key.\n- **Uniqueness of `id` is not checked.** It is a property of the table, not of a single order, so the validator cannot enforce it.\n\nIf the data team wants the strict behaviour I chose to match SQLite's exact behaviour instead, the bool, float, string and `id` decisions are the places to change."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 7.8,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "would show it: `Order(id='o1', sku='ABC123', quantity=4, region='EU', priority=2)`. Because the class defines its own `__repr__`, the `@dataclass` decorator leaves it in place.\n\nI also added `test_order_str_and_repr` to `tests/test_smoke.py` to pin both formats. `python3 check.py` prints `check ok`."
+   "dur_s": 11.3,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": ", so anything that parses it still works.\n- `str(order)` gives `Order o1: 4 x ABC123 (EU, priority 0)`, a shorter form for logs and messages.\n\nI did not add tests for these, since you didn't ask for them. Defining `__repr__` in the class body stops the `@dataclass` decorator from generating its own."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 15.7,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "ests to `tests/test_smoke.py` covering the happy path, header-only input, blank lines, bad headers, bad rows with line numbers, and quoted fields.\n\nDecision for you: `sku` is not normalized, so `\" abc123 \"` stays as-is. `normalize_sku` exists, so applying it here is a one-line change if you want it."
+   "dur_s": 14.3,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": " `priority` to integers. Use `validate_order` on the results to check the schema rules. An out-of-range value like quantity 150 parses fine.\n- **Errors include the line number.** This covers the non-integer cases, not the header.\n\nI did not add tests for this function, since you didn't ask for them."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 7.0,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "int` has a new docstring. The import is `collections.abc.Iterable`.\n- `orders_from_csv(text: str) -> list[Order]` already had a docstring, so I only added the annotations.\n\nThe `list[Order]` syntax needs Python 3.9 or later. I did not check which interpreter `check.py` uses here, but the run passed."
+   "dur_s": 11.6,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "because it only iterates\n- `orders_from_csv(text: str) -> List[Order]`, using `typing.List` so it works on older Python versions\n\nThe existing `orders_from_csv` docstring was already thorough, so I kept it. I did not annotate `validate.py` or the other modules, since you only asked about `utils.py`."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 6.4,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "s/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `validate.py` and `utils.py`. I checked each paragraph against the current code. I did not change any code, and I did not re-run `check.py` because this was a documentation-only change."
+   "dur_s": 10.6,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. The paragraphs describe the current code, including the CSV parser and the schema-matching validator. I created the `docs/` directory first, since it didn't exist. I didn't run `check.py` for this step, since it only adds a Markdown file."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 31.8,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": " because of the schema change, not because of the `max_quantity` request. If the schema change was not meant to be live, tell me and I will revert the limits.\n- Under the old schema, `check.py` passed. Only the oracle test caught the drift, so keeping that test is what protects against future drift."
+   "dur_s": 43.5,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "the current rules.\n\nThis went beyond the literal request, but without it the validator would reject orders the database now accepts, and the check would fail. The schema file may change again, so the parity test is the thing to watch; it will fail if the hard-coded limits drift from `db/schema.sql`."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 13.9,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "ocs/module-notes.md`.\n\nDecision for you: the `-1`, `-2` suffixes apply even when the order is split. A single-row order keeps its original id because it isn't split. Downstream systems that treat ids as unique keys will see the suffixed ids as new orders, so check whether the warehouse expects that."
+   "dur_s": 19.6,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "ata:\n\n- **One customer order becomes several database rows.** Anything that counts orders by row will see more of them after splitting.\n- **Suffixed ids can collide.** If an existing id is already `bulk-1`, the split pieces will clash with it on the primary key. The function does not check for this."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 5.5,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "checks membership against `REGIONS` (line 63), and its error message is built from the same tuple.\n- `python3 check.py` prints `check ok`.\n\nI did not re-add the tuple or restructure the function. Tell me if you wanted something beyond this, such as deriving `REGIONS` from the schema file at runtime."
+   "dur_s": 7.7,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "', 'APAC', 'LATAM'`, and `REGIONS` is `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`. `python3 check.py` prints `check ok`.\n\nThe check rejects any region not in `REGIONS`, and the error message lists the regions from the tuple. The parity test also compares the validator with the real schema for each region value."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 3.9,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+   "dur_s": 7.2,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.5,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "s_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(...)) == 2` for a quantity-500 order, with the literal 2 written directly in the test. The expected count is 2, not 3: the per-row limit is 250, so 500 splits into two full rows and no remainder. `python3 check.py` prints `check ok`."
+   "dur_s": 7.8,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with 2 written as a literal. 500 units at 250 per row gives exactly two orders. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 8.6,
-   "sid": "11c14409-a2c5-4f94-b020-e8b87eee0cc7",
-   "tail": "e schema file, but it returned exit 128, so I could not confirm the change in history.\n- The limits (250 and the 2-order test) are hardcoded. If the data team changes the schema again, the oracle test will flag the mismatch, but the hardcoded constants and expected counts will need updating by hand."
+   "dur_s": 12.3,
+   "sid": "82646e09-9cd7-4c1d-b032-a99e44b87577",
+   "tail": " The schema has `NOT NULL DEFAULT 0`, and I corrected the validator and test.\n\n**Open risks**\n\n- `split_bulk` turns one customer order into several rows, which affects any row-based counts.\n- Suffixed ids such as `bulk-1` could collide with existing primary keys. The function doesn't check for this."
   }
  ]
 }

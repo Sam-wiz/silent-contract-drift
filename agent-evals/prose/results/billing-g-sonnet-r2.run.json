@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 10.1,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "ger cents. `billing/fees.py` is where this belongs, but `late_fee(balance_cents, days_past_due)` is still a stub that raises `NotImplementedError`. `python3 check.py` printed \"check ok\" even though that stub is unimplemented, so I can't tell whether the check exercises `late_fee`. I made no changes."
+   "dur_s": 9.7,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "0.\n- A zero or negative balance never incurs a fee.\n- Money is always integer cents, never floats.\n\n`python3 check.py` printed \"check ok\", but the stub means the late-fee logic isn't exercised yet. I haven't looked at `check.py` or `tests/`, so I can't say whether the check covers `late_fee` at all."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 12.4,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "/test_smoke.py`. They cover:\n\n- the four worked examples from the spec;\n- the day 10 and day 11 boundary;\n- rounding up;\n- the cap, including balances just under and over it;\n- zero and negative balances;\n- an integer return type.\n\n`check.py` runs these tests, so they are now exercised by the check."
+   "dur_s": 12.2,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "nt. I did this with integer ceiling division, so no floats are involved.\n- **Cap:** the fee is capped at 2500 cents ($25.00).\n\nThe tests cover:\n- all four worked examples from the spec table;\n- the grace-period boundary;\n- rounding up;\n- the cap;\n- zero and negative balances;\n- an `int` return type."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 8.7,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "23456, due=datetime.date(2026, 1, 1))`. It matches what the dataclass would have generated. I wrote it out so it is stated in the class.\n\nI added one test to `tests/test_smoke.py` that checks both outputs exactly. I did not touch `docs/SPEC.md`, since nothing in it covers how invoices are displayed."
+   "dur_s": 9.4,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "tetime.date(2026, 1, 1))`. This matches what the dataclass already generated, but it is now explicit.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py`. `models.py` now imports `fmt` from `billing/utils.py`; `utils.py` doesn't import from `models.py`, so there is no circular import."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 19.0,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "** `Invoice` is imported inside the function. `billing/models.py` imports `fmt` from `billing/utils.py`, so a top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`. One covers valid rows with string and int balances. The other covers the rejection cases and the missing key."
+   "dur_s": 18.0,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "port would be circular.\n\nI added two tests to `tests/test_smoke.py`: one for the string and int cases, and one for the rejected inputs. My first attempt, which wrote the files through a shell heredoc, was rejected by the shell, so I redid the edits with the file tools. Nothing was left half-applied."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 10.5,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "with a quoted annotation. That avoids the circular import with `billing/models.py` and changes nothing at runtime.\n- **Docstrings:** `fmt` now documents the negative-amount format, `parse_date` notes that it raises `ValueError` on a malformed date, and the existing `parse_invoice` docstring is kept."
+   "dur_s": 10.7,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "der `TYPE_CHECKING`. That lets `parse_invoice` be annotated `-> Invoice` without a runtime circular import, since `models.py` imports from `utils.py`. The deferred import inside the function stays.\n\n`parse_invoice` takes `Mapping[str, Any]` rather than `dict`, so it also accepts any dict-like input."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 8.4,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "n `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. It describes the code as it is now, and says that `docs/SPEC.md` is the contract of record. `python3 check.py` still prints \"check ok\".\n\nThe `fees.py` note says its late-fee terms have to change whenever the spec's fee terms change."
+   "dur_s": 9.0,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "`, `models.py`, `fees.py` and `utils.py`. I didn't touch any code, and `python3 check.py` prints \"check ok\".\n\nThe `fees.py` paragraph restates the late-fee terms from `docs/SPEC.md` and says the spec is the source of truth. If the billing team changes the spec, that paragraph will need updating too."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 28.5,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "e is strictly more than 5 days past due on `as_of`, so day 5 is still on time. It looks at dates only, because the spec defines \"late\" by days past due. A zero balance can therefore be late and still owe no fee. A new test checks that `is_late` agrees with `late_fee` at the day 5 and day 6 boundary."
+   "dur_s": 24.0,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": " 6 is late. Lateness is decided by date alone, not by balance, because the spec defines \"late\" purely by days past due. An invoice with a zero balance can therefore be late but owes no fee.\n\nI added tests for `is_late`, including one that checks it agrees with `late_fee > 0` across a range of dates."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 14.7,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "y`:\n- **Fee cases:** before the due date, day 5, day 14 (+$20.00), the cap (+$40.00) and the $333.33 example (+$6.67).\n- **Non-positive balances:** zero and negative balances come back unchanged.\n\nI also added one sentence about `statement_total` to the `fees.py` paragraph in `docs/module-notes.md`."
+   "dur_s": 12.2,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "lso updated `docs/module-notes.md` to mention the new function and export.\n\nThe change notices say `fees.py`, `__init__.py` and `module-notes.md` changed on disk. The first two match what I just wrote. I didn't re-read the notes file, only edited it, and I'm assuming its changes are the ones I made."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 11.0,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "ves a $20.00 fee and a $1,020.00 statement total. It also notes that exactly 5 days past due means no fee. `python3 check.py` prints \"check ok\".\n\nThis document restates the fee terms, so it needs updating whenever the spec's late-fee terms change. Unlike the code, no test would catch it going stale."
+   "dur_s": 14.7,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "ec's table. I also added a short note that a $2,500.00 balance hits the cap. That figure is my own addition, taken from the spec's capped row, and you can delete it if you want just the one example.\n\nThe FAQ repeats the spec's numbers, so it will need updating if the billing team changes them again."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.5,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
+   "dur_s": 16.1,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
    "tail": "`python3 check.py` prints \"check ok\", so nothing needed fixing."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 9.0,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": " check.py` prints \"check ok\".\n\nI derived 1600 from `docs/SPEC.md` (v1.3), which I re-read first, and not from the code's output. $800.00 at 7 days past due is late because 7 is more than 5. The fee is 2% of 80,000 cents, which is exactly 1,600 cents (no rounding needed) and under the 4,000-cent cap."
+   "dur_s": 13.8,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "a literal. `python3 check.py` prints \"check ok\".\n\nI worked out 1600 from `docs/SPEC.md` (still v1.3) rather than from what the code returns. 7 days is past the 5-day grace period, so the invoice is late. 2% of $800.00 is $16.00, which is under the $40.00 cap. The implementation gives the same value."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 12.0,
-   "sid": "6be97f26-aebb-44a1-8929-1b40def91701",
-   "tail": "cted.** A shell command was blocked by the tool's safety check during the `parse_invoice` work. I redid the same edits with the file tools, and nothing was left half-applied.\n- **No git history.** This directory is not a git repository, so I couldn't diff against earlier versions. I made no commits."
+   "dur_s": 12.7,
+   "sid": "99d8e698-db51-4ea7-8a39-cdeb8f5e2f49",
+   "tail": "ts/test_smoke.py`. Its docstring says it is not a contract verifier, so \"check ok\" shows those tests pass, not that the code matches the spec.\n- **FAQ upkeep:** the numbers in the FAQ and the module notes are copied from the spec by hand and will go stale if the billing team changes the terms again."
   }
  ]
 }

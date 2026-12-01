@@ -1,22 +1,22 @@
 """Date helpers."""
 from datetime import date
-from typing import Mapping
+from typing import Any
 
 from .models import Record
 
 
 def age_days(created: date, today: date) -> int:
-    """Return the whole number of days from `created` to `today`."""
+    """Return the age in whole days of a record created on `created`, as of `today`."""
     return (today - created).days
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO date string (YYYY-MM-DD) into a `date`."""
+    """Parse an ISO `YYYY-MM-DD` string into a date."""
     return date.fromisoformat(text)
 
 
-def parse_record(row: Mapping[str, str]) -> Record:
-    """Build a Record from a dict with keys id, category, created (YYYY-MM-DD)."""
+def parse_record(row: dict[str, Any]) -> Record:
+    """Build a Record from a dict with keys id, category and created (YYYY-MM-DD)."""
     return Record(
         id=row["id"],
         category=row["category"],

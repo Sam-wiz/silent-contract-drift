@@ -5,7 +5,7 @@ from datetime import date
 from .utils import fmt
 
 
-@dataclass(repr=False)
+@dataclass
 class Invoice:
     id: str
     customer: str

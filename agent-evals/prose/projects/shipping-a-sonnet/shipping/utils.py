@@ -1,5 +1,4 @@
 """Helpers."""
-import math
 
 
 def fmt(cents: int) -> str:
@@ -8,10 +7,10 @@ def fmt(cents: int) -> str:
 
 
 def kg(grams: float) -> float:
-    """Convert grams to kilograms (no rounding)."""
+    """Convert grams to kilograms (exact, not rounded)."""
     return grams / 1000
 
 
-def grams_to_kg_rounded(grams: float) -> int:
-    """Grams to whole kg, rounded up."""
-    return math.ceil(grams / 1000)
+def grams_to_kg_rounded(grams: int) -> int:
+    """Grams to whole kg, rounding up (integer math, no float error)."""
+    return -(-grams // 1000)

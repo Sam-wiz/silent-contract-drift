@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from .models import Invoice
 
 
-class _InvoiceRow(TypedDict):
+class InvoiceRow(TypedDict):
     id: str
     customer: str
     balance_cents: Union[str, int]
@@ -14,7 +14,7 @@ class _InvoiceRow(TypedDict):
 
 
 def fmt(cents: int) -> str:
-    """Format integer cents as a dollar amount."""
+    """Format integer cents as a dollar amount with a sign for negatives."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
@@ -26,12 +26,12 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse a date string using the standard ISO date parser."""
+    """Parse an ISO-format date string."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: _InvoiceRow) -> "Invoice":
-    """Build an invoice from a row with a string or integer balance in cents."""
+def parse_invoice(row: InvoiceRow) -> "Invoice":
+    """Build an invoice from a row with integer or string cents and an ISO date."""
     from .models import Invoice
 
     return Invoice(

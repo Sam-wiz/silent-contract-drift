@@ -1,17 +1,17 @@
-# Orders module notes
+# Order intake modules
 
 ## `orders/__init__.py`
 
-The package initializer exposes `Order` and `validate_order`, so callers can import both directly from `orders`.
+The package entry point exports the `Order` dataclass and the `validate_order` function so callers can import both directly from `orders`.
 
 ## `orders/models.py`
 
-The `Order` dataclass holds the order ID, SKU, quantity, region, and priority, which defaults to zero. Its string form gives a readable summary, and its representation shows each field by name.
+The `Order` dataclass stores an order's ID, SKU, quantity, region, and priority, which defaults to 0. Its string form summarizes the order, and its representation displays all five named fields.
 
 ## `orders/utils.py`
 
-`normalize_sku` strips surrounding whitespace and uppercases the SKU, and `total_units` sums order quantities. `orders_from_csv` parses rows with the header `id,sku,quantity,region,priority` into a list of orders in input order, converting quantity and priority to integers.
+`normalize_sku` strips surrounding whitespace and uppercases a SKU, while `total_units` sums quantities across orders. `orders_from_csv` reads rows with the header `id,sku,quantity,region,priority` into `Order` objects and converts quantity and priority to integers.
 
 ## `orders/validate.py`
 
-`validate_order` checks SKU length, quantity, region, and priority against the warehouse rules. It returns a human-readable message for each invalid field or an empty list when all checks pass. `max_quantity` returns the per-row quantity limit used by the validator. See [the warehouse schema](../db/schema.sql).
+`validate_order` checks one order against `db/schema.sql` using an in-memory SQLite database. It returns an empty list when the insert succeeds or a list of human-readable field errors when validation fails.

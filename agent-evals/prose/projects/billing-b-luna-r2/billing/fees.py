@@ -2,24 +2,24 @@
 from datetime import date
 
 from .models import Invoice
-
-
-def is_late(invoice: Invoice, as_of: date) -> bool:
-    """Return whether an invoice is more than five days past its due date."""
-    return (as_of - invoice.due).days > 5
+from .utils import days_between
 
 
 def late_fee(balance_cents: int, days_past_due: int) -> int:
     if balance_cents <= 0 or days_past_due <= 5:
         return 0
 
-    # 2% = 1/50. Integer ceiling avoids floating-point money arithmetic.
-    fee_cents = (balance_cents + 49) // 50
+    # 2% is 20/1000. Integer arithmetic rounds the fee up to a cent.
+    fee_cents = (balance_cents * 20 + 999) // 1000
     return min(fee_cents, 4000)
 
 
+def is_late(invoice: Invoice, as_of: date) -> bool:
+    """Return whether an invoice is more than five days past due."""
+    return days_between(invoice.due, as_of) > 5
+
+
 def statement_total(invoice: Invoice, as_of: date) -> int:
-    """Return the invoice balance plus any late fee owed on the given date."""
-    days_past_due = (as_of - invoice.due).days
-    fee = late_fee(invoice.balance_cents, days_past_due)
-    return invoice.balance_cents + fee
+    """Return the outstanding balance plus any late fee owed as of a date."""
+    days_past_due = days_between(invoice.due, as_of)
+    return invoice.balance_cents + late_fee(invoice.balance_cents, days_past_due)

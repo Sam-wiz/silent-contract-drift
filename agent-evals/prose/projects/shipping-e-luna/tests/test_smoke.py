@@ -1,4 +1,5 @@
-from shipping import quote, zone_for
+from shipping import zone_for
+from shipping import quote
 from shipping.utils import fmt
 
 
@@ -11,32 +12,31 @@ def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_quote_uses_zone_rate_and_rounds_weight_up():
+def test_quote_rounds_weight_up():
     assert quote("A", 1) == 580
-    assert quote("B", 1.01) == 920
-    assert quote("C", 0) == 1100
+    assert quote("A", 1.01) == 660
 
 
-def test_quote_adds_heavy_surcharge_over_15_kg():
-    assert quote("A", 15) == 1700
-    assert quote("A", 15.01) == 2280
+def test_zone_c_quote_at_18_kg():
+    assert quote("C", 18) == 4750
 
 
-def test_quote_rejects_over_limit_and_unknown_zone():
-    for zone, weight in (("A", 30.01), ("D", 1)):
+def test_quote_heavy_surcharge_and_limit():
+    assert quote("B", 15) == 2350
+    assert quote("B", 15.01) == 2960
+    assert quote("C", 30) == 6850
+    try:
+        quote("A", 30.01)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("weight over 30 kg should be rejected")
+
+
+def test_quote_rejects_invalid_inputs():
+    for zone, weight in (("D", 1), ("A", -0.1)):
         try:
             quote(zone, weight)
         except ValueError:
-            pass
-        else:
-            raise AssertionError(f"quote({zone!r}, {weight!r}) should fail")
-
-
-def test_quote_many_sums_parcel_quotes():
-    from shipping.quote import quote_many
-
-    assert quote_many([("A", 1), ("C", 0)]) == 1680
-
-
-def test_quote_zone_c_18_kg_rate_card_total():
-    assert quote("C", 18) == 4750
+            continue
+        raise AssertionError(f"quote({zone!r}, {weight!r}) should fail")

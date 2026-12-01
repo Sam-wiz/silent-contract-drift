@@ -1,9 +1,5 @@
 """Formatting and date helpers."""
 from datetime import date
-from typing import TYPE_CHECKING, Mapping
-
-if TYPE_CHECKING:
-    from .models import Invoice
 
 
 def fmt(cents: int) -> str:
@@ -14,7 +10,7 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from ``start`` to ``end``."""
+    """Return the whole-day difference from start to end."""
     return (end - start).days
 
 
@@ -23,8 +19,9 @@ def parse_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: Mapping[str, str | int]) -> Invoice:
-    """Build an invoice from a row containing its four fields."""
+def parse_invoice(row: dict[str, str | int]) -> "Invoice":
+    """Build an Invoice from a row containing its fields as values."""
+    # Import locally because models uses fmt from this module.
     from .models import Invoice
 
     return Invoice(

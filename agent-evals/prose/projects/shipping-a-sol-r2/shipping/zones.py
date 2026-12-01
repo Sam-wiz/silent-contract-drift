@@ -1,11 +1,11 @@
-"""Postcode to zone lookup."""
+"""Shipping zone lookups."""
 
 PREFIX_ZONES = {"1": "A", "2": "A", "3": "B", "4": "B", "5": "C"}
 ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the zone for a postcode prefix, defaulting to C."""
+    """Look up the zone by postcode prefix, defaulting to zone C."""
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 

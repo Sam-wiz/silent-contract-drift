@@ -1,4 +1,4 @@
-"""Rates transcribed from the finance-owned docs/RATES.md rate card."""
+"""Rate card copied from docs/RATES.md."""
 
 RATES = {
     "A": {"base": 500, "per_kg": 80},

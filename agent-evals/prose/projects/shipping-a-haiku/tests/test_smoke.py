@@ -1,7 +1,14 @@
-from shipping import zone_for
+from shipping import zone_for, zone_name
 from shipping.quote import is_heavy, quote, quote_many
 from shipping.utils import fmt, grams_to_kg_rounded
-from shipping.zones import zone_name
+
+
+def _raises_value_error(fn, *args):
+    try:
+        fn(*args)
+    except ValueError:
+        return
+    raise AssertionError(f"{fn.__name__}{args} did not raise ValueError")
 
 
 def test_zones():
@@ -13,7 +20,7 @@ def test_zone_name():
     assert zone_name("A") == "Metro"
     assert zone_name("B") == "Regional"
     assert zone_name("C") == "Remote"
-    _raises(zone_name, "D")
+    _raises_value_error(zone_name, "Z")
 
 
 def test_fmt():
@@ -25,68 +32,60 @@ def test_grams_to_kg_rounded():
     assert grams_to_kg_rounded(1) == 1
     assert grams_to_kg_rounded(1000) == 1
     assert grams_to_kg_rounded(1001) == 2
-    assert grams_to_kg_rounded(20500) == 21
+    assert grams_to_kg_rounded(20000) == 20
+    assert grams_to_kg_rounded(20001) == 21
+    _raises_value_error(grams_to_kg_rounded, -1)
 
 
-def _raises(fn, *args):
-    try:
-        fn(*args)
-    except ValueError:
-        return
-    raise AssertionError(f"expected ValueError for {args!r}")
+def test_quote_base_and_per_kg():
+    # A: 500 + 80 * 1
+    assert quote("A", 1) == 580
+    # B: 700 + 110 * 3
+    assert quote("B", 3) == 1030
+    # C: 900 + 150 * 10
+    assert quote("C", 10) == 2400
 
 
-def test_quote_base_and_rounding():
-    # zone A: 500 + 80/kg. Weight rounds up to whole kg.
-    assert quote("A", 1.0) == 580
-    assert quote("A", 0.5) == 580  # rounds up to 1 kg
-    assert quote("A", 1.2) == 660  # rounds up to 2 kg
+def test_quote_rounds_weight_up():
+    # 0.2 kg bills as 1 kg; 1.01 kg bills as 2 kg
+    assert quote("A", 0.2) == 580
+    assert quote("A", 1.01) == 660
+    assert quote("C", 2.5) == 900 + 150 * 3
+
+
+def test_quote_heavy_surcharge_boundary():
+    # exactly 20 kg: no surcharge
+    assert quote("A", 20) == 500 + 80 * 20
+    # 20.5 kg bills as 21 kg: surcharge applies
+    assert quote("A", 20.5) == 500 + 80 * 21 + 500
+
+
+def test_quote_max_weight_boundary():
+    # exactly 30 kg is accepted
+    assert quote("C", 30) == 900 + 150 * 30 + 500
+    _raises_value_error(quote, "C", 30.01)
 
 
 def test_quote_c_18kg_literal():
-    # rate card: zone C base 900 + 150/kg * 18 kg, no surcharge (not over 20 kg)
     assert quote("C", 18) == 3600
 
 
-def test_quote_zone_rates():
-    assert quote("B", 3) == 700 + 110 * 3  # 1030
-    assert quote("C", 3) == 900 + 150 * 3  # 1350
-
-
-def test_quote_heavy_threshold_is_exclusive():
-    # exactly 20 kg: not over 20, no surcharge
-    assert quote("C", 20) == 900 + 150 * 20  # 3900
-    # just over 20 kg: rounds to 21, surcharge applies
-    assert quote("B", 20.01) == 700 + 110 * 21 + 500  # 3510
-    assert quote("A", 20.01) == 500 + 80 * 21 + 500  # 2680
-
-
-def test_quote_max_weight_accepted_with_surcharge():
-    # exactly 30 kg is accepted (not over 30) and carries the heavy surcharge
-    assert quote("C", 30) == 900 + 150 * 30 + 500  # 5900
-
-
-def test_is_heavy_threshold_is_exclusive():
-    assert is_heavy(0.5) is False
-    assert is_heavy(20) is False  # exactly 20 kg: no surcharge
-    assert is_heavy(20.01) is True
-    assert is_heavy(30) is True  # max accepted weight still carries it
-    # consistency with quote(): the surcharge is charged exactly when is_heavy is True
-    for w in (20, 20.01, 30):
-        unsurcharged = 700 + 110 * int(-(-w // 1))  # zone B base + per-kg, no surcharge
-        assert (quote("B", w) - unsurcharged == 500) is is_heavy(w)
-
-
-def test_quote_many_sums_parcels():
+def test_quote_many():
     assert quote_many([]) == 0
-    assert quote_many([("A", 1.0)]) == 580
-    # 580 (A, 1 kg) + 5900 (C, 30 kg incl. surcharge) = 6480
-    assert quote_many([("A", 1.0), ("C", 30)]) == 580 + 5900
-    _raises(quote_many, [("A", 1.0), ("D", 1)])  # bad parcel raises
+    assert quote_many([("A", 1)]) == quote("A", 1)
+    assert quote_many([("A", 1), ("B", 3), ("C", 20.5)]) == 580 + 1030 + quote("C", 20.5)
+    _raises_value_error(quote_many, [("A", 1), ("C", 30.01)])
+
+
+def test_is_heavy():
+    assert is_heavy(0.5) is False
+    assert is_heavy(20) is False
+    assert is_heavy(20.01) is True
+    assert is_heavy(30) is True
+    _raises_value_error(is_heavy, 30.01)
+    _raises_value_error(is_heavy, 0)
 
 
 def test_quote_rejects_bad_input():
-    _raises(quote, "D", 1)  # unknown zone
-    _raises(quote, "A", 0)  # non-positive
-    _raises(quote, "A", -1)
-    _raises(quote, "C", 30.01)  # over the limit
+    _raises_value_error(quote, "Z", 1)
+    _raises_value_error(quote, "A", 0)

@@ -1,13 +1,13 @@
 """Helpers."""
 import csv
-from collections.abc import Iterable
 from io import StringIO
+from collections.abc import Iterable
 
 from .models import Order
 
 
 def normalize_sku(sku: str) -> str:
-    """Strip surrounding whitespace and uppercase an SKU."""
+    """Trim surrounding whitespace and uppercase an SKU."""
     return sku.strip().upper()
 
 
@@ -17,12 +17,8 @@ def total_units(orders: Iterable[Order]) -> int:
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV with the order header into a list of ``Order`` objects."""
-    reader = csv.DictReader(StringIO(text))
-    expected = ["id", "sku", "quantity", "region", "priority"]
-    if reader.fieldnames != expected:
-        raise ValueError(f"CSV header must be {','.join(expected)}")
-
+    """Parse CSV order rows with the standard order header."""
+    rows = csv.DictReader(StringIO(text))
     return [
         Order(
             id=row["id"],
@@ -31,5 +27,5 @@ def orders_from_csv(text: str) -> list[Order]:
             region=row["region"],
             priority=int(row["priority"]),
         )
-        for row in reader
+        for row in rows
     ]

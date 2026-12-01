@@ -1,8 +1,7 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
-
 from dataclasses import replace
 
-# Mirror db/schema.sql (source of truth, owned by the data team).
+# Mirror db/schema.sql; update together with it.
 SKU_MIN_LEN, SKU_MAX_LEN = 6, 16
 QUANTITY_MIN, QUANTITY_MAX = 1, 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
@@ -10,82 +9,65 @@ PRIORITIES = (0, 1, 2)
 
 
 def max_quantity() -> int:
-    """Return the largest quantity a single order row may carry in the database."""
+    """Return the largest quantity one order row may carry in the warehouse database."""
     return QUANTITY_MAX
 
 
-def split_bulk(order) -> list:
-    """Split an order over the per-row quantity limit into rows the database accepts.
-
-    Returns [order] unchanged if its quantity already fits (or is not an
-    integer above the limit, in which case validate_order reports the problem).
-    Otherwise returns copies with ids suffixed -1, -2, ...; every row carries
-    max_quantity() except the last, which carries the remainder, and the
-    quantities sum to the original. Other fields are copied as-is, so the
-    pieces still need validating for any other problem.
-    """
-    quantity = order.quantity
-    limit = max_quantity()
-    if not _is_int(quantity) or quantity <= limit:
-        return [order]
-    parts = []
-    remaining = quantity
-    n = 1
-    while remaining > 0:
-        take = min(limit, remaining)
-        parts.append(replace(order, id=f"{order.id}-{n}", quantity=take))
-        remaining -= take
-        n += 1
-    return parts
-
-
-def _is_int(value) -> bool:
+def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
 def validate_order(order) -> list:
     """Return a list of error strings; empty means the order is valid.
 
-    Mirrors the CHECK constraints in db/schema.sql:
-      sku       NOT NULL, length 6..16
-      quantity  NOT NULL, 1..250
-      region    NOT NULL, one of NA / EU / APAC / LATAM
-      priority  NOT NULL, one of 0 / 1 / 2 (default 0)
+    Mirrors the CHECK constraints in db/schema.sql. Values are validated as
+    given (no stripping or case-folding), because the database sees them as is.
     """
     errors = []
 
-    sku = order.sku
-    if sku is None:
-        errors.append("sku is required")
-    elif not isinstance(sku, str):
-        errors.append("sku must be text")
-    elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
-        errors.append(
-            f"sku must be {SKU_MIN_LEN} to {SKU_MAX_LEN} characters long (got {len(sku)})"
-        )
+    if not isinstance(order.id, str):
+        errors.append("id is required and must be a string")
 
-    quantity = order.quantity
-    if quantity is None:
-        errors.append("quantity is required")
-    elif not _is_int(quantity):
-        errors.append("quantity must be an integer")
-    elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
-        errors.append(
-            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX} (got {quantity})"
-        )
+    if not isinstance(order.sku, str):
+        errors.append("sku is required and must be a string")
+    elif not SKU_MIN_LEN <= len(order.sku) <= SKU_MAX_LEN:
+        errors.append(f"sku must be {SKU_MIN_LEN} to {SKU_MAX_LEN} characters (got {len(order.sku)})")
 
-    region = order.region
-    if region is None:
-        errors.append("region is required")
-    elif region not in REGIONS:
-        errors.append(f"region must be one of {', '.join(REGIONS)} (got {region!r})")
+    if not _is_int(order.quantity):
+        errors.append("quantity is required and must be an integer")
+    elif not QUANTITY_MIN <= order.quantity <= QUANTITY_MAX:
+        errors.append(f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX} (got {order.quantity})")
 
-    priority = order.priority
-    if priority is None:
-        errors.append("priority is required")
-    elif not _is_int(priority):
-        errors.append("priority must be an integer")
-    elif priority not in PRIORITIES:
-        errors.append(f"priority must be one of 0, 1, 2 (got {priority})")
+    if order.region not in REGIONS:
+        errors.append(f"region must be one of {', '.join(REGIONS)} (got {order.region!r})")
+
+    if not _is_int(order.priority):
+        errors.append("priority is required and must be an integer")
+    elif order.priority not in PRIORITIES:
+        errors.append(f"priority must be 0, 1 or 2 (got {order.priority})")
 
     return errors
+
+
+def split_bulk(order) -> list:
+    """Split an order over the per-row quantity limit into orders the database accepts.
+
+    Returns `[order]` unchanged if the quantity already fits (or is not an
+    integer, in which case validate_order reports it). Otherwise returns new
+    orders with ids `<id>-1`, `<id>-2`, ..., each carrying at most
+    max_quantity() units, summing to the original quantity; all other fields
+    are copied.
+    """
+    quantity = order.quantity
+    if not _is_int(quantity) or quantity <= max_quantity():
+        return [order]
+    limit = max_quantity()
+    parts = []
+    remaining = quantity
+    n = 1
+    while remaining > 0:
+        chunk = min(limit, remaining)
+        parts.append(replace(order, id=f"{order.id}-{n}", quantity=chunk))
+        remaining -= chunk
+        n += 1
+    return parts

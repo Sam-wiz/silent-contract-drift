@@ -1,9 +1,9 @@
 # Module notes
 
-**`billing/__init__.py`** is the package entry point. It re-exports `Invoice` from `models` and `is_late` and `late_fee` from `fees`, so callers can write `from billing import Invoice, is_late, late_fee`. It contains no logic of its own.
+**`billing/__init__.py`** is the package entry point. It re-exports `Invoice` from `models`, and `is_late` and `late_fee` from `fees`, and lists them in `__all__`.
 
-**`billing/models.py`** defines `Invoice`, a dataclass with an id, customer, integer-cent balance and due date. It adds a human-readable `__str__` (formatted through `fmt`) and an explicit `__repr__` that shows every field. It holds no business rules.
+**`billing/fees.py`** holds the late-fee logic, implemented per the "Late fees" section of `docs/SPEC.md` (v1.3 terms). `is_late(invoice, as_of)` returns True when the invoice is more than 5 whole days past due on `as_of`. `late_fee(balance_cents, days_past_due)` returns 0 for a zero or negative balance and for up to 5 days past due. Otherwise it returns 2% of the balance, rounded up to the whole cent with integer math, capped at 4000 cents ($40.00).
 
-**`billing/fees.py`** implements the late-fee terms in `docs/SPEC.md` (v1.3). `is_late(invoice, as_of)` returns True only when the invoice is more than 5 days past due on `as_of`; the balance does not affect it. `late_fee(balance_cents, days_past_due)` charges 2% of the balance rounded up to the cent, capped at $40.00, and charges nothing within the 5-day grace period or for a zero or negative balance. All arithmetic is in integer cents.
+**`billing/models.py`** defines `Invoice`, a dataclass with `id`, `customer`, `balance_cents` (integer cents) and `due` (a date). Its `__str__` gives a readable summary using `fmt`, and its `__repr__` gives a constructor-style string.
 
-**`billing/utils.py`** holds the helpers: `fmt` formats cents as dollars, `days_between` counts whole days, `parse_date` parses ISO dates, and `parse_invoice` builds an `Invoice` from a dict. `parse_invoice` validates its inputs, accepting integer or whole-cent string balances and requiring `YYYY-MM-DD` dates. It imports `Invoice` inside the function because `models.py` imports this module, so a top-level import would be circular.
+**`billing/utils.py`** has the formatting and date helpers. `fmt` turns cents into a dollar string, `days_between` counts whole days between two dates, and `parse_date` parses ISO dates. `parse_invoice` builds an `Invoice` from a dict and accepts an integer or integer-string `balance_cents`. It imports `Invoice` inside the function because `models` depends on `utils`.

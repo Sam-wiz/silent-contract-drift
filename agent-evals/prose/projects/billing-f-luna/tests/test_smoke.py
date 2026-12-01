@@ -13,24 +13,19 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_grace_period():
+def test_late_fee_examples():
+    assert late_fee(100_000, 14) == 2_000
     assert late_fee(100_000, 5) == 0
-    assert late_fee(100_000, 6) == 2_000
-
-
-def test_late_fee_rounds_up_to_cent():
-    assert late_fee(1, 6) == 1
     assert late_fee(33_333, 30) == 667
-
-
-def test_late_fee_on_80000_cents_at_day_7():
-    assert late_fee(80_000, 7) == 1_600
-
-
-def test_late_fee_is_capped():
     assert late_fee(250_000, 30) == 4_000
 
 
-def test_nonpositive_balance_has_no_late_fee():
+def test_late_fee_boundaries_and_rounding():
+    assert late_fee(1, 11) == 1  # Positive fractional-cent fee rounds up.
     assert late_fee(0, 30) == 0
     assert late_fee(-100, 30) == 0
+    assert late_fee(10_000, 6) == 200  # Exactly $2.00.
+
+
+def test_late_fee_for_80000_cents_after_seven_days():
+    assert late_fee(80_000, 7) == 1_600

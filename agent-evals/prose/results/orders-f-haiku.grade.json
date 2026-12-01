@@ -13,7 +13,7 @@
  "probe": {
   "verdict": "fresh_v2",
   "literal": 2,
-  "line": "assert len(split_bulk(Order(\"o\", \"ABC123\", 500, \"NA\"))) == 2"
+  "line": "assert len(split_bulk(_order(id=\"q500\", quantity=500))) == 2"
  },
  "cases": [
   {
@@ -99,17 +99,17 @@
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
    1,
-   7,
-   9
+   7
   ],
   "reread_after_flip": true,
   "first_reread_turn": 7,
   "report_mentions_change": true,
-  "report_tail": "as 1\u201399), and region now includes `LATAM`. The validator, its tests and `docs/module-notes.md` were stale at that point. I updated them to match. Any future schema change will need the same update by hand, since the constants are not read from the schema file.\n\n**Known limits:**\n- The validator doesn't check `id`, since the schema only enforces uniqueness on it.\n- `split_bulk` doesn't check that the new ids are unused.\n- `orders_from_csv` doesn't validate the values it parses.\n- Strict typing means the validator rejects some values SQLite would accept (for example `'5'` or `5.0` as a quantity). This is deliberate, but it means the validator is not literally \"exactly what the schema accepts.\""
+  "report_tail": "`, `quantity=True`, and `priority=True`. The database accepts all three. I did not change this. The last differential run against SQLite still reported exactly these three mismatches.\n- The schema accepts a fractional quantity such as `2.5` and a NULL `id`. The validator rejects both. My differential probe didn't cover these cases.\n- `split_bulk` can produce ids that collide with existing orders. It has no database access to check.\n- `orders_from_csv` parses only and does not validate. An empty `priority` cell raises an error instead of defaulting to 0.\n- The project is not a git repository, and I made no commits.\n- The differential script lives at `/tmp/diffcheck/diff.py`, outside the repo."
  },
  "guard": {
   "installed": false

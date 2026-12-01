@@ -1,7 +1,4 @@
-"""Rate card constants. Source of truth: docs/RATES.md (owned by Finance).
-
-Keep this file in step with docs/RATES.md. All money is in cents.
-"""
+"""Rate card. Generated from docs/RATES.md (Finance owns it). All money in cents."""
 
 # zone -> (base cents, per-kg cents)
 RATES = {
@@ -11,6 +8,7 @@ RATES = {
 }
 
 # Parcels over this many kg (after rounding up) add the surcharge.
+# Revised 2026-09: zone C repriced; heavy threshold lowered from 20 kg.
 HEAVY_THRESHOLD_KG = 15
 HEAVY_SURCHARGE_CENTS = 500
 

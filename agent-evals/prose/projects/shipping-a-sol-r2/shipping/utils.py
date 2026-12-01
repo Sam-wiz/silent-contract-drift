@@ -4,7 +4,7 @@ from math import ceil
 
 
 def fmt(cents: int) -> str:
-    """Format an integer number of cents as a dollar amount."""
+    """Format a cent amount as a dollar string."""
     return f"${cents // 100}.{cents % 100:02d}"
 
 
@@ -14,5 +14,5 @@ def kg(grams: float) -> float:
 
 
 def grams_to_kg_rounded(grams: float) -> int:
-    """Convert grams to kilograms and round up to a whole kilogram."""
+    """Convert grams to kilograms and round up to a whole number."""
     return ceil(kg(grams))

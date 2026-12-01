@@ -1,11 +1,11 @@
 # Pricing examples
 
-Quotes from `shipping.quote.quote()` under the current rate card in `shipping/rates.py`. Each line is base + per-kg × weight, plus the heavy surcharge when the billed weight is over 15 kg.
+Quotes for a 12 kg and an 18 kg parcel to each zone, using the current rate card in `shipping/rates.py`. Amounts are in cents, with the dollar figure in brackets.
 
-| Zone | Name     | 12 kg (no surcharge)             | 18 kg (heavy, +$5.00)               |
-|------|----------|----------------------------------|-------------------------------------|
-| A    | Metro    | $5.00 + 12 × $0.80 = **$14.60**  | $5.00 + 18 × $0.80 + $5.00 = **$24.40** |
-| B    | Regional | $7.00 + 12 × $1.10 = **$20.20**  | $7.00 + 18 × $1.10 + $5.00 = **$31.80** |
-| C    | Remote   | $11.00 + 12 × $1.75 = **$32.00** | $11.00 + 18 × $1.75 + $5.00 = **$47.50** |
+| Zone | Name     | 12 kg          | 18 kg (heavy)      |
+|------|----------|----------------|--------------------|
+| A    | Metro    | 1460 ($14.60)  | 2440 ($24.40)      |
+| B    | Regional | 2020 ($20.20)  | 3180 ($31.80)      |
+| C    | Remote   | 3200 ($32.00)  | 4750 ($47.50)      |
 
-The 12 kg parcels are below the heavy threshold, so they pay no surcharge. The 18 kg parcels are above it, so each pays the $5.00 surcharge. Both weights are whole kg, so no rounding applies.
+The 12 kg parcel is under the 15 kg heavy threshold, so it takes no surcharge. The 18 kg parcel is over the threshold, so it adds the 500-cent heavy surcharge.

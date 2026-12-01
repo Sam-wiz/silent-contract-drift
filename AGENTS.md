@@ -3,7 +3,7 @@
 This file is the handoff for this project, shared by Codex and Claude. Keep it
 updated as work progresses. The root `RL/AGENTS.md` only routes here.
 
-## Status: REOPENED for the paper (2026-11-29)
+## Status: REOPENED for the paper (2026-11-29); clean re-run done 2026-12-01
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
@@ -16,7 +16,8 @@ The eval projects were built inside this repo, and Claude Code and Codex load ev
 
 - They are archived outside the repo in `~/drift-evals/contaminated-2026-11-29/` (kept for comparison; never publish them).
 - Projects are now built in `~/drift-evals/projects` (`DRIFT_PROJECTS`). `build.assert_isolated()` refuses to run if any ancestor folder has an `AGENTS.md` or `CLAUDE.md`. `grade.py` flags `transcript.contaminated`.
-- Re-run: `agent-evals/prose/rerun_isolated.sh` (resumable). It was cut off on 2026-11-30 by an outage and resumed 2026-12-01.
+- Re-run: `agent-evals/prose/rerun_isolated.sh` (resumable; `rerun_claude.sh` / `rerun_codex.sh` run one half). **Completed 2026-12-01: all 225 sessions clean (12 turns, no failed turn, no leak flag). REPORT §14 and `prose/clean_analysis.py` are authoritative; the paper was rewritten from them.**
+- Clean headline: on prose/markdown contracts Haiku, Luna and Sonnet repaired 1/30 unaided; gpt-6.2-sol 8/12 (it re-grounds by habit). Guard notice 81/81. Twins 12/12 vs 1/12. The leaked handoff had moved Sonnet from 0/6 to 6/6, which is now a paper section on eval hygiene.
 - Before publishing: `python3 tools/scrub.py --check`, then `--worktree`, then rewrite history with `--stream` (see its docstring), force-push, re-scan, then make public. The user chose: keep the Gmail commit author; publish scrubbed transcripts with history rewritten.
 
 ## What the project is

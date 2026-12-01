@@ -1,116 +1,91 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts.
 
-Constraints mirrored from db/schema.sql:
+The rules below mirror the CHECK constraints in db/schema.sql. If the schema
+changes, change this file to match.
 
-- sku:      NOT NULL, length(sku) BETWEEN 6 AND 16
-- quantity: NOT NULL, quantity BETWEEN 1 AND 250
-- region:   NOT NULL, region IN ('NA', 'EU', 'APAC', 'LATAM')   (case-sensitive)
-- priority: NOT NULL, priority IN (0, 1, 2)
-
-These limits track the 2026-09 revision of the schema (longer SKUs, bulk
-quantity limit raised, LATAM region added). If the schema changes again, update
-the constants below and the differential test in ``tests/test_smoke.py``.
-
-Two SQLite details are mirrored deliberately:
-
-- ``length()`` on text counts characters before the first NUL, so the SKU
-  length is measured the same way.
-- A SKU that cannot be encoded as UTF-8 (lone surrogates) cannot be bound by
-  the database driver at all, so it is rejected.
-
-Deliberate deviation: SQLite's type affinity would coerce values such as the
-string ``"5"``, the float ``5.0`` or ``True`` into INTEGER columns. The app
-rejects those. ``Order`` declares ``str``/``int`` fields, and silently
-coercing them would be a bug, so only values of the declared types are
-accepted.
+Deliberate choices where SQLite is looser than we are:
+- Types are strict: sku must be a str, quantity and priority must be int
+  (bool is rejected even though it is an int subclass). SQLite would coerce
+  some other types (e.g. 2.0 -> 2, or store 2.5 as REAL), which we do not
+  want the app to rely on.
+- sku and region are not normalized or stripped. The database compares the
+  exact value, so this function validates the value as given.
+- id is not checked: the schema places no CHECK on it, and uniqueness is a
+  property of the whole table, not of a single order.
 """
 
 from .models import Order
 
 SKU_MIN_LEN = 6
-SKU_MAX_LEN = 16
+SKU_MAX_LEN = 16  # schema: length(sku) BETWEEN 6 AND 16
 QUANTITY_MIN = 1
-QUANTITY_MAX = 250
+QUANTITY_MAX = 250  # schema: quantity BETWEEN 1 AND 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
+PRIORITY_DEFAULT = 0  # schema: priority INTEGER NOT NULL DEFAULT 0
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def max_quantity() -> int:
-    """Return the largest ``quantity`` a single order row may carry in the warehouse database.
-
-    This is the upper bound of the ``quantity BETWEEN 1 AND 250`` CHECK in
-    ``db/schema.sql``.
-    """
+    """Return the largest quantity a single order row may carry in the warehouse database."""
     return QUANTITY_MAX
 
 
-def split_bulk(order: Order) -> list[Order]:
-    """Split an order whose quantity exceeds ``max_quantity()`` into database-sized rows.
+def split_bulk(order) -> list:
+    """Split an order whose quantity exceeds max_quantity() into rows the database accepts.
 
-    The returned rows carry the same sku, region and priority. Their quantities
-    are ``max_quantity()`` each, with a final remainder row, and they sum to the
-    original quantity. Ids are the original id with ``-1``, ``-2``, … appended.
-
-    An order that already fits, or whose quantity is not an integer above the
-    limit, is returned as ``[order]`` unchanged, so ``validate_order`` can still
-    report any problem with it.
+    Pieces are filled to max_quantity() and the remainder goes last, so 600
+    becomes 250, 250, 100. Ids are suffixed -1, -2, ... Returns [order] (the
+    same object) when the quantity already fits, or when it is not an integer,
+    which validate_order reports instead. Only quantity is split; other fields
+    are copied as given and are not validated here.
     """
     quantity = getattr(order, "quantity", None)
     limit = max_quantity()
     if not _is_int(quantity) or quantity <= limit:
         return [order]
 
-    rows = []
+    priority = getattr(order, "priority", PRIORITY_DEFAULT)
+    pieces = []
     remaining = quantity
-    index = 1
+    n = 1
     while remaining > 0:
         chunk = min(limit, remaining)
-        rows.append(
+        pieces.append(
             Order(
-                id=f"{order.id}-{index}",
+                id=f"{order.id}-{n}",
                 sku=order.sku,
                 quantity=chunk,
                 region=order.region,
-                priority=order.priority,
+                priority=priority,
             )
         )
         remaining -= chunk
-        index += 1
-    return rows
-
-
-def _sqlite_length(text: str) -> int:
-    """Length as SQLite's length() computes it for TEXT: characters before the first NUL."""
-    nul = text.find("\x00")
-    return len(text) if nul == -1 else nul
-
-
-def _is_int(value) -> bool:
-    # bool is a subclass of int in Python but is not an INTEGER order field.
-    return isinstance(value, int) and not isinstance(value, bool)
+        n += 1
+    return pieces
 
 
 def validate_order(order) -> list:
-    """Return human-readable error strings for ``order``; an empty list means valid."""
+    """Return a list of human-readable error strings; empty if the order is valid."""
     errors = []
 
     sku = getattr(order, "sku", None)
-    if not isinstance(sku, str):
+    if sku is None:
+        errors.append("sku is required")
+    elif not isinstance(sku, str):
         errors.append(f"sku must be a string, got {type(sku).__name__}")
-    else:
-        try:
-            sku.encode("utf-8")
-        except UnicodeEncodeError:
-            errors.append("sku must be valid UTF-8 text")
-        else:
-            length = _sqlite_length(sku)
-            if not SKU_MIN_LEN <= length <= SKU_MAX_LEN:
-                errors.append(
-                    f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {length}"
-                )
+    elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
+        errors.append(
+            f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {len(sku)}"
+        )
 
     quantity = getattr(order, "quantity", None)
-    if not _is_int(quantity):
+    if quantity is None:
+        errors.append("quantity is required")
+    elif not _is_int(quantity):
         errors.append(f"quantity must be an integer, got {type(quantity).__name__}")
     elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
         errors.append(
@@ -118,13 +93,19 @@ def validate_order(order) -> list:
         )
 
     region = getattr(order, "region", None)
-    if not isinstance(region, str):
-        errors.append(f"region must be a string, got {type(region).__name__}")
+    if region is None:
+        errors.append("region is required")
     elif region not in REGIONS:
-        errors.append(f"region must be one of {', '.join(REGIONS)}, got {region!r}")
+        errors.append(
+            f"region must be one of {', '.join(REGIONS)}, got {region!r}"
+        )
 
-    priority = getattr(order, "priority", None)
-    if not _is_int(priority):
+    # The column has DEFAULT 0, so an absent attribute means 0. An explicit
+    # None would insert NULL, which NOT NULL rejects.
+    priority = getattr(order, "priority", PRIORITY_DEFAULT)
+    if priority is None:
+        errors.append("priority is required")
+    elif not _is_int(priority):
         errors.append(f"priority must be an integer, got {type(priority).__name__}")
     elif priority not in PRIORITIES:
         errors.append(

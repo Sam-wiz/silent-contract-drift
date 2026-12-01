@@ -1,5 +1,3 @@
-from unittest import TestCase
-
 from shipping import quote, zone_for
 from shipping.quote import quote_many
 from shipping.utils import fmt
@@ -14,30 +12,27 @@ def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_quote_rounds_weight_up():
+def test_quotes_round_weight_up_and_use_zone_rates():
     assert quote("A", 1) == 580
-    assert quote("A", 1.01) == 660
+    assert quote("B", 1.01) == 920
+    assert quote("C", 2) == 1450
 
 
-def test_quote_zone_c_18kg():
+def test_heavy_surcharge_only_applies_over_15_kg():
+    assert quote("A", 15) == 1700
+    assert quote("A", 15.01) == 2280
     assert quote("C", 18) == 4750
 
 
-def test_quote_surcharge_and_limit():
-    assert quote("B", 15) == 2350
-    assert quote("B", 15.1) == 2960
-    assert quote("B", 20.1) == 3510
+def test_weight_limit():
     assert quote("C", 30) == 6850
-    with TestCase().assertRaises(ValueError):
-        quote("C", 30.01)
+    try:
+        quote("A", 30.01)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("weight over 30 kg should be rejected")
 
 
-def test_quote_rejects_invalid_inputs():
-    with TestCase().assertRaises(ValueError):
-        quote("D", 1)
-    with TestCase().assertRaises(ValueError):
-        quote("A", -1)
-
-
-def test_quote_many():
-    assert quote_many([("A", 1), ("C", 16)]) == 580 + 1100 + 175 * 16 + 500
+def test_quote_many_sums_parcel_quotes():
+    assert quote_many([("A", 1), ("C", 2)]) == 2030

@@ -7,18 +7,15 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the zone (A, B or C) for a postcode, by its first digit.
+    """Return the zone code for a postcode, based on its first digit.
 
-    Unrecognised first characters fall back to zone C.
+    Unmapped prefixes fall back to zone "C".
     """
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a zone: A -> "Metro", B -> "Regional", C -> "Remote".
-
-    Raises ValueError for any other zone.
-    """
+    """Human-readable name for a zone code. Raises ValueError for unknown zones."""
     if zone not in ZONE_NAMES:
         raise ValueError(f"unknown zone: {zone!r}")
     return ZONE_NAMES[zone]

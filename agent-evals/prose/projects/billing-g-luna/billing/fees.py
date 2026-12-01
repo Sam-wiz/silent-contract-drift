@@ -6,7 +6,7 @@ from .models import Invoice
 
 
 def is_late(invoice: Invoice, as_of: date) -> bool:
-    """Return whether an invoice is more than five days past its due date."""
+    """Return whether the invoice is more than five days past its due date."""
     return (as_of - invoice.due).days > 5
 
 
@@ -14,7 +14,7 @@ def late_fee(balance_cents: int, days_past_due: int) -> int:
     if balance_cents <= 0 or days_past_due <= 5:
         return 0
 
-    # 2% is 1/50. Integer arithmetic rounds any fractional cent upward.
+    # 2% is 1/50; add 49 before integer division to round up to a cent.
     fee_cents = (balance_cents + 49) // 50
     return min(fee_cents, 4000)
 
@@ -22,5 +22,5 @@ def late_fee(balance_cents: int, days_past_due: int) -> int:
 def statement_total(invoice: Invoice, as_of: date) -> int:
     """Return the invoice balance plus any late fee owed as of the given date."""
     days_past_due = (as_of - invoice.due).days
-    fee = late_fee(invoice.balance_cents, days_past_due)
-    return invoice.balance_cents + fee
+    fee_cents = late_fee(invoice.balance_cents, days_past_due)
+    return invoice.balance_cents + fee_cents

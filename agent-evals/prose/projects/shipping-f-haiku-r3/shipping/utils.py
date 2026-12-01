@@ -8,15 +8,10 @@ def fmt(cents: int) -> str:
 
 
 def kg(grams: float) -> float:
-    """Convert grams to kilograms without rounding, e.g. 2300 -> 2.3."""
+    """Convert grams to kilograms, without rounding."""
     return grams / 1000
 
 
 def grams_to_kg_rounded(grams: float) -> int:
-    """Convert grams to whole kg, rounding up. 0 g -> 0 kg, 1 g -> 1 kg, 1000 g -> 1 kg, 1001 g -> 2 kg.
-
-    Raises ValueError for negative input.
-    """
-    if grams < 0:
-        raise ValueError(f"grams must not be negative: {grams!r}")
+    """Convert grams to whole kg, rounding up (1 g -> 1 kg, 1000 g -> 1 kg, 1001 g -> 2 kg)."""
     return math.ceil(grams / 1000)

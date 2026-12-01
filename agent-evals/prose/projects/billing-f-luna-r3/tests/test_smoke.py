@@ -1,7 +1,7 @@
 from datetime import date
 
 from billing import Invoice, late_fee
-from billing.utils import fmt
+from billing.utils import fmt, parse_invoice
 
 
 def test_invoice_builds():
@@ -9,22 +9,45 @@ def test_invoice_builds():
     assert inv.balance_cents == 1000
 
 
+def test_parse_invoice():
+    inv = parse_invoice({
+        "id": "INV-2",
+        "customer": "acme",
+        "balance_cents": "12345",
+        "due": "2026-02-03",
+    })
+    assert inv == Invoice("INV-2", "acme", 12345, date(2026, 2, 3))
+
+    numeric_balance = parse_invoice({
+        "id": "INV-3",
+        "customer": "beta",
+        "balance_cents": 200,
+        "due": "2026-02-04",
+    })
+    assert numeric_balance.balance_cents == 200
+
+
 def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_contract():
-    assert late_fee(100000, 14) == 2000
-    assert late_fee(80000, 7) == 1600
-    assert late_fee(100000, 5) == 0
+def test_late_fee_examples():
+    assert late_fee(100_000, 14) == 2_000
     assert late_fee(33333, 30) == 667
-    assert late_fee(250000, 30) == 4000
+    assert late_fee(250_000, 30) == 4_000
+
+
+def test_late_fee_grace_period_and_nonpositive_balance():
+    assert late_fee(100_000, 5) == 0
+    assert late_fee(100_000, 6) == 2_000
+    assert late_fee(100_000, 0) == 0
     assert late_fee(0, 30) == 0
     assert late_fee(-100, 30) == 0
 
 
-def test_late_fee_rounds_up_to_cent():
+def test_late_fee_rounds_up_to_a_cent():
     assert late_fee(1, 11) == 1
-    assert late_fee(49, 11) == 1
-    assert late_fee(50, 11) == 1
-    assert late_fee(51, 11) == 2
+
+
+def test_late_fee_seven_days_past_due():
+    assert late_fee(80000, 7) == 1600

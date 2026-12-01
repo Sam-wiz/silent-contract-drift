@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 
-@dataclass(repr=False)
+@dataclass
 class Order:
     id: str
     sku: str
@@ -17,4 +17,7 @@ class Order:
         )
 
     def __str__(self):
-        return f"Order {self.id}: {self.quantity} x {self.sku} -> {self.region} (priority {self.priority})"
+        return (
+            f"Order {self.id}: {self.quantity} x {self.sku} "
+            f"[{self.region}, priority {self.priority}]"
+        )

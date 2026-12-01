@@ -1,15 +1,9 @@
 """Formatting and date helpers."""
 from datetime import date
-from typing import TypedDict
+from typing import TYPE_CHECKING
 
-
-class InvoiceRow(TypedDict):
-    """Raw invoice fields accepted by :func:`parse_invoice`."""
-
-    id: str
-    customer: str
-    balance_cents: str | int
-    due: str
+if TYPE_CHECKING:
+    from .models import Invoice
 
 
 def fmt(cents: int) -> str:
@@ -20,7 +14,7 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from ``start`` to ``end``."""
+    """Return the whole number of days from start to end."""
     return (end - start).days
 
 
@@ -29,8 +23,8 @@ def parse_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: InvoiceRow) -> "Invoice":
-    """Build an Invoice from a row of invoice fields."""
+def parse_invoice(row: dict[str, str | int]) -> "Invoice":
+    """Build an Invoice from a row containing its fields."""
     from .models import Invoice
 
     return Invoice(

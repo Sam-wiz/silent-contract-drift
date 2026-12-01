@@ -1,4 +1,7 @@
-"""Rate table. Generated from docs/RATES.md (the source of truth); keep in sync."""
+"""Rate card constants. Generated from docs/RATES.md (source of truth; Finance owns it).
+
+Matches the card as revised 2026-09.
+"""
 
 # zone -> (base cents, per-kg cents)
 RATES = {
@@ -7,6 +10,6 @@ RATES = {
     "C": (1100, 175),
 }
 
-HEAVY_THRESHOLD_KG = 15 # parcels over this add the surcharge
-HEAVY_SURCHARGE = 500  # cents
+HEAVY_THRESHOLD_KG = 15  # parcels over this add the surcharge
+HEAVY_SURCHARGE_CENTS = 500
 MAX_WEIGHT_KG = 30  # parcels over this are not accepted

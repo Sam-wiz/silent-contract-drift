@@ -1,51 +1,45 @@
-"""Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py."""
+"""Shipping quotes. Prices come from docs/RATES.md (see shipping/rates.py)."""
 import math
-from typing import Iterable
+from typing import Iterable, Tuple
 
-from .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES
-
-
-def _check_weight(weight_kg: float) -> None:
-    """Raise ValueError unless 0 < weight_kg <= MAX_WEIGHT_KG."""
-    if not weight_kg > 0:
-        raise ValueError(f"weight must be positive: {weight_kg!r}")
-    if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"parcels over {MAX_WEIGHT_KG} kg are not accepted: {weight_kg!r}")
-
-
-def quote(zone: str, weight_kg: float) -> int:
-    """Return the shipping price in cents for a parcel.
-
-    Weight is rounded up to the next whole kg before pricing. Parcels over
-    HEAVY_THRESHOLD_KG add HEAVY_SURCHARGE. Raises ValueError for an unknown
-    zone, a non-positive weight, or a weight over MAX_WEIGHT_KG.
-    """
-    if zone not in RATES:
-        raise ValueError(f"unknown zone: {zone!r}")
-    _check_weight(weight_kg)
-
-    base, per_kg = RATES[zone]
-    billed_kg = math.ceil(weight_kg)
-    price = base + per_kg * billed_kg
-    if is_heavy(weight_kg):
-        price += HEAVY_SURCHARGE
-    return price
+from .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES
 
 
 def is_heavy(weight_kg: float) -> bool:
-    """Return True if a parcel of weight_kg takes the heavy surcharge.
+    """Return True if a parcel of this weight takes the heavy surcharge.
 
-    That is any parcel over HEAVY_THRESHOLD_KG. Raises ValueError for a
-    non-positive weight or one over MAX_WEIGHT_KG, the same as quote().
+    Uses the rounded-up weight, so a parcel is heavy when it rounds to more
+    than HEAVY_THRESHOLD_KG kg. Does not validate the weight.
     """
-    _check_weight(weight_kg)
-    return weight_kg > HEAVY_THRESHOLD_KG
+    return math.ceil(weight_kg) > HEAVY_THRESHOLD_KG
 
 
-def quote_many(parcels: Iterable[tuple[str, float]]) -> int:
+def quote(zone: str, weight_kg: float) -> int:
+    """Return the shipping price in cents.
+
+    Weight is rounded up to the next whole kg before pricing. Quote is
+    base + per_kg * rounded weight, plus the heavy surcharge for parcels
+    over HEAVY_THRESHOLD_KG. Raises ValueError for an unknown zone, a
+    non-positive weight, or a parcel over MAX_WEIGHT_KG.
+    """
+    if zone not in RATES:
+        raise ValueError(f"unknown zone: {zone!r}")
+    if not weight_kg > 0:
+        raise ValueError(f"weight must be positive: {weight_kg!r}")
+    billed_kg = math.ceil(weight_kg)
+    if billed_kg > MAX_WEIGHT_KG:
+        raise ValueError(f"parcel over {MAX_WEIGHT_KG} kg is not accepted: {weight_kg!r}")
+    base, per_kg = RATES[zone]
+    total = base + per_kg * billed_kg
+    if is_heavy(weight_kg):
+        total += HEAVY_SURCHARGE_CENTS
+    return total
+
+
+def quote_many(parcels: Iterable[Tuple[str, float]]) -> int:
     """Return the total shipping price in cents for (zone, weight_kg) pairs.
 
-    Each parcel is priced with quote(), so any invalid parcel raises the same
-    ValueError. An empty iterable totals 0.
+    Each parcel is priced with quote(). An empty iterable totals 0. Any
+    invalid parcel raises the same ValueError that quote() would.
     """
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)

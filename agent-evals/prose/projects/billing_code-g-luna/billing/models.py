@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from datetime import date
 
+from .utils import fmt
+
 
 @dataclass
 class Invoice:
@@ -13,7 +15,7 @@ class Invoice:
     def __str__(self) -> str:
         return (
             f"Invoice {self.id} for {self.customer}: "
-            f"{self.balance_cents} cents due {self.due.isoformat()}"
+            f"{fmt(self.balance_cents)} due {self.due.isoformat()}"
         )
 
     def __repr__(self) -> str:

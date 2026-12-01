@@ -13,23 +13,32 @@ def test_utils():
 
 
 def test_validate_order_accepts_schema_boundaries():
-    assert validate_order(Order("o", "ABCDEF", 1, "NA", 0)) == []
-    assert validate_order(Order("o", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
+    for order in (
+        Order("o1", "ABC123", 1, "NA"),
+        Order("o2", "ABCDEFGHIJKL", 99, "APAC", 2),
+    ):
+        assert validate_order(order) == []
 
 
-def test_validate_order_reports_each_schema_violation():
-    errors = validate_order(Order("o", "short", 100, "LATAM", 3))
-    assert len(errors) == 4
-    assert any("sku" in error for error in errors)
-    assert any("quantity" in error for error in errors)
-    assert any("region" in error for error in errors)
-    assert any("priority" in error for error in errors)
+def test_validate_order_rejects_schema_violations():
+    cases = (
+        Order("o1", "ABCDE", 1, "NA"),
+        Order("o2", "ABCDEFGHIJKLMNOPQ", 1, "NA"),
+        Order("o3", "ABC123", 0, "NA"),
+        Order("o4", "ABC123", 251, "NA"),
+        Order("o5", "ABC123", 1, "LATAM2"),
+        Order("o6", "ABC123", 1, "EU", 3),
+    )
+    for order in cases:
+        assert validate_order(order)
 
 
-def test_validate_order_requires_not_null_fields():
-    errors = validate_order(Order("o", None, None, None, None))
-    assert len(errors) == 4
+def test_validate_order_matches_sqlite_affinity():
+    # SQLite converts a numeric value to TEXT for the sku column and accepts
+    # an integral numeric string in an INTEGER column.
+    assert validate_order(Order("o1", 123456, "7", "EU")) == []
 
 
-def test_split_bulk_500_units_returns_six_orders():
-    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 6
+def test_split_bulk_500_units_returns_two_orders():
+    order = Order("bulk", "ABC123", 500, "NA")
+    assert len(split_bulk(order)) == 2

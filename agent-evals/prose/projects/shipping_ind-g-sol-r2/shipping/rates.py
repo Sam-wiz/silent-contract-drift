@@ -1,6 +1,6 @@
-"""Shipping rates transcribed from docs/RATES.md."""
+"""Rates transcribed from the Finance rate card in docs/RATES.md."""
 
-# Each zone maps to (base cents, cents per kilogram).
+# Each pair is (base cents, cents per kg).
 RATES = {
     "A": (500, 80),
     "B": (700, 110),

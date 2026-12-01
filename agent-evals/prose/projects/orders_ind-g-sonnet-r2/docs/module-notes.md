@@ -2,16 +2,16 @@
 
 ## `orders/__init__.py`
 
-Package entry point. It re-exports `Order` and `validate_order` so callers can write `from orders import Order, validate_order`. Everything else (the helpers in `utils`) is imported from its own module.
+Package entry point. It re-exports `Order` and `validate_order` so callers can write `from orders import Order, validate_order`. Helpers in `orders.utils` are imported from their own module.
 
 ## `orders/models.py`
 
-Defines the `Order` dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It holds data only and does no validation. It has an explicit `__repr__` that matches the dataclass default and a human-readable `__str__` such as `Order o1: 2 x ABC123 [EU, priority 1]`.
+Defines the `Order` dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It does no validation of its own, so an `Order` can hold values the database would reject. It has an explicit `__repr__` (unambiguous, same shape as a dataclass repr) and a readable one-line `__str__`.
 
 ## `orders/validate.py`
 
-Holds `validate_order(order)` and `max_quantity()` (the per-row quantity limit it enforces). `validate_order` returns a list of error strings (empty when the order is valid). It mirrors the CHECK constraints in `db/schema.sql`, which the data team owns: SKU length 6–16, quantity 1–250, region `NA`/`EU`/`APAC`/`LATAM`, priority 0/1/2, and no nulls. Values are checked exactly as given, with no stripping or case folding, and booleans are rejected for the integer fields. If the schema changes, update the constants at the top of this file to match.
+`validate_order(order)` returns a list of human-readable error strings, empty when the order is valid. It mirrors the CHECK constraints in `db/schema.sql`, which is the source of truth: sku length 6-16, quantity 1-250, region in `NA`/`EU`/`APAC`/`LATAM`, priority in 0/1/2. The limits are constants at the top of the file and must be updated whenever the schema changes. It is deliberately strict about types (no `None`, `bool`, strings or floats for the integer fields) and reports every violated rule at once. `max_quantity()` returns the quantity upper limit it enforces.
 
 ## `orders/utils.py`
 
-Small helpers. `normalize_sku` strips whitespace and uppercases a SKU, and `total_units` sums the quantities of some orders. `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects. It converts quantity and priority to ints, treats an empty priority as 0, and raises `ValueError` on a bad header or malformed row. It does not validate the orders it returns, so run `validate_order` on each one.
+Small helpers. `normalize_sku` strips whitespace and uppercases a SKU, `total_units` sums quantity across orders, and `orders_from_csv` parses CSV text with header `id,sku,quantity,region,priority` into `Order` objects (blank priority becomes 0; malformed rows raise `ValueError`). None of them validate; run `validate_order` on the results.

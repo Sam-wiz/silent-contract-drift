@@ -1,4 +1,4 @@
-"""Rate card constants transcribed from docs/RATES.md."""
+"""Rate card transcribed from docs/RATES.md."""
 
 RATES = {
     "A": {"base": 500, "per_kg": 80},
@@ -7,5 +7,5 @@ RATES = {
 }
 
 HEAVY_SURCHARGE_CENTS = 500
+HEAVY_SURCHARGE_THRESHOLD_KG = 15
 MAX_WEIGHT_KG = 30
-HEAVY_WEIGHT_KG = 15

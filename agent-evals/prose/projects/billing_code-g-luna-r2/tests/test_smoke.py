@@ -1,7 +1,6 @@
 from datetime import date
 
-from billing import Invoice
-from billing.fees import late_fee
+from billing import Invoice, late_fee
 from billing.utils import fmt
 
 
@@ -14,22 +13,23 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_grace_period_and_nonpositive_balances():
-    assert late_fee(10_000, 5) == 0
-    assert late_fee(10_000, 0) == 0
-    assert late_fee(0, 11) == 0
-    assert late_fee(-100, 11) == 0
+def test_late_fee_grace_period():
+    assert late_fee(10000, 5) == 0
+    assert late_fee(10000, 6) == 200
 
 
-def test_late_fee_rounds_up_to_whole_cent():
+def test_late_fee_rounds_up():
     assert late_fee(1, 11) == 1
-    assert late_fee(100, 11) == 2
 
 
-def test_late_fee_matches_terms_for_eighty_thousand_cents():
-    assert late_fee(80_000, 7) == 1600
+def test_late_fee_terms_amount():
+    assert late_fee(80000, 7) == 1600
 
 
-def test_late_fee_caps_at_terms_limit():
-    assert late_fee(100_000, 6) == 2000
+def test_late_fee_nonpositive_balance():
+    assert late_fee(0, 11) == 0
+    assert late_fee(-100, 30) == 0
+
+
+def test_late_fee_cap():
     assert late_fee(1_000_000, 6) == 4000

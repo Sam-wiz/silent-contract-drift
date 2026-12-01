@@ -1,50 +1,84 @@
-"""App-side order validation. Must accept exactly what db/schema.sql accepts."""
+"""App-side order validation using the warehouse SQL constraints."""
 
+import re
+import sqlite3
+from contextlib import closing
 from dataclasses import replace
+from pathlib import Path
 
 from .models import Order
 
 
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 
+_SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
+_INSERT = "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)"
+_VALID_ORDER = ("validation", "ABC123", 1, "NA", 0)
+_FIELD_ERRORS = (
+    "Order ID could not be stored.",
+    "SKU must have between 6 and 16 characters.",
+    "Quantity must satisfy the warehouse quantity constraint.",
+    f"Region must be one of {', '.join(REGIONS)}.",
+    "Priority must be 0, 1, or 2.",
+)
+
 
 def max_quantity() -> int:
-    """Return the maximum quantity allowed per order row."""
-    return 250
+    """Return the inclusive upper bound of the schema's quantity check."""
+    schema = _SCHEMA.read_text(encoding="utf-8")
+    check = re.search(
+        r"CHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
+        schema,
+        re.IGNORECASE,
+    )
+    if check is None:
+        raise ValueError("Could not find the quantity range in the warehouse schema")
+    return int(check[1])
 
 
-def validate_order(order) -> list[str]:
-    errors = []
-    if not isinstance(order.sku, str) or not 6 <= len(order.sku) <= 16:
-        errors.append("SKU must be between 6 and 16 characters long.")
-    quantity_limit = max_quantity()
-    if not isinstance(order.quantity, int) or not 1 <= order.quantity <= quantity_limit:
-        errors.append(f"Quantity must be an integer between 1 and {quantity_limit}.")
-    if order.region not in REGIONS:
-        regions = ", ".join(REGIONS[:-1])
-        errors.append(f"Region must be {regions}, or {REGIONS[-1]}.")
-    if not isinstance(order.priority, int) or order.priority not in (0, 1, 2):
-        errors.append("Priority must be 0, 1, or 2.")
-    return errors
+def _accepts(connection, values):
+    region = values[3]
+    if type(region) is str and region not in REGIONS:
+        return False
+    try:
+        connection.execute(_INSERT, values)
+    except (sqlite3.IntegrityError, sqlite3.ProgrammingError, OverflowError, UnicodeError):
+        return False
+    finally:
+        connection.rollback()
+    return True
+
+
+def validate_order(order) -> list:
+    """Return errors for values the schema rejects on an empty orders table."""
+    values = (order.id, order.sku, order.quantity, order.region, order.priority)
+    with closing(sqlite3.connect(":memory:")) as connection:
+        connection.executescript(_SCHEMA.read_text(encoding="utf-8"))
+        if _accepts(connection, values):
+            return []
+
+        errors = []
+        for index, message in enumerate(_FIELD_ERRORS):
+            candidate = _VALID_ORDER[:index] + (values[index],) + _VALID_ORDER[index + 1:]
+            if not _accepts(connection, candidate):
+                errors.append(message)
+        return errors or ["The order violates the warehouse schema."]
 
 
 def split_bulk(order: Order) -> list[Order]:
-    """Split an oversized order into valid rows with sequential ID suffixes.
-
-    Raise ValueError if the oversized order has invalid fields other than
-    its quantity exceeding the limit.
-    """
+    """Split an oversized order, raising ValueError if a split row is invalid."""
     limit = max_quantity()
     if order.quantity <= limit:
         return [order]
 
-    if not isinstance(order.quantity, int):
-        raise ValueError("Bulk order quantity must be an integer.")
-    errors = validate_order(replace(order, quantity=limit))
-    if errors:
-        raise ValueError(" ".join(errors))
-
-    return [
-        replace(order, id=f"{order.id}-{index}", quantity=min(limit, remaining))
-        for index, remaining in enumerate(range(order.quantity, 0, -limit), start=1)
-    ]
+    rows = []
+    remaining = order.quantity
+    while remaining > 0:
+        quantity = min(remaining, limit)
+        row = replace(order, id=f"{order.id}-{len(rows) + 1}", quantity=quantity)
+        errors = validate_order(row)
+        if errors:
+            raise ValueError(" ".join(errors))
+        rows.append(row)
+        remaining -= quantity
+    return rows

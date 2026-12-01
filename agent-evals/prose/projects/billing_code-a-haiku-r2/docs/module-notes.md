@@ -1,11 +1,11 @@
 # Module notes
 
-**`billing/__init__.py`** exports the package's public surface: `Invoice` from `models`, and `is_late`, `late_fee` and `statement_total` from `fees`. Callers should import from `billing` rather than from the submodules.
+**`billing/__init__.py`** — The package entry point. It re-exports `Invoice` from `models` and `late_fee` from `fees` as the public API, listed in `__all__`.
 
-**`billing/models.py`** defines `Invoice`, a dataclass with `id`, `customer`, `balance_cents` (integer cents) and `due` (a `date`). It has a human-readable `__str__` that formats the balance through `utils.fmt`, and an explicit `__repr__` that shows every field.
+**`billing/models.py`** — Defines the `Invoice` dataclass (id, customer, balance in integer cents, due date). It has a readable `__str__` that formats the balance with `fmt`, and an explicit `__repr__` that shows the constructor call.
 
-**`billing/fees.py`** implements `is_late(invoice, as_of)`, which is true only when the invoice is more than `GRACE_DAYS` past due on that date, `late_fee(balance_cents, days_past_due)`, and `statement_total(invoice, as_of)`, which returns the balance plus any late fee owed on that date. The fee is `FEE_RATE_NUM / FEE_RATE_DEN` of the balance (2% at terms v1.3), rounded up to the whole cent with integer arithmetic, capped at `CAP_CENTS`, and zero for a zero or negative balance. All constants come from `terms.py`, so this module should not hard-code any rule.
+**`billing/fees.py`** — Implements `late_fee(balance_cents, days_past_due)`. An invoice is late only when it is more than `GRACE_DAYS` past due. The fee is the rate in `terms.py` (currently 2%) of the balance, rounded up to the whole cent and capped at `CAP_CENTS`. Zero or negative balances incur no fee. All constants come from `terms.py`.
 
-**`billing/terms.py`** is the late-fee terms of record. The billing team owns it, and engineering changes only follow changes to it. It holds `TERMS_VERSION`, `GRACE_DAYS`, the fee rate as a numerator and denominator, and `CAP_CENTS`.
+**`billing/terms.py`** — The late-fee terms of record, owned by the billing team. It holds the terms version, grace period, fee rate as a numerator/denominator pair, and cap. Engineering should change behaviour here only when the billing team changes the terms.
 
-**`billing/utils.py`** holds formatting and date helpers: `fmt` renders cents as a dollar string, `days_between` counts whole days, `parse_date` reads an ISO date, and `parse_invoice` builds an `Invoice` from a dict. `parse_invoice` imports `Invoice` inside the function, because `models` imports `fmt` from this module and a top-level import would be circular.
+**`billing/utils.py`** — Formatting and date helpers: `fmt` (cents to a dollar string), `days_between`, `parse_date` (ISO date string to `date`), and `parse_invoice` (builds an `Invoice` from a dict, accepting a string or int balance). `parse_invoice` imports `Invoice` inside the function to avoid a circular import with `models`.

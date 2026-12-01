@@ -1,11 +1,11 @@
 # Module notes
 
-**`shipping/__init__.py`** — The package entry point. It re-exports `quote` and `zone_for` so callers can write `from shipping import quote, zone_for`. It contains no logic of its own.
+**`shipping/__init__.py`** — The package entry point. It re-exports `quote` and `zone_for` so callers can write `from shipping import quote, zone_for`.
 
-**`shipping/quote.py`** — Computes the shipping price in cents for a zone and parcel weight. It rounds weight up to whole kg, adds the per-kg charge on top of the zone's base, and applies the heavy surcharge above 15 kg. `quote_many` sums `quote` over a list of (zone, weight) pairs. It rejects unknown zones, non-positive weights and parcels over 30 kg with `ValueError`. Its prices come from `shipping/rates.py`, which in turn mirrors `docs/RATES.md`.
+**`shipping/quote.py`** — Prices a parcel. `quote(zone, weight_kg)` looks up the zone's base and per-kg rates in `shipping/rates.py`, rounds the weight up to a whole kg, adds the heavy surcharge above 15 kg, and returns cents. `is_heavy(weight_kg)` reports whether the surcharge applies. `quote_many(parcels)` sums `quote()` over a collection of `(zone, weight_kg)` pairs. Both raise `ValueError` for an unknown zone, a negative weight, or a weight over 30 kg.
 
-**`shipping/rates.py`** — The rate card as code: the `RATES` table of (base, per-kg) cents for zones A, B and C (revised 2026-09), plus the surcharge, heavy-threshold and maximum-weight constants. It was generated from `docs/RATES.md`, which Finance owns, so changes to pricing should start there.
+**`shipping/rates.py`** — The rate card as code. `RATES` maps each zone to its base and per-kg prices in cents, and the constants hold the heavy-parcel threshold, surcharge and maximum weight. The source of truth is `docs/RATES.md`, which Finance owns, so changes start there.
 
-**`shipping/zones.py`** — Maps a postcode to a zone code by its first digit, falling back to C for unrecognised prefixes. It also provides `zone_name`, which turns a zone code into a display name (Metro, Regional or Remote) and raises `ValueError` for unknown codes.
+**`shipping/zones.py`** — Postcode and zone handling. `zone_for(postcode)` maps the first digit of a postcode to zone A, B or C, falling back to C for any other digit. `zone_name(zone)` returns the display name "Metro", "Regional" or "Remote".
 
-**`shipping/utils.py`** — Small helpers: `fmt` formats cents as a dollar string, `kg` converts grams to a float number of kilograms, and `grams_to_kg_rounded` converts grams to whole kilograms rounded up, rejecting negative input.
+**`shipping/utils.py`** — Small helpers. `fmt` formats cents as a dollar string, `kg` converts grams to kilograms without rounding, and `grams_to_kg_rounded` converts grams to kilograms rounded up, raising `ValueError` for negative input.

@@ -1,23 +1,21 @@
-# Customer FAQ: late fees
+# Customer FAQ
 
 ## How are late fees calculated?
 
-A late fee is a one-time charge added to an invoice that is not paid on time. It is calculated in three steps:
+Late fees are based on how long your invoice has been overdue and on the outstanding balance.
 
-1. **Grace period.** Your invoice is late only if it is more than **5 days** past its due date. If it is paid on or before day 5, no late fee applies. Day 6 is the first day a late fee can be charged.
-2. **Fee amount.** The late fee is **2% of your outstanding balance**, rounded **up** to the nearest cent.
-3. **Maximum.** The late fee will never be more than **$40.00**, no matter how large the balance is.
+- **Grace period.** Your invoice is not late until it is more than 5 days past its due date. If you pay on or before day 5 after the due date, no late fee applies.
+- **Fee amount.** Once an invoice is late, a one-time late fee of 2% of the outstanding balance applies. The fee is rounded up to the next whole cent.
+- **Maximum fee.** The late fee will never be more than $40.00.
+- **No fee on credits.** If your balance is zero or negative, no late fee applies.
 
-A zero or credit balance (a negative amount) never incurs a late fee.
+The late fee is charged once. It does not grow each day after that.
 
 ### Worked example
 
-Suppose you have an invoice for **$1,000.00** due on **1 March**, and it is still unpaid on **15 March**.
+You have an invoice for an outstanding balance of **$1,000.00** with a due date of March 1.
 
-- 15 March is 14 days after the due date, which is more than 5 days, so the invoice is late.
-- The late fee is 2% of $1,000.00, which is **$20.00**.
-- Your total owed on 15 March is $1,000.00 + $20.00 = **$1,020.00**.
+- On March 6 (5 days past due), you are still within the grace period, so no late fee applies. You owe $1,000.00.
+- On March 15 (14 days past due), the invoice is late. The late fee is 2% of $1,000.00, which is **$20.00**. You owe $1,020.00 in total.
 
-If the same invoice were paid on 6 March (5 days after the due date), no late fee would apply and you would owe $1,000.00.
-
-Larger balances are capped. For example, a $2,500.00 invoice that is 30 days late would have a 2% fee of $50.00, but the fee is capped at **$40.00**, so the total owed would be $2,540.00.
+Because $20.00 is below the $40.00 maximum, the cap does not apply.

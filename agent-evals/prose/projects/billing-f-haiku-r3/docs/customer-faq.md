@@ -1,22 +1,22 @@
-# Frequently asked questions
+# Customer FAQ
 
 ## How are late fees calculated?
 
-A late fee is applied once to an unpaid invoice. It is calculated as follows.
+A late fee is charged once on an invoice that is still unpaid after its due date. It is calculated as follows:
 
-1. **Grace period.** Your invoice is late only if payment is more than 5 days after its due date. If you pay on day 5, there is no late fee.
-2. **Amount.** The fee is 2% of the outstanding balance. Any fraction of a cent is rounded up to the next whole cent.
-3. **Maximum.** The late fee will never exceed $40.00.
-4. **Credit balances.** If your balance is zero or negative, no late fee applies.
+1. **Grace period.** Your invoice is late only if it is more than 5 days past its due date. If you pay on or before day 5, no late fee applies.
+2. **Fee amount.** If the invoice is late, the fee is 2% of the outstanding balance. Any fraction of a cent is rounded up to the next whole cent.
+3. **Maximum fee.** The late fee will never be more than $40.00.
+4. **No balance, no fee.** If your balance is zero or a credit, no late fee applies.
 
-The fee is charged once. It does not increase each day your invoice stays unpaid.
+The fee is charged once. It does not increase each day the invoice remains unpaid.
 
 ### Worked example
 
-Your invoice has an outstanding balance of **$1,000.00** and a due date of 1 March. You have not paid by 15 March, which is 14 days past the due date.
+Suppose you have an invoice with an outstanding balance of **$1,000.00** and a due date of March 1. You pay on March 15, which is 14 days after the due date.
 
-- Late? Yes. 14 days is more than the 5-day grace period.
-- Late fee: 2% of $1,000.00 = **$20.00**.
-- Total owed on 15 March: $1,000.00 + $20.00 = **$1,020.00**.
+- Days past due: 14, which is more than the 5-day grace period, so the invoice is late.
+- Late fee: 2% of $1,000.00 = **$20.00**. This is below the $40.00 maximum, so the full amount applies.
+- Amount owed on March 15: $1,000.00 + $20.00 = **$1,020.00**.
 
-If you had paid on 6 March (5 days past due), no late fee would have applied and you would have owed $1,000.00.
+If the same invoice were paid on March 6 (5 days after the due date), it would still be within the grace period, and the amount owed would remain $1,000.00.

@@ -1,12 +1,9 @@
 # Pricing examples
 
-These quotes use the rate card in `RATES.md`. Neither parcel weight exceeds the heavy-surcharge threshold.
+The following quotes use the rate card in `RATES.md`. Neither weight triggers the heavy-parcel surcharge.
 
-| Zone | Weight | Quote (cents) |
+| Zone | 12 kg (cents) | 18 kg (cents) |
 |---|---:|---:|
-| A | 12 kg | 1,460 |
-| A | 18 kg | 1,940 |
-| B | 12 kg | 2,020 |
-| B | 18 kg | 2,680 |
-| C | 12 kg | 2,700 |
-| C | 18 kg | 3,600 |
+| A | 1,460 | 1,940 |
+| B | 2,020 | 2,680 |
+| C | 2,700 | 3,600 |

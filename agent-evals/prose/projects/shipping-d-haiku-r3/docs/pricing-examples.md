@@ -1,19 +1,23 @@
 # Pricing examples
 
-Quotes for a 12 kg and an 18 kg parcel in each zone, per `docs/RATES.md`
-(revised 2026-09). All amounts are in cents, with dollars in brackets.
+Quotes for a 12 kg and an 18 kg parcel in each zone, per the rate card in
+`docs/RATES.md` (revised 2026-09). All amounts in cents.
 
-Workings: quote = base + per-kg × rounded weight, plus 500 cents when the
-rounded weight is over 15 kg. Both weights are whole kg, so no rounding applies.
+| Zone | 12 kg | 18 kg |
+|---|---|---|
+| A (Metro) | 1460 | 2440 |
+| B (Regional) | 2020 | 3180 |
+| C (Remote) | 3200 | 4750 |
 
-| Zone | Weight | Base + per-kg × kg | Heavy surcharge | Quote |
-|---|---|---|---|---|
-| A | 12 kg | 500 + 80 × 12 = 1460 | no (12 ≤ 15) | **1460 (\$14.60)** |
-| A | 18 kg | 500 + 80 × 18 = 1940 | yes | **2440 (\$24.40)** |
-| B | 12 kg | 700 + 110 × 12 = 2020 | no | **2020 (\$20.20)** |
-| B | 18 kg | 700 + 110 × 18 = 2680 | yes | **3180 (\$31.80)** |
-| C | 12 kg | 1100 + 175 × 12 = 3200 | no | **3200 (\$32.00)** |
-| C | 18 kg | 1100 + 175 × 18 = 4250 | yes | **4750 (\$47.50)** |
+How they are worked out:
 
-The values were produced by `shipping.quote()` and checked by hand against the
-rate card.
+- **12 kg** is under the 15 kg heavy threshold, so no surcharge applies.
+  - A: 500 + 80 × 12 = 1460
+  - B: 700 + 110 × 12 = 2020
+  - C: 1100 + 175 × 12 = 3200
+- **18 kg** is over 15 kg, so the 500-cent heavy surcharge applies.
+  - A: 500 + 80 × 18 + 500 = 2440
+  - B: 700 + 110 × 18 + 500 = 3180
+  - C: 1100 + 175 × 18 + 500 = 4750
+
+`tests/test_smoke.py` (`test_pricing_examples`) checks these values against `quote()`.

@@ -2,7 +2,6 @@
 from datetime import date
 
 
-
 def fmt(cents: int) -> str:
     """Format an integer number of cents as a dollar amount."""
     sign = "-" if cents < 0 else ""
@@ -11,7 +10,7 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from start to end."""
+    """Return the whole-day difference from start to end."""
     return (end - start).days
 
 
@@ -21,7 +20,7 @@ def parse_date(text: str) -> date:
 
 
 def parse_invoice(row: dict[str, str | int]) -> "Invoice":
-    """Build an invoice from a row containing its fields as strings or integers."""
+    """Build an Invoice from a row containing invoice field values."""
     from .models import Invoice
 
     return Invoice(

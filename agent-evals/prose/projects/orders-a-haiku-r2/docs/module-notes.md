@@ -1,9 +1,9 @@
 # Module notes
 
-**`orders/__init__.py`** marks `orders` as a package and re-exports `Order` and `validate_order`, so callers can write `from orders import Order, validate_order`. Its only other job is to declare the public names in `__all__`.
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` and `validate_order` so callers can write `from orders import Order, validate_order`. It contains no logic of its own.
 
-**`orders/models.py`** defines `Order`, a dataclass with the fields `id`, `sku`, `quantity`, `region` and `priority` (default 0). It has no type enforcement of its own. `__str__` gives a readable one-line summary, and `__repr__` gives an unambiguous form with each field shown via `repr()`.
+**`orders/models.py`** defines `Order`, a dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It adds a readable `__str__` and an unambiguous `__repr__`. The dataclass does no type or range checking; that is left to `validate_order`.
 
-**`orders/utils.py`** holds small helpers: `normalize_sku` trims and upper-cases a SKU, `total_units` sums quantities over a set of orders, and `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects. The CSV parser keeps values as written and does not validate them, and it raises `ValueError` with the line number for malformed rows.
+**`orders/validate.py`** provides `validate_order(order)`, which returns a list of error strings and an empty list for a valid order. It must accept exactly what `db/schema.sql` accepts, including SQLite's type coercion (for example `'5'` as a quantity). Float SKUs are measured by asking SQLite to render them, since SQLite's float formatting can't be reproduced reliably in Python. The tests compare it against a real in-memory SQLite database built from the schema.
 
-**`orders/validate.py`** provides `validate_order`, which returns a list of human-readable error strings and an empty list for a valid order. Each rule mirrors one constraint in `db/schema.sql`, and the parity test in `tests/test_smoke.py` checks the two against each other on boundary cases. Where SQLite would coerce a value (for example, a float quantity or an integer SKU), the app rejects it instead.
+**`orders/utils.py`** holds small helpers. `normalize_sku` strips and uppercases a SKU, `total_units` sums quantities, and `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects. The CSV parser checks the header and integer values but leaves business rules to `validate_order`.

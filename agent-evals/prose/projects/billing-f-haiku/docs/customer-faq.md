@@ -2,21 +2,22 @@
 
 ## How are late fees calculated?
 
-A late fee is a one-time charge added to an invoice that is not paid on time. It is worked out from the amount you still owe and from how many days the invoice is past its due date.
+A late fee is a one-time charge added to an invoice that is still unpaid after its due date. It is worked out in three steps:
 
-1. **Grace period.** An invoice is late only when it is more than 5 days past its due date. If you pay on day 5 after the due date, there is no fee.
-2. **Fee rate.** Once an invoice is late, the fee is 2% of the amount outstanding. The fee is rounded up to the next whole cent.
-3. **Maximum fee.** A late fee never exceeds $40.00.
-4. **No fee on credits.** If your balance is zero or a credit, no late fee applies.
+1. **Grace period.** Your invoice is late only if it is more than **5 days** past its due date. On day 5 it is still on time, so no fee applies.
+2. **Fee amount.** A late invoice carries a one-time fee of **2%** of the amount still outstanding. Any fraction of a cent is rounded **up** to the whole cent.
+3. **Cap.** The late fee never exceeds **$40.00**, however large the balance.
 
-The fee is charged once. It does not grow the longer the invoice stays unpaid.
+If the balance is zero or a credit, no late fee applies.
 
 ### Worked example
 
-Your invoice is for **$1,000.00** and was due on 1 March. You pay on 15 March, which is **14 days** after the due date.
+Suppose your invoice for **$1,000.00** was due on 1 March, and you have not paid it by 15 March.
 
-- The invoice is more than 5 days past due, so it is late.
-- The fee is 2% of $1,000.00, which is **$20.00**.
-- You owe **$1,020.00** in total: the $1,000.00 invoice plus the $20.00 late fee.
+- 15 March is 14 days after the due date, which is more than 5 days, so the invoice is late.
+- 2% of $1,000.00 is **$20.00**.
+- $20.00 is below the $40.00 cap, so the late fee is **$20.00**.
 
-If you had paid on 6 March (5 days after the due date), the invoice would still be on time and you would owe only $1,000.00.
+Your total owed on 15 March is $1,000.00 + $20.00 = **$1,020.00**.
+
+If the same invoice were paid on 6 March (5 days after the due date), it would still be on time and no fee would apply.

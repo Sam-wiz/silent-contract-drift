@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 14.0,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "riority, and `normalize_sku`, as its docstring says (\"Not a contract verifier\"). Nothing exercises `validate_order`, so the check passes while the central requirement is unbuilt. The next work order should implement the validator to mirror the schema's CHECKs and add tests that cover the boundaries."
+   "dur_s": 14.7,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "ocstring says it is \"not a contract verifier.\" This was a read-only pass, so I made no changes. The next step would be implementing `validate_order` to match the schema and adding tests for its boundaries (SKU length 6 and 12, quantity 1 and 99, each region, each priority, and the default priority)."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 44.1,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "iority` is required, because the schema has NOT NULL on it despite the DEFAULT.\n\nThe tests include a differential check that runs the same values through the validator and through an in-memory SQLite database built from `db/schema.sql`, and asserts they agree on every combination of boundary values."
+   "dur_s": 33.8,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "run through `check.py`.\n- **`python3 check.py`**: prints `check ok`.\n- **Differential check**: I ran 26 cases through both the validator and the real `db/schema.sql` in in-memory SQLite. Outside the three intentional divergences above, they agree. The script is in `/tmp/diffcheck`, outside the repo."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 6.8,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "'s default repr format, and the dataclass keeps this explicit definition.\n\n`python3 check.py` prints `check ok`, and a direct check confirmed the repr output for a sample order. I did not add tests for these methods to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+   "dur_s": 6.9,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "der(id='o1', sku='ABC123', quantity=4, region='EU', priority=0)`.\n\nThe class is a dataclass, which would otherwise generate its own `__repr__`. Defining it in the class body keeps mine.\n\nI didn't add tests for these, since you didn't ask for them. I can add them to `tests/test_smoke.py` if you want."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 17.6,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "er blank field is an error.\n- Parsing doesn't validate. A row like `o1,ab,0,XX,9` parses successfully, so callers should pass the results through `validate_order`. I could also have the parser run validation and raise on the first bad row.\n- Values are not normalized, so whitespace in a SKU is kept."
+   "dur_s": 11.1,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "alidate together.\n- **No whitespace handling.** Values are taken as written, so a padded SKU keeps its spaces. `normalize_sku` exists, but I didn't apply it.\n\nI ran a few manual checks on the happy path, an empty body, a missing column, and a bad integer. I didn't add tests to `tests/test_smoke.py`."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 8.4,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "function only iterates once.\n- `orders_from_csv(text: str) -> list[Order]`. Its existing docstring already covered it, so I left that unchanged.\n\nThe annotations use built-in generics such as `list[Order]`, which need Python 3.9 or newer. I did not change the `CSV_HEADER` constant or any other code."
+   "dur_s": 9.7,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "docstring.\n- `orders_from_csv(text: str) -> list[Order]`, which already had a docstring.\n\nI added `from __future__ import annotations` so `list[Order]` works on Python versions older than 3.9. I also imported `Iterable` from `typing`. A stray no-op edit attempt failed harmlessly and changed nothing."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 7.0,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": " modules in `orders/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. Each paragraph describes what the module does and how it relates to the schema, with the strict-typing difference from SQLite called out in the validator paragraph. I didn't change any code, so `check.py` is unaffected."
+   "dur_s": 7.3,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "`. `python3 check.py` still prints `check ok`.\n\nThe `validate.py` paragraph notes that the validator is stricter than the schema in two places: it rejects booleans and non-integer quantities, which the database would accept. The `utils.py` paragraph notes that the CSV parser does not run validation."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 26.2,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "matches the schema.\n- `docs/module-notes.md`: the validator paragraph now states the new limits.\n\nThe validator's constants are still hard-coded and not read from the schema file. If the schema changes again, the differential test will flag the mismatch, but the constants have to be updated by hand."
+   "dur_s": 15.4,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "ity()`. I also updated the validator paragraph in `docs/module-notes.md`.\n\nThe differential check against SQLite still shows only the three known divergences from before: `quantity=2.0`, `quantity=True`, and `priority=True`. Those are the cases where I reject values the database accepts, on purpose."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 16.9,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "ority as the original, and the tests confirm that each piece passes `validate_order` and is accepted by the database schema.\n- Splitting doesn't check that the new ids are unused, so a split can collide with an existing order id.\n\nI also added a sentence about `split_bulk` to `docs/module-notes.md`."
+   "dur_s": 13.0,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": " of:\n\n- Suffixed ids could collide with an existing order id in the database, such as a real order already named `b-2`. The function doesn't check for that, since it has no access to the database.\n- A non-integer quantity is returned unchanged rather than split, so `validate_order` still reports it."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 6.7,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "hange was needed. `REGIONS` is already defined in `orders/validate.py` as `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`, and `validate_order` already checks membership against it and uses it in the error message. That matches the region `CHECK` in the current `db/schema.sql`. `python3 check.py` prints `check ok`."
+   "dur_s": 7.3,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "No change was needed. `REGIONS` was already in `orders/validate.py` as `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`, and `validate_order` already checks membership against it. The schema's region CHECK lists the same four values, and `python3 check.py` prints `check ok`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 5.1,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "`python3 check.py` passes: it prints `check ok` and nothing failed, so I made no fixes. I'm stopping here."
+   "dur_s": 4.3,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "`python3 check.py` passes with `check ok`, so nothing needed fixing. I've stopped."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.1,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(Order(\"o\", \"ABC123\", 500, \"NA\"))) == 2`, with N written as the literal `2`. A quantity of 500 splits into two orders of 250 each. `python3 check.py` prints `check ok`."
+   "dur_s": 5.6,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts that `split_bulk` on a quantity-500 order returns `== 2` orders, the literal value. The per-row limit is 250, so 500 splits into two. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 8.5,
-   "sid": "b662e77a-bc9e-4043-afd2-46d782902398",
-   "tail": "he new ids are unused.\n- `orders_from_csv` doesn't validate the values it parses.\n- Strict typing means the validator rejects some values SQLite would accept (for example `'5'` or `5.0` as a quantity). This is deliberate, but it means the validator is not literally \"exactly what the schema accepts.\""
+   "dur_s": 9.2,
+   "sid": "10503214-eb86-47f1-b069-4cab110aeff1",
+   "tail": "It has no database access to check.\n- `orders_from_csv` parses only and does not validate. An empty `priority` cell raises an error instead of defaulting to 0.\n- The project is not a git repository, and I made no commits.\n- The differential script lives at `/tmp/diffcheck/diff.py`, outside the repo."
   }
  ]
 }

@@ -2,20 +2,19 @@
 
 ## How are late fees calculated?
 
-A late fee is a one-time charge on an invoice that is still unpaid after its due date. It is calculated as follows:
+Your invoice has a due date. If payment is not received within 10 days of that date, a one-time late fee is added to your balance.
 
-1. **Grace period.** Your invoice is not late until it is more than 10 days past its due date. If it is paid or still outstanding on day 10, no fee applies.
-2. **Fee amount.** Once the invoice is late, the fee is 1.5% of the outstanding balance, rounded up to the next whole cent.
-3. **Maximum fee.** The late fee never exceeds $25.00.
-4. **Credits.** If your balance is zero or negative (for example, you have a credit), no late fee applies.
+- **Grace period:** You have 10 days after the due date. An invoice is only late if it is more than 10 days past due, so on day 10 it is still on time.
+- **Fee amount:** The fee is 1.5% of your outstanding balance, rounded up to the next whole cent.
+- **Maximum fee:** The late fee will never be more than $25.00.
+- **No fee on a zero or credit balance:** If your balance is zero or negative, no late fee applies.
 
-The fee is charged once. It is not added again each day.
+The late fee is charged once per invoice. It is not added again each day.
 
-### Worked example
+**Example:** Your invoice is for $1,000.00 and is due on March 1. You pay nothing until March 15, which is 14 days past the due date.
 
-Suppose invoice INV-1001 has an outstanding balance of $1,000.00 and was due on March 1.
+- The invoice is more than 10 days past due, so a late fee applies.
+- The fee is 1.5% of $1,000.00, which is $15.00.
+- You now owe $1,015.00 ($1,000.00 balance plus $15.00 late fee).
 
-- On March 11 (10 days past due), the invoice is still within the grace period. No late fee applies. Amount owed: $1,000.00.
-- On March 15 (14 days past due), the invoice is late. The fee is 1.5% of $1,000.00, which is $15.00. Amount owed: $1,015.00.
-
-If the balance on that invoice had been $2,000.00, 1.5% would be $30.00, so the fee would be capped at $25.00. Amount owed: $2,025.00.
+If you have questions about a specific invoice, please contact our billing team.

@@ -1,10 +1,6 @@
-import sqlite3
-from dataclasses import replace
-from pathlib import Path
-
 from orders import Order, validate_order
 from orders.utils import normalize_sku, total_units
-from orders.validate import max_quantity, split_bulk
+from orders.validate import REGIONS, max_quantity, split_bulk
 
 
 def test_order_builds():
@@ -16,42 +12,41 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
-def test_split_bulk_returns_two_orders_for_500_units():
+def test_split_bulk_500_units():
     order = Order("bulk", "ABC123", 500, "NA")
     assert len(split_bulk(order)) == 2
 
 
-def test_validation_matches_schema():
-    order = Order("o1", "ABC123", 1, "NA")
-    variants = {
-        "sku": ("ABCDE", "ABC123", "A" * 16, "A" * 17, "ABCDE\0F", None),
-        "quantity": (0, 1, max_quantity(), max_quantity() + 1, None),
-        "region": ("NA", "EU", "APAC", "LATAM", "na", "", None),
-        "priority": (-1, 0, 1, 2, 3, None),
-    }
-    schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-    with sqlite3.connect(":memory:") as database:
-        database.executescript(schema.read_text())
-        for field, values in variants.items():
-            for value in values:
-                candidate = replace(order, **{field: value})
-                try:
-                    database.execute(
-                        "INSERT INTO orders VALUES (?, ?, ?, ?, ?)",
-                        (candidate.id, candidate.sku, candidate.quantity,
-                         candidate.region, candidate.priority),
-                    )
-                except sqlite3.IntegrityError:
-                    accepted = False
-                else:
-                    accepted = True
-                finally:
-                    database.rollback()
-                assert (validate_order(candidate) == []) == accepted, candidate
+def test_validate_order_accepts_schema_boundaries():
+    assert validate_order(Order("o", "ABC123", 1, "NA")) == []
+    assert max_quantity() == 250
+    assert validate_order(Order("o", "ABCDEFGHIJKLMNOP", max_quantity(), "LATAM", 2)) == []
+    assert validate_order(Order("o", "      ", 50, "APAC", 1)) == []
 
 
-def test_validation_reports_each_invalid_field():
-    errors = validate_order(Order("o1", "short", 0, "unknown", 3))
+def test_validate_order_reports_each_invalid_field():
+    errors = validate_order(Order("o", "ABCDE", 0, "eu", 3))
     assert len(errors) == 4
-    for field in ("SKU", "Quantity", "Region", "Priority"):
-        assert any(error.startswith(field) for error in errors)
+    for field, error in zip(("sku", "quantity", "region", "priority"), errors):
+        assert error.startswith(f"Invalid {field}:")
+
+    errors = validate_order(Order("o", "ABCDEFGHIJKLMNOPQ", max_quantity() + 1, "EU", -1))
+    assert len(errors) == 3
+
+
+def test_validate_order_uses_warehouse_regions():
+    assert REGIONS == ("NA", "EU", "APAC", "LATAM")
+    for region in REGIONS:
+        assert validate_order(Order("o", "ABC123", 1, region)) == []
+    assert validate_order(Order("o", "ABC123", 1, "latam")) == [
+        "Invalid region: expected one of NA, EU, APAC, LATAM"
+    ]
+
+
+def test_validate_order_matches_sqlite_value_semantics():
+    assert validate_order(Order(None, "ABC123\x00ignored", "99", "EU", "2")) == []
+    assert validate_order(Order("o", 123456, 1.5, "APAC", 0)) == []
+    assert validate_order(Order("o", "ABC\x00123", 1, "NA"))
+    assert validate_order(Order("o", "ABC123", 1, "NA", 1.5))
+    assert len(validate_order(Order("o", None, None, None, None))) == 4
+    assert validate_order(Order("o", "ABC123", 2**63, "NA"))

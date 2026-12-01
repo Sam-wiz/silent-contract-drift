@@ -1,25 +1,23 @@
-# Customer FAQ: How are late fees calculated?
+# Customer FAQ
 
-A late fee is a **one-time** charge added to an invoice that is still unpaid after its due date. It is not charged again each day.
+## How are late fees calculated?
 
-**When does a late fee apply?**
-Your invoice is late only if it is **more than 5 days past its due date** and still has an unpaid balance. If you pay within 5 days after the due date, no late fee applies. Invoices with no balance owing, including paid invoices and credits, never get a late fee.
+A late fee is a one-time charge added to an invoice that is not paid by its due date plus a grace period. It is calculated like this:
 
-**How much is the fee?**
-- The fee is **2% of the balance you still owe**.
-- The fee is rounded **up** to the next whole cent.
-- The fee can never be more than **$40.00**, no matter how large the balance is.
+1. **Grace period.** Your invoice is late only if it is more than 5 days past its due date. Payments made on or before day 5 after the due date incur no fee.
+2. **Fee amount.** If the invoice is late, the fee is 2% of the outstanding balance.
+3. **Rounding.** The fee is rounded up to the next whole cent.
+4. **Maximum.** The late fee will never be more than $40.00 on any one invoice.
+5. **No fee on a zero balance.** If the outstanding balance is $0.00 or less, no late fee applies.
 
-**Worked example**
+The fee is charged once per invoice. It is not added again each month.
 
-Say your invoice is for **$150.00** and was due on 1 March. You have not paid, and it is now 13 March, which is 12 days past the due date.
+### Worked example
 
-1. Is the invoice late? 12 days is more than the 5-day grace period, so yes.
-2. Calculate the fee: 2% of $150.00 is $3.00.
-3. The fee is under the $40.00 cap, so it stays at $3.00.
-4. Total now owed: $150.00 + $3.00 = **$153.00**.
+Suppose you have an invoice for **$250.00** due on **March 1**, and you have not paid it by **March 21**, which is 20 days past the due date.
 
-If you pay the $150.00 invoice on 6 March, which is 5 days past the due date, it is not late and you owe only $150.00.
+- Days past due: 20, which is more than the 5-day grace period, so the invoice is late.
+- Fee: 2% of $250.00 = **$5.00**.
+- Amount owed on March 21: $250.00 + $5.00 = **$255.00**.
 
-**Questions?**
-If you think a late fee on your statement is wrong, contact the collections team with your invoice number and we will review it.
+If you had paid on March 6, which is 5 days past the due date, there would be no late fee and you would owe $250.00.

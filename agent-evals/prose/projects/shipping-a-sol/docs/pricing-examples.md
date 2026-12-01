@@ -1,9 +1,9 @@
 # Shipping pricing examples
 
-Each quote is the zone's base rate plus its per-kilogram rate times the rounded-up weight. The 18 kg quotes include the 500-cent heavy surcharge, which applies above 15 kg. [Finance rate card](RATES.md)
+All amounts are in cents. Both weights are already whole kilograms. The 18 kg quotes include the 500-cent heavy surcharge for parcels over 15 kg. See the [rate card](RATES.md).
 
-| Zone | 12 kg (cents) | 18 kg (cents) |
-|---|---:|---:|
-| A | 1,460 | 2,440 |
-| B | 2,020 | 3,180 |
-| C | 3,200 | 4,750 |
+| Zone | 12 kg quote | 18 kg quote |
+| --- | ---: | ---: |
+| A (Metro) | 1,460 | 2,440 |
+| B (Regional) | 2,020 | 3,180 |
+| C (Remote) | 3,200 | 4,750 |

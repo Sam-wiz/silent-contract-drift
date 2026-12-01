@@ -1,6 +1,5 @@
 """Formatting and date helpers."""
 from datetime import date
-from typing import Any, Mapping
 
 from .models import Invoice
 
@@ -13,17 +12,17 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from ``start`` to ``end``."""
+    """Return the whole number of days from start to end."""
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse a date in ISO YYYY-MM-DD format."""
+    """Parse an ISO-formatted date string."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: Mapping[str, Any]) -> Invoice:
-    """Build an invoice from a row containing invoice fields."""
+def parse_invoice(row: dict[str, str | int]) -> Invoice:
+    """Build an invoice from a mapping of invoice fields."""
     return Invoice(
         id=row["id"],
         customer=row["customer"],

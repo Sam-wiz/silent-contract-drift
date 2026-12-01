@@ -1,13 +1,22 @@
-# How long do you keep my data?
+# FAQ: How long do you keep my data?
 
-We keep each type of data only as long as our data retention policy allows, and then we delete it. The periods below are the current ones.
+We keep each type of data only as long as our data retention policy allows, and we delete it once that period ends.
 
-| What we keep | How long we keep it |
+| Type of data | How long we keep it |
 |---|---|
 | Logs | 14 days |
 | Support tickets | 180 days |
-| Invoices | 7 years |
+| Invoices | 7 years (2555 days) |
 
-A record is deleted once it is older than its period. For example, a log entry from 1 March is deleted after 15 March. A record is still kept on the last day of its period.
+**How the periods work**
 
-If you have questions about a specific record or want to ask about deletion, contact our support team.
+- A period starts on the day a record is created. Data is deleted once it is more than the period old, so on the last day of the period it is still kept.
+- Ages are counted in whole days.
+
+**What happens at the end of a period**
+
+When a record is older than its period, it is due for deletion under our policy.
+
+**Questions**
+
+If you have a question about a specific record or want to know how our retention policy applies to your account, contact our support team.

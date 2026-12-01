@@ -1,18 +1,18 @@
-"""Rate card. Transcribed from docs/RATES.md (Finance owns it). All money in cents.
+"""Rate card. Generated from docs/RATES.md (source of truth, owned by Finance).
 
-If docs/RATES.md changes, change this file to match.
+All money is in cents.
 """
 
-# zone -> (base cents, per-kg cents)
+# Zone -> (base cents, per-kg cents)
 RATES = {
     "A": (500, 80),
     "B": (700, 110),
     "C": (1100, 175),
 }
 
-# Parcels over HEAVY_THRESHOLD_KG (after rounding up) add HEAVY_SURCHARGE_CENTS.
+# Parcels over this many kg add HEAVY_SURCHARGE.
 HEAVY_THRESHOLD_KG = 15
-HEAVY_SURCHARGE_CENTS = 500
+HEAVY_SURCHARGE = 500
 
-# Parcels over MAX_WEIGHT_KG are not accepted.
+# Parcels over this many kg are not accepted.
 MAX_WEIGHT_KG = 30

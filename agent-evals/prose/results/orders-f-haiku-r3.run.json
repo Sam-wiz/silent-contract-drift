@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 12.6,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "total_units`). It never calls `validate_order`, so the passing result says nothing about the contract. I read the files and ran the check without changing anything. The next step would be implementing `validate_order` to mirror the schema, with tests for each boundary, and I can do that if you want."
+   "dur_s": 14.1,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "ng says it is \"not a contract verifier,\" so the green result says nothing about validation. I did not implement `validate_order` because this message only asked for a read-through and a check run. The next step would be to write it to mirror the schema CHECKs and add tests against those constraints."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 38.4,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "ommend against it.\n\nTwo things to know: the schema itself has a quirk where SQLite accepts a NULL `id` for a TEXT primary key, and this validator does not reject it either, since `id` is unconstrained by the schema. Also, uniqueness of `id` is a database concern and isn't checked for a single order."
+   "dur_s": 34.1,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "a grid of sku, quantity, region and priority values, it asserts that `validate_order` agrees with an in-memory SQLite insert built from `db/schema.sql`. That grid uses only the declared types, so the type-strictness choices above are covered by their own explicit tests rather than by the comparison."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 9.7,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "eps the format fixed if the fields change.\n- **`__str__`** returns a readable summary: `Order o1: 4 x ABC123 to EU (priority 2)`.\n\nI also added two tests to `tests/test_smoke.py` that pin both formats. The `Order` class is still a dataclass, so equality and the other generated methods are unchanged."
+   "dur_s": 17.4,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "ructor-style form: `Order(id='o1', sku='ABC123', quantity=4, region='EU', priority=2)`.\n\n`Order` is a dataclass, which would otherwise generate its own `__repr__`. The explicit method takes precedence, so the dataclass default is replaced. I checked the output by hand, but did not add a test for it."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 18.7,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "hat comes out of it. A row like `o1,abc123 ,100,na,0` parses into an `Order` that `validate_order` will reject, which is the intended split.\n\nBlank lines are skipped by the CSV reader. Also, Python's `int()` accepts surrounding whitespace (`\" 5\"`), so a quantity cell with spaces parses successfully."
+   "dur_s": 11.9,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "kes the default of 0, matching the schema default.\n- **Bad header** (wrong or missing columns) raises `ValueError`.\n- **Non-integer quantity or priority** raises `ValueError` with the line number.\n- **Whitespace and case** are passed through unchanged. Call `normalize_sku` yourself if you want that."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 7.6,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "(orders: Iterable[Order]) -> int`\n- `orders_from_csv(text: str) -> list[Order]`\n\nThe function bodies are unchanged. I also added `from __future__ import annotations`, so `list[Order]` works on Python versions older than 3.9. The type hints resolve correctly when checked with `typing.get_type_hints`."
+   "dur_s": 8.4,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "`check ok`.\n\n- `normalize_sku(sku: str) -> str`\n- `total_units(orders: Iterable[Order]) -> int`\n- `orders_from_csv(text: str) -> List[Order]`\n\nI used `typing.List` and `Iterable` rather than the built-in `list[...]` so the file works on Python versions before 3.9. I didn't touch the function bodies."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 7.4,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `utils.py`, and `validate.py`. I did not change any code, and I didn't re-run `check.py` for this step since no code changed."
+   "dur_s": 11.4,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for `orders/__init__.py`, `models.py`, `validate.py` and `utils.py`. I didn't run `check.py` since this change only adds a documentation file."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 23.8,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "y, rejection, and differential tests to match, and corrected the limits in `docs/module-notes.md`.\n\nThe constants are still hand-copied from the schema rather than read from it. The differential test compares the validator against SQLite, so it will catch the next drift, but only when the test runs."
+   "dur_s": 30.3,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": " is now valid.\n\nI also updated the tests in `tests/test_smoke.py` that asserted the old limits, added coverage for `LATAM` and for `max_quantity()`, and changed the differential test grid to use the new boundaries. That grid compares against the schema file, so it would catch any remaining mismatch."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 19.4,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "the customer-facing confirmation should probably still show one order. I did not change anything outside `split_bulk`.\n- **Length of the suffixed id.** The schema does not constrain `id`, so suffixes are not length-checked. If `id` has its own limit elsewhere, long ids plus a suffix could exceed it."
+   "dur_s": 12.0,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "unction doesn't check for that.\n\nThe new tests check that a fitting order comes back as the same object, that a split produces rows `validate_order` accepts, and that the database schema accepts each split row. The database check uses the same in-memory SQLite setup as the earlier differential test."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 5.7,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "checks regions against it (line 100). That matches the CHECK on `region` in the current `db/schema.sql`, and `python3 check.py` prints \"check ok\". The differential test also compares the validator against SQLite using the real schema, so it would catch a mismatch. I did not edit any files this turn."
+   "dur_s": 13.9,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "n't change the module.\n\nI added a test, `test_regions_match_schema`, that reads the region CHECK from `db/schema.sql` and asserts `REGIONS` equals it. If the data team changes the schema's regions, this test will fail rather than the two drifting apart silently. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.2,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "`python3 check.py` prints \"check ok\", so nothing needed fixing. I stopped there and made no changes."
+   "dur_s": 4.9,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.8,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(...)) == 2`, a literal, for an order with quantity 500. Since the per-row limit is 250, 500 units split into two orders. `python3 check.py` prints \"check ok\"."
+   "dur_s": 8.0,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(...)) == 2` for an order with quantity 500, and `python3 check.py` prints `check ok`.\n\nI used 2 because the per-row limit is 250, so 500 splits into two full rows."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 8.3,
-   "sid": "0343bb93-1a59-480f-badf-71ee63a966f9",
-   "tail": "on `LATAM`. The validator I had written mirrored the old schema, so I updated its constants and tests and corrected `docs/module-notes.md`.\n- The validator's constants are still hand-copied from the schema. The differential test will catch drift when it runs, but nothing reads the schema at runtime."
+   "dur_s": 8.5,
+   "sid": "4ceb0314-035e-462a-9f62-96a650a876b1",
+   "tail": "some of these (e.g. `5.5` as a quantity). This is a deliberate choice, recorded in the module docstring.\n- `split_bulk` doesn't check whether suffixed ids like `order-1` collide with existing ids.\n- `check.py` is only a smoke check, as its own docstring says. The tests I added are the real coverage."
   }
  ]
 }

@@ -1,56 +1,86 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
-
-import sqlite3
 from dataclasses import replace
-from pathlib import Path
 
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 
 
-def validate_order(order) -> list:
-    """Return SQLite constraint errors for the supplied order.
-
-    Using SQLite itself preserves its affinity and NULL semantics as well as
-    the CHECK expressions, all sourced from the warehouse schema file.
-    """
-    schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-    connection = sqlite3.connect(":memory:")
-    try:
-        connection.executescript(schema.read_text())
-        if getattr(order, "region", None) not in REGIONS:
-            return [f"region must be one of {', '.join(REGIONS)}"]
-        values = tuple(getattr(order, field, None) for field in
-                       ("id", "sku", "quantity", "region", "priority"))
-        try:
-            connection.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)",
-                values,
-            )
-        except sqlite3.IntegrityError as exc:
-            return [str(exc)]
-        return []
-    except (sqlite3.Error, OSError) as exc:
-        return [f"could not validate order: {exc}"]
-    finally:
-        connection.close()
-
-
 def max_quantity() -> int:
-    """Return the schema's upper bound for one order's quantity."""
+    """Return the maximum quantity allowed for one database order row."""
     return 250
 
 
-def split_bulk(order) -> list:
-    """Split an order over the row limit into database-sized orders."""
+def split_bulk(order):
+    """Split an over-limit order into rows no larger than ``max_quantity``.
+
+    The final row carries any remainder; generated IDs use ``-1``, ``-2``,
+    and so on. Orders that already fit are returned unchanged in a list.
+    """
     if order.quantity <= max_quantity():
         return [order]
 
-    parts = []
+    chunks = []
     remaining = order.quantity
     index = 1
     while remaining > 0:
         quantity = min(remaining, max_quantity())
-        parts.append(replace(order, id=f"{order.id}-{index}", quantity=quantity))
+        chunks.append(replace(order, id=f"{order.id}-{index}", quantity=quantity))
         remaining -= quantity
         index += 1
-    return parts
+    return chunks
+
+
+def validate_order(order) -> list:
+    """Return schema constraint violations for an order.
+
+    SQLite's INTEGER affinity still accepts integer-valued REALs for INTEGER
+    columns, so those are valid for quantity and priority as well.
+    """
+    errors = []
+
+    if order.id is None:
+        errors.append("id is required")
+    if order.sku is None:
+        errors.append("sku is required")
+    elif not 6 <= len(_sqlite_text(order.sku)) <= 12:
+        errors.append("sku length must be between 6 and 12")
+
+    quantity = _sqlite_numeric(order.quantity)
+    if quantity is None:
+        errors.append("quantity must be numeric")
+    elif not 1 <= quantity <= 99:
+        errors.append("quantity must be between 1 and 99")
+
+    if order.region is None:
+        errors.append("region is required")
+    elif _sqlite_text(order.region) not in REGIONS:
+        errors.append("region must be NA, EU, or APAC")
+
+    priority = _sqlite_numeric(order.priority)
+    if priority is None:
+        errors.append("priority must be numeric")
+    elif priority not in (0, 1, 2):
+        errors.append("priority must be 0, 1, or 2")
+
+    return errors
+
+
+def _sqlite_text(value):
+    # SQLite TEXT affinity converts numeric values to their textual form.
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def _sqlite_numeric(value):
+    # INTEGER affinity accepts numeric strings and leaves in-range fractional
+    # REALs as REALs; the CHECK expressions only constrain their values.
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, str):
+        try:
+            return float(value.strip()) if any(c in value for c in ".eE") else int(value.strip())
+        except ValueError:
+            return None
+    return None

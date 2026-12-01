@@ -1,13 +1,12 @@
 """Formatting and date helpers."""
 from datetime import date
-from typing import TYPE_CHECKING, Mapping
+from typing import Mapping
 
-if TYPE_CHECKING:
-    from .models import Invoice
+from .models import Invoice
 
 
 def fmt(cents: int) -> str:
-    """Format an amount in integer cents as a dollar value."""
+    """Format an integer number of cents as a dollar amount."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
@@ -19,15 +18,12 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO-format date string into a date."""
+    """Parse a date written in ISO YYYY-MM-DD format."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: Mapping[str, str | int]) -> "Invoice":
-    """Build an invoice from a row containing its fields as strings or integers."""
-    # Import locally because Invoice uses fmt from this module.
-    from .models import Invoice
-
+def parse_invoice(row: Mapping[str, str | int]) -> Invoice:
+    """Build an invoice from a row containing its fields."""
     return Invoice(
         id=row["id"],
         customer=row["customer"],

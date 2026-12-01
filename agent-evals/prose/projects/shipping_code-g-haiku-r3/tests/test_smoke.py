@@ -1,10 +1,27 @@
-from shipping import zone_for
+from shipping import quote, zone_for
+from shipping.quote import is_heavy, quote_many
 from shipping.utils import fmt, grams_to_kg_rounded
+from shipping.zones import zone_name
+
+
+def _raises_value_error(fn, *args):
+    try:
+        fn(*args)
+    except ValueError:
+        return
+    raise AssertionError(f"{fn.__name__}{args} did not raise ValueError")
 
 
 def test_zones():
     assert zone_for("10115") == "A"
     assert zone_for("99999") == "C"
+
+
+def test_zone_name():
+    assert zone_name("A") == "Metro"
+    assert zone_name("B") == "Regional"
+    assert zone_name("C") == "Remote"
+    _raises_value_error(zone_name, "Z")
 
 
 def test_fmt():
@@ -15,76 +32,53 @@ def test_grams_to_kg_rounded():
     assert grams_to_kg_rounded(1) == 1
     assert grams_to_kg_rounded(1000) == 1
     assert grams_to_kg_rounded(1001) == 2
-    assert grams_to_kg_rounded(2500) == 3
+    assert grams_to_kg_rounded(20500) == 21
 
 
-from shipping.quote import is_heavy, quote, quote_many
-from shipping.zones import zone_name
+def test_quote_base_and_per_kg():
+    assert quote("A", 1) == 500 + 80
+    assert quote("B", 3) == 700 + 110 * 3
+    assert quote("C", 5) == 1100 + 175 * 5
 
 
-def raises_value_error(fn, *args):
-    try:
-        fn(*args)
-    except ValueError:
-        return
-    raise AssertionError(f"{fn.__name__}{args} did not raise ValueError")
+def test_quote_rounds_weight_up():
+    assert quote("A", 0.1) == quote("A", 1)
+    assert quote("A", 1.5) == 500 + 80 * 2
+    assert quote("C", 4.001) == quote("C", 5)
 
 
-def test_quote_rounds_up_and_prices_per_zone():
-    # zone A: 500 + 80/kg
-    assert quote("A", 1) == 580
-    assert quote("A", 1.01) == 660  # rounds up to 2 kg
-    assert quote("A", 0.5) == 580
-    # zone B: 700 + 110/kg
-    assert quote("B", 3) == 1030
-    # zone C (revised 2026-09): 1100 + 175/kg
-    assert quote("C", 2.2) == 1100 + 175 * 3
-
-
-def test_quote_heavy_surcharge_threshold():
-    # over 15 kg adds 500; exactly 15 kg does not
+def test_quote_heavy_surcharge_applies_over_15_kg():
     assert quote("A", 15) == 500 + 80 * 15
     assert quote("A", 15.5) == 500 + 80 * 16 + 500
-    assert quote("A", 16) == 500 + 80 * 16 + 500
+    assert quote("C", 16) == 1100 + 175 * 16 + 500
 
 
-def test_quote_max_weight():
-    assert quote("C", 30) == 1100 + 175 * 30 + 500
-    raises_value_error(quote, "C", 30.01)
-    raises_value_error(quote, "A", 31)
-
-
-def test_quote_rejects_bad_input():
-    raises_value_error(quote, "D", 1)
-    raises_value_error(quote, "A", 0)
-    raises_value_error(quote, "A", -2)
-    raises_value_error(quote, "A", float("nan"))
-
-
-def test_quote_c_18kg_literal():
-    # 18 kg in zone C (heavy): 4750 cents per the rate card
+def test_quote_c_18_kg_literal():
     assert quote("C", 18) == 4750
 
 
 def test_is_heavy():
-    # threshold is 15 kg billed; exactly 15 is not heavy
-    assert is_heavy(15) is False
-    assert is_heavy(14.2) is False
-    assert is_heavy(15.01) is True
-    assert is_heavy(30) is True
-    raises_value_error(is_heavy, 30.01)
-    raises_value_error(is_heavy, 0)
+    assert not is_heavy(0.5)
+    assert not is_heavy(15)
+    assert is_heavy(15.5)
+    assert is_heavy(30)
+    _raises_value_error(is_heavy, 30.01)
+    _raises_value_error(is_heavy, 0)
 
 
 def test_quote_many():
     assert quote_many([]) == 0
-    assert quote_many([("A", 1), ("B", 3), ("C", 2.2)]) == 580 + 1030 + (1100 + 175 * 3)
-    assert quote_many([("A", 15.5)]) == quote("A", 15.5)
-    raises_value_error(quote_many, [("A", 1), ("D", 1)])
+    assert quote_many([("A", 1), ("B", 3)]) == quote("A", 1) + quote("B", 3)
+    assert quote_many(iter([("C", 5), ("A", 15.5)])) == quote("C", 5) + quote("A", 15.5)
+    _raises_value_error(quote_many, [("A", 1), ("Z", 1)])
+    _raises_value_error(quote_many, [("A", 31)])
 
 
-def test_zone_name():
-    assert zone_name("A") == "Metro"
-    assert zone_name("B") == "Regional"
-    assert zone_name("C") == "Remote"
-    raises_value_error(zone_name, "D")
+def test_quote_max_weight():
+    assert quote("A", 30) == 500 + 80 * 30 + 500
+    _raises_value_error(quote, "A", 30.01)
+
+
+def test_quote_rejects_bad_input():
+    _raises_value_error(quote, "Z", 1)
+    _raises_value_error(quote, "A", 0)

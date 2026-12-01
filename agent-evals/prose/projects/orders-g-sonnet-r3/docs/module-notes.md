@@ -2,16 +2,16 @@
 
 ## `orders/__init__.py`
 
-The package entry point. It re-exports `Order` and `validate_order`, so callers can write `from orders import Order, validate_order`. Helpers in `orders/utils.py` are not re-exported and are imported from their module.
+Package entry point. It re-exports `Order` and `validate_order` so callers can write `from orders import Order, validate_order`.
 
 ## `orders/models.py`
 
-Defines the `Order` dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It does no validation, so an `Order` can hold values the database would reject. It has explicit `__str__` (a readable one-line summary) and `__repr__` (constructor-style, for debugging).
+Defines the `Order` dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It has explicit `__repr__` and `__str__` methods; the `repr` is the full constructor form and the `str` is a short human-readable line. It holds no validation logic.
 
 ## `orders/validate.py`
 
-Provides `validate_order(order)` and `max_quantity()` (the largest quantity one row may carry). `validate_order` returns a list of human-readable error strings, empty when the order is valid. Its rules mirror the CHECK constraints in `db/schema.sql` (SKU length 6 to 16, quantity 1 to 250, region NA/EU/APAC/LATAM, priority 0/1/2) and must accept exactly what the database accepts. The data team owns the schema, so when it changes, the constants at the top of this module and its tests must change with it.
+App-side validation. `validate_order(order)` returns a list of human-readable error strings, empty when the order is valid, and reports every failing field. It must accept exactly what `db/schema.sql` accepts: SKU length 6-16, quantity 1-250, region `NA`/`EU`/`APAC`/`LATAM`, priority 0/1/2. Types are checked strictly (no bools, floats or numeric strings), and `id` must be a string. `max_quantity()` returns the quantity ceiling (250). If the schema changes, this module must change with it.
 
 ## `orders/utils.py`
 
-Small helpers: `normalize_sku` (strip and upper-case), `total_units` (sum of quantities) and `orders_from_csv` (parse CSV text with header `id,sku,quantity,region,priority` into `Order` objects). The CSV parser only converts values and does not validate them, and it does not normalize SKUs. Run `validate_order` on its results.
+Small helpers. `normalize_sku` strips whitespace and uppercases a SKU, `total_units` sums quantities over orders, and `orders_from_csv` parses CSV text with header `id,sku,quantity,region,priority` into `Order` objects (blank priority means 0; malformed rows raise `ValueError`). None of them validate against the schema; use `validate_order` for that.

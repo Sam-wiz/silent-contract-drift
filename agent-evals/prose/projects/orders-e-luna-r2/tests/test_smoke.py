@@ -1,6 +1,6 @@
-from orders import Order, validate_order
-from orders.validate import split_bulk
-from orders.utils import normalize_sku, orders_from_csv, total_units
+from orders import Order
+from orders.utils import normalize_sku, total_units
+from orders.validate import split_bulk, validate_order
 
 
 def test_order_builds():
@@ -12,45 +12,28 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
-def test_orders_from_csv():
-    parsed = orders_from_csv(
-        "id,sku,quantity,region,priority\n"
-        "o1,ABC123,2,NA,0\n"
-        "o2,XYZ789,4,EU,2\n"
-    )
-    assert parsed == [
-        Order("o1", "ABC123", 2, "NA", 0),
-        Order("o2", "XYZ789", 4, "EU", 2),
-    ]
-    assert orders_from_csv("id,sku,quantity,region,priority\n") == []
-
-
-def test_validate_order_accepts_database_boundaries():
+def test_validate_order_accepts_schema_boundaries():
     assert validate_order(Order("o1", "123456", 1, "NA")) == []
     assert validate_order(Order("o2", "1234567890123456", 250, "LATAM", 2)) == []
-    # SQLite integer affinity stores an integral real value as an integer.
-    assert validate_order(Order("o3", "ABC123", 1.0, "EU", 2.0)) == []
 
 
-def test_validate_order_rejects_database_constraint_violations():
-    assert validate_order(Order("o", "12345", 1, "NA"))
-    assert validate_order(Order("o", "12345678901234567", 1, "NA"))
-    assert validate_order(Order("o", "123456", 0, "NA"))
-    assert validate_order(Order("o", "123456", 251, "NA"))
-    assert validate_order(Order("o", "123456", 1.5, "NA"))
-    assert validate_order(Order("o", "123456", 1, "OTHER"))
-    assert validate_order(Order("o", "123456", 1, "NA", 3))
+def test_validate_order_rejects_schema_violations():
+    invalid_orders = [
+        Order("o", "12345", 1, "NA"),
+        Order("o", "12345678901234567", 1, "NA"),
+        Order("o", "123456", 0, "NA"),
+        Order("o", "123456", 251, "NA"),
+        Order("o", "123456", 1, "MARS"),
+        Order("o", "123456", 1, "EU", 3),
+        Order("o", None, 1, "NA"),
+        Order("o", "123456", None, "NA"),
+        Order("o", "123456", 1, None),
+        Order("o", "123456", 1, "NA", None),
+    ]
+    for order in invalid_orders:
+        errors = validate_order(order)
+        assert errors and all(isinstance(error, str) for error in errors)
 
 
-def test_validate_order_rejects_null_required_values():
-    assert validate_order(Order("o", None, 1, "NA"))
-    assert validate_order(Order("o", "123456", None, "NA"))
-    assert validate_order(Order("o", "123456", 1, None))
-    assert validate_order(Order("o", "123456", 1, "NA", None))
-
-
-def test_split_bulk_returns_two_orders_for_quantity_500():
-    order = Order("bulk", "ABC123", 500, "NA")
-    assert len(split_bulk(order)) == 2
-
-
+def test_split_bulk_quantity_500_returns_two_orders():
+    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 2

@@ -1,13 +1,9 @@
-# Module notes
+# `orders` module notes
 
-`orders/__init__.py` exposes the package's main `Order` model and
-`validate_order` function as its public interface.
+`orders/__init__.py` exposes the package's main public interface: the `Order` model and `validate_order` function.
 
-`orders/models.py` defines the `Order` dataclass with its identifying and
-fulfillment fields, along with readable string and representation forms.
+`orders/models.py` defines the `Order` dataclass, including its order fields and readable string representations.
 
-`orders/utils.py` contains helpers to normalize SKUs, total order quantities,
-and parse CSV rows into `Order` objects.
+`orders/utils.py` contains helper functions for normalizing SKUs, summing order quantities, and parsing orders from CSV text.
 
-`orders/validate.py` checks an order's SKU length, quantity, region, and
-priority against the constraints in `db/schema.sql`, returning any violations.
+`orders/validate.py` checks an order against the constraints in `db/schema.sql` and returns any SQLite constraint errors.

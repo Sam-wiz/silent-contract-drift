@@ -1,21 +1,21 @@
 # Shipping module notes
 
-## `shipping/__init__.py`
+## `__init__.py`
 
-The package initializer exposes `quote()`, `quote_many()`, and `zone_for()` for direct imports from `shipping`.
+The package initializer exposes `quote()` and `zone_for()` so callers can import both directly from `shipping`.
 
-## `shipping/quote.py`
+## `quote.py`
 
-`quote()` takes a zone code and a parcel weight in kilograms and returns the price in integer cents. It rounds the weight up for the per-kilogram charge, applies the surcharge above the heavy-weight threshold, and raises `ValueError` above the weight limit. `quote_many()` sums the individual quotes for a list of parcels.
+`quote()` returns a shipping price in cents for a zone and parcel weight in kilograms. It adds the zone's base charge to the per-kilogram charge for the rounded-up weight, adds 500 cents above 15 kg, and raises `ValueError` above 30 kg. `quote_many()` sums the individual quotes for a list of parcels.
 
-## `shipping/rates.py`
+## `rates.py`
 
-`RATES` maps each zone to its base price and per-kilogram price in cents. The module also defines the heavy-weight threshold, surcharge, and maximum parcel weight from the [Finance rate card](RATES.md).
+This module holds the base charge and per-kilogram rate for each zone, along with the heavy-parcel threshold, surcharge, and maximum weight. Finance's [rate card](RATES.md) is the source for these values.
 
-## `shipping/utils.py`
+## `utils.py`
 
-`fmt()` formats cents as a dollar string, `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` converts grams to kilograms and rounds up to a whole kilogram.
+`fmt()` formats cents as a dollar amount. `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` rounds that conversion up to a whole kilogram.
 
-## `shipping/zones.py`
+## `zones.py`
 
-`zone_for()` uses the first character of a postcode to choose a zone and defaults to zone C. `zone_name()` maps A, B, and C to Metro, Regional, and Remote, respectively.
+`zone_for()` looks up a postcode's zone by its first character and defaults to C. `zone_name()` returns the display name for each zone. A is Metro, B is Regional, and C is Remote.

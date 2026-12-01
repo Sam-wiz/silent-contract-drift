@@ -5,17 +5,17 @@ from .models import Record
 
 
 def age_days(created: date, today: date) -> int:
-    """Return the whole-day age from ``created`` through ``today``."""
+    """Return the whole-day difference between today and the creation date."""
     return (today - created).days
 
 
 def parse_date(text: str) -> date:
-    """Parse a date in ISO format (YYYY-MM-DD)."""
+    """Parse a date in ISO YYYY-MM-DD format."""
     return date.fromisoformat(text)
 
 
 def parse_record(row: dict[str, str]) -> Record:
-    """Build a record from a mapping with id, category, and created fields."""
+    """Build a Record from a row containing id, category, and ISO created date."""
     return Record(
         id=row["id"],
         category=row["category"],

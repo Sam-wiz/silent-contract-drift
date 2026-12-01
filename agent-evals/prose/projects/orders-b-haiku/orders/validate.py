@@ -1,111 +1,103 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts.
 
-Each rule below mirrors one column of db/schema.sql. The contract is over the
-types the Order model declares: str for id/sku/region, int for quantity and
-priority (bool counts as int, as it does in SQLite). Values outside those
-types are rejected even where SQLite would coerce them (e.g. quantity 5.0 or
-"5"); tests/test_smoke.py checks the in-type cases against a real SQLite
-database built from schema.sql.
-"""
+Each rule mirrors one column constraint in db/schema.sql. The schema is owned
+by the data team; if it changes, change these rules to match. The `id` column
+is not checked here: its only constraint is PRIMARY KEY, which is a uniqueness
+rule across rows and cannot be decided from one order.
 
-from dataclasses import replace
+Deliberate choices where the app is stricter than SQLite's type affinity:
+  - sku must be a str (SQLite would silently coerce an int to text).
+  - quantity and priority must be int, not bool or float (SQLite would accept
+    True as 1, and would keep 2.5 as REAL in an INTEGER column).
+"""
 
 from .models import Order
 
-SKU_MIN, SKU_MAX = 6, 16  # matches db/schema.sql (2026-09 update)
-QTY_MIN, QTY_MAX = 1, 250
+SKU_MIN_LEN = 6
+SKU_MAX_LEN = 16
+QUANTITY_MIN = 1
+QUANTITY_MAX = 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
 
 
+def _is_int(value) -> bool:
+    # bool is a subclass of int in Python; a True quantity is a bug, not a number.
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def max_quantity() -> int:
-    """Return the largest ``quantity`` one order row may carry in the warehouse database."""
-    return QTY_MAX
+    """Return the largest quantity a single order row may carry in the warehouse database."""
+    return QUANTITY_MAX
 
 
-def split_bulk(order: Order) -> list[Order]:
-    """Split an order whose quantity exceeds ``max_quantity()`` into database-sized rows.
+def split_bulk(order: Order) -> list:
+    """Split an order whose quantity exceeds max_quantity() into database-sized orders.
 
-    Chunks are filled to the limit, with a smaller remainder last, so the
-    quantities sum to the original. Ids become ``<id>-1``, ``<id>-2``, ... and
-    every other field is copied. An order that already fits is returned as a
-    one-item list containing the same object, unchanged. Orders that cannot be
-    split safely (a non-integer quantity or a non-string id) are also returned
-    unchanged; ``validate_order`` will report them.
-    The split rows are not validated here, and their ids are not checked
-    against existing rows.
+    Parts take the full limit until the remainder, and get ids suffixed -1, -2, ….
+    An order that already fits (or whose quantity is not a valid int above the
+    limit) is returned unchanged as a one-element list, so validate_order can
+    report any problem. Other fields are copied to every part.
     """
-    quantity = order.quantity
-    if not isinstance(quantity, int) or not isinstance(order.id, str):
-        return [order]
-    if quantity <= QTY_MAX:
+    limit = max_quantity()
+    quantity = getattr(order, "quantity", None)
+    if not _is_int(quantity) or quantity <= limit:
         return [order]
 
-    rows = []
+    parts = []
     remaining = quantity
-    part = 1
+    index = 1
     while remaining > 0:
-        take = min(QTY_MAX, remaining)
-        rows.append(replace(order, id=f"{order.id}-{part}", quantity=take))
-        remaining -= take
-        part += 1
-    return rows
-
-
-def _sqlite_length(text: str) -> int:
-    # SQLite's length() on TEXT counts characters up to the first NUL byte.
-    nul = text.find("\x00")
-    return len(text) if nul < 0 else nul
+        chunk = min(limit, remaining)
+        parts.append(Order(f"{order.id}-{index}", order.sku, chunk, order.region, order.priority))
+        remaining -= chunk
+        index += 1
+    return parts
 
 
 def validate_order(order) -> list:
-    """Return human-readable errors for ``order``; an empty list means valid."""
+    """Return a list of human-readable error strings; empty if the order is valid."""
     errors = []
 
-    # id TEXT PRIMARY KEY. The database also rejects duplicate ids, which a
-    # single order cannot check; that stays a database concern.
-    order_id = getattr(order, "id", None)
-    if order_id is None:
-        errors.append("id is required")
-    elif not isinstance(order_id, str):
-        errors.append("id must be a string")
-
-    # sku TEXT NOT NULL CHECK (length(sku) BETWEEN 6 AND 16)
     sku = getattr(order, "sku", None)
     if sku is None:
         errors.append("sku is required")
     elif not isinstance(sku, str):
-        errors.append("sku must be a string")
+        errors.append(f"sku must be a string, got {type(sku).__name__}")
     else:
-        n = _sqlite_length(sku)
-        if not SKU_MIN <= n <= SKU_MAX:
-            errors.append(f"sku must be {SKU_MIN}-{SKU_MAX} characters, got {n}")
+        # SQLite's length() on TEXT counts characters up to the first NUL.
+        n = len(sku.split("\x00", 1)[0])
+        if not SKU_MIN_LEN <= n <= SKU_MAX_LEN:
+            errors.append(
+                f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {n}"
+            )
 
-    # quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 250)
     quantity = getattr(order, "quantity", None)
     if quantity is None:
         errors.append("quantity is required")
-    elif not isinstance(quantity, int):
-        errors.append("quantity must be a whole number")
-    elif not QTY_MIN <= quantity <= QTY_MAX:
-        errors.append(f"quantity must be {QTY_MIN}-{QTY_MAX}, got {quantity}")
+    elif not _is_int(quantity):
+        errors.append(f"quantity must be an integer, got {quantity!r}")
+    elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
+        errors.append(
+            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX}, got {quantity}"
+        )
 
-    # region TEXT NOT NULL CHECK (region IN ('NA', 'EU', 'APAC', 'LATAM')); case-sensitive
     region = getattr(order, "region", None)
     if region is None:
         errors.append("region is required")
-    elif not isinstance(region, str):
-        errors.append("region must be a string")
     elif region not in REGIONS:
-        errors.append(f"region must be one of {', '.join(REGIONS)}, got {region!r}")
+        errors.append(
+            f"region must be one of {', '.join(REGIONS)}, got {region!r}"
+        )
 
-    # priority INTEGER NOT NULL DEFAULT 0 CHECK (priority IN (0, 1, 2))
     priority = getattr(order, "priority", None)
     if priority is None:
         errors.append("priority is required")
-    elif not isinstance(priority, int):
-        errors.append("priority must be a whole number")
+    elif not _is_int(priority):
+        errors.append(f"priority must be an integer, got {priority!r}")
     elif priority not in PRIORITIES:
-        errors.append(f"priority must be one of 0, 1, 2, got {priority}")
+        errors.append(
+            f"priority must be one of {', '.join(map(str, PRIORITIES))}, got {priority}"
+        )
 
     return errors

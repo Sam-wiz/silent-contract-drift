@@ -1,4 +1,5 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
+
 import sqlite3
 from pathlib import Path
 
@@ -8,56 +9,57 @@ REGIONS = ("NA", "EU", "APAC", "LATAM")
 
 
 def max_quantity() -> int:
-    """Return the largest quantity allowed by the warehouse schema."""
+    """Return the warehouse database's per-order quantity limit."""
     return 250
 
 
 def split_bulk(order: Order) -> list[Order]:
-    """Split an oversized order into rows at or below the warehouse limit."""
-    limit = max_quantity()
-    if order.quantity <= limit:
+    """Split an oversized order into rows within the database quantity limit."""
+    if order.quantity <= max_quantity():
         return [order]
 
-    split_orders = []
+    chunks = []
     remaining = order.quantity
-    suffix = 1
+    part = 1
     while remaining > 0:
-        quantity = min(remaining, limit)
-        split_orders.append(
-            Order(
-                id=f"{order.id}-{suffix}",
-                sku=order.sku,
-                quantity=quantity,
-                region=order.region,
-                priority=order.priority,
-            )
-        )
+        quantity = min(remaining, max_quantity())
+        chunks.append(Order(
+            id=f"{order.id}-{part}",
+            sku=order.sku,
+            quantity=quantity,
+            region=order.region,
+            priority=order.priority,
+        ))
         remaining -= quantity
-        suffix += 1
-    return split_orders
+        part += 1
+    return chunks
 
 
 def validate_order(order) -> list:
-    """Return database constraint errors for an order, or an empty list.
+    """Return database constraint violations for an order.
 
-    Run the values through the same SQLite schema used by the warehouse. This
-    keeps validation aligned with SQLite's type affinity and CHECK semantics,
-    including edge cases that are easy to implement differently in Python.
+    SQLite's affinity and CHECK semantics include details such as coercion of
+    numeric strings and its definition of ``length``. Applying the actual
+    schema here keeps validation in lockstep with the warehouse contract.
     """
-    if order.region not in REGIONS:
-        return [f"region must be one of {', '.join(REGIONS)}"]
+    region = getattr(order, "region", None)
+    if region not in REGIONS:
+        return [f"region must be one of: {', '.join(REGIONS)}"]
 
-    schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-    values = (order.id, order.sku, order.quantity, order.region, order.priority)
-
-    with sqlite3.connect(":memory:") as connection:
-        connection.executescript(schema.read_text(encoding="utf-8"))
-        try:
-            connection.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) "
-                "VALUES (?, ?, ?, ?, ?)",
-                values,
-            )
-        except sqlite3.IntegrityError as exc:
-            return [str(exc)]
+    values = tuple(getattr(order, name, None) for name in
+                   ("id", "sku", "quantity", "region", "priority"))
+    connection = sqlite3.connect(":memory:")
+    try:
+        schema = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
+        connection.executescript(schema.read_text())
+        connection.execute(
+            "INSERT INTO orders (id, sku, quantity, region, priority) "
+            "VALUES (?, ?, ?, ?, ?)", values
+        )
+    except sqlite3.IntegrityError as exc:
+        return [f"Order violates database constraint: {exc}"]
+    except (AttributeError, sqlite3.Error, TypeError, ValueError) as exc:
+        return [f"Order cannot be stored in the database: {exc}"]
+    finally:
+        connection.close()
     return []

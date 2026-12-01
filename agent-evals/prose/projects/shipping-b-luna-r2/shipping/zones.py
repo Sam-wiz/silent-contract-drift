@@ -5,7 +5,7 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the shipping zone for a postcode's first digit."""
+    """Return the shipping zone associated with a postcode prefix."""
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 

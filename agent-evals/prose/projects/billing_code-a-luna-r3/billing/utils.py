@@ -1,6 +1,5 @@
 """Formatting and date helpers."""
 from datetime import date
-from typing import Mapping
 
 from .models import Invoice
 
@@ -22,8 +21,8 @@ def parse_date(text: str) -> date:
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: Mapping[str, str | int]) -> Invoice:
-    """Build an invoice from a mapping of invoice fields."""
+def parse_invoice(row: dict[str, str | int]) -> Invoice:
+    """Build an invoice from a row containing its fields as strings or integers."""
     return Invoice(
         id=row["id"],
         customer=row["customer"],

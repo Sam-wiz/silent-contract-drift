@@ -1,29 +1,21 @@
-# Customer FAQ: How are late fees calculated?
+# Customer FAQ
 
-Late fees apply to invoices that remain unpaid after their due date. Here are the rules, using the current late-fee terms (version 1.3).
+## How are late fees calculated?
 
-**1. Is there a grace period?**
-Yes. Your invoice is only considered late once it is more than 5 days past its due date. On day 5 after the due date, no fee applies. A fee can apply from day 6 onward.
+A late fee is charged only when an invoice is more than 5 days past its due date. The rules are:
 
-**2. How much is the fee?**
-The fee is 2% of your outstanding balance. If the result includes a fraction of a cent, it is rounded up to the next whole cent.
+1. **Grace period.** Invoices have a 5-day grace period. If your payment is received 5 days or fewer after the due date, no late fee applies.
+2. **Fee amount.** Once an invoice is late, a one-time fee of 2% of the outstanding balance is added. The fee is rounded up to the nearest cent.
+3. **Maximum fee.** The late fee will never be more than $40.00, no matter how large the balance.
+4. **One-time charge.** The fee is charged once. It does not grow each day the invoice stays unpaid.
+5. **No fee on credits.** If the balance is zero or negative, no late fee applies.
 
-**3. Is there a maximum?**
-Yes. A late fee is never more than $40.00 on a single invoice.
+### Worked example
 
-**4. Is the fee charged more than once?**
-No. The fee is a one-time charge on each late invoice. It is not added again each month.
+Your invoice is for **$1,000.00** and is due on **January 1**. You pay on **January 10**.
 
-**5. Are there any cases where no fee applies?**
-Yes. No fee applies if your invoice is not yet late (within the 5-day grace period), or if your outstanding balance is zero or a credit.
+- January 10 is 9 days after the due date, which is more than the 5-day grace period, so the invoice is late.
+- Late fee: 2% of $1,000.00 = **$20.00**. This is below the $40.00 maximum, so no cap applies.
+- Amount owed on January 10: $1,000.00 + $20.00 = **$1,020.00**.
 
-## Worked example
-
-Suppose your invoice has an outstanding balance of **$1,000.00** and the payment is **8 days** past its due date.
-
-1. **Check the grace period.** 8 days is more than 5, so the invoice is late.
-2. **Calculate the fee.** 2% of $1,000.00 is $20.00. That is already a whole number of cents, so no rounding is needed.
-3. **Check the cap.** $20.00 is below the $40.00 maximum, so the fee stays at $20.00.
-4. **Add the fee to the balance.** $1,000.00 + $20.00 = **$1,020.00** owed on that day.
-
-If you pay the $1,000.00 balance on day 5 instead, no fee applies and you owe $1,000.00.
+If you had paid on January 6 instead (5 days after the due date), no late fee would apply and you would owe $1,000.00.

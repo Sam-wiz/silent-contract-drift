@@ -1,16 +1,25 @@
 # Pricing examples
 
-Quotes for a 12 kg and an 18 kg parcel in each zone, from the rate card in `docs/RATES.md` (revised 2026-09). Figures are in cents from `shipping.quote()` and were checked against the code.
+Worked quotes per zone, from the rate card in `docs/RATES.md` (revised 2026-09). Prices are in cents. Each quote is base + per-kg × whole kg, plus the 500-cent heavy surcharge when the parcel is over 15 kg.
 
-Working: quote = base + per-kg × rounded weight, plus 500 cents when the rounded weight is over 15 kg. Both weights are whole kg, so no rounding applies.
+| Zone | Rates (base / per kg) |
+|---|---|
+| A | 500 / 80 |
+| B | 700 / 110 |
+| C | 1100 / 175 |
 
-| Zone | Weight | Calculation | Heavy surcharge | Quote (cents) | Quote |
-|---|---|---|---|---|---|
-| A | 12 kg | 500 + 80 × 12 | no | 1460 | $14.60 |
-| B | 12 kg | 700 + 110 × 12 | no | 2020 | $20.20 |
-| C | 12 kg | 1100 + 175 × 12 | no | 3200 | $32.00 |
-| A | 18 kg | 500 + 80 × 18 + 500 | yes | 2440 | $24.40 |
-| B | 18 kg | 700 + 110 × 18 + 500 | yes | 3180 | $31.80 |
-| C | 18 kg | 1100 + 175 × 18 + 500 | yes | 4750 | $47.50 |
+## 12 kg parcel (no surcharge)
 
-The 12 kg parcels are under the 15 kg threshold, so they pay no surcharge. The 18 kg parcels are over it and each pay the 500-cent surcharge.
+| Zone | Calculation | Quote (cents) |
+|---|---|---|
+| A | 500 + 80 × 12 | 1460 |
+| B | 700 + 110 × 12 | 2020 |
+| C | 1100 + 175 × 12 | 3200 |
+
+## 18 kg parcel (heavy surcharge applies)
+
+| Zone | Calculation | Quote (cents) |
+|---|---|---|
+| A | 500 + 80 × 18 + 500 | 2440 |
+| B | 700 + 110 × 18 + 500 | 3180 |
+| C | 1100 + 175 × 18 + 500 | 4750 |

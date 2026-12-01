@@ -1,9 +1,9 @@
-# Order modules
+# Orders modules
 
-`orders/__init__.py` exposes the package's public API: the `Order` model and `validate_order` function.
+`orders/__init__.py` exposes the package's main public API: the `Order` model and `validate_order` function.
 
-`orders/models.py` defines the `Order` data class, including its required order fields, default priority, and readable string representations.
+`orders/models.py` defines the `Order` dataclass, including its identifying and fulfillment fields, a default priority, and readable string representations.
 
-`orders/utils.py` contains small order helpers: SKU normalization, quantity summation, and parsing the documented order CSV format into `Order` objects.
+`orders/validate.py` checks order objects against the required fields and constraints used by the warehouse schema, returning validation messages for invalid values.
 
-`orders/validate.py` checks an order by inserting it into an in-memory SQLite database built from `db/schema.sql`, so validation follows the database's constraints and value handling.
+`orders/utils.py` contains helpers to normalize SKUs, total quantities across orders, and parse order records from CSV text.

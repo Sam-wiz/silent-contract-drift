@@ -8,7 +8,7 @@ def fmt(cents: int) -> str:
 
 
 def kg(grams: float) -> float:
-    """Convert grams to kilograms without rounding, e.g. 1500 -> 1.5."""
+    """Convert grams to kilograms as a float, e.g. 1500 -> 1.5."""
     return grams / 1000
 
 

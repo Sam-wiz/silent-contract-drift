@@ -2,6 +2,6 @@
 
 ## How are late fees calculated?
 
-An invoice is late when it is more than 5 days past its due date; it remains on time through day 5. A late invoice is charged a one-time fee of 2% of its outstanding balance, rounded up to the next cent. The fee is capped at $40, and no fee is charged when the balance is zero or less.
+An invoice becomes late when it is more than 5 days past its due date; it is still on time on the fifth day after the due date. Once late, a one-time fee of 2% of the outstanding balance is added, rounded up to the next cent, up to a maximum of $40. Balances of zero or less do not incur a fee.
 
-**Example:** If your outstanding balance is $333.33 and the invoice is more than 5 days overdue, 2% is $6.6666, which rounds up to a $6.67 late fee. Your total due would be $340.00.
+**Example:** If your outstanding balance is $333.33 and your invoice is more than 5 days past due, 2% is $6.6666. Rounded up to the next cent, the late fee is **$6.67**.

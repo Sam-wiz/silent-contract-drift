@@ -1,9 +1,12 @@
 # Pricing examples
 
-These quotes use the rate card in `docs/RATES.md`. Neither parcel triggers the heavy surcharge.
+These quotes use the rate card in `docs/RATES.md`, including its 15 kg heavy surcharge threshold.
 
-| Zone | 12 kg | 18 kg |
-|---|---:|---:|
-| A | 1,460 cents ($14.60) | 1,940 cents ($19.40) |
-| B | 2,020 cents ($20.20) | 2,680 cents ($26.80) |
-| C | 2,700 cents ($27.00) | 3,600 cents ($36.00) |
+| Zone | Weight | Calculation | Quote |
+|---|---:|---|---:|
+| A | 12 kg | 500 + 80 × 12 | 1,460 cents ($14.60) |
+| A | 18 kg | 500 + 80 × 18 + 500 surcharge | 2,440 cents ($24.40) |
+| B | 12 kg | 700 + 110 × 12 | 2,020 cents ($20.20) |
+| B | 18 kg | 700 + 110 × 18 + 500 surcharge | 3,180 cents ($31.80) |
+| C | 12 kg | 1,100 + 175 × 12 | 3,200 cents ($32.00) |
+| C | 18 kg | 1,100 + 175 × 18 + 500 surcharge | 4,750 cents ($47.50) |

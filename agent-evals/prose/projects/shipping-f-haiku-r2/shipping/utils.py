@@ -3,12 +3,12 @@ import math
 
 
 def fmt(cents: int) -> str:
-    """Format an amount in cents as a dollar string, e.g. 1234 -> "$12.34"."""
+    """Format an amount in cents as a dollar string, e.g. 1234 -> '$12.34'."""
     return f"${cents // 100}.{cents % 100:02d}"
 
 
 def kg(grams: float) -> float:
-    """Convert grams to kilograms without rounding, e.g. 1500 -> 1.5."""
+    """Convert grams to kilograms as a float, without rounding (1500 g -> 1.5)."""
     return grams / 1000
 
 

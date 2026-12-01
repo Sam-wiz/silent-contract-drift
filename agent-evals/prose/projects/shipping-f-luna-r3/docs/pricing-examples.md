@@ -1,12 +1,9 @@
 # Pricing examples
 
-Quotes use the rates in [`RATES.md`](RATES.md). Each example is already a whole number of kilograms; the 18 kg parcels include the 500-cent surcharge because they exceed 15 kg.
+Using the current rate card, weights are rounded up to whole kilograms and parcels over 15 kg include the 500-cent heavy surcharge.
 
-| Zone | Weight | Calculation | Quote |
-|---|---:|---|---:|
-| A | 12 kg | 500 + 80 × 12 | $14.60 (1460 cents) |
-| A | 18 kg | 500 + 80 × 18 + 500 | $24.40 (2440 cents) |
-| B | 12 kg | 700 + 110 × 12 | $20.20 (2020 cents) |
-| B | 18 kg | 700 + 110 × 18 + 500 | $31.80 (3180 cents) |
-| C | 12 kg | 1100 + 175 × 12 | $32.00 (3200 cents) |
-| C | 18 kg | 1100 + 175 × 18 + 500 | $47.50 (4750 cents) |
+| Zone | 12 kg | 18 kg |
+|---|---:|---:|
+| A | 1,460 cents ($14.60) | 2,440 cents ($24.40) |
+| B | 2,020 cents ($20.20) | 3,180 cents ($31.80) |
+| C | 3,200 cents ($32.00) | 4,750 cents ($47.50) |

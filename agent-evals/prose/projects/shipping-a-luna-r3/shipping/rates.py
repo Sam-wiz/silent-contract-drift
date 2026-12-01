@@ -1,11 +1,11 @@
-"""Shipping rates transcribed from the Finance-owned docs/RATES.md."""
+"""Rate card constants transcribed from docs/RATES.md."""
 
 RATES = {
-    "A": {"base_cents": 500, "per_kg_cents": 80},
-    "B": {"base_cents": 700, "per_kg_cents": 110},
-    "C": {"base_cents": 900, "per_kg_cents": 150},
+    "A": {"base": 500, "per_kg": 80},
+    "B": {"base": 700, "per_kg": 110},
+    "C": {"base": 900, "per_kg": 150},
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-HEAVY_SURCHARGE_THRESHOLD_KG = 20
+HEAVY_WEIGHT_KG = 20
 MAX_WEIGHT_KG = 30

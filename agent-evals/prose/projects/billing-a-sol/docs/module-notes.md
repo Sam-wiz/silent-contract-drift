@@ -2,16 +2,16 @@
 
 ## `billing/__init__.py`
 
-The package initializer exposes `Invoice`, `is_late`, and `late_fee` for direct import from `billing`.
+Exports `Invoice`, `is_late`, `late_fee`, and `statement_total` so callers can import them directly from `billing`.
 
 ## `billing/models.py`
 
-The `Invoice` dataclass stores the invoice ID, customer, balance in integer cents, and due date. Its `str()` formats the balance as dollars and displays the due date in ISO format, while `repr()` shows all four fields.
+Defines the `Invoice` dataclass, which stores the invoice ID, customer, balance in integer cents, and due date. Its display string formats the balance and date for readers, and its debugging representation shows all four fields.
 
 ## `billing/fees.py`
 
-`is_late` checks whether an invoice is more than five days past its due date. For a positive balance past that grace period, `late_fee` calculates a one-time 2% fee, rounds up to the nearest cent, and caps it at $40. Otherwise, it returns zero. See the [billing spec](SPEC.md).
+Checks whether an invoice is late and computes its statement total by adding any fee to the outstanding balance. Under [the billing spec](SPEC.md), a positive balance more than 5 days past due incurs a one-time fee of 2%, rounded up to a whole cent and capped at $40.00.
 
 ## `billing/utils.py`
 
-The utility module formats integer cents as dollar amounts, parses ISO dates, and calculates signed whole-day differences. Its `parse_invoice` helper builds an `Invoice` from a dictionary, converting string or integer balances to integer cents and parsing the due date.
+Formats cents as dollar amounts, computes signed day differences, and parses ISO dates. It also builds invoices from dictionary rows, converting string or integer balances to integer cents.

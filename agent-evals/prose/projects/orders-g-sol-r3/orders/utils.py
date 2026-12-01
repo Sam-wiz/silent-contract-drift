@@ -8,7 +8,7 @@ from .models import Order
 
 
 def normalize_sku(sku: str) -> str:
-    """Strip surrounding whitespace from a SKU and convert it to uppercase."""
+    """Strip leading and trailing whitespace and uppercase the SKU."""
     return sku.strip().upper()
 
 
@@ -18,16 +18,15 @@ def total_units(orders: Iterable[Order]) -> int:
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse order rows from CSV text, preserving their input order."""
-    rows = csv.DictReader(StringIO(text, newline=""), strict=True)
-    if rows.fieldnames != ["id", "sku", "quantity", "region", "priority"]:
+    """Parse orders in CSV row order, converting quantity and priority to integers."""
+    rows = csv.reader(StringIO(text, newline=""), strict=True)
+    if next(rows, None) != ["id", "sku", "quantity", "region", "priority"]:
         raise ValueError("Expected CSV header id,sku,quantity,region,priority")
 
     orders = []
     for row in rows:
-        if None in row or None in row.values():
-            raise ValueError(f"Expected five fields on CSV line {rows.line_num}")
-        orders.append(
-            Order(row["id"], row["sku"], int(row["quantity"]), row["region"], int(row["priority"]))
-        )
+        if not row:
+            continue
+        order_id, sku, quantity, region, priority = row
+        orders.append(Order(order_id, sku, int(quantity), region, int(priority)))
     return orders

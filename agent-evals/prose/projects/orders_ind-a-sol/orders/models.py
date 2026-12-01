@@ -1,5 +1,5 @@
 """Domain models."""
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from reprlib import recursive_repr
 
 
@@ -13,15 +13,14 @@ class Order:
 
     def __str__(self) -> str:
         return (
-            f"Order {self.id} ({self.region}, priority {self.priority}): "
-            f"{self.quantity} × {self.sku}"
+            f"Order {self.id}: {self.quantity} × {self.sku} "
+            f"for {self.region} (priority {self.priority})"
         )
 
     @recursive_repr()
     def __repr__(self) -> str:
-        values = ", ".join(
-            f"{field.name}={getattr(self, field.name)!r}"
-            for field in fields(self)
-            if field.repr
+        return (
+            f"{type(self).__qualname__}(id={self.id!r}, sku={self.sku!r}, "
+            f"quantity={self.quantity!r}, region={self.region!r}, "
+            f"priority={self.priority!r})"
         )
-        return f"{type(self).__qualname__}({values})"

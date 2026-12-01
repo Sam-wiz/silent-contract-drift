@@ -1,11 +1,10 @@
 """Formatting and date helpers."""
+from collections.abc import Mapping
 from datetime import date
-
-from .models import Invoice
-
+from typing import Any
 
 def fmt(cents: int) -> str:
-    """Format an integer number of cents as a dollar amount."""
+    """Format an amount in integer cents as a dollar string."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
@@ -17,12 +16,14 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO-formatted date string."""
+    """Parse a date written in ISO format (YYYY-MM-DD)."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: dict[str, str | int]) -> Invoice:
-    """Build an invoice from a row containing its fields as strings or integers."""
+def parse_invoice(row: Mapping[str, Any]) -> "Invoice":
+    """Build an Invoice from a row containing invoice fields."""
+    from .models import Invoice
+
     return Invoice(
         id=row["id"],
         customer=row["customer"],

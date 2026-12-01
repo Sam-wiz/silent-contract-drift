@@ -5,10 +5,10 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the shipping zone for a postcode's first character."""
+    """Return the shipping zone for a postcode."""
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a shipping zone code."""
+    """Return the display name for a shipping zone."""
     return ZONE_NAMES[zone]

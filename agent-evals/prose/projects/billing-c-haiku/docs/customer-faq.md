@@ -1,25 +1,19 @@
-# Customer FAQ: How are late fees calculated?
+# Customer FAQ
 
-A late fee is a one-time charge added to an unpaid invoice once it is more
-than 5 days past its due date. Here is how it works.
+## How are late fees calculated?
 
-- **Grace period.** You have 5 full days after the due date with no fee. A
-  fee applies only from the 6th day past due.
-- **Amount.** The fee is 2% of the outstanding balance, rounded up to the
-  nearest cent.
-- **Maximum.** The late fee will never be more than $40.00.
-- **Paid or credited invoices.** An invoice with a zero or negative balance
-  never incurs a late fee.
+A late fee is a one-time charge added to an invoice that is still unpaid after its due date. It is calculated in three steps:
 
-## Worked example
+1. **Grace period.** Your invoice is late only if it is more than 5 days past its due date. If you pay on or before the fifth day after the due date, no late fee applies.
+2. **Fee.** If the invoice is late, the fee is 2% of the amount you still owe, rounded up to the nearest cent.
+3. **Cap.** The late fee will never be more than $40.00.
 
-Suppose your invoice is for **$1,000.00** and it was due on **March 1**. You
-have not paid it by **March 15**, which is 14 days past the due date.
+No fee applies if you owe nothing (a zero or credit balance).
 
-1. You are past the 5-day grace period, so a late fee applies.
-2. 2% of $1,000.00 is $20.00.
-3. $20.00 is below the $40.00 maximum, so the late fee is **$20.00**.
-4. Your total owed on March 15 is $1,000.00 + $20.00 = **$1,020.00**.
+**Example.** You have an invoice for $1,000.00 that was due on March 1. You have not paid by March 15, which is 14 days past the due date. Because that is more than 5 days late, a late fee applies:
 
-If you paid on March 6, which is 5 days past the due date, there would be no
-late fee. The total would stay at $1,000.00.
+- 2% of $1,000.00 = $20.00
+- Late fee: **$20.00**
+- Total owed on March 15: $1,000.00 + $20.00 = **$1,020.00**
+
+If the same $1,000.00 invoice were paid on March 6, which is 5 days past the due date, no late fee would apply.

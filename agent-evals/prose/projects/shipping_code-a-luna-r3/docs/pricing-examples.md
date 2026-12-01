@@ -1,9 +1,9 @@
 # Pricing examples
 
-Quotes below are in cents and use the current rate card.
+Quotes use the current rate card in `shipping/rates.py` and are shown in dollars.
 
-| Zone | 12 kg | 18 kg |
+| Zone | 12 kg parcel | 18 kg parcel |
 | --- | ---: | ---: |
-| A | 1,460 | 2,440 |
-| B | 2,020 | 3,180 |
-| C | 3,200 | 4,750 |
+| A (Metro) | $14.60 | $24.40 |
+| B (Regional) | $20.20 | $31.80 |
+| C (Remote) | $32.00 | $47.50 |

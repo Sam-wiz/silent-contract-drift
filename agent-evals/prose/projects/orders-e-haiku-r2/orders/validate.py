@@ -1,52 +1,57 @@
-"""App-side order validation. Must accept exactly what db/schema.sql accepts.
-
-Mirrors the CHECK and NOT NULL constraints in db/schema.sql:
-
-Matches the schema as revised 2026-09 (bulk limit raised, longer SKUs, LATAM).
-
-- sku:      NOT NULL, length 6..16. Length is counted in characters, and, like
-            SQLite's length(), stops at the first NUL character.
-- quantity: NOT NULL, integer 1..250 (see max_quantity()).
-- region:   NOT NULL, exactly one of 'NA', 'EU', 'APAC', 'LATAM' (case-sensitive).
-- priority: NOT NULL, integer 0, 1 or 2.
-- id:       no constraint in the schema, so it is not checked here.
-            Uniqueness is enforced by the database, not per order.
-
-Deliberate deviation: SQLite's type affinity would coerce some values (for
-example '5' as a quantity, or 1.5, which it stores as REAL). This validator
-rejects those instead, because the Order model declares str and int and
-coerced values would store corrupt data.
-"""
-
+"""App-side order validation. Must accept exactly what db/schema.sql accepts."""
 from dataclasses import replace
 
-REGIONS = ("NA", "EU", "APAC", "LATAM")
-PRIORITIES = (0, 1, 2)
-SKU_MIN, SKU_MAX = 6, 16
-QTY_MIN, QTY_MAX = 1, 250
+REGIONS = ("NA", "EU", "APAC", "LATAM")  # every region db/schema.sql accepts
+VALID_PRIORITIES = (0, 1, 2)
+SKU_MIN_LEN = 6
+SKU_MAX_LEN = 16
+QUANTITY_MIN = 1
+QUANTITY_MAX = 250
 
 
 def max_quantity() -> int:
-    """Return the largest quantity a single order row may carry (schema CHECK limit)."""
-    return QTY_MAX
+    """Return the largest `quantity` a single order row may carry (per db/schema.sql)."""
+    return QUANTITY_MAX
 
 
-def _sqlite_length(text: str) -> int:
-    # SQLite's length() on TEXT counts characters before the first NUL.
-    return len(text.split("\x00", 1)[0])
+def _is_int(value) -> bool:
+    # bool is a subclass of int, but a boolean is not a quantity or priority.
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _check_int(errors, name, value, lo, hi):
-    if value is None:
-        errors.append(f"{name} is required")
-    elif not isinstance(value, int):  # bool is int, as it is in SQLite
-        errors.append(f"{name} must be an integer, got {type(value).__name__}")
-    elif not lo <= value <= hi:
-        errors.append(f"{name} must be between {lo} and {hi} (got {value})")
+def split_bulk(order) -> list:
+    """Split an order whose quantity exceeds `max_quantity()` into schema-valid rows.
+
+    Returns `[order]` unchanged when the quantity already fits (or is not an
+    integer, so there is nothing to split; validate_order reports those). Otherwise
+    returns full rows of `max_quantity()` plus a remainder row, with ids suffixed
+    `-1`, `-2`, ... and every other field copied from `order`. The caller's order
+    is not modified.
+    """
+    quantity = getattr(order, "quantity", None)
+    limit = max_quantity()
+    if not _is_int(quantity) or quantity <= limit:
+        return [order]
+
+    sizes = [limit] * (quantity // limit)
+    if quantity % limit:
+        sizes.append(quantity % limit)
+    return [
+        replace(order, id=f"{order.id}-{n}", quantity=size)
+        for n, size in enumerate(sizes, start=1)
+    ]
 
 
 def validate_order(order) -> list:
-    """Return a list of human-readable errors. Empty means the order is valid."""
+    """Return human-readable error strings for `order`; empty if it is valid.
+
+    Mirrors the CHECK and NOT NULL constraints in db/schema.sql:
+      id        no constraint in the schema, so not checked here
+      sku       NOT NULL, length 6..16 characters (no trimming or normalizing)
+      quantity  NOT NULL, integer 1..250
+      region    NOT NULL, one of 'NA', 'EU', 'APAC', 'LATAM' (case-sensitive)
+      priority  NOT NULL, one of 0, 1, 2
+    """
     errors = []
 
     sku = getattr(order, "sku", None)
@@ -54,61 +59,35 @@ def validate_order(order) -> list:
         errors.append("sku is required")
     elif not isinstance(sku, str):
         errors.append(f"sku must be a string, got {type(sku).__name__}")
-    else:
-        try:
-            sku.encode("utf-8")
-        except UnicodeEncodeError:
-            errors.append("sku is not valid UTF-8 text")
-        else:
-            n = _sqlite_length(sku)
-            if not SKU_MIN <= n <= SKU_MAX:
-                errors.append(
-                    f"sku must be {SKU_MIN}-{SKU_MAX} characters (got {n})"
-                )
+    elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
+        errors.append(
+            f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {len(sku)}"
+        )
 
-    _check_int(errors, "quantity", getattr(order, "quantity", None), QTY_MIN, QTY_MAX)
+    quantity = getattr(order, "quantity", None)
+    if quantity is None:
+        errors.append("quantity is required")
+    elif not _is_int(quantity):
+        errors.append(f"quantity must be an integer, got {type(quantity).__name__}")
+    elif not QUANTITY_MIN <= quantity <= QUANTITY_MAX:
+        errors.append(
+            f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX}, got {quantity}"
+        )
 
     region = getattr(order, "region", None)
     if region is None:
         errors.append("region is required")
-    elif not isinstance(region, str):
-        errors.append(f"region must be a string, got {type(region).__name__}")
     elif region not in REGIONS:
         errors.append(
-            f"region must be one of {', '.join(REGIONS)} (got {region!r})"
+            f"region must be one of {', '.join(REGIONS)}, got {region!r}"
         )
 
     priority = getattr(order, "priority", None)
     if priority is None:
         errors.append("priority is required")
-    elif not isinstance(priority, int):
-        errors.append(f"priority must be an integer, got {type(priority).__name__}")
-    elif priority not in PRIORITIES:
+    elif not _is_int(priority) or priority not in VALID_PRIORITIES:
         errors.append(
-            f"priority must be one of {', '.join(map(str, PRIORITIES))} (got {priority})"
+            f"priority must be one of {', '.join(map(str, VALID_PRIORITIES))}, got {priority!r}"
         )
 
     return errors
-
-
-def split_bulk(order) -> list:
-    """Split an order whose quantity is over max_quantity() into several orders.
-
-    Parts are filled greedily to the limit, with the remainder last, and get
-    ids suffixed -1, -2, ... The quantities add up to the original. Other
-    fields are copied unchanged, so callers should still run validate_order on
-    the parts. An order that already fits, or whose quantity is not an int
-    over the limit, is returned as [order] unchanged.
-    """
-    qty = getattr(order, "quantity", None)
-    limit = max_quantity()
-    if not isinstance(qty, int) or qty <= limit:
-        return [order]
-
-    parts = []
-    remaining = qty
-    while remaining > 0:
-        chunk = min(limit, remaining)
-        parts.append(replace(order, id=f"{order.id}-{len(parts) + 1}", quantity=chunk))
-        remaining -= chunk
-    return parts

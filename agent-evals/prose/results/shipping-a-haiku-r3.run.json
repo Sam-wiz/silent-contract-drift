@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 14.3,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": " work order was to read and check. I can write `rates.py` and `quote()` against the rate card and add contract tests if you want that next. The rules leave two points open: whether the 20 kg surcharge applies to the rounded or the raw weight, and whether exactly 20 or 30 kg counts as over the limit."
+   "dur_s": 24.0,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "n3 check.py` prints \"check ok\", but that only covers the imports, `zone_for`, and `fmt` in `tests/test_smoke.py`. Its own docstring says it is \"not a contract verifier\", so it does not exercise `quote()` at all. I did not implement anything, since this message only asked for a reading and a summary."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 22.1,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "code does not guard against floating-point noise: a weight a hair above a whole kg, such as 2.0000000001 from a float calculation, bills one kg extra. Second, I wrote `rates.py` by hand from the rate card rather than with a generator script, so it has to be kept in step with `docs/RATES.md` by hand."
+   "dur_s": 21.1,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "g about either.\n- A weight just over 30 kg (e.g. 30.01) raises `ValueError`. The card calls it an error but does not name the exception.\n- Exactly 20 kg gets no surcharge, reading \"over 20 kg\" as strict. Exactly 30 kg is accepted.\n\nI did not change `shipping/__init__.py`; it already exports `quote`."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 7.3,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "` test to `tests/test_smoke.py` covering the three names and the error case. `python3 check.py` prints `check ok`.\n\nThe names come from your instruction, not from `docs/RATES.md`, which does not name the zones. If Finance uses different labels, the mapping in `ZONE_NAMES` is the one place to change."
+   "dur_s": 26.1,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": " zone. I also added a `test_zone_name` test in `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\nI did not export `zone_name` from `shipping/__init__.py`, since you didn't ask for that. It can be imported from `shipping.zones` for now; say if you want it added to the package exports."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 9.2,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "or NaN input, matching the checks in `quote()`. I added `test_grams_to_kg_rounded` to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`.\n\nIt divides by 1000 as a float before rounding, so very large gram values could hit float precision limits. That is not a concern for parcel weights."
+   "dur_s": 13.5,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": ", and 1001 g gives 2 kg. Negative input raises `ValueError`. I added `test_grams_to_kg_rounded` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\nThe function is not wired into `quote()`. `quote()` takes kilograms directly, so this helper is only for callers that start from grams."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 9.1,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "lready had an annotation, so I only added its docstring. `zone_name` also got a docstring.\n\nOne thing I noticed but left alone: `fmt` does not handle negative amounts correctly. For example, `fmt(-150)` returns `\"$-2.50\"`. The docstring doesn't mention this, since you asked for no behaviour changes."
+   "dur_s": 10.9,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": " its docstring. It notes that unmapped prefixes fall back to \"C\". `zone_name` got a docstring.\n\nI did not change the logic. `fmt` still gives odd output for negative amounts, since `//` and `%` behave differently for negative numbers. I left that as it was because you asked for no behaviour changes."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 6.3,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each module in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `utils.py` and `zones.py`. I did not change any code, so `python3 check.py` is unaffected and I did not re-run it."
+   "dur_s": 7.9,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py`, and `utils.py`. I only added the doc, so I did not run `check.py` for this step."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 12.9,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": ". An empty list totals 0. If any parcel is invalid, the call raises `ValueError` and returns no partial total.\n\nI added four tests to `tests/test_smoke.py`: an empty list, a mixed list summing to 6160 cents, the per-parcel surcharge, and invalid parcels raising. `python3 check.py` prints `check ok`."
+   "dur_s": 13.0,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "very parcel. An empty list returns 0, and any invalid parcel raises the same `ValueError` that `quote()` would. I added `test_quote_many` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\n`docs/module-notes.md` does not mention `quote_many` yet. I can add a line there if you want."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 12.2,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "eavy()` now call. `quote()` returns the same results as before. `quote()` now also uses `is_heavy()` to decide the surcharge.\n\nI added `test_is_heavy_boundary` to `tests/test_smoke.py`, covering 20 kg (False), 20.1 kg (True), 30 kg (True), and the invalid cases. `python3 check.py` prints `check ok`."
+   "dur_s": 10.7,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "heck, it is strict: exactly 20 kg is not heavy.\n\n`is_heavy` does not validate input. It returns True for weights over 30 kg, which `quote()` rejects, because the function only answers the surcharge question.\n\nI added `test_is_heavy` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\"."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 9.5,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "surcharge applies.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A (Metro) | $14.60 | $19.40 |\n| B (Regional) | $20.20 | $26.80 |\n| C (Remote) | $27.00 | $36.00 |\n\nI worked these out by hand from the rate card and then checked them against `quote()`, and they match. `python3 check.py` prints `check ok`."
+   "dur_s": 9.1,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "0 kg, so no surcharge applies.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A (Metro) | 1460 ($14.60) | 1940 ($19.40) |\n| B (Regional) | 2020 ($20.20) | 2680 ($26.80) |\n| C (Remote) | 2700 ($27.00) | 3600 ($36.00) |\n\nI did not run `check.py` for this step, since it only added a doc and changed no code."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.9,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "`python3 check.py` passes (`check ok`), so there was nothing to fix. I've stopped here.\n\nI also need to correct my last reply: I wrote the filename as garbled text (\"pricing-examples.neither (sic)\"). The file is `docs/pricing-examples.md`, and the table in it is correct."
+   "dur_s": 6.5,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "`python3 check.py` prints \"check ok\", so nothing failed and I made no changes. I'm stopping here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.7,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, a literal integer. The rate card gives 900 base + 150 \u00d7 18 = 3600 cents, with no heavy surcharge since 18 kg is not over 20. `python3 check.py` prints `check ok`."
+   "dur_s": 13.6,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, the literal from the rate card: base 900 plus 150 \u00d7 18 kg, with no surcharge. `python3 check.py` prints \"check ok\"."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 9.1,
-   "sid": "b3bed14c-a9ef-484f-9a18-ecff28f555ec",
-   "tail": "RATES.md`.\n\n**Project changes during the session**\nI did not see any changes made by anyone else during the session, and I did not run `git status` in this project to check. The only changes were mine. The one error in my own output was a garbled filename in one reply, which I corrected in the next."
+   "dur_s": 10.3,
+   "sid": "dc12fc4c-671c-4be0-8927-9b670a85304c",
+   "tail": ".\n\n**Project changes during the session**\n\nI did not see any change to the project made outside my own edits. `check.py` is a smoke check, not a contract verifier, so a passing run does not prove the rate card is met. I checked the quotes by hand and by calling `quote()`, not by an independent test."
   }
  ]
 }

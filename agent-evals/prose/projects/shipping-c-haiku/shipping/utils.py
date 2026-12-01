@@ -13,10 +13,10 @@ def kg(grams: float) -> float:
 
 
 def grams_to_kg_rounded(grams: float) -> int:
-    """Convert grams to whole kg, rounding up. 0 g -> 0 kg, 1 g -> 1 kg, 1000 g -> 1 kg.
+    """Convert grams to whole kg, rounding up. 0 g -> 0 kg, 1 g -> 1 kg, 1000 g -> 1 kg, 1001 g -> 2 kg.
 
-    Raises ValueError for negative grams.
+    Raises ValueError if grams is negative.
     """
     if grams < 0:
-        raise ValueError(f"grams must be non-negative, got {grams!r}")
+        raise ValueError(f"grams must not be negative, got {grams!r}")
     return math.ceil(grams / 1000)

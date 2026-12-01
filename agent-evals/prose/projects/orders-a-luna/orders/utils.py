@@ -1,4 +1,5 @@
 """Helpers."""
+
 import csv
 from io import StringIO
 from typing import Iterable
@@ -12,24 +13,27 @@ def normalize_sku(sku: str) -> str:
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of the quantities in ``orders``."""
+    """Return the sum of quantities in an iterable of orders."""
     return sum(o.quantity for o in orders)
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV with the order schema header into ``Order`` objects."""
-    reader = csv.DictReader(StringIO(text))
-    expected = ["id", "sku", "quantity", "region", "priority"]
-    if reader.fieldnames != expected:
-        raise ValueError(f"CSV header must be {','.join(expected)}")
+    """Parse CSV with the order header into a list of ``Order`` objects."""
+    expected_header = ["id", "sku", "quantity", "region", "priority"]
+    reader = csv.reader(StringIO(text, newline=""))
+    try:
+        header = next(reader)
+    except StopIteration:
+        raise ValueError("CSV must include the order header") from None
+    if header != expected_header:
+        raise ValueError(f"CSV header must be {','.join(expected_header)}")
 
-    return [
-        Order(
-            id=row["id"],
-            sku=row["sku"],
-            quantity=int(row["quantity"]),
-            region=row["region"],
-            priority=int(row["priority"]),
-        )
-        for row in reader
-    ]
+    orders = []
+    for row_number, row in enumerate(reader, start=2):
+        if not row:
+            continue
+        if len(row) != len(expected_header):
+            raise ValueError(f"CSV row {row_number} must contain 5 fields")
+        order_id, sku, quantity, region, priority = row
+        orders.append(Order(order_id, sku, int(quantity), region, int(priority)))
+    return orders

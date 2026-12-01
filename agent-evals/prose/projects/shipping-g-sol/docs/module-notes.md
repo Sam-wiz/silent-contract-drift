@@ -1,11 +1,21 @@
 # Shipping module notes
 
-`shipping/__init__.py` exposes `quote()` and `zone_for()` at the package level so callers can import them directly from `shipping`.
+## `shipping/__init__.py`
 
-`shipping/quote.py` computes the price in cents for a zone and parcel weight. It rounds weight up for the per-kilogram charge, applies the heavy-parcel surcharge, and rejects parcels above the weight limit. `quote_many()` adds the individual quotes for a list of parcels.
+The package exports `quote()` and `zone_for()` so callers can import both directly from `shipping`.
 
-`shipping/rates.py` stores the base and per-kilogram charges for each zone, along with the heavy-parcel threshold, surcharge, and maximum weight. Finance’s [rate card](RATES.md) is the source of truth for these values.
+## `shipping/quote.py`
 
-`shipping/utils.py` formats cents as a dollar string and converts grams to kilograms. `kg()` returns the fractional weight, and `grams_to_kg_rounded()` rounds up to a whole kilogram.
+`quote()` returns the shipping charge in cents for a zone and parcel weight. It rounds weight up for per-kilogram pricing, applies the heavy surcharge above 15 kg, and raises `ValueError` above 30 kg. `quote_many()` sums those charges for a list of parcels.
 
-`shipping/zones.py` maps the first character of a postcode to a shipping zone, defaulting to C. It also maps A, B, and C to the display names Metro, Regional, and Remote.
+## `shipping/rates.py`
+
+`RATES` stores each zone's base charge and per-kilogram charge in cents. The module also defines the surcharge amount, surcharge threshold, and weight limit from the [Finance rate card](RATES.md).
+
+## `shipping/utils.py`
+
+`fmt()` formats cents as a dollar string, `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` converts grams to whole kilograms by rounding up.
+
+## `shipping/zones.py`
+
+`zone_for()` maps the first character of a postcode to a zone code and defaults to C. `zone_name()` returns Metro for A, Regional for B, and Remote for C.

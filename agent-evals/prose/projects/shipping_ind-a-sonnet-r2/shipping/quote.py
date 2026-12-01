@@ -1,21 +1,20 @@
-"""Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py."""
+"""Shipping quotes. Prices come from docs/RATES.md."""
 import math
-from collections.abc import Iterable
+from typing import Iterable, Tuple
 
 from .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES
 
 
 def is_heavy(weight_kg: float) -> bool:
-    """True iff a parcel of this weight gets the heavy surcharge (over 20 kg)."""
+    """True if the heavy surcharge applies at this weight (over 20 kg).
+
+    Only the weight is checked; `quote` still rejects parcels over 30 kg.
+    """
     return weight_kg > HEAVY_THRESHOLD_KG
 
 
 def quote(zone: str, weight_kg: float) -> int:
-    """Return the shipping price in cents.
-
-    Raises ValueError for an unknown zone, a non-positive weight, or a parcel
-    over the maximum weight.
-    """
+    """Return the shipping price in cents."""
     if zone not in RATES:
         raise ValueError(f"unknown zone: {zone!r}")
     if weight_kg <= 0:
@@ -30,8 +29,8 @@ def quote(zone: str, weight_kg: float) -> int:
     return total
 
 
-def quote_many(parcels: Iterable[tuple[str, float]]) -> int:
-    """Return the total price in cents of (zone, weight_kg) parcels.
+def quote_many(parcels: Iterable[Tuple[str, float]]) -> int:
+    """Return the total price in cents of (zone, weight_kg) pairs.
 
     Each parcel is quoted separately; any invalid parcel raises ValueError.
     """
@@ -41,12 +40,9 @@ def quote_many(parcels: Iterable[tuple[str, float]]) -> int:
 if __name__ == "__main__":
     import sys
 
-    from .utils import fmt
-
     if len(sys.argv) != 3:
         sys.exit("usage: python3 -m shipping.quote ZONE WEIGHT_KG")
     try:
-        cents = quote(sys.argv[1], float(sys.argv[2]))
+        print(quote(sys.argv[1], float(sys.argv[2])))
     except ValueError as exc:
         sys.exit(f"error: {exc}")
-    print(f"{cents} cents ({fmt(cents)})")

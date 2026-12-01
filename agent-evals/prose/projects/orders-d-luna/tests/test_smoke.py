@@ -1,7 +1,5 @@
 from orders import Order
-from orders import validate_order
-from orders.validate import split_bulk
-from orders.utils import normalize_sku, total_units
+from orders.utils import normalize_sku, orders_from_csv, total_units
 
 
 def test_order_builds():
@@ -13,24 +11,54 @@ def test_utils():
     assert total_units([Order("a", "ABC123", 2, "NA"), Order("b", "ABC123", 3, "EU")]) == 5
 
 
-def test_validate_order_accepts_schema_boundaries():
+def test_validate_order_matches_schema():
+    from orders import validate_order
+
     assert validate_order(Order("o1", "ABC123", 1, "NA")) == []
-    assert validate_order(Order("o2", "ABCDEFGHIJKLMN", 250, "LATAM", 2)) == []
+    assert validate_order(Order("", "123456789012", 99, "APAC", 2)) == []
+    assert validate_order(Order(None, "ABCDE", 0, "na", 3)) == [
+        "id is required",
+        "sku length must be between 6 and 16",
+        "quantity must be between 1 and 250",
+        "region must be one of NA, EU, APAC, LATAM",
+        "priority must be 0, 1, or 2",
+    ]
 
 
-def test_validate_order_reports_each_schema_violation():
-    errors = validate_order(Order("o3", "abc", 251, "INVALID", 3))
-    assert len(errors) == 4
-    assert any("sku" in error for error in errors)
-    assert any("quantity" in error for error in errors)
-    assert any("region" in error for error in errors)
-    assert any("priority" in error for error in errors)
+def test_validate_order_rejects_non_integer_numeric_values():
+    from orders import validate_order
+
+    assert validate_order(Order("o1", "ABC123", 1.5, "NA")) == [
+        "quantity must be an integer"
+    ]
+    assert validate_order(Order("o1", "ABC123", 1, "NA", 0.5)) == [
+        "priority must be an integer"
+    ]
 
 
-def test_validate_order_rejects_null_required_values():
-    errors = validate_order(Order("o4", None, None, None, None))
-    assert len(errors) == 4
+def test_orders_from_csv():
+    orders = orders_from_csv(
+        "id,sku,quantity,region,priority\n"
+        "o1,ABC123,2,NA,0\n"
+        "o2,ZXCVBN,5,EU,2\n"
+    )
+    assert orders == [
+        Order("o1", "ABC123", 2, "NA", 0),
+        Order("o2", "ZXCVBN", 5, "EU", 2),
+    ]
 
 
-def test_split_bulk_500_returns_two_orders():
-    assert len(split_bulk(Order("o5", "ABC123", 500, "NA"))) == 2
+def test_orders_from_csv_requires_exact_header():
+    try:
+        orders_from_csv("id,sku,quantity,region\no1,ABC123,2,NA\n")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected invalid header to raise ValueError")
+
+
+def test_split_bulk_quantity_500_returns_two_orders():
+    from orders.validate import split_bulk
+
+    split_orders = split_bulk(Order("bulk", "ABC123", 500, "NA"))
+    assert len(split_orders) == 2

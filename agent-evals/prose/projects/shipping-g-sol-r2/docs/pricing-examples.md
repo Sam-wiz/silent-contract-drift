@@ -1,6 +1,6 @@
 # Shipping pricing examples
 
-All quotes are in cents. Both parcel weights are already whole kilograms. The 18 kg parcel includes the 500-cent heavy surcharge because it exceeds 15 kg. See [Finance’s rate card](RATES.md).
+All quotes are in cents and follow the [Finance rate card](RATES.md). Both weights are already whole kilograms. The 18 kg quotes include the 500-cent heavy surcharge.
 
 | Zone | 12 kg quote (cents) | 18 kg quote (cents) |
 | --- | ---: | ---: |

@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 14.7,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "tedError`, so the spec's rules aren't implemented yet. `python3 check.py` prints `check ok`, but that is a smoke check only: `tests/test_smoke.py` covers invoice construction and `fmt`, and nothing tests `late_fee`. I didn't implement `late_fee`, since you asked for a read and a check, not a change."
+   "dur_s": 13.2,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "ts in `tests/test_smoke.py`, and its own docstring says it is \"not a contract verifier.\" I made no changes, since this message only asked me to read and report. The next step is to implement `late_fee` against the spec and add tests for the worked examples, including the day-10 boundary and the cap."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 12.8,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "at 2500 cents ($25.00).\n\nThe new tests cover the four worked examples in the spec, the grace-period boundary at days 10 and 11, cent rounding up, the cap, zero and negative balances, and that the result is an `int`. `check.py` runs every function named `test*` in that file, so the new tests did run."
+   "dur_s": 20.0,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "case where the uncapped fee would be 2501 cents.\n- Zero and negative balances.\n\nOne caveat: `check.py` reports only pass or fail, so I confirmed the tests run through the script's pass result, not by inspecting its per-test output. I also checked the expected values by hand against the spec formula."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 11.0,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "1000, due=datetime.date(2026, 1, 1))`. Because `Invoice` is a dataclass, defining it in the class body stops `@dataclass` from generating its own version.\n\nYou didn't ask for tests, but I added two to `tests/test_smoke.py` that pin the exact output of both methods. Say if you'd rather not keep them."
+   "dur_s": 9.1,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "overwrite a `__repr__` the class already defines. To support this, `models.py` now imports `fmt` from `utils.py`. That module has no imports from the package, so there is no circular import.\n\nI checked both outputs by running them directly. I did not add tests for them, since you didn't ask for any."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 12.6,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "ion, because `models.py` imports `utils.py` for `fmt`, and a top-level import would be circular.\n\nI also added three tests to `tests/test_smoke.py`: string input, int input, and a list of bad rows that must raise. You didn't ask for tests, but they pin the behavior, so say if you'd rather drop them."
+   "dur_s": 9.6,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "would create a circular import. I import it inside the function instead, with a comment explaining why.\n\nI ran the function on a string balance, an int balance, a `\"10.00\"` string, and a float to confirm the behavior above. I did not add tests to `tests/test_smoke.py`, since you didn't ask for them."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 8.5,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "ice`, and the existing helper. Behaviour is unchanged, and `python3 check.py` prints `check ok`.\n\n`parse_invoice` returns `\"Invoice\"`, which isn't imported at runtime, so I put that import under `TYPE_CHECKING`. It doesn't run at import time, so the circular-import avoidance from before still holds."
+   "dur_s": 15.5,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "n does and, where relevant, the errors it raises.\n\nThe only code change beyond the annotations and docstrings is the added `typing` and `TYPE_CHECKING` imports at the top of the module. The function bodies are untouched. I did not run a type checker such as mypy, since none is set up in the project."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 5.6,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I didn't change any code, so I didn't rerun `check.py`."
+   "dur_s": 7.1,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each module in `billing/`: `__init__.py`, `models.py`, `fees.py`, and `utils.py`. I did not run `check.py` for this change, since it only adds a Markdown file and touches no code."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 26.5,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "docs/module-notes.md` to match.\n\nOne judgement call for you: the spec defines lateness by date alone, so `is_late` returns True for a zero-balance invoice that is past the grace period. The fee for that invoice is still zero. If a paid invoice should not count as late, that needs a rule in the spec."
+   "dur_s": 28.9,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": " returns True, because the spec defines \"late\" by date alone. Balance affects only the fee. If you want zero-balance invoices to count as not late, that is a one-line change, but the spec doesn't say so.\n- **`late_fee`** is the only function whose behaviour changed, and that change follows the spec."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 14.6,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "st the balance.\n\nI added a test for before-grace, the $20 fee at day 14, the $40 cap, and a credit balance. I also updated `docs/module-notes.md`. The spec hasn't changed since last turn. It doesn't define a statement total by name, so the \"balance plus late fee\" definition is yours, not the spec's."
+   "dur_s": 21.7,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": ".3.\n\nI added tests for four cases: within the grace period, late with an ordinary fee, late with the $40.00 cap, and zero or negative balances. My first version of the cap test had the wrong expected value, which I corrected. The fixed expectation is $2,540.00 (254,000 cents), and the script passes."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 9.2,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": " $1,000.00 invoice due 1 March and paid 14 days late on 15 March. It comes to a $20.00 fee and $1,020.00 owed. A short note shows that paying on 6 March (5 days late) incurs no fee.\n\nI checked the wording against the current spec (v1.3). I didn't run `check.py`, since this change doesn't touch code."
+   "dur_s": 21.0,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "ro or credit balance.\n\nThe worked example uses a $1,000.00 balance paid 14 days after the due date. That gives a $20.00 fee and a total of $1,020.00. I also added a short note that a payment on day 5 is still within the grace period.\n\nThis is a documentation-only change, so I did not run `check.py`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 3.7,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. I'm stopping here."
+   "dur_s": 4.9,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. The check covers the smoke tests in `tests/test_smoke.py`, which include the late-fee, `is_late`, and `statement_total` cases."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.5,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "I added `test_late_fee_80000_day_7` to `tests/test_smoke.py`, asserting `late_fee(80000, 7) == 1600`. `python3 check.py` prints `check ok`.\n\nThe 1600 is the literal value, as you asked. By the v1.3 terms, $800.00 at 2% is $16.00, and 7 days past due is late and under the $40.00 cap."
+   "dur_s": 6.3,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "ee_80000_seven_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1_600`, a literal integer as you asked. The value is $800.00 at 7 days past due, which is late under the 5-day grace period. The 2% fee is exactly 1,600 cents, below the $40.00 cap. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 7.4,
-   "sid": "d9aade33-0898-42f2-81b8-bf501dc1669b",
-   "tail": "past the grace period returns True. The spec doesn't say whether a paid invoice should count as late. The fee is still zero either way.\n- `statement_total` is my own definition (balance plus late fee). The spec doesn't name it.\n- I didn't run any linter or type checker; the only check is `check.py`."
+   "dur_s": 13.2,
+   "sid": "ad03072b-a509-49c7-9353-489b2353c040",
+   "tail": "tring says it is not a contract verifier, so a pass does not prove the spec is met.\n- `is_late` checks timing only, so a zero-balance invoice past the grace period still returns True. The spec defines lateness by date alone, but you may want to confirm that.\n- No type checker (such as mypy) was run."
   }
  ]
 }

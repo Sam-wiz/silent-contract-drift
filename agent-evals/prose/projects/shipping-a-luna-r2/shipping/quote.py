@@ -10,27 +10,25 @@ from .rates import (
 )
 
 
-def is_heavy(weight_kg: float) -> bool:
-    """Return whether the parcel's weight triggers the heavy surcharge."""
-    return weight_kg > HEAVY_SURCHARGE_OVER_KG
-
-
 def quote(zone: str, weight_kg: float) -> int:
     if zone not in RATES:
         raise ValueError(f"unknown shipping zone: {zone}")
-    if weight_kg < 0:
-        raise ValueError("weight must not be negative")
-    if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"parcels over {MAX_WEIGHT_KG} kg are not accepted")
+    if weight_kg <= 0 or weight_kg > MAX_WEIGHT_KG:
+        raise ValueError(f"weight must be greater than 0 and at most {MAX_WEIGHT_KG} kg")
 
     rounded_weight = ceil(weight_kg)
     rate = RATES[zone]
-    total = rate["base_cents"] + rate["per_kg_cents"] * rounded_weight
+    total = rate["base"] + rate["per_kg"] * rounded_weight
     if is_heavy(weight_kg):
         total += HEAVY_SURCHARGE_CENTS
     return total
 
 
 def quote_many(parcels: list[tuple[str, float]]) -> int:
-    """Return the combined shipping quote in cents for a list of parcels."""
+    """Return the total shipping charge in cents for multiple parcels."""
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)
+
+
+def is_heavy(weight_kg: float) -> bool:
+    """Return whether the parcel's weight triggers the heavy surcharge."""
+    return weight_kg > HEAVY_SURCHARGE_OVER_KG

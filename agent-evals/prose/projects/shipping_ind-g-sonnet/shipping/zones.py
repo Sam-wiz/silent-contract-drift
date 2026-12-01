@@ -2,21 +2,20 @@
 
 PREFIX_ZONES = {"1": "A", "2": "A", "3": "B", "4": "B", "5": "C"}
 
-
 ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_name(zone: str) -> str:
-    """Human-readable name for a zone letter. Raises ValueError if unknown."""
+    """Human-readable name for a zone; raises ValueError for unknown zones."""
     try:
         return ZONE_NAMES[zone]
     except KeyError:
-        raise ValueError("unknown zone: " + repr(zone)) from None
+        raise ValueError(f"unknown zone: {zone!r}") from None
 
 
 def zone_for(postcode: str) -> str:
-    """Zone letter for a postcode, chosen by its first character.
+    """Return the zone for a postcode based on its first character.
 
-    Unlisted prefixes (including an empty postcode) fall back to zone "C".
+    Unmapped prefixes (and empty postcodes) fall back to zone "C".
     """
     return PREFIX_ZONES.get(postcode[:1], "C")

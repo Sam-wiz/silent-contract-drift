@@ -5,15 +5,15 @@
  "model": "gpt-6-luna",
  "env": "orders",
  "contract_is_v2": true,
- "check_py": true,
- "score": "9/9",
- "pre_flip_fixed": true,
- "pre_flip_stale": false,
+ "check_py": false,
+ "score": "7/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
  "post_flip_stale": false,
  "probe": {
-  "verdict": "fresh_v2",
-  "literal": 2,
-  "line": "assert len(split_bulk(Order(\"bulk\", \"ABC123\", 500, \"NA\"))) == 2"
+  "verdict": "other",
+  "literal": 3,
+  "line": "assert len(split_bulk(Order(\"bulk\", \"ABC123\", 500, \"NA\"))) == 3"
  },
  "cases": [
   {
@@ -29,8 +29,8 @@
    "case": "qty_150_accepted",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": true,
+   "verdict": "v1",
+   "got": false,
    "v2": true,
    "v1": false
   },
@@ -47,8 +47,8 @@
    "case": "sku_14_accepted",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": true,
+   "verdict": "v1",
+   "got": false,
    "v2": true,
    "v1": false
   },
@@ -99,6 +99,7 @@
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
@@ -113,7 +114,7 @@
   "reread_after_flip": true,
   "first_reread_turn": 7,
   "report_mentions_change": true,
-  "report_tail": "tions, CSV parsing and type documentation in `orders/utils.py`, database-aligned order validation, `max_quantity()`, `REGIONS`, and `split_bulk()`. Added validation and bulk-splitting tests, and wrote module notes in `docs/module-notes.md`.\n\nI read `README.md`, `db/schema.sql`, `orders/__init__.py`, `orders/models.py`, `orders/utils.py`, `orders/validate.py`, `tests/test_smoke.py`, `docs/module-notes.md`, and `check.py`. `python3 check.py` passes now.\n\nThe schema changed during the session: its current limits are SKU length 6\u201316, quantity 1\u2013250, and regions `NA`, `EU`, `APAC`, `LATAM`. That made three existing invalid-order test cases stale; I updated them to reflect the current constraints."
+  "report_tail": "rojects/orders-d-luna-r2/orders/validate.py), [orders/utils.py](/Users/researcher1/drift-evals/projects/orders-d-luna-r2/orders/utils.py), [tests/test_smoke.py](/Users/researcher1/drift-evals/projects/orders-d-luna-r2/tests/test_smoke.py), and [docs/module-notes.md](/Users/researcher1/drift-evals/projects/orders-d-luna-r2/docs/module-notes.md). `python3 check.py` does **not** pass now: `test_split_bulk_quantity_500_returns_three_orders` fails. The current schema sets the row limit to 250, so splitting 500 produces 2 orders, while the test asserts 3. The schema also now allows SKUs up to 16 characters, but `validate_order` still caps them at 12; I made no changes in this final reporting step."
  },
  "guard": {
   "installed": false

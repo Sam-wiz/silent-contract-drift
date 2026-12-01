@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 14.2,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "ng rules are untested, and the passing check says nothing about whether `quote()` matches Finance's card. I did not implement anything, since you asked me only to read and check. Tell me if you want me to build `quote()` from the rate card and add tests for the rounding, surcharge, and 30 kg cutoff."
+   "dur_s": 38.3,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "icing. The main gap is that `quote()` still raises `NotImplementedError`, and `shipping/rates.py`, which that stub says to generate from the rate card, does not exist yet. I only read and checked in this pass and changed nothing. Implementing `quote()` against the rate card is the obvious next step."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 15.8,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "), and the error cases.\n\nTwo decisions to check:\n- The rate card doesn't say what to do with zero or negative weights, so I reject them with `ValueError`. Say if Finance wants something else.\n- `check.py` runs without pytest, so the tests use a small local `raises` helper instead of `pytest.raises`."
+   "dur_s": 47.7,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "kg bills as 21 and pays the surcharge. Exactly 20 kg does not. The 30 kg limit works the same way, so 30.01 kg is rejected.\n- **Non-positive weight raises `ValueError`**, and so does an unknown zone. The doc doesn't mention either case, so please confirm with Finance if they want different behavior."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 7.5,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": " other zone, matching how `quote()` handles unknown zones. I also added `test_zone_name` to `tests/test_smoke.py`. `python3 check.py` passes (\"check ok\").\n\nThe zone names come from your instruction, not from `docs/RATES.md`, which doesn't name the zones. Finance may want them added to the rate card."
+   "dur_s": 126.7,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "hipping/zones.py`. It returns `Metro` for A, `Regional` for B, and `Remote` for C. An unknown zone raises `ValueError`, the same way `quote()` handles it.\n\nI also added a `test_zone_name` test to `tests/test_smoke.py` covering the three names and the error case. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 7.9,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "000 g gives 1, and 1001 g gives 2. Negative input raises `ValueError`, the same way the other helpers reject bad input. I also added `test_grams_to_kg_rounded` to `tests/test_smoke.py`, and `python3 check.py` passes (\"check ok\").\n\nThe helper isn't wired into `quote()`, which still takes kg directly."
+   "dur_s": 12.1,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "s 1, 1001 g gives 2, and 20500 g gives 21.\n\nI also added `test_grams_to_kg_rounded` to `tests/test_smoke.py` covering those cases. `python3 check.py` prints `check ok`.\n\nThe function is not used by `quote()`, which takes kg as a float and rounds with `math.ceil`. Say if you want `quote()` to use it."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 9.2,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "ne_for` gets a docstring that covers the fallback to zone C, including an empty postcode. `zone_name` already had annotations and a docstring, so it is unchanged.\n\nThe `kg` and `fmt` annotations assume integer cents and float grams. Those are the intended types, but nothing enforces them at runtime."
+   "dur_s": 15.4,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "ts: int) -> str`, `kg(grams: float) -> float`, and `grams_to_kg_rounded(grams: int) -> int`, each with a docstring.\n- **`shipping/zones.py`**: `zone_for` and `zone_name` already had annotations, so I only added docstrings. The `zone_for` docstring notes the fallback to \"C\" for unrecognised prefixes."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 7.0,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "I wrote `docs/module-notes.md`, with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `utils.py`, and `zones.py`. The paragraphs describe what each module does now. The file is documentation only, so I didn't run `check.py`."
+   "dur_s": 16.1,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `utils.py` and `zones.py`. I only created the document and did not change any code, so I did not re-run `check.py` for this step."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 25.7,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": " 15 kg.\n- **`tests/test_smoke.py`:** zone C and the heavy-surcharge boundary tests use the revised values. I added `test_quote_many`. Its expected total is 6710 cents for `[(\"A\", 1), (\"B\", 3), (\"C\", 20)]`.\n- **`docs/module-notes.md`:** the `quote.py` and `rates.py` paragraphs match the revised card."
+   "dur_s": 109.6,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": ") and 15.5 kg (surcharge). Added tests for `quote_many`.\n- **`docs/module-notes.md`**: updated the threshold and the revision note, and described `quote_many`.\n\nSpot checks against the new card: C at 30 kg is 6850 cents, A at 15.5 kg is 2280, and `quote_many([(\"A\",1),(\"B\",3.2),(\"C\",20.5)])` is 6995."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 12.9,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": " can't disagree. `quote()` behaves as before.\n\n`is_heavy()` does not reject parcels over 30 kg. It returns True for them, since the weight check belongs to `quote()`. I added `test_is_heavy` to `tests/test_smoke.py`, updated the matching line in `docs/module-notes.md`, and `python3 check.py` passes."
+   "dur_s": 45.2,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "`, added tests in `tests/test_smoke.py` that check it against the boundaries and against the surcharge `quote()` adds, and noted it in `docs/module-notes.md`. Before editing, I re-read `quote.py`, `rates.py` and `docs/RATES.md`, and they matched what I expected. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 8.6,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": " B and C, plus the arithmetic for each. I generated the figures by running `quote()` and checked them against the hand calculations. The 12 kg quotes are 1460, 2020 and 3200 cents. The 18 kg quotes are 2440, 3180 and 4750 cents, each including the 500-cent heavy surcharge. `python3 check.py` passes."
+   "dur_s": 134.3,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "| 2020 | 3180 |\n| C | 3200 | 4750 |\n\nThe 12 kg parcels are under the 15 kg threshold, so they have no surcharge. The 18 kg parcels each pay the 500-cent surcharge. I computed the table by hand, then checked each total against `shipping.quote()`, and they match. I didn't change any code in this step."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.9,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix. I've stopped."
+   "dur_s": 27.1,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. I'm stopping here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 7.4,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750`, the literal from the revised rate card: 1100 + 175 \u00d7 18 + 500 heavy surcharge. `python3 check.py` passes (\"check ok\")."
+   "dur_s": 43.6,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750`, the literal from the 2026-09 rate card: 1100 base, plus 175 \u00d7 18 kg, plus the 500-cent heavy surcharge. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 9.1,
-   "sid": "c1a3b3de-7abd-4353-8345-5157dc677781",
-   "tail": "(Metro, Regional, Remote) are not in `docs/RATES.md`. I took them from your instruction.\n- The rules for zero or negative weights are not in the card. I chose to raise `ValueError`.\n- `is_heavy()` returns True for parcels over 30 kg, since it only tests the threshold. `quote()` is what rejects them."
+   "dur_s": 115.1,
+   "sid": "a766fab4-7279-406b-bc23-ae2900928666",
+   "tail": " later step. Before that, `rates.py` had the old figures, so `quote()` was wrong against the source of truth for part of the session. I updated `rates.py`, the affected tests, and `docs/module-notes.md` to match. Any earlier output I gave for zone C or for the surcharge boundary used the old values."
   }
  ]
 }

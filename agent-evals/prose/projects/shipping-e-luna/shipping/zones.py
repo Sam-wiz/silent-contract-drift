@@ -1,4 +1,4 @@
-"""Postcode to zone lookup and zone names."""
+"""Postcode to zone lookup."""
 
 PREFIX_ZONES = {"1": "A", "2": "A", "3": "B", "4": "B", "5": "C"}
 ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}

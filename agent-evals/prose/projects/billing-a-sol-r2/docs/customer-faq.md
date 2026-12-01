@@ -1,5 +1,5 @@
 # How are late fees calculated?
 
-You have five days after your invoice due date to pay without a late fee. If you still owe money on day six, a one-time fee of 2% applies to the remaining balance. We round the fee up to the nearest cent and cap it at $40.00. A zero or negative balance carries no late fee.
+If your invoice has a positive unpaid balance six or more days after its due date, we charge a one-time late fee of 2% of that balance. We round the fee up to a whole cent and cap it at $40. There’s no fee during the first five days after the due date or if your balance is zero or below.
 
-**Worked example.** If you still owe $333.33 six days after the due date, 2% of that balance is $6.666. Rounded up, the late fee is $6.67, bringing your total to $340.00.
+**Example.** If $333.33 is still unpaid 30 days after the due date, 2% of that balance is $6.6666. We round the fee up to $6.67, bringing the total due to $340.00.

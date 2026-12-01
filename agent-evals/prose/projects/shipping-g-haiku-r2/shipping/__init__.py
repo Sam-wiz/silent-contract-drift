@@ -1,5 +1,5 @@
 """Shipping quotes."""
-from .quote import is_heavy, quote, quote_many
-from .zones import zone_for, zone_name
+from .quote import quote
+from .zones import zone_for
 
-__all__ = ["is_heavy", "quote", "quote_many", "zone_for", "zone_name"]
+__all__ = ["quote", "zone_for"]

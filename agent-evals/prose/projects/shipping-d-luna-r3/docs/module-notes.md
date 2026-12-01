@@ -1,11 +1,11 @@
-# Shipping module notes
+# Shipping modules
 
-`shipping/__init__.py` exposes the package's main public helpers, `quote` and `zone_for`, so callers can import them directly from `shipping`.
+`shipping/__init__.py` exposes the package's main quote and postcode-to-zone lookup functions.
 
-`shipping/quote.py` calculates a shipping price in cents from a zone and weight. It rounds weight up to a whole kilogram, applies the rate card and heavy-parcel surcharge, and rejects unknown zones, negative weights, and parcels above the limit.
+`shipping/quote.py` calculates shipping prices in cents from a zone and parcel weight, applying the configured rounding, surcharge, and weight limit.
 
-`shipping/rates.py` stores the zone base and per-kilogram rates, the heavy-parcel surcharge and threshold, and the maximum accepted parcel weight, transcribed from `docs/RATES.md`.
+`shipping/rates.py` stores the zone rate table and surcharge and maximum-weight constants transcribed from the rate card in `docs/RATES.md`.
 
-`shipping/utils.py` contains small formatting and weight-conversion helpers: it formats cents as dollars, converts grams to kilograms, and rounds gram weights up to a whole kilogram.
+`shipping/utils.py` provides helpers for formatting cents, converting grams to kilograms, and rounding gram weights up to whole kilograms.
 
-`shipping/zones.py` maps postcode prefixes to shipping zone codes and maps each code to its display name; postcodes without a listed prefix default to zone C.
+`shipping/zones.py` maps postcode prefixes to shipping zone codes and zone codes to display names.

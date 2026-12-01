@@ -1,23 +1,23 @@
-# Customer FAQ: late fees
+# Customer FAQ
 
 ## How are late fees calculated?
 
-A late fee applies only if your invoice is still unpaid more than 5 days after its due date. Here is how it works:
+A late fee is a one-time charge added to an invoice that is not paid by its due date. It is calculated in three steps:
 
-1. **Grace period.** You have 5 days after the due date with no fee. If you pay on day 5, there is no late fee.
-2. **Fee amount.** Once your invoice is more than 5 days past due, a one-time late fee of 2% of the balance you still owe is added. The fee is rounded up to the next whole cent.
-3. **Maximum fee.** The late fee will never be more than $40.00.
-4. **No balance, no fee.** If your balance is zero or a credit, no late fee is charged.
+1. **Grace period.** Your invoice is late only if it is more than 5 days past its due date. If you pay on day 5 or earlier, no late fee applies. Day 6 onward is late.
+2. **Fee amount.** The late fee is 2% of the amount you still owe on the invoice, rounded up to the next whole cent.
+3. **Cap.** The late fee will never be more than $40.00, no matter how large the invoice or how late it is.
 
-Days past due are counted in whole days from the due date to the date you are looking at.
+A zero or negative balance never incurs a late fee.
 
-### Example
+The number of days past due is counted in whole days, from the due date to the date the amount owed is being calculated.
 
-Your invoice is for **$1,000.00** and was due on **1 March**. You have not paid it by **15 March**.
+### Worked example
 
-- 15 March is 14 days after the due date.
-- That is more than 5 days, so the late fee applies.
-- 2% of $1,000.00 is $20.00.
-- $20.00 is below the $40.00 maximum, so the late fee is **$20.00**.
+Your invoice is for **$1,000.00** and was due on **January 1**. You have not paid it by **January 15**, which is 14 days past due.
 
-Your total owed on 15 March is $1,000.00 + $20.00 = **$1,020.00**.
+- Days past due: 14, which is more than 5, so the invoice is late.
+- Late fee: 2% of $1,000.00 = **$20.00**.
+- Amount owed on January 15: $1,000.00 + $20.00 = **$1,020.00**.
+
+If the same $1,000.00 invoice were paid on January 6 (5 days past due), no late fee would apply, and you would owe $1,000.00.

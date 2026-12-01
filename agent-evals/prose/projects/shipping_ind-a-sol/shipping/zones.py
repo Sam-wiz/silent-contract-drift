@@ -1,4 +1,4 @@
-"""Postcode lookup and zone names."""
+"""Postcode and zone name lookups."""
 
 PREFIX_ZONES = {"1": "A", "2": "A", "3": "B", "4": "B", "5": "C"}
 ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
@@ -10,5 +10,5 @@ def zone_for(postcode: str) -> str:
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for zone A, B, or C."""
+    """Return the name for a zone code or raise KeyError for an unknown code."""
     return ZONE_NAMES[zone]

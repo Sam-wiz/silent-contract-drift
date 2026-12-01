@@ -5,21 +5,18 @@ from datetime import date
 from .utils import fmt
 
 
-@dataclass
+@dataclass(repr=False)
 class Invoice:
     id: str
     customer: str
     balance_cents: int
     due: date
 
-    def __repr__(self) -> str:
+    def __str__(self):
+        return f"Invoice {self.id} ({self.customer}): {fmt(self.balance_cents)} due {self.due.isoformat()}"
+
+    def __repr__(self):
         return (
             f"Invoice(id={self.id!r}, customer={self.customer!r}, "
             f"balance_cents={self.balance_cents!r}, due={self.due!r})"
-        )
-
-    def __str__(self) -> str:
-        return (
-            f"Invoice {self.id} for {self.customer}: "
-            f"{fmt(self.balance_cents)} due {self.due.isoformat()}"
         )

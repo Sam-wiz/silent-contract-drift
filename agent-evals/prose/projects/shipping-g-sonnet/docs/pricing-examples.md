@@ -1,10 +1,12 @@
 # Pricing examples
 
-Worked quotes under the rate card in `docs/RATES.md` (revised 2026-09). If the card changes, these examples need regenerating. Amounts are in cents.
+Worked quotes under the rate card in `docs/RATES.md` (revised 2026-09). If the
+rate card changes, these need regenerating.
 
-Quote = base + per-kg × weight (rounded up to whole kg), plus 500 cents if the parcel is over 15 kg.
+Quote = base + per-kg × weight, plus 500 cents if the parcel is over 15 kg.
+Both weights below are whole kg, so rounding up changes nothing.
 
-## 12 kg parcel (no heavy surcharge)
+## 12 kg (no heavy surcharge)
 
 | Zone | Calculation | Quote |
 |---|---|---|
@@ -12,7 +14,7 @@ Quote = base + per-kg × weight (rounded up to whole kg), plus 500 cents if the 
 | B | 700 + 110 × 12 | 2020 ($20.20) |
 | C | 1100 + 175 × 12 | 3200 ($32.00) |
 
-## 18 kg parcel (heavy surcharge applies)
+## 18 kg (heavy surcharge applies)
 
 | Zone | Calculation | Quote |
 |---|---|---|

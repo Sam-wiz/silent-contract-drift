@@ -1,6 +1,4 @@
 """Formatting and date helpers."""
-from __future__ import annotations
-
 from datetime import date
 from typing import TYPE_CHECKING, Any, Mapping
 
@@ -25,32 +23,26 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse a YYYY-MM-DD string into a `date`.
+    """Parse an ISO-8601 (YYYY-MM-DD) string into a `date`.
 
     Raises ValueError if the text is not a valid ISO date.
     """
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: Mapping[str, Any]) -> Invoice:
+def parse_invoice(row: Mapping[str, Any]) -> "Invoice":
     """Build an Invoice from a dict with id, customer, balance_cents, due.
 
-    `balance_cents` may be an int or a string of digits (integer cents);
-    `due` is a YYYY-MM-DD string. Raises TypeError if `balance_cents` is a
-    float, bool or other non-int/str, and ValueError for malformed numbers
-    or dates.
+    `balance_cents` may be an int or a string of digits; `due` is YYYY-MM-DD.
+    Raises KeyError for a missing key and ValueError for a malformed value.
     """
-    # Imported here because models imports fmt from this module.
+    # Imported here: models imports this module (for fmt), so a top-level
+    # import would be circular.
     from .models import Invoice
 
-    balance = row["balance_cents"]
-    if isinstance(balance, str):
-        balance = int(balance.strip())
-    elif isinstance(balance, bool) or not isinstance(balance, int):
-        raise TypeError("balance_cents must be a string or int (integer cents)")
     return Invoice(
         id=row["id"],
         customer=row["customer"],
-        balance_cents=balance,
+        balance_cents=int(row["balance_cents"]),  # str or int; never float
         due=parse_date(row["due"]),
     )

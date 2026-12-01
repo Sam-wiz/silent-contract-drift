@@ -10,5 +10,8 @@ def zone_for(postcode: str) -> str:
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a shipping zone code."""
-    return ZONE_NAMES[zone]
+    """Return the human-readable name for a shipping zone."""
+    try:
+        return ZONE_NAMES[zone]
+    except KeyError:
+        raise ValueError(f"unknown shipping zone: {zone!r}") from None

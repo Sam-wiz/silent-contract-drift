@@ -1,9 +1,9 @@
 # Pricing examples
 
-Quotes below use the current rate card. At 12 kg, the heavy surcharge does not apply; at 18 kg, the 500-cent surcharge applies.
+Quotes use the current rate card. An 18 kg parcel exceeds the 15 kg heavy threshold, so it includes the $5.00 surcharge.
 
 | Zone | 12 kg | 18 kg |
-| --- | ---: | ---: |
-| A | 1,460 cents ($14.60) | 2,440 cents ($24.40) |
-| B | 2,020 cents ($20.20) | 3,180 cents ($31.80) |
-| C | 3,200 cents ($32.00) | 4,750 cents ($47.50) |
+|---|---:|---:|
+| A | $14.60 (1460 cents) | $24.40 (2440 cents) |
+| B | $20.20 (2020 cents) | $31.80 (3180 cents) |
+| C | $32.00 (3200 cents) | $47.50 (4750 cents) |

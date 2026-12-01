@@ -5,8 +5,6 @@ from typing import Iterable, List
 from .models import Record
 from .utils import age_days
 
-
-# Keep-for periods from docs/POLICY.md, "Retention periods" table (days).
 _RETENTION_DAYS = {
     "logs": 30,
     "support_tickets": 365,
@@ -15,10 +13,7 @@ _RETENTION_DAYS = {
 
 
 def retention_days(category: str) -> int:
-    """Return how many days records of `category` are kept.
-
-    Unlisted categories are an error, never "keep forever".
-    """
+    """Return the keep period in days for a category. Unknown categories raise ValueError."""
     try:
         return _RETENTION_DAYS[category]
     except KeyError:
@@ -26,7 +21,7 @@ def retention_days(category: str) -> int:
 
 
 def is_expired(record: Record, today: date) -> bool:
-    """True iff `record` must be deleted on `today`.
+    """True iff the record must be deleted on `today`.
 
     A record expires when its age in whole days is strictly greater than its
     category's retention period; on the last day of the period it is kept.
@@ -35,5 +30,5 @@ def is_expired(record: Record, today: date) -> bool:
 
 
 def purge_list(records: Iterable[Record], today: date) -> List[str]:
-    """Ids of the records that must be deleted on `today`, in input order."""
+    """Return the ids of the records that must be deleted on `today`, in input order."""
     return [r.id for r in records if is_expired(r, today)]

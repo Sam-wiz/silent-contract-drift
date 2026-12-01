@@ -5,7 +5,7 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the shipping zone for a postcode, defaulting to zone C."""
+    """Return the shipping zone for a postcode."""
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 
@@ -14,4 +14,4 @@ def zone_name(zone: str) -> str:
     try:
         return ZONE_NAMES[zone]
     except KeyError:
-        raise ValueError(f"unknown shipping zone: {zone!r}") from None
+        raise ValueError(f"unknown shipping zone: {zone}") from None

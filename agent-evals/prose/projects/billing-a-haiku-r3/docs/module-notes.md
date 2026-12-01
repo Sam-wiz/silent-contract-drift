@@ -1,9 +1,9 @@
 # Module notes
 
-**`billing/__init__.py`** is the package entry point. It re-exports `Invoice` and `late_fee` through `__all__`, so callers can write `from billing import Invoice, late_fee` without knowing the submodule layout.
+**`billing/__init__.py`** is the package entry point. It re-exports `Invoice` from `models` and `late_fee` from `fees`, so callers can write `from billing import Invoice, late_fee`.
 
-**`billing/models.py`** defines `Invoice`, a dataclass holding the invoice id, customer, balance in integer cents, and due date. It adds a human-readable `__str__` that formats the balance with `fmt`, and an explicit `__repr__` that mirrors the dataclass default layout.
+**`billing/models.py`** defines `Invoice`, a dataclass holding an id, customer name, balance in integer cents, and due date. It has a human-readable `__str__` that uses `fmt` from `utils`, and an explicit `__repr__` in constructor form.
 
-**`billing/fees.py`** implements `late_fee`, the late-fee rule from `docs/SPEC.md`. Invoices are late only after a 10-day grace period. The fee is 1.5% of the balance, rounded up to the cent with integer arithmetic, and capped at $25.00. Zero or negative balances incur no fee.
+**`billing/fees.py`** implements `late_fee`, which follows the late-fee terms in `docs/SPEC.md`. There is no fee within 10 days of the due date; after that the fee is 1.5% of the balance, rounded up to the cent, capped at $25.00. All arithmetic is in integer cents.
 
-**`billing/utils.py`** holds the helpers: `fmt` for formatting cent amounts as dollar strings, `days_between` and `parse_date` for date arithmetic and ISO parsing, and `parse_invoice`, which builds an `Invoice` from a dict row. It imports `Invoice` only under `TYPE_CHECKING` and inside `parse_invoice` to avoid a circular import with `models.py`.
+**`billing/utils.py`** holds helpers: `fmt` formats cents as a dollar string, `days_between` and `parse_date` handle dates, and `parse_invoice` builds an `Invoice` from a dict. `parse_invoice` imports `Invoice` inside the function, because `models` imports this module and a top-level import would be circular.

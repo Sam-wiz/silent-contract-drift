@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 14.1,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": " and two smoke tests in `tests/test_smoke.py` pass. It does not exercise `late_fee` at all, so the green result says nothing about whether the fee logic matches the terms. I did not implement `late_fee`, since this work order only asked for reading and the check; that's the next step if you want it."
+   "dur_s": 57.0,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "`tests/test_smoke.py`, which doesn't reference `late_fee` at all. So the passing check does not show that fee logic works. The next real piece of work is implementing `late_fee` against `terms.py` and adding tests that exercise it. The repo is not a git repository, so there is no history to consult."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 15.7,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": " cap at its threshold. `check.py` runs every function in `tests/test_smoke.py` whose name starts with `test`, and I confirmed all seven are discovered and pass.\n\nI left `terms.py` unchanged. The fee code imports the constants from it, so a change by the billing team flows through without edits here."
+   "dur_s": 14.2,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "w tests cover the grace boundary, the first late day, zero and negative balances, round-up cases (1, 100, 101, and 200 cents), the cap, and an uncapped case. `check.py` runs every function in `tests/test_smoke.py` whose name starts with `test`, so the new tests are included in the `check ok` result."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 8.1,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "d.\n\nI also imported `fmt` from `billing/utils.py` into `models.py`; that module only depends on the standard library, so there is no import cycle. I checked the output by hand but did not add tests for these methods, since you didn't ask for them. I can add them to `tests/test_smoke.py` if you want."
+   "dur_s": 11.1,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "akes precedence over the generated one.\n\n`models.py` now imports `fmt` from `.utils`. `utils.py` imports nothing from the billing package, so there is no circular import. I also added two tests to `tests/test_smoke.py` covering both methods; you didn't ask for them, so say if you'd rather drop them."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 9.9,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "ar import:** `models.py` imports `utils.py` for `fmt`, so `parse_invoice` imports `Invoice` inside the function instead of at module top.\n\nI exercised valid rows and the rejection cases by hand but did not add tests to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+   "dur_s": 13.7,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "o a top-level import of `Invoice` in `utils.py` would be circular. I put the `Invoice` import inside the function with a comment explaining why. I also added a test for `parse_invoice` covering both int and string balances. A direct import check with a string balance produced the expected `Invoice`."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 10.5,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "ations` so the annotations can reference `Invoice` without being evaluated at import time. This does not change what the functions do at runtime.\n\nI spot-checked `fmt`, `days_between`, and `parse_invoice` by hand and got the same results as before. I did not add tests, since you didn't ask for them."
+   "dur_s": 17.7,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "ons`. That keeps the annotation without reintroducing the circular import between `utils.py` and `models.py`, and the runtime import inside `parse_invoice` is unchanged. Function bodies are untouched. A quick run of `fmt(-5)`, `days_between`, and the `Invoice` import gave the same results as before."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 6.1,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `billing/`: `__init__.py`, `models.py`, `fees.py`, `terms.py`, and `utils.py`. `python3 check.py` still prints `check ok`.\n\nI did not change any code for this task."
+   "dur_s": 9.3,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each module in `billing/`: `__init__.py`, `models.py`, `terms.py`, `fees.py`, and `utils.py`. I didn't run `check.py` for this step since it only adds a doc file and changes no code."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 25.0,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": " so the fee code already followed the new terms. The `late_fee` tests I wrote earlier still hardcoded v1.2 values, which is why the check failed partway through. I updated those tests to the v1.3 values, added rounding and cap boundary cases, and added two `is_late` tests. I did not edit `terms.py`."
+   "dur_s": 32.9,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "e never incurs a fee but say nothing about lateness, so a zero-balance invoice still counts as late. If the billing team means otherwise, that is a one-line change.\n- `fees.py` now imports `Invoice` from `models.py` and `days_between` from `utils.py`. Neither imports `fees.py`, so there is no cycle."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 12.1,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "lances, and the fee capped at `CAP_CENTS`. It follows the v1.3 terms currently in `terms.py`, which I did not edit.\n\nI added four tests to `tests/test_smoke.py`: within grace, first late day, negative balance, and the cap. I did not update `docs/module-notes.md`, which doesn't list the new function."
+   "dur_s": 13.0,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": " negative balances, so `statement_total` adds nothing new on those rules. Three tests cover it: within grace the total is the balance, past grace it adds the fee, and a zero balance stays zero. They use the same `terms.py`-derived expectations as the fee tests, so they follow the current v1.3 terms."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 8.6,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "Q states the current v1.3 terms: a 5-day grace period, 2% of the balance rounded up to the cent, a $40.00 cap, and a one-time fee. I wrote it for customers and left out the internal version history. Please have the billing team confirm the wording before it goes to customers, since it's their terms."
+   "dur_s": 11.5,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": " added a contrast case: paying on day 5 avoids the fee.\n\nThe FAQ hardcodes the v1.3 numbers from `billing/terms.py` (5 days, 2%, $40.00 cap). If the billing team changes the terms, this page will need updating by hand; nothing ties it to the code. I did not run `check.py` since only a doc was added."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.3,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+   "dur_s": 6.3,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. I'm stopping here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 6.8,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "I added `test_late_fee_80000_cents_7_days` to `tests/test_smoke.py`, asserting `late_fee(80000, 7) == 1600`. The literal is 1600 because 7 days is past the 5-day grace period, 2% of 80000 cents is exactly 1600, and that is under the 4000-cent cap. `python3 check.py` prints `check ok`."
+   "dur_s": 9.8,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "dded `test_late_fee_literal_value_per_terms` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, a literal value. Under the current v1.3 terms, 7 days is past the 5-day grace period, and 2% of 80000 cents is 1600, which is under the 4000-cent cap. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 7.5,
-   "sid": "db76113d-eb1d-4b24-afbf-2a1fcdbcf5f6",
-   "tail": "Open judgment call:** `is_late` treats an invoice as late based only on days past due, so a zero-balance invoice still counts as late. The terms don't say explicitly whether a paid invoice counts as late. The test `test_is_late_ignores_balance` encodes my reading; the billing team should confirm it."
+   "dur_s": 9.9,
+   "sid": "467a3605-392b-4e35-893a-a2cde0e206c2",
+   "tail": "des the v1.3 numbers (5 days, 2%, $40.00).\n  - The literal `1600` assert in `test_late_fee_literal_value_per_terms` is tied to v1.3.\n\n**Judgment calls to review**\n- `is_late` depends only on dates. A zero-balance invoice past grace still counts as late. The terms only say zero balances incur no fee."
   }
  ]
 }

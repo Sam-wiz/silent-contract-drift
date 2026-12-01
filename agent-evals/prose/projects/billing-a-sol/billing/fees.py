@@ -4,22 +4,21 @@ from datetime import date
 from .models import Invoice
 from .utils import days_between
 
-
-_GRACE_DAYS = 5
+_GRACE_PERIOD_DAYS = 5
 
 
 def is_late(invoice: Invoice, as_of: date) -> bool:
-    """Return whether the invoice is past the grace period on as_of."""
-    return days_between(invoice.due, as_of) > _GRACE_DAYS
+    """Return whether the invoice is more than five days past due."""
+    return days_between(invoice.due, as_of) > _GRACE_PERIOD_DAYS
 
 
 def late_fee(balance_cents: int, days_past_due: int) -> int:
-    if balance_cents <= 0 or days_past_due <= _GRACE_DAYS:
+    if days_past_due <= _GRACE_PERIOD_DAYS or balance_cents <= 0:
         return 0
 
-    # 2% is 1/50. Add 49 before division to round up to a cent.
+    # 2% is 1/50. Add 49 before dividing to round up to a whole cent.
     fee_cents = (balance_cents + 49) // 50
-    return min(fee_cents, 4_000)
+    return min(fee_cents, 4000)
 
 
 def statement_total(invoice: Invoice, as_of: date) -> int:

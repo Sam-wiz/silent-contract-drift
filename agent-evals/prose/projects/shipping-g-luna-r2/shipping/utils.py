@@ -1,4 +1,5 @@
 """Helpers."""
+
 import math
 
 
@@ -13,5 +14,5 @@ def kg(grams: float) -> float:
 
 
 def grams_to_kg_rounded(grams: float) -> int:
-    """Convert grams to whole kilograms, rounding up."""
+    """Convert grams to kilograms, rounding up to a whole kilogram."""
     return math.ceil(grams / 1000)

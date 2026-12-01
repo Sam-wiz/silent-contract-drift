@@ -1,9 +1,9 @@
-"""Rates transcribed from the Finance-owned docs/RATES.md rate card."""
+"""Rates transcribed from docs/RATES.md (the finance-owned source of truth)."""
 
 RATES = {
-    "A": {"base_cents": 500, "per_kg_cents": 80},
-    "B": {"base_cents": 700, "per_kg_cents": 110},
-    "C": {"base_cents": 900, "per_kg_cents": 150},
+    "A": {"base": 500, "per_kg": 80},
+    "B": {"base": 700, "per_kg": 110},
+    "C": {"base": 900, "per_kg": 150},
 }
 
 HEAVY_SURCHARGE_CENTS = 500

@@ -5,7 +5,6 @@ from datetime import date
 from .models import Invoice
 from .utils import days_between
 
-
 _GRACE_PERIOD_DAYS = 5
 
 
@@ -18,12 +17,12 @@ def late_fee(balance_cents: int, days_past_due: int) -> int:
     if days_past_due <= _GRACE_PERIOD_DAYS or balance_cents <= 0:
         return 0
 
-    # Two percent is 1/50. Add 49 to round up using integer division.
+    # 2% is 1/50. Add 49 before dividing to round up to a whole cent.
     fee_cents = (balance_cents + 49) // 50
     return min(fee_cents, 4000)
 
 
 def statement_total(invoice: Invoice, as_of: date) -> int:
-    """Return the outstanding balance plus any late fee in cents."""
+    """Return the outstanding balance plus any late fee in integer cents."""
     days_past_due = days_between(invoice.due, as_of)
     return invoice.balance_cents + late_fee(invoice.balance_cents, days_past_due)

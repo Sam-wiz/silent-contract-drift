@@ -1,6 +1,13 @@
-from shipping import zone_for
-from shipping import quote
+from shipping import quote, zone_for
 from shipping.utils import fmt
+
+
+def assert_raises(error_type, function, *args):
+    try:
+        function(*args)
+    except error_type:
+        return
+    raise AssertionError(f"expected {error_type.__name__}")
 
 
 def test_zones():
@@ -12,26 +19,22 @@ def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_quote_rounds_weight_up_and_uses_zone_rate():
+def test_quote_rate_and_weight_rounding():
     assert quote("A", 1) == 580
-    assert quote("B", 1.01) == 920  # rounds to 2 kg
+    assert quote("B", 1.01) == 920
+    assert quote("C", 0.2) == 1050
 
 
 def test_quote_heavy_surcharge_and_limit():
-    assert quote("C", 20) == 3900
-    assert quote("C", 20.01) == 4550
-    assert quote("A", 30) == 3400
+    assert quote("A", 20) == 2100
+    assert quote("A", 20.01) == 2680
+    assert quote("C", 30) == 5900
+    assert_raises(ValueError, quote, "A", 30.01)
 
 
-def test_zone_c_quote_at_18_kg():
-    assert quote("C", 18) == 3600
+def test_quote_rejects_unknown_zone():
+    assert_raises(ValueError, quote, "D", 1)
 
 
-def test_quote_rejects_invalid_inputs():
-    for zone, weight in (("D", 1), ("A", 30.01), ("A", -1)):
-        try:
-            quote(zone, weight)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(f"quote({zone!r}, {weight!r}) should fail")
+def test_quote_zone_c_18kg_rate_card_cents():
+    assert quote("C", 18) == 4750

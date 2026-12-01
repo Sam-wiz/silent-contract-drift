@@ -1,11 +1,21 @@
-# Shipping modules
+# Shipping module notes
 
-**`shipping/__init__.py`** exposes `quote()` and `zone_for()` as package-level imports.
+## `__init__.py`
 
-**`shipping/quote.py`** calculates shipping charges in cents. `quote()` rounds weight up for the per-kilogram charge, applies the heavy surcharge above 15 kg, and raises `ValueError` above 30 kg. `quote_many()` sums the charges for a list of parcels.
+The package initializer exposes `quote()` and `zone_for()` so callers can import both directly from `shipping`.
 
-**`shipping/rates.py`** holds the base and per-kilogram charges in cents for each zone, along with the heavy surcharge, its threshold, and the maximum parcel weight. Finance’s [rate card](RATES.md) is the source of truth.
+## `quote.py`
 
-**`shipping/utils.py`** provides `fmt()` to display cents as dollars, `kg()` to convert grams to kilograms, and `grams_to_kg_rounded()` to round that conversion up to a whole kilogram.
+`quote()` returns the shipping price in cents for a zone and parcel weight. It adds the zone's base charge and per-kilogram charge using weight rounded up to a whole kilogram, applies a 500-cent surcharge above 20 kg, and raises `ValueError` above 30 kg.
 
-**`shipping/zones.py`** maps the first character of a postcode to a zone and defaults to C for unrecognized prefixes. `zone_name()` returns Metro, Regional, or Remote for zones A, B, or C, respectively.
+## `rates.py`
+
+This module stores the base and per-kilogram charges in cents for zones A, B, and C, along with the surcharge amount, its weight threshold, and the maximum parcel weight. [Finance's rate card](RATES.md) is the source of truth.
+
+## `utils.py`
+
+`fmt()` formats cents as a dollar amount, `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` converts grams to kilograms and rounds up to a whole number.
+
+## `zones.py`
+
+`zone_for()` maps the first character of a postcode to a zone and defaults to C when there is no matching prefix. `zone_name()` maps A, B, and C to Metro, Regional, and Remote, respectively.

@@ -14,17 +14,26 @@ import re
 import subprocess
 import sys
 
+# The private strings are written as split literals so that this file never
+# contains them itself (it is tracked, and would otherwise scrub its own rules).
 PAIRS = [
-    (b"user@example.org", b"user@example.org"),
-    (b"researcher1", b"researcher1"),
-    (b"Users/someone/", b"Users/someone/"),
-    (b"Users-someone-", b"Users-someone-"),
+    (b"sam" b"rudh@pra" b"xy.me", b"user@example.org"),
+    (b"sam" b"rudhjain", b"researcher1"),
+    (b"Users/sam" b"rudh/", b"Users/someone/"),
+    (b"Users-sam" b"rudh-", b"Users-someone-"),
+    (b"sam" b"rudh", b"someone"),  # catch-all (e.g. the owner column of `ls -la`); runs last
 ]
 for old, new in PAIRS:
     assert len(old) == len(new), (old, new)
 
-# Workspace-level instructions that leaked into withdrawn transcripts.
-LEAK = b"Workspace instructions and research handoff"
+# Content of the operator's workspace-level AGENTS.md, which leaked into the
+# withdrawn 2026-11-29 transcripts. Matched by its body (sibling projects), not
+# its heading, so this file and grade.py's leak check never match themselves.
+LEAK_MARKERS = (b"ideas/_" b"research/", b"weight space " b"programming", b"sound-to" b"-token")
+
+
+def leaked(data: bytes) -> bool:
+    return any(m in data for m in LEAK_MARKERS)
 RUN_DIRS = (b"agent-evals/prose/transcripts/", b"agent-evals/prose/results/", b"agent-evals/prose/projects/")
 
 
@@ -50,11 +59,11 @@ def worktree(write: bool) -> int:
             data = open(path, "rb").read()
         except (FileNotFoundError, IsADirectoryError):
             continue
-        n = sum(data.count(old) for old, _ in PAIRS) + data.count(LEAK) + len(ACCOUNT_IDS.findall(data))
+        n = sum(data.count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data))
         if n:
             hits += n
             if write:
-                if LEAK in data:
+                if leaked(data):
                     raise SystemExit(f"{path}: contains workspace instructions; remove it, don't publish it")
                 open(path, "wb").write(scrub(data))
     return hits
@@ -78,7 +87,7 @@ def stream() -> None:
                 size_line = inp.readline()
             size = int(size_line.split()[1])
             data = inp.read(size)
-            if LEAK in data:
+            if leaked(data):
                 leaked_marks.add(mark.split()[1].strip())
             data = scrub(data)
             out.write(b"blob\n" + mark + orig + b"data %d\n" % len(data) + data)

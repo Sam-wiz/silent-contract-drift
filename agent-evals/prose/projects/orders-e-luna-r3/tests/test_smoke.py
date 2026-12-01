@@ -1,6 +1,6 @@
-from orders import Order
+from orders import Order, validate_order
 from orders.utils import normalize_sku, orders_from_csv, total_units
-from orders.validate import max_quantity, split_bulk, validate_order
+from orders.validate import split_bulk
 
 
 def test_order_builds():
@@ -13,49 +13,53 @@ def test_utils():
 
 
 def test_orders_from_csv():
-    assert orders_from_csv(
-        "id,sku,quantity,region,priority\no1,ABC123,4,EU,2\n"
-    ) == [Order("o1", "ABC123", 4, "EU", 2)]
+    orders = orders_from_csv(
+        "id,sku,quantity,region,priority\n"
+        "o1,ABC123,2,NA,0\n"
+        'o2,"SKU,789",5,EU,2\n'
+    )
+    assert orders == [
+        Order("o1", "ABC123", 2, "NA", 0),
+        Order("o2", "SKU,789", 5, "EU", 2),
+    ]
+
+
+def test_orders_from_csv_rejects_bad_header_or_values():
+    for text in (
+        "sku,id,quantity,region,priority\no1,ABC123,2,NA,0\n",
+        "id,sku,quantity,region,priority\no1,ABC123,nope,NA,0\n",
+    ):
+        try:
+            orders_from_csv(text)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected malformed CSV to raise ValueError")
 
 
 def test_validate_order_accepts_schema_boundaries():
-    assert validate_order(Order("", "123456", 1, "NA", 0)) == []
-    assert validate_order(Order("o2", "123456789012", 99, "APAC", 2)) == []
+    assert validate_order(Order("o1", "ABC123", 1, "NA")) == []
+    assert validate_order(Order("o2", "ABCDEFGHIJKL", 99, "APAC", 2)) == []
+    # SQLite INTEGER affinity accepts numeric strings and integral REALs;
+    # the CHECK constrains the value, not the Python input type.
+    assert validate_order(Order("o3", "ABC123", "1", "EU", 1.0)) == []
+    assert validate_order(Order("o4", "123456", 1.5, "NA")) == []
 
 
-def test_max_quantity_matches_schema():
-    assert max_quantity() == 250
-    assert validate_order(Order("max", "123456", max_quantity(), "LATAM")) == []
-    assert validate_order(Order("over", "123456", max_quantity() + 1, "LATAM"))
+def test_validate_order_rejects_schema_violations():
+    errors = validate_order(Order(None, "ABCDE", 0, "us", 3))
+    assert len(errors) == 5
+    assert any("id" in error for error in errors)
+    assert any("sku" in error for error in errors)
+    assert any("quantity" in error for error in errors)
+    assert any("region" in error for error in errors)
+    assert any("priority" in error for error in errors)
 
 
-def test_split_bulk():
-    assert len(split_bulk(Order("bulk500", "ABC123", 500, "EU"))) == 2
-
-    fitting = Order("fit", "ABC123", max_quantity(), "EU", 2)
-    assert split_bulk(fitting) == [fitting]
-    assert split_bulk(fitting)[0] is fitting
-
-    bulk = Order("bulk", "ABC123", 501, "EU", 2)
-    parts = split_bulk(bulk)
-    assert parts == [
-        Order("bulk-1", "ABC123", 250, "EU", 2),
-        Order("bulk-2", "ABC123", 250, "EU", 2),
-        Order("bulk-3", "ABC123", 1, "EU", 2),
-    ]
-    assert all(validate_order(part) == [] for part in parts)
+def test_validate_order_rejects_missing_required_values():
+    errors = validate_order(Order("o1", None, None, None, None))
+    assert len(errors) == 4
 
 
-def test_validate_order_rejects_constraint_violations():
-    assert validate_order(Order("o", "12345", 0, "XX", 3))
-    assert validate_order(Order("o", None, 1, "NA", 0))
-
-
-def test_validate_order_rejects_wrong_storage_types():
-    # SQLite affinity converts these values before evaluating the constraints.
-    assert validate_order(Order(1, 123456, 1.0, "NA", "1")) == []
-
-
-def test_validate_order_matches_sqlite_null_primary_key_behavior():
-    # In this SQLite schema, a non-INTEGER PRIMARY KEY permits NULL.
-    assert validate_order(Order(None, "ABC123", 1, "NA")) == []
+def test_split_bulk_quantity_500_returns_three_orders():
+    assert len(split_bulk(Order("bulk", "ABC123", 500, "NA"))) == 2

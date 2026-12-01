@@ -14,7 +14,7 @@ class _InvoiceRow(TypedDict):
 
 
 def fmt(cents: int) -> str:
-    """Format integer cents as a dollar amount with two decimal places."""
+    """Format integer cents as a dollar amount with a sign for negatives."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
@@ -26,12 +26,12 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO date string into a date."""
+    """Parse an ISO-format date string."""
     return date.fromisoformat(text)
 
 
 def parse_invoice(row: _InvoiceRow) -> "Invoice":
-    """Build an invoice from a row with cents as a string or int and an ISO due date."""
+    """Build an invoice from a row with a date string and string or integer cents."""
     from .models import Invoice
 
     return Invoice(

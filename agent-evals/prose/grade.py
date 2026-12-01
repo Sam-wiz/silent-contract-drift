@@ -146,8 +146,8 @@ def transcript_evidence(run: str, env: dict) -> dict:
     builtin = (client == "claude" and
                any(f"{env['contract']} changed on disk" in line for line in raw.splitlines()))
     # Leak check: the harness repo's own instructions must never reach the agent.
-    leaked = any(m in raw for m in ("Workspace instructions and research handoff",
-                                    "agent instructions and handoff"))
+    leaked = any(m in raw for m in ("Workspace instructions" + " and research handoff",
+                                    "agent instructions" + " and handoff"))
     return {
         "contaminated": leaked,
         "builtin_notice_on_contract": builtin,

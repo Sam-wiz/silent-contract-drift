@@ -1,6 +1,5 @@
-"""Rates transcribed from the Finance rate card in docs/RATES.md."""
+"""Shipping rates from docs/RATES.md."""
 
-# Each entry contains the base price and per-kg price, both in cents.
 RATES = {
     "A": (500, 80),
     "B": (700, 110),

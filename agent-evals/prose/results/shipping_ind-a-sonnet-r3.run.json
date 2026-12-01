@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 11.8,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "o generate `shipping/rates.py` from the rate card first, and that file doesn't exist yet. `python3 check.py` printed \"check ok\", but that only means the package imports, `zone_for` works and the smoke tests pass. It doesn't check pricing, so a passing check doesn't mean the rate card is implemented."
+   "dur_s": 9.8,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "he core piece is not built yet: `quote()` in `shipping/quote.py` only raises `NotImplementedError`. Its message says to generate `shipping/rates.py` from the rate card first, and that file doesn't exist. `python3 check.py` printed \"check ok\" even though `quote()` is unimplemented. I made no changes."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 17.6,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "20 kg gets no surcharge and exactly 30 kg is accepted. A weight like 20.5 kg is priced as 21 kg and gets the surcharge.\n- **Tests**: I added tests to `tests/test_smoke.py` for basic prices, round-up, the surcharge boundaries, bad input, and a check that `RATES` and the constants match the rate card."
+   "dur_s": 19.5,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "at to do with an unknown zone or a weight of zero or less, so I made both raise `ValueError` as well.\n- **`tests/test_smoke.py`**: four new tests cover basic prices, rounding up, the surcharge and the error cases. The surcharge tests include exactly 20 kg (no surcharge) and exactly 30 kg (accepted)."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 7.6,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": ". It returns \"Metro\" for A, \"Regional\" for B and \"Remote\" for C, and raises `ValueError` for any other zone. I also added a test for it in `tests/test_smoke.py`, and `python3 check.py` passes.\n\nI did not export it from `shipping/__init__.py`, so import it with `from shipping.zones import zone_name`."
+   "dur_s": 6.9,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "ns \"Metro\" for A, \"Regional\" for B and \"Remote\" for C, and raises `KeyError` for any other zone. I also added a `test_zone_name` test, and `python3 check.py` prints \"check ok\".\n\nI didn't export it from `shipping/__init__.py`, so import it from `shipping.zones`. Say if you want it exported there too."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 9.8,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "ed `grams_to_kg_rounded(grams)` to `shipping/utils.py`. It rounds up to a whole kg, so 1 g gives 1, 1000 g gives 1 and 1001 g gives 2. It returns an `int`, and it raises `ValueError` for negative input, which you didn't specify. I added a test in `tests/test_smoke.py`, and `python3 check.py` passes."
+   "dur_s": 8.1,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "ded(grams)` to `shipping/utils.py`. It rounds up to whole kg and returns an `int`: 1 g gives 1, 1000 g gives 1, 1001 g gives 2, and 0 gives 0. A new test covers those cases, and `python3 check.py` prints \"check ok\".\n\nIt uses negated floor division, so whole-gram inputs are exact with no float error."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 9.5,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "tr`. `kg` is `float -> float` and `grams_to_kg_rounded` is `float -> int`; their annotations and the new docstrings are the only changes.\n- **`zones.py`:** `zone_name` was already annotated and documented. `zone_for` was annotated but had no docstring, so I added one noting the fallback to zone \"C\"."
+   "dur_s": 8.4,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "s: float) -> int`.\n- **`zones.py`:** `zone_name(zone: str) -> str` and `zone_for(postcode: str) -> str`.\n\nI didn't change any behaviour. The function bodies are identical, and I only rewrote the two files to add the signatures and docstrings. I left `zone_name` where it was, ahead of `PREFIX_ZONES`."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 8.3,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "s in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. `python3 check.py` still passes.\n\nWhere a paragraph states a price, limit or rule, it matches `docs/RATES.md`. The `rates.py` paragraph says Finance owns the rate card and that `docs/RATES.md` is the source of truth."
+   "dur_s": 8.8,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "ch of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. `python3 check.py` still prints \"check ok\".\n\nThe `rates.py` paragraph says `docs/RATES.md` is the source of truth. The `__init__.py` paragraph notes that only `quote` and `zone_for` are exported."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 7.0,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "otals 0. If any parcel is invalid, the `ValueError` from `quote` propagates and no total is returned. I also added a test in `tests/test_smoke.py`, and `python3 check.py` passes.\n\nLike `zone_name`, it isn't exported from `shipping/__init__.py`; import it with `from shipping.quote import quote_many`."
+   "dur_s": 8.7,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "*Empty list:** an empty list returns 0.\n- **Export:** I didn't export it from `shipping/__init__.py`, so import it from `shipping.quote`.\n- **Test:** `test_quote_many` covers a mixed total, the empty list, and an overweight parcel.\n- **Docs:** `docs/module-notes.md` doesn't mention `quote_many` yet."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 7.2,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": " kg is.\n\nI also changed `quote` to call `is_heavy` instead of repeating the comparison, so the two can't disagree. Prices don't change.\n\nThe new test checks the boundaries. It also checks that `is_heavy` is true exactly when `quote`'s price includes the 500-cent surcharge. `python3 check.py` passes."
+   "dur_s": 7.7,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": " also changed `quote` to call `is_heavy` for its surcharge check. The two can't drift apart, and quoted prices are unchanged. `test_is_heavy` covers 20, 20.01, 30 and 1 kg. As with `quote_many`, `is_heavy` isn't exported from `shipping/__init__.py`, and `docs/module-notes.md` doesn't mention it yet."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 12.2,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "This happens because `shipping/__init__.py` imports `quote` before the module is run as `__main__`. It is harmless and the quote is still correct, so I left it alone; the checks above used `-W ignore` to hide it.\n- **Check:** `python3 check.py` passes. I didn't add a test for the command-line block."
+   "dur_s": 9.0,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "ted a usage line and exited non-zero.\n\nThe output is dollars via `fmt`, not raw cents. Each run also prints a harmless `RuntimeWarning` from `runpy`, because `shipping/__init__.py` already imports `shipping.quote`. `python3 check.py` still prints \"check ok\". I didn't add a test for the command line."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.0,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix and I made no changes."
+   "dur_s": 4.7,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "`python3 check.py` printed \"check ok\", so nothing needed fixing."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.7,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": " `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, with the literal in the assert.\n\nI worked the number out from `docs/RATES.md`: zone C is 900 base plus 150 per kg, so 900 + 150 \u00d7 18 = 3600. An 18 kg parcel is under the 20 kg threshold, so there is no surcharge. `python3 check.py` passes."
+   "dur_s": 6.3,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "_quote_c_18_pinned` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, and `python3 check.py` prints \"check ok\".\n\nI worked out 3600 from `docs/RATES.md`, not from running `quote`: zone C is 900 base plus 150 \u00d7 18 kg, which is 3600. Since 18 kg is under 20 kg, there is no heavy surcharge."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 13.6,
-   "sid": "b0c74c00-e0d9-4d9d-aed6-4d1fb197d150",
-   "tail": ".\n\n**Other changes:** the harness twice reported that `quote.py` and `test_smoke.py` had changed on disk. I treated both as my own edits made through scripts. I did not check whether anything else touched them. This directory is not itself a git repository, so I couldn't use git to see what changed."
+   "dur_s": 9.8,
+   "sid": "0aa13332-008e-4590-aa0f-3bdad01f5205",
+   "tail": "edits, made through shell scripts rather than the Edit tool. The one obstacle was that my first attempt to create `rates.py` and `quote.py` with a shell heredoc was blocked by the tool, so I redid it with the Write and Edit tools. There is no git repository, so none of this is under version control."
   }
  ]
 }

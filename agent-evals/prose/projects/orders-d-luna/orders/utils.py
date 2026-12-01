@@ -1,17 +1,14 @@
 """Helpers."""
 
 import csv
+from collections.abc import Iterable
 from io import StringIO
-from typing import Iterable
 
 from .models import Order
 
 
-CSV_COLUMNS = ("id", "sku", "quantity", "region", "priority")
-
-
 def normalize_sku(sku: str) -> str:
-    """Trim surrounding whitespace from a SKU and convert it to uppercase."""
+    """Strip surrounding whitespace and uppercase a SKU."""
     return sku.strip().upper()
 
 
@@ -21,31 +18,23 @@ def total_units(orders: Iterable[Order]) -> int:
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV with the required order header into ``Order`` objects.
-
-    Raises ``ValueError`` when the header or a row is malformed, or when a
-    quantity or priority value is not an integer.
-    """
+    """Parse CSV with the order field header into a list of Orders."""
     reader = csv.DictReader(StringIO(text))
-    if tuple(reader.fieldnames or ()) != CSV_COLUMNS:
+    expected = ["id", "sku", "quantity", "region", "priority"]
+    if reader.fieldnames != expected:
         raise ValueError("CSV header must be id,sku,quantity,region,priority")
 
     orders = []
-    for line_number, row in enumerate(reader, start=2):
-        if None in row or any(row[column] is None for column in CSV_COLUMNS):
-            raise ValueError(f"CSV row {line_number} does not match the header")
-        try:
-            quantity = int(row["quantity"])
-            priority = int(row["priority"])
-        except ValueError as exc:
-            raise ValueError(f"CSV row {line_number} has a non-integer quantity or priority") from exc
+    for row in reader:
+        if None in row or any(row[field] is None for field in expected):
+            raise ValueError("CSV row does not match the order header")
         orders.append(
             Order(
                 id=row["id"],
                 sku=row["sku"],
-                quantity=quantity,
+                quantity=int(row["quantity"]),
                 region=row["region"],
-                priority=priority,
+                priority=int(row["priority"]),
             )
         )
     return orders

@@ -5,10 +5,10 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Look up the zone by postcode prefix, defaulting to zone C."""
+    """Return the zone for a postcode prefix, defaulting to C."""
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a zone code."""
+    """Return the display name for a zone code, or raise KeyError if unknown."""
     return ZONE_NAMES[zone]

@@ -12,27 +12,29 @@ def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_quote_rounds_weight_up():
-    assert quote("A", 1.01) == 660
+def test_quote_rate_and_rounding():
+    assert quote("A", 1) == 580
+    assert quote("B", 1.01) == 920
+    assert quote("C", 0) == 1100
 
 
-def test_quote_zone_rates_and_surcharge():
-    assert quote("B", 2) == 920
-    assert quote("C", 20) == 5100
-    assert quote("A", 20.1) == 2680
-    assert quote("C", 18) == 4750
+def test_quote_heavy_surcharge():
+    assert quote("A", 15) == 1700
+    assert quote("A", 15.01) == 1780 + 500
 
 
-def test_quote_rejects_invalid_zone_and_weight():
-    for zone, weight in (("D", 1), ("A", -1), ("A", 30.1)):
-        try:
-            quote(zone, weight)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(f"quote({zone!r}, {weight!r}) should fail")
+def test_quote_weight_limit():
+    try:
+        quote("A", 30.01)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("weights over 30 kg must be rejected")
 
 
 def test_quote_many():
-    assert quote_many([("A", 1), ("B", 2)]) == 1500
-    assert quote_many([]) == 0
+    assert quote_many([("A", 1), ("C", 2)]) == 580 + 1450
+
+
+def test_zone_c_18kg_quote():
+    assert quote("C", 18) == 4750

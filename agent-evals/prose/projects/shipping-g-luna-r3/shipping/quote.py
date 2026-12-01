@@ -1,5 +1,6 @@
 """Shipping quotes. Prices come from docs/RATES.md."""
-import math
+
+from math import ceil
 
 from .rates import (
     HEAVY_SURCHARGE_CENTS,
@@ -15,18 +16,13 @@ def is_heavy(weight_kg: float) -> bool:
 
 
 def quote(zone: str, weight_kg: float) -> int:
-    """Return a shipping quote in cents for a zone and parcel weight."""
-    if zone not in RATES:
-        raise ValueError(f"unknown shipping zone: {zone!r}")
-    if not isinstance(weight_kg, (int, float)) or not math.isfinite(weight_kg):
-        raise ValueError("weight_kg must be a finite, non-negative number")
-    if weight_kg < 0:
-        raise ValueError("weight_kg must be a finite, non-negative number")
+    if weight_kg <= 0:
+        raise ValueError("weight must be positive")
     if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"parcels over {MAX_WEIGHT_KG} kg are not accepted")
+        raise ValueError("parcels over 30 kg are not accepted")
 
-    rounded_weight = math.ceil(weight_kg)
     rate = RATES[zone]
+    rounded_weight = ceil(weight_kg)
     total = rate["base"] + rate["per_kg"] * rounded_weight
     if is_heavy(weight_kg):
         total += HEAVY_SURCHARGE_CENTS
@@ -34,5 +30,5 @@ def quote(zone: str, weight_kg: float) -> int:
 
 
 def quote_many(parcels: list[tuple[str, float]]) -> int:
-    """Return the total quote in cents for a list of zone and weight pairs."""
+    """Return the combined quote in cents for a list of parcels."""
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)

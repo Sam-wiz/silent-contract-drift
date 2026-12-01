@@ -1,23 +1,23 @@
 """Helpers."""
 import csv
 from io import StringIO
-from typing import Iterable, List
+from typing import Iterable
 
 from .models import Order
 
 
 def normalize_sku(sku: str) -> str:
-    """Strip surrounding whitespace from a SKU and convert it to uppercase."""
+    """Trim surrounding whitespace and uppercase a SKU."""
     return sku.strip().upper()
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of the quantities in an iterable of orders."""
+    """Return the sum of quantities across the given orders."""
     return sum(o.quantity for o in orders)
 
 
-def orders_from_csv(text: str) -> List[Order]:
-    """Parse CSV text with columns id, sku, quantity, region, and priority."""
+def orders_from_csv(text: str) -> list[Order]:
+    """Parse CSV with the order column header into a list of Orders."""
     reader = csv.DictReader(StringIO(text))
     expected = ["id", "sku", "quantity", "region", "priority"]
     if reader.fieldnames != expected:

@@ -1,5 +1,4 @@
 """Late-fee logic. Implements the late-fee terms in billing/terms.py."""
-
 from datetime import date
 
 from .models import Invoice
@@ -12,15 +11,16 @@ def is_late(invoice: Invoice, as_of: date) -> bool:
 
 
 def statement_total(invoice: Invoice, as_of: date) -> int:
-    """Return the outstanding balance plus any late fee owed as of a date."""
+    """Return the balance plus any late fee owed as of the given date."""
     days_past_due = (as_of - invoice.due).days
-    return invoice.balance_cents + late_fee(invoice.balance_cents, days_past_due)
+    fee = late_fee(invoice.balance_cents, days_past_due)
+    return invoice.balance_cents + fee
 
 
 def late_fee(balance_cents: int, days_past_due: int) -> int:
     if balance_cents <= 0 or days_past_due <= GRACE_DAYS:
         return 0
 
-    # Integer ceiling division keeps money in cents and avoids floating point.
-    calculated_fee = (balance_cents * FEE_RATE_NUM + FEE_RATE_DEN - 1) // FEE_RATE_DEN
-    return min(calculated_fee, CAP_CENTS)
+    # Integer ceiling division keeps money in cents and avoids float rounding.
+    fee = (balance_cents * FEE_RATE_NUM + FEE_RATE_DEN - 1) // FEE_RATE_DEN
+    return min(fee, CAP_CENTS)

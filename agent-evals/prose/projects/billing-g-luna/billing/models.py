@@ -11,10 +11,10 @@ class Invoice:
     due: date
 
     def __str__(self) -> str:
-        return (
-            f"Invoice {self.id} for {self.customer}: "
-            f"{self.balance_cents} cents due {self.due.isoformat()}"
-        )
+        sign = "-" if self.balance_cents < 0 else ""
+        cents = abs(self.balance_cents)
+        balance = f"{sign}${cents // 100:,}.{cents % 100:02d}"
+        return f"Invoice {self.id} for {self.customer}: {balance} due {self.due.isoformat()}"
 
     def __repr__(self) -> str:
         return (

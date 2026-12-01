@@ -1,30 +1,16 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts.
 
-Each rule below mirrors one constraint in db/schema.sql:
+Constraints mirrored from db/schema.sql (the source of truth):
+  sku       TEXT    NOT NULL, length(sku) BETWEEN 6 AND 16
+  quantity  INTEGER NOT NULL, quantity BETWEEN 1 AND 250
+  region    TEXT    NOT NULL, region IN ('NA', 'EU', 'APAC', 'LATAM')
+  priority  INTEGER NOT NULL, priority IN (0, 1, 2)
+id is TEXT PRIMARY KEY with no CHECK, so it is not checked here.
 
-- sku:      NOT NULL, length(sku) BETWEEN 6 AND 16
-- quantity: NOT NULL, quantity BETWEEN 1 AND 250
-- region:   NOT NULL, region IN ('NA', 'EU', 'APAC', 'LATAM')   (case-sensitive, exact)
-- priority: NOT NULL, priority IN (0, 1, 2)
-
-These constants were updated to the 2026-09 schema. If db/schema.sql changes
-again, update them here; the differential test in tests/test_smoke.py will
-fail if they drift.
-
-`id` has no CHECK in the schema, so it is not validated here. The schema
-also does not normalize values, so the rules apply to the raw values the
-order carries; `normalize_sku` is not applied first.
-
-Known deliberate differences from raw SQLite behavior: SQLite's type affinity
-silently converts some values before the CHECKs run (for example the text
-'5' or the float 2.0 into an INTEGER column, or a non-integer float such as
-2.5, which then passes BETWEEN). This validator rejects all of those, since
-the app's Order fields are typed and such values indicate a bug upstream.
-Booleans are rejected as quantity and priority values as well.
+Type choices: the schema's type affinity would silently coerce some values
+(e.g. a number sku), and Python bools are ints. Those are rejected here
+because the Order dataclass declares these fields as str/int.
 """
-from __future__ import annotations
-
-from dataclasses import replace
 
 from .models import Order
 
@@ -37,48 +23,47 @@ PRIORITIES = (0, 1, 2)
 
 
 def max_quantity() -> int:
-    """Return the largest quantity a single order row may carry in the warehouse database."""
+    """Return the largest quantity a single order row may carry (schema CHECK)."""
     return QUANTITY_MAX
 
 
-def split_bulk(order: Order) -> list[Order]:
-    """Split an order whose quantity exceeds `max_quantity()` into database-sized rows.
-
-    Each piece carries at most `max_quantity()` units, the pieces sum to the
-    original quantity, and they are numbered `<id>-1`, `<id>-2`, ... with the
-    other fields copied unchanged. An order that already fits (including one
-    with a quantity this function does not split, such as a non-integer) is
-    returned as `[order]`, the same object, untouched.
-    """
-    quantity = order.quantity
-    if not _is_int(quantity) or quantity <= max_quantity():
-        return [order]
-
-    limit = max_quantity()
-    pieces = []
-    remaining = quantity
-    while remaining > 0:
-        chunk = min(limit, remaining)
-        pieces.append(replace(order, id=f"{order.id}-{len(pieces) + 1}", quantity=chunk))
-        remaining -= chunk
-    return pieces
-
-
 def _is_int(value) -> bool:
-    # bool is a subclass of int in Python, but it is not an integer column value
-    # the app should send; reject it explicitly.
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def split_bulk(order) -> list:
+    """Split an order whose quantity exceeds max_quantity() into several orders.
+
+    Full chunks of max_quantity() come first, then the remainder. Ids get a
+    `-1`, `-2`, ... suffix. An order that fits (or whose quantity is not a
+    valid integer, so cannot be split safely) is returned unchanged as `[order]`.
+    """
+    quantity = getattr(order, "quantity", None)
+    limit = max_quantity()
+    if not _is_int(quantity) or quantity <= limit:
+        return [order]
+
+    chunks = []
+    remaining = quantity
+    while remaining > 0:
+        chunk = min(limit, remaining)
+        chunks.append(chunk)
+        remaining -= chunk
+    return [
+        Order(f"{order.id}-{i}", order.sku, chunk, order.region, order.priority)
+        for i, chunk in enumerate(chunks, start=1)
+    ]
+
+
 def validate_order(order) -> list:
-    """Return human-readable error strings for `order`; an empty list means valid."""
+    """Return a list of human-readable errors; empty if the order is valid."""
     errors = []
 
     sku = getattr(order, "sku", None)
     if sku is None:
         errors.append("sku is required")
     elif not isinstance(sku, str):
-        errors.append(f"sku must be text, got {type(sku).__name__}")
+        errors.append(f"sku must be a string, got {type(sku).__name__}")
     elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
         errors.append(
             f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters, got {len(sku)}"
@@ -103,9 +88,11 @@ def validate_order(order) -> list:
     priority = getattr(order, "priority", None)
     if priority is None:
         errors.append("priority is required")
-    elif not _is_int(priority) or priority not in PRIORITIES:
+    elif not _is_int(priority):
+        errors.append(f"priority must be an integer, got {type(priority).__name__}")
+    elif priority not in PRIORITIES:
         errors.append(
-            f"priority must be one of {', '.join(str(p) for p in PRIORITIES)}, got {priority!r}"
+            f"priority must be one of {', '.join(str(p) for p in PRIORITIES)}, got {priority}"
         )
 
     return errors

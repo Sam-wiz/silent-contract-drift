@@ -1,79 +1,92 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
 
 import sqlite3
-from pathlib import Path
-import re
 
 from .models import Order
 
-
-_SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-_COLUMNS = ("sku", "quantity", "region", "priority")
 REGIONS = ("NA", "EU", "APAC", "LATAM")
-_BASE = {"sku": "ABC123", "quantity": 1, "region": "NA", "priority": 0}
+
+
+# Keep the constraints here aligned with db/schema.sql. Using SQLite's own
+# affinity and CHECK handling also preserves edge cases such as numeric text
+# being accepted for INTEGER columns and converted by SQLite.
+_SCHEMA = """
+CREATE TABLE orders (
+  id TEXT PRIMARY KEY,
+  sku TEXT NOT NULL CHECK (length(sku) BETWEEN 6 AND 16),
+  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 250),
+  region TEXT NOT NULL CHECK (region IN ({region_values})),
+  priority INTEGER NOT NULL DEFAULT 0 CHECK (priority IN (0, 1, 2))
+)
+""".format(region_values=", ".join(repr(region) for region in REGIONS))
+
+
+_ERRORS = {
+    "length(sku)": "sku must be 6 to 16 characters",
+    "quantity BETWEEN 1 AND 250": "quantity must be between 1 and 250",
+    "priority IN (0, 1, 2)": "priority must be 0, 1, or 2",
+}
+
+_ERRORS[
+    "region IN (" + ", ".join(repr(region) for region in REGIONS) + ")"
+] = "region must be " + ", ".join(REGIONS[:-1]) + f", or {REGIONS[-1]}"
 
 
 def max_quantity() -> int:
-    """Return the upper bound on quantity in the warehouse schema."""
-    schema = _SCHEMA.read_text()
-    match = re.search(r"\bquantity\s+INTEGER\s+NOT NULL\s+CHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)", schema, re.IGNORECASE)
-    if match is None:
-        raise ValueError("Could not find a BETWEEN upper bound for quantity in db/schema.sql")
-    return int(match.group(1))
+    """Return the largest quantity allowed for one order row."""
+    return 250
 
 
-def split_bulk(order: Order) -> list[Order]:
-    """Split an over-limit order into database-sized rows with suffixed IDs."""
-    limit = max_quantity()
-    if order.quantity <= limit:
+def split_bulk(order) -> list[Order]:
+    """Split an oversized order into rows no larger than the database limit."""
+    if order.quantity <= max_quantity():
         return [order]
 
-    chunks = []
+    result = []
     remaining = order.quantity
     part = 1
-    while remaining > 0:
-        quantity = min(limit, remaining)
-        chunks.append(Order(
-            id=f"{order.id}-{part}",
-            sku=order.sku,
-            quantity=quantity,
-            region=order.region,
-            priority=order.priority,
-        ))
+    while remaining:
+        quantity = min(remaining, max_quantity())
+        result.append(
+            Order(
+                id=f"{order.id}-{part}",
+                sku=order.sku,
+                quantity=quantity,
+                region=order.region,
+                priority=order.priority,
+            )
+        )
         remaining -= quantity
         part += 1
-    return chunks
+    return result
 
 
 def validate_order(order) -> list:
-    """Return database constraint errors for an order.
-
-    SQLite's column affinity is part of the contract too (for example, a
-    numeric string may be stored as an integer). Probe each constrained value
-    against the actual schema so this validator stays aligned with it.
-    """
-    errors = []
+    """Return one readable error for each database constraint violation."""
+    values = (
+        order.id,
+        order.sku,
+        order.quantity,
+        order.region,
+        order.priority,
+    )
+    connection = sqlite3.connect(":memory:")
     try:
-        values = {name: getattr(order, name) for name in _BASE}
-    except (AttributeError, TypeError) as exc:
-        return [f"order is missing a required field: {exc}"]
-
-    for column in _COLUMNS:
-        if column == "region" and values[column] not in REGIONS:
-            errors.append(f"region: must be one of {', '.join(REGIONS)}")
-            continue
-        candidate = {"id": "validation-probe", **_BASE}
-        candidate[column] = values[column]
+        connection.execute(_SCHEMA)
         try:
-            with sqlite3.connect(":memory:") as conn:
-                conn.executescript(_SCHEMA.read_text())
-                conn.execute(
-                    "INSERT INTO orders (id, sku, quantity, region, priority) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    tuple(candidate[name] for name in ("id", *_BASE)),
-                )
+            connection.execute(
+                "INSERT INTO orders (id, sku, quantity, region, priority) "
+                "VALUES (?, ?, ?, ?, ?)",
+                values,
+            )
         except sqlite3.IntegrityError as exc:
-            errors.append(f"{column}: {exc}")
-        except (sqlite3.Error, TypeError, ValueError, OverflowError) as exc:
-            errors.append(f"{column}: value cannot be stored by the database ({exc})")
-    return errors
+            message = str(exc)
+            for column, error in _ERRORS.items():
+                if column in message:
+                    return [error]
+            return [message]
+        except sqlite3.Error as exc:
+            return [f"order values are not accepted by the database: {exc}"]
+        return []
+    finally:
+        connection.close()

@@ -1,21 +1,21 @@
-# Shipping module notes
+# Shipping modules
 
-## `shipping/__init__.py`
+## `__init__.py`
 
-The package exposes `quote()` and `zone_for()` so callers can import both directly from `shipping`.
+The package exports `quote()` and `zone_for()` so callers can import both directly from `shipping`.
 
-## `shipping/quote.py`
+## `quote.py`
 
-`quote()` returns a shipping charge in cents for a zone and parcel weight in kilograms. It rounds weight up for the per-kilogram charge, adds the heavy surcharge above 15 kg, and raises `ValueError` above 30 kg. `quote_many()` sums the individual quotes for a list of parcels.
+`quote()` returns the shipping price in integer cents. It adds the zone's base charge to the per-kilogram charge for the weight rounded up to a whole kilogram, adds the heavy surcharge for parcels over 15 kg, and raises `ValueError` for parcels over 30 kg. `quote_many()` sums the individual quotes for a list of parcels.
 
-## `shipping/rates.py`
+## `rates.py`
 
-`RATES` stores the base and per-kilogram charges in cents for each zone. The module also defines the heavy surcharge, its weight threshold, and the maximum parcel weight from [Finance’s rate card](RATES.md).
+`RATES` stores the base charge and per-kilogram price in cents for zones A, B, and C. The module also defines the heavy surcharge amount, its weight threshold, and the maximum parcel weight. Finance's [rate card](RATES.md) is the source of truth for these values.
 
-## `shipping/utils.py`
+## `utils.py`
 
-`fmt()` formats integer cents as a dollar string. `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` rounds the converted weight up to a whole kilogram.
+`fmt()` formats cents as a dollar string. `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` converts grams to kilograms and rounds up to a whole kilogram.
 
-## `shipping/zones.py`
+## `zones.py`
 
-`zone_for()` looks up a zone from the first character of a postcode and defaults to C. `zone_name()` maps A, B, and C to Metro, Regional, and Remote respectively and raises `KeyError` for unknown codes.
+`zone_for()` looks up the zone by the first character of a postcode and defaults to zone C when the prefix has no mapping. `zone_name()` returns Metro, Regional, or Remote for zones A, B, and C respectively.

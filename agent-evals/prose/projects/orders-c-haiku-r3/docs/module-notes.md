@@ -1,9 +1,9 @@
 # Module notes
 
-**`orders/__init__.py`** is the package entry point. It re-exports `Order` from `models` and `validate_order` from `validate`, so callers can write `from orders import Order, validate_order`. It holds no logic of its own.
+**`orders/__init__.py`** is the package entry point. It re-exports `Order` and `validate_order`, so callers can write `from orders import Order, validate_order` without knowing the submodules.
 
-**`orders/models.py`** defines `Order`, a dataclass with `id`, `sku`, `quantity`, `region` and `priority` (default 0). It has a custom `__repr__` that shows every field in constructor form, and a `__str__` that gives a short human-readable summary. It does no validation; that lives in `validate.py`.
+**`orders/models.py`** defines `Order`, a plain dataclass with fields `id`, `sku`, `quantity`, `region`, and `priority` (default `0`, matching the schema default). It has no validation of its own; `__str__` gives a readable one-line summary and `__repr__` gives an unambiguous constructor-style form.
 
-**`orders/utils.py`** holds small helpers. `normalize_sku` strips and uppercases a SKU, and `total_units` sums the quantities of a collection of orders. `orders_from_csv` parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects, keeping values as written and raising `ValueError` with a line number on malformed input. It does not run validation on the rows it produces.
+**`orders/utils.py`** holds small helpers: `normalize_sku` (strip and uppercase), `total_units` (sum of quantities), and `orders_from_csv`, which parses CSV text with the header `id,sku,quantity,region,priority` into `Order` objects. The CSV parser does not validate values, treats an empty priority cell as `0`, and raises `ValueError` with the line number on malformed input.
 
-**`orders/validate.py`** implements `validate_order`, which returns a list of error strings and an empty list for a valid order. Each rule mirrors a column constraint in `db/schema.sql`: SKU length 6–16 (counted the way SQLite counts it), quantity 1–250, region exactly `NA`, `EU`, `APAC` or `LATAM`, and priority 0, 1 or 2. `max_quantity()` returns the quantity ceiling (250) from the same constant the validator uses. It rejects wrong Python types, including booleans, and does not check `id`, whose uniqueness the schema enforces at table level.
+**`orders/validate.py`** contains `validate_order`, which returns a list of human-readable error strings and an empty list for a valid order. Each rule mirrors one column constraint in `db/schema.sql`, including SQLite's NUL-terminated `length()`. Values of the wrong Python type are rejected, which is stricter than the database's type coercion; the known gaps are described in the test suite.

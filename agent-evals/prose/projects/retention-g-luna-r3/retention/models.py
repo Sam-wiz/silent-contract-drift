@@ -10,7 +10,7 @@ class Record:
     created: date
 
     def __str__(self) -> str:
-        return f"{self.category} record {self.id} (created {self.created.isoformat()})"
+        return f"Record {self.id} ({self.category}, created {self.created.isoformat()})"
 
     def __repr__(self) -> str:
         return (

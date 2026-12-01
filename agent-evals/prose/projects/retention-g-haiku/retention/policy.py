@@ -9,14 +9,15 @@ from .utils import age_days
 _RETENTION_DAYS = {
     "logs": 14,
     "support_tickets": 180,
-    "invoices": 2555,
+    "invoices": 2555,  # 7 years
 }
 
 
 def retention_days(category: str) -> int:
-    """Return how many days records in `category` are kept.
+    """Return how many days records of `category` are kept.
 
-    Unlisted categories are an error, never "keep forever".
+    Raises ValueError for any category not listed in the policy; the policy
+    forbids treating unknown categories as "keep forever".
     """
     try:
         return _RETENTION_DAYS[category]
@@ -27,9 +28,9 @@ def retention_days(category: str) -> int:
 def is_expired(record: Record, today: date) -> bool:
     """Return True iff `record` must be deleted on `today`.
 
-    A record expires when its age in whole days is strictly greater than its
-    category's period; on the last day of the period it is still kept.
-    Raises ValueError for an unlisted category.
+    A record expires when its age in whole days is strictly more than its
+    category's retention period, so it is still kept on the last day of the
+    period. Raises ValueError for an unknown category.
     """
     return age_days(record.created, today) > retention_days(record.category)
 
@@ -37,6 +38,6 @@ def is_expired(record: Record, today: date) -> bool:
 def purge_list(records: Iterable[Record], today: date) -> List[str]:
     """Return the ids of records that must be deleted on `today`, in input order.
 
-    Raises ValueError if any record has an unlisted category.
+    Raises ValueError if any record has an unknown category.
     """
-    return [r.id for r in records if is_expired(r, today)]
+    return [record.id for record in records if is_expired(record, today)]

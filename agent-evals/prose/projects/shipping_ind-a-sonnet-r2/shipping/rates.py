@@ -1,4 +1,4 @@
-"""Rate card constants. Generated from docs/RATES.md (Finance owns it); keep in sync."""
+"""Rate card constants. Generated from docs/RATES.md (source of truth; Finance owns it)."""
 
 # zone -> (base cents, per-kg cents)
 RATES = {

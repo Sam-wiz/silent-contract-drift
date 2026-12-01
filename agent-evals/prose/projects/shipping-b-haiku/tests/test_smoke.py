@@ -1,6 +1,14 @@
-from shipping import quote, zone_for, zone_name
-from shipping.quote import is_heavy, quote_many
+from shipping import zone_for, zone_name
+from shipping.quote import is_heavy, quote, quote_many
 from shipping.utils import fmt, grams_to_kg_rounded
+
+
+def _raises(exc, fn, *args):
+    try:
+        fn(*args)
+    except exc:
+        return
+    raise AssertionError(f"{fn.__name__}{args} did not raise {exc.__name__}")
 
 
 def test_zones():
@@ -12,7 +20,7 @@ def test_zone_name():
     assert zone_name("A") == "Metro"
     assert zone_name("B") == "Regional"
     assert zone_name("C") == "Remote"
-    assert _raises(zone_name, "D")
+    _raises(ValueError, zone_name, "Z")
 
 
 def test_fmt():
@@ -21,101 +29,62 @@ def test_fmt():
 
 def test_grams_to_kg_rounded():
     assert grams_to_kg_rounded(0) == 0
-    assert grams_to_kg_rounded(1) == 1
-    assert grams_to_kg_rounded(1000) == 1
+    assert grams_to_kg_rounded(1) == 1            # any partial kg rounds up
+    assert grams_to_kg_rounded(1000) == 1         # exact kg unchanged
     assert grams_to_kg_rounded(1001) == 2
-    assert grams_to_kg_rounded(2500) == 3
-    assert isinstance(grams_to_kg_rounded(2500), int)
-    assert _raises(grams_to_kg_rounded, -1)
-    assert _raises(grams_to_kg_rounded, float("nan"))
+    assert grams_to_kg_rounded(20500) == 21
+    _raises(ValueError, grams_to_kg_rounded, -1)
 
 
-def _raises(fn, *args):
-    try:
-        fn(*args)
-    except ValueError:
-        return True
-    return False
+# quote(): values worked out by hand from docs/RATES.md
+def test_quote_base_and_rounding():
+    assert quote("A", 1) == 500 + 80 * 1          # 580
+    assert quote("A", 0.5) == 500 + 80 * 1        # rounds up to 1 kg
+    assert quote("A", 1.01) == 500 + 80 * 2       # rounds up to 2 kg
+    assert quote("B", 3) == 700 + 110 * 3         # 1030, whole kg unchanged
+    assert quote("C", 2.2) == 1100 + 175 * 3      # 1625
 
 
-def test_quote_base_and_per_kg():
-    # base + per_kg * billed kg, per docs/RATES.md
-    assert quote("A", 1) == 500 + 80 * 1 == 580
-    assert quote("B", 3) == 700 + 110 * 3 == 1030
-    assert quote("C", 10) == 900 + 150 * 10 == 2400
+def test_quote_zones():
+    assert quote("B", 5) == 700 + 110 * 5         # 1250
+    assert quote("C", 5) == 1100 + 175 * 5        # 1975
 
 
-def test_quote_rounds_weight_up():
-    assert quote("A", 0.5) == quote("A", 1) == 580
-    assert quote("A", 2.0) == 660
-    assert quote("A", 2.01) == quote("A", 3) == 740
+def test_quote_heavy_surcharge_boundary():
+    assert quote("A", 15) == 500 + 80 * 15        # exactly 15 kg: no surcharge, 1700
+    assert quote("A", 15.5) == 500 + 80 * 16 + 500  # over 15: surcharge, 2280
+    assert quote("C", 21) == 1100 + 175 * 21 + 500  # 5275
 
 
-def test_quote_returns_int_cents():
-    assert isinstance(quote("B", 4.2), int)
+def test_quote_c_18kg():
+    assert quote("C", 18) == 4750                 # 1100 + 175*18 + 500 surcharge, per rate card
 
 
-def test_quote_heavy_surcharge_threshold_is_strict():
-    # Exactly 20 kg is not "over 20 kg": no surcharge.
-    assert quote("A", 20) == 500 + 80 * 20 == 2100
-    # Just over 20 kg rounds to 21 and adds 500 cents.
-    assert quote("A", 20.01) == 500 + 80 * 21 + 500 == 2680
+def test_quote_max_weight():
+    assert quote("A", 30) == 500 + 80 * 30 + 500  # exactly 30 kg accepted: 3400
+    _raises(ValueError, quote, "A", 30.01)
 
 
-def test_quote_heavy_surcharge_applies():
-    assert quote("B", 25) == 700 + 110 * 25 + 500 == 3950
-
-
-def test_quote_max_weight_accepted():
-    # Exactly 30 kg is not "over 30 kg": accepted.
-    assert quote("C", 30) == 900 + 150 * 30 + 500 == 5900
-
-
-def test_quote_rejects_over_max_weight():
-    assert _raises(quote, "C", 30.01)
-    assert _raises(quote, "A", 31)
-
-
-def test_quote_rejects_non_positive_and_nan():
-    assert _raises(quote, "A", 0)
-    assert _raises(quote, "A", -1)
-    assert _raises(quote, "A", float("nan"))
-
-
-def test_quote_rejects_unknown_zone():
-    assert _raises(quote, "D", 1)
+def test_quote_rejects_bad_input():
+    _raises(ValueError, quote, "Z", 1)            # unknown zone
+    _raises(ValueError, quote, "A", 0)            # non-positive weight
+    _raises(ValueError, quote, "A", -2)
+    _raises(ValueError, quote, "A", 31)
 
 
 def test_is_heavy():
-    assert is_heavy(0.5) is False
-    assert is_heavy(20) is False   # not over 20 kg
-    assert is_heavy(20.01) is True
-    assert is_heavy(30) is True    # still accepted
-    assert _raises(is_heavy, 30.01)
-    assert _raises(is_heavy, 0)
-    assert _raises(is_heavy, float("nan"))
+    assert not is_heavy(1)
+    assert not is_heavy(15)            # exactly 15 kg: no surcharge
+    assert is_heavy(15.01)
+    assert is_heavy(30)
+    # is_heavy agrees with whether quote() adds the surcharge
+    assert quote("A", 15.5) - (500 + 80 * 16) == 500
+    assert is_heavy(15.5)
 
 
-def test_is_heavy_matches_quote_surcharge():
-    # Same parcel, with and without surcharge: the difference is exactly 500.
-    for w in (19.5, 20, 20.01, 25, 30):
-        base_price = quote("B", w) - (500 if is_heavy(w) else 0)
-        assert base_price == quote("B", w) - (500 if w > 20 else 0)
-
-
-def test_quote_many_sums_parcels():
+def test_quote_many():
     assert quote_many([]) == 0
-    assert quote_many([("A", 1)]) == 580
-    # 580 + 1030 + 2400 = 4010
-    assert quote_many([("A", 1), ("B", 3), ("C", 10)]) == 4010
-    # Per-parcel pricing: the heavy surcharge applies to the 25 kg parcel only.
-    assert quote_many([("A", 20.01), ("B", 25)]) == 2680 + 3950
-
-
-def test_quote_many_rejects_invalid_parcel():
-    assert _raises(quote_many, [("A", 1), ("D", 1)])
-    assert _raises(quote_many, [("C", 31)])
-
-
-def test_quote_c_18kg_rate_card():
-    assert quote("C", 18) == 3600
+    assert quote_many([("A", 1)]) == quote("A", 1) == 580
+    assert quote_many([("A", 1), ("B", 3), ("C", 2.2)]) == 580 + 1030 + 1625
+    assert quote_many(iter([("A", 20.5), ("C", 21)])) == 2680 + 5275
+    _raises(ValueError, quote_many, [("A", 1), ("Z", 1)])   # bad parcel fails the whole list

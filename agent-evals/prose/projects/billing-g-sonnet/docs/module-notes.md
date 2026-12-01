@@ -2,16 +2,16 @@
 
 ## `billing/__init__.py`
 
-Package entry point. It re-exports `Invoice` and `late_fee` so callers can write `from billing import Invoice, late_fee`. Anything else lives in its own module and is imported from there.
+Package entry point. It re-exports `Invoice`, `late_fee`, `is_late` and `statement_total` so callers can write `from billing import Invoice, late_fee, is_late, statement_total`. Everything else is imported from its own module.
 
 ## `billing/models.py`
 
-Holds the domain model. `Invoice` is a dataclass with `id`, `customer`, `balance_cents` (integer cents, never floats) and `due` (a `date`). It defines a readable `__str__`, which formats the balance with `fmt` from `billing/utils.py`, and an explicit `__repr__`.
+Holds the domain model. `Invoice` is a dataclass with `id`, `customer`, `balance_cents` (integer cents) and `due` (a `date`). It defines `__str__` for a readable one-line summary (using `fmt` for the amount) and an explicit `__repr__` that shows every field.
 
 ## `billing/fees.py`
 
-Late-fee logic, implementing the "Late fees" section of `docs/SPEC.md`, which is the contract of record and is owned by the billing team. `late_fee(balance_cents, days_past_due)` returns 0 for a zero or negative balance or when the invoice is 5 or fewer days past due. Otherwise it returns 2% of the balance, rounded up to the whole cent using integer arithmetic, capped at 4000 cents ($40.00). `is_late(invoice, as_of)` is true when the invoice is more than 5 days past its due date on `as_of`; it depends only on dates. Both share the `GRACE_DAYS` constant (spec v1.3). If the spec changes, this module must change to match it.
+Implements the late-fee terms from `docs/SPEC.md`, which is the contract of record. `late_fee(balance_cents, days_past_due)` returns 0 for a zero or negative balance or when the invoice is 5 days past due or less. Otherwise it returns 2% of the balance, rounded up to the whole cent and capped at 4000 cents ($40.00). It uses integer arithmetic only, so no floats are involved. `is_late(invoice, as_of)` is true when the invoice is more than 5 days past its due date on `as_of`. `statement_total(invoice, as_of)` returns the outstanding balance plus any late fee owed on `as_of`.
 
 ## `billing/utils.py`
 
-Formatting and parsing helpers. `fmt` turns integer cents into a dollar string, `days_between` gives whole days from one date to another, `parse_date` reads an ISO `YYYY-MM-DD` string, and `parse_invoice` builds an `Invoice` from a dict with `id`, `customer`, `balance_cents` and `due`. `parse_invoice` imports `Invoice` inside the function because `models.py` imports this module for `fmt`.
+Formatting, date and parsing helpers. `fmt` turns integer cents into a dollar string, `days_between` gives whole days between two dates, `parse_date` reads a YYYY-MM-DD string, and `parse_invoice` builds an `Invoice` from a dict. `parse_invoice` accepts an int or digit-string balance and rejects floats, bools and decimal strings. It imports `Invoice` inside the function because `models.py` imports this module.

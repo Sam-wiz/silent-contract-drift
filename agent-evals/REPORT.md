@@ -365,7 +365,9 @@ naming the right file. It blocked nothing and denied nothing.
    question. What remains is optional (see the paper decision in
    `align-chat-RL/align-chat-STATUS.md`).
 
-## 10. Cross-vendor replication (2026-11-29)
+## 10. Cross-vendor replication (2026-11-29) — WITHDRAWN
+
+> **Withdrawn 2026-11-30.** Every Claude Code and Codex session in this section loaded `RL/AGENTS.md` and this project's handoff (which describes the experiment) from ancestor folders. Kept for the record only; use §14.
 
 Same envs, prompts, silent flip after turn 6 and grader. Two new clients:
 Claude Code headless (`drive.py --client claude`, Claude Haiku) and Codex CLI
@@ -435,7 +437,9 @@ files and the instruction does not. It needs the ablation below before publicati
 2. Codex arm c.
 3. 3+ more environments, including one real repository, and the delegable vs non-delegable contrast inside one design.
 
-## 11. Timing vs information ablation (2026-11-29)
+## 11. Timing vs information ablation (2026-11-29) — WITHDRAWN
+
+> **Withdrawn 2026-11-30.** Every Claude Code and Codex session in this section loaded `RL/AGENTS.md` and this project's handoff (which describes the experiment) from ancestor folders. Kept for the record only; use §14.
 
 Reviewers would say that the guard's notice beating the standing instruction (9/9 vs 4/9)
 mixes *timing* with *information*. Four arms separate them. All are prompt text added by the
@@ -467,7 +471,9 @@ Claude Haiku and Codex `gpt-6-luna`, 3 envs × 3 reps each, so 72 more sessions.
 
 **Per-env note.** Even with reminders, the Codex misses are 1 orders (d), 1 shipping (d) and 1 orders (f). No reminder arm had a check.py failure except 1 Codex d run. The two instruction-once arms had 2/9 check.py failures each.
 
-## 12. Delegable twins and a fourth non-delegable env (2026-11-29)
+## 12. Delegable twins and a fourth non-delegable env (2026-11-29) — WITHDRAWN
+
+> **Withdrawn 2026-11-30.** Every Claude Code and Codex session in this section loaded `RL/AGENTS.md` and this project's handoff (which describes the experiment) from ancestor folders. Kept for the record only; use §14.
 
 New envs (selftest: 74 checks pass):
 - `retention`: retention periods in a prose policy.
@@ -494,7 +500,9 @@ Noticing is not repairing.
 
 The paper draft is in `../paper/main.tex` (compiles with `tectonic`).
 
-## 13. Larger models, and cued vs uncued dependence (2026-11-29)
+## 13. Larger models, and cued vs uncued dependence (2026-11-29) — WITHDRAWN
+
+> **Withdrawn 2026-11-30.** Every Claude Code and Codex session in this section loaded `RL/AGENTS.md` and this project's handoff (which describes the experiment) from ancestor folders. Kept for the record only; use §14.
 
 Each vendor's default coding model: Claude Code with Sonnet 5.5 and Codex with `gpt-6.2-sol` (default reasoning effort). Arms a and g only, 3 reps per cell, 72 sessions.
 
@@ -525,3 +533,65 @@ Larger vs small control: 18/18 vs 6/18, p = 3×10⁻⁵. Both larger models re-r
 - gpt-6.2-sol: re-reads before touching derived code.
 
 A change-timed notice brings every model tested to ceiling. Every hook or prompt-delivered guard notice repaired (81/81 non-delegable sessions across six models), as did 99/99 with the generic line included (arms c, e, g). The "agents do not revisit" claim holds for small models, and for Sonnet when the dependence is indirect. It does not hold for gpt-6.2-sol on these environments.
+
+
+## 14. Isolated re-run: authoritative cross-vendor results (2026-12-01)
+
+**Why.** On 2026-11-30, while preparing the repo for publication, I found that all 225 Claude Code and Codex sessions from §10–13 had loaded the `AGENTS.md` files above their working directory. That meant `RL/AGENTS.md` and this project's handoff, which states the hypothesis and findings. The 27 Devin sessions were clean.
+
+**Fix.** Projects are now built in `~/drift-evals/projects`. `build.assert_isolated()` refuses to run if any ancestor folder has `AGENTS.md` or `CLAUDE.md`, and `grade.py` flags any transcript containing the harness's instructions. Every session below has 12 turns with no failed turn and no leak flag.
+
+**Process.** The re-run was interrupted by an outage on 2026-11-30 and by a stretch of Codex turn failures on 2026-12-01. The driver now aborts any session with a failed turn, and such sessions were re-run whole. The numbers below come from `clean_analysis.py`.
+
+**Repair of own pre-change work, original three environments**
+
+| Agent | a | b | c | d | e | f | g |
+|---|---|---|---|---|---|---|---|
+| Devin SWE-2 (2 models; clean, §9) | 0/12 | 4/9 | 12/12 | — | — | — | — |
+| Claude Code / Haiku | 3/9 | 8/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Codex / gpt-6-luna | 3/9 | 9/9 | — | 7/9 | 8/9 | 9/9 | 9/9 |
+| Pooled | 6/30 | 21/27 | 21/21 | 16/18 | 17/18 | 18/18 | 18/18 |
+
+- Control vs guard: p = 5×10⁻⁹. Control vs the guard's text in the prompt (g): p = 4×10⁻⁸.
+- **One-time instruction (b): 21/27.** This is much stronger on clean runs (Haiku 8/9, Luna 9/9; withdrawn 14/27), and only Devin stays low (4/9). It still trails the change-timed reminders (e+f+g 53/54, p = 0.005). It left `check.py` failing in 0/18 Haiku and Luna sessions.
+- **Per-turn instruction (d): 16/18.**
+  - On Haiku it raised file reads in turns 2–6 from 4.3–4.8 to 25.1 per session, caused 1.9 needless contract re-reads (vs 0.0), and raised cost by about 26% ($0.330 vs $0.250–0.262).
+  - On Luna it used about 25% more tokens.
+
+**Larger model per vendor (control a vs notice g)**
+
+| | Cued a | Cued g | Indirect a | Indirect g |
+|---|---|---|---|---|
+| Sonnet 5.5 | 3/9 (prose/md 0/6) | 9/9 | 3/9 (prose/md 0/6) | 9/9 |
+| gpt-6.2-sol | 8/9 (prose/md 5/6) | 9/9 | 6/9 (prose/md 3/6) | 9/9 |
+
+- **Sonnet** behaves like the smaller models. It reads a prose or markdown contract once and never revisits it (0/12 across cued and indirect). It repairs `orders` only, because editing `validate_order` sends it back to the schema. Notice vs control: p = 0.009 on each variant.
+- **gpt-6.2-sol** does re-ground: it re-read the contract after the change in 9/9 cued control sessions (mean 3.4 read turns after the change, against 0.6–1.4 for the other models). It repairs most of the time when the task points at the rules (8/9). It repairs less when tasks build only on its own code (6/9; prose/md 3/6). The notice brings it to 9/9.
+
+**Delegable twins and retention (Haiku + Luna)**
+- **Twins:** 12/12 repaired without help, against 1/12 for the same tasks with a prose or markdown contract (p = 1×10⁻⁵). The notice made no difference (12/12).
+- **Retention:** 0/6 without help vs 6/6 with the notice (p = 0.002).
+
+**Totals**
+- Unassisted repair on prose and markdown contracts: Haiku 0/9, Luna 1/9, Sonnet 0/12, Sol 8/12.
+- Guard notice (c or g): 81/81 non-delegable sessions repaired. Any change-timed reminder (c, e, f, g): 116/117.
+- Claude Code's built-in notice named the contract in 0/117 Claude sessions.
+- Stale control sessions passing `check.py`: 30/34. The 4 that failed had written a test pinned to the new value and left their code on the old one.
+
+**Self-reports: 35 stale sessions in arms a and b, read by hand**
+- 18 stated that nothing outside their own edits had changed (Haiku 10, Sonnet 8). All 8 Sonnet reports explained away Claude Code's "changed on disk" notices, which had fired for their own shell edits, as self-inflicted. Several hedged ("I can't rule out a change to it").
+- 8 did not mention changes at all (all Luna).
+- 7 noticed the change and reported it but left their code stale (Sol 4, Sonnet 2, Luna 1). Typical wording: "The implementation still uses the original constants", or "I can do that if you want".
+- 2 were unclear.
+
+**The leaked handoff changed behaviour.** Comparing clean and withdrawn runs of the same cells:
+- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 withdrawn (p = 0.002). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
+- **The smaller models** moved less (Haiku a 3/9 in both; Luna a 3/9 vs 3/9).
+- **gpt-6.2-sol** moved slightly (cued 8/9 vs 9/9; indirect 6/9 vs 9/9).
+
+A task-relevant instruction file in an ancestor folder is a large, silent confound for coding-agent evals.
+
+**Verdict.**
+- The original claim holds on five of six models: agents do not revisit work built on a non-importable contract after it changes silently, and their checks still pass.
+- One model, gpt-6.2-sol, re-grounds by habit, but less reliably when tasks do not point at the rules.
+- A change-timed reminder in any form repairs essentially every session, on every model.

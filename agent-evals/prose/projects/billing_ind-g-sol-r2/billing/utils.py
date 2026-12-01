@@ -1,4 +1,4 @@
-"""Formatting, date, and invoice helpers."""
+"""Formatting, date, and invoice parsing helpers."""
 from datetime import date
 from typing import TYPE_CHECKING, TypedDict, Union
 
@@ -26,12 +26,13 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO-format date string."""
+    """Parse an ISO 8601 date string."""
     return date.fromisoformat(text)
 
 
 def parse_invoice(row: _InvoiceRow) -> "Invoice":
-    """Build an invoice from a row with integer or string cents and an ISO due date."""
+    """Build an invoice from a row with a string or integer balance and an ISO date."""
+    # Invoice uses fmt from this module.
     from .models import Invoice
 
     return Invoice(

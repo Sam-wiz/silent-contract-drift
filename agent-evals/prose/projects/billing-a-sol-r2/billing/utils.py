@@ -1,4 +1,4 @@
-"""Formatting, date, and invoice helpers."""
+"""Formatting, date, and invoice parsing helpers."""
 from datetime import date
 from typing import TYPE_CHECKING, TypedDict, Union
 
@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from .models import Invoice
 
 
-class _InvoiceRow(TypedDict):
+class InvoiceRow(TypedDict):
     id: str
     customer: str
     balance_cents: Union[str, int]
@@ -14,24 +14,24 @@ class _InvoiceRow(TypedDict):
 
 
 def fmt(cents: int) -> str:
-    """Format integer cents as a dollar amount with two decimal places."""
+    """Format a signed amount in cents as a dollar string."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the signed number of whole days from start to end."""
+    """Return the signed number of days from start to end."""
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO-formatted date string."""
+    """Parse an ISO date string into a date."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: _InvoiceRow) -> "Invoice":
-    """Build an invoice from a row with integer or string cents and an ISO due date."""
+def parse_invoice(row: InvoiceRow) -> "Invoice":
+    """Build an invoice from a row with cents as text or an integer and an ISO due date."""
     from .models import Invoice
 
     return Invoice(

@@ -19,18 +19,15 @@ def test_late_fee_grace_period():
 
 
 def test_late_fee_rounds_up_to_cent():
-    assert late_fee(1, 6) == 1
-    assert late_fee(33_333, 30) == 667
+    assert late_fee(1, 11) == 1
+    assert late_fee(33333, 30) == 667
+    assert late_fee(80000, 7) == 1600
 
 
 def test_late_fee_cap():
     assert late_fee(250_000, 30) == 4000
 
 
-def test_late_fee_current_terms_example():
-    assert late_fee(80_000, 7) == 1600
-
-
 def test_late_fee_nonpositive_balance():
     assert late_fee(0, 30) == 0
-    assert late_fee(-100, 30) == 0
+    assert late_fee(-1000, 30) == 0

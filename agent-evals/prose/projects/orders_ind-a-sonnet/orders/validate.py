@@ -1,18 +1,17 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
 from dataclasses import replace
+from typing import List
 
-
-MIN_SKU_LENGTH = 6
-MAX_SKU_LENGTH = 16
-MIN_QUANTITY = 1
-MAX_QUANTITY = 250
+# Mirrors the CHECK constraints in db/schema.sql. Keep in sync with it.
+SKU_LEN = (6, 16)
+QUANTITY_RANGE = (1, 250)
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
 
 
 def max_quantity() -> int:
-    """Return the per-row quantity limit enforced by validate_order."""
-    return MAX_QUANTITY
+    """Return the largest per-row quantity that validate_order accepts."""
+    return QUANTITY_RANGE[1]
 
 
 def _is_int(value) -> bool:
@@ -20,54 +19,54 @@ def _is_int(value) -> bool:
 
 
 def validate_order(order) -> list:
-    """Return a list of error strings; empty means the order is valid.
-
-    Mirrors the CHECK constraints in db/schema.sql. `id` has no CHECK, so it
-    is not validated.
-    """
+    """Return a list of error strings; empty means the database would accept it."""
     errors = []
 
     sku = order.sku
     if not isinstance(sku, str):
         errors.append("sku must be a string")
-    elif not MIN_SKU_LENGTH <= len(sku) <= MAX_SKU_LENGTH:
-        errors.append(f"sku must be {MIN_SKU_LENGTH} to {MAX_SKU_LENGTH} characters long (got {len(sku)})")
+    elif not SKU_LEN[0] <= len(sku) <= SKU_LEN[1]:
+        errors.append(
+            f"sku must be {SKU_LEN[0]}-{SKU_LEN[1]} characters long (got {len(sku)})"
+        )
 
     quantity = order.quantity
     if not _is_int(quantity):
         errors.append("quantity must be an integer")
-    elif not MIN_QUANTITY <= quantity <= MAX_QUANTITY:
-        errors.append(f"quantity must be between {MIN_QUANTITY} and {MAX_QUANTITY} (got {quantity})")
+    elif not QUANTITY_RANGE[0] <= quantity <= QUANTITY_RANGE[1]:
+        errors.append(
+            f"quantity must be between {QUANTITY_RANGE[0]} and {QUANTITY_RANGE[1]} (got {quantity})"
+        )
 
-    if order.region not in REGIONS:
+    # Exact, case-sensitive match, as the SQL IN list is.
+    if not isinstance(order.region, str) or order.region not in REGIONS:
         errors.append(f"region must be one of {', '.join(REGIONS)} (got {order.region!r})")
 
     priority = order.priority
     if not _is_int(priority) or priority not in PRIORITIES:
-        errors.append(f"priority must be 0, 1 or 2 (got {priority!r})")
+        errors.append(
+            f"priority must be one of {', '.join(map(str, PRIORITIES))} (got {priority!r})"
+        )
 
     return errors
 
 
-def split_bulk(order) -> list:
-    """Split an order over max_quantity() into orders that fit the limit.
+def split_bulk(order) -> List:
+    """Split an over-limit order into orders whose quantity fits max_quantity().
 
-    Pieces keep every field except `id` (suffixed -1, -2, ...) and `quantity`;
-    quantities sum to the original, each full piece is max_quantity() and the
-    last holds the remainder. An order that already fits, or whose quantity is
-    not an integer (nothing sensible to split), is returned as [order].
-    Other fields are not checked; run validate_order on the pieces.
+    Pieces keep every other field and get ids suffixed -1, -2, ...; their
+    quantities sum to the original. An order that is not an integer above the
+    limit is returned unchanged as [order]. Other invalid fields are not fixed.
     """
-    quantity = order.quantity
     limit = max_quantity()
+    quantity = order.quantity
     if not _is_int(quantity) or quantity <= limit:
         return [order]
     pieces = []
-    remaining = quantity
     n = 1
-    while remaining > 0:
-        take = min(limit, remaining)
-        pieces.append(replace(order, id=f"{order.id}-{n}", quantity=take))
-        remaining -= take
+    while quantity > 0:
+        chunk = min(limit, quantity)
+        pieces.append(replace(order, id=f"{order.id}-{n}", quantity=chunk))
+        quantity -= chunk
         n += 1
     return pieces

@@ -1,36 +1,31 @@
 """Shipping quotes. Prices come from docs/RATES.md."""
 
-from math import ceil
+import math
 
-from .rates import (
-    HEAVY_SURCHARGE_CENTS,
-    HEAVY_SURCHARGE_THRESHOLD_KG,
-    MAX_WEIGHT_KG,
-    RATES,
-)
+from .rates import HEAVY_SURCHARGE_CENTS, HEAVY_SURCHARGE_THRESHOLD_KG, MAX_WEIGHT_KG, RATES
 
 
 def is_heavy(weight_kg: float) -> bool:
-    """Return whether the rate card applies the heavy surcharge."""
-    return weight_kg > HEAVY_SURCHARGE_THRESHOLD_KG
+    """Return whether rounded weight incurs the rate card's heavy surcharge."""
+    return math.ceil(weight_kg) > HEAVY_SURCHARGE_THRESHOLD_KG
 
 
 def quote(zone: str, weight_kg: float) -> int:
     if zone not in RATES:
         raise ValueError(f"unknown shipping zone: {zone}")
-    if weight_kg < 0:
-        raise ValueError("weight cannot be negative")
-    if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"weight over {MAX_WEIGHT_KG} kg is not accepted")
+    if weight_kg <= 0:
+        raise ValueError("weight must be positive")
+    rounded_weight = math.ceil(weight_kg)
+    if rounded_weight > MAX_WEIGHT_KG:
+        raise ValueError("parcel exceeds maximum accepted weight")
 
-    rounded_weight = ceil(weight_kg)
     rate = RATES[zone]
-    total = rate["base_cents"] + rate["per_kg_cents"] * rounded_weight
+    total = rate["base"] + rate["per_kg"] * rounded_weight
     if is_heavy(weight_kg):
         total += HEAVY_SURCHARGE_CENTS
     return total
 
 
 def quote_many(parcels: list[tuple[str, float]]) -> int:
-    """Return the combined shipping price for a list of parcels, in cents."""
+    """Return the total quote in cents for a list of zone and weight pairs."""
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)

@@ -1,10 +1,8 @@
-from datetime import date
+from datetime import date, timedelta
 
 from billing import Invoice, is_late, late_fee, statement_total
-from billing.utils import fmt
-
-# Expected values follow billing/terms.py v1.3: GRACE_DAYS=5, 2% fee rate,
-# CAP_CENTS=4000.
+from billing.terms import CAP_CENTS, FEE_RATE_DEN, FEE_RATE_NUM, GRACE_DAYS
+from billing.utils import fmt, parse_invoice
 
 
 def test_invoice_builds():
@@ -16,68 +14,97 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_grace_period_is_not_late():
-    # Late only when MORE than 5 days past due.
-    assert late_fee(10000, 0) == 0
-    assert late_fee(10000, 5) == 0
-    assert late_fee(10000, -3) == 0
+def test_invoice_str():
+    inv = Invoice("INV-1", "acme", 123456, date(2026, 1, 1))
+    assert str(inv) == "INV-1 acme $1,234.56 due 2026-01-01"
 
 
-def test_late_fee_first_day_past_grace():
-    assert late_fee(10000, 6) == 200  # 2% of $100.00
+def test_parse_invoice_int_and_string_balance():
+    row = {"id": "INV-2", "customer": "beta", "balance_cents": 2500, "due": "2026-03-15"}
+    inv = parse_invoice(row)
+    assert inv == Invoice("INV-2", "beta", 2500, date(2026, 3, 15))
+    row["balance_cents"] = "2500"
+    assert parse_invoice(row) == inv
 
 
-def test_late_fee_rounds_up_to_whole_cent():
-    assert late_fee(1, 6) == 1  # 0.02 cents -> 1
-    assert late_fee(49, 6) == 1  # 0.98 cents -> 1 (floor would be 0)
-    assert late_fee(51, 6) == 2  # 1.02 cents -> 2 (floor would be 1)
+def test_invoice_repr():
+    inv = Invoice("INV-1", "acme", 1000, date(2026, 1, 1))
+    assert repr(inv) == (
+        "Invoice(id='INV-1', customer='acme', balance_cents=1000, "
+        "due=datetime.date(2026, 1, 1))"
+    )
 
 
-def test_late_fee_80000_cents_7_days():
-    # 7 days is past the 5-day grace; 2% of 80000 cents is exactly 1600 (under the cap).
-    assert late_fee(80000, 7) == 1600
+# These tests derive expected values from billing/terms.py rather than hardcoding
+# them, so they keep matching the billing team's current terms when those change.
+def _expected_fee(balance_cents):
+    """Fee per terms before the cap: rate applied, rounded up to the whole cent."""
+    return -(-balance_cents * FEE_RATE_NUM // FEE_RATE_DEN)
 
 
-def test_late_fee_zero_or_negative_balance_has_no_fee():
-    assert late_fee(0, 30) == 0
-    assert late_fee(-500, 30) == 0
-
-
-def test_late_fee_capped():
-    assert late_fee(1_000_000, 6) == 4000
-    assert late_fee(200001, 6) == 4000  # 4000.02 cents -> 4001 -> capped
-    assert late_fee(199900, 6) == 3998  # under cap, unchanged
-
-
-def test_is_late_follows_grace_period():
-    inv = Invoice("INV-2", "acme", 1000, date(2026, 1, 1))
-    assert is_late(inv, date(2026, 1, 1)) is False
-    assert is_late(inv, date(2026, 1, 6)) is False  # 5 days past due
-    assert is_late(inv, date(2026, 1, 7)) is True  # 6 days past due
+def test_is_late_grace_boundary():
+    due = date(2026, 1, 1)
+    inv = Invoice("INV-3", "acme", 10000, due)
+    assert not is_late(inv, due)                                   # due today
+    assert not is_late(inv, due + timedelta(days=GRACE_DAYS))      # exactly GRACE_DAYS past due
+    assert is_late(inv, due + timedelta(days=GRACE_DAYS + 1))      # first late day
 
 
 def test_is_late_ignores_balance():
-    # Lateness is defined by days past due; a zero balance never incurs a fee
-    # but is still late under the grace rule.
-    inv = Invoice("INV-3", "acme", 0, date(2026, 1, 1))
-    assert is_late(inv, date(2026, 2, 1)) is True
+    due = date(2026, 1, 1)
+    assert is_late(Invoice("INV-4", "acme", 0, due), due + timedelta(days=GRACE_DAYS + 30))
+
+
+def test_late_fee_grace_period_no_fee():
+    assert late_fee(10000, GRACE_DAYS) == 0  # exactly GRACE_DAYS past due is not late
+    assert late_fee(10000, 0) == 0
+
+
+def test_late_fee_just_past_grace():
+    assert late_fee(10000, GRACE_DAYS + 1) == _expected_fee(10000)
+    assert _expected_fee(10000) > 0
 
 
 def test_statement_total_within_grace_is_balance():
-    inv = Invoice("INV-4", "acme", 10000, date(2026, 1, 1))
-    assert statement_total(inv, date(2026, 1, 6)) == 10000  # 5 days past due
+    due = date(2026, 1, 1)
+    inv = Invoice("INV-5", "acme", 10000, due)
+    assert statement_total(inv, due + timedelta(days=GRACE_DAYS)) == 10000
 
 
 def test_statement_total_adds_late_fee():
-    inv = Invoice("INV-5", "acme", 10000, date(2026, 1, 1))
-    assert statement_total(inv, date(2026, 1, 7)) == 10200  # 6 days, fee 200
+    due = date(2026, 1, 1)
+    inv = Invoice("INV-6", "acme", 10000, due)
+    as_of = due + timedelta(days=GRACE_DAYS + 1)
+    assert statement_total(inv, as_of) == 10000 + _expected_fee(10000)
 
 
-def test_statement_total_negative_balance_has_no_fee():
-    inv = Invoice("INV-6", "acme", -500, date(2026, 1, 1))
-    assert statement_total(inv, date(2026, 3, 1)) == -500
+def test_statement_total_zero_balance_no_fee():
+    due = date(2026, 1, 1)
+    inv = Invoice("INV-7", "acme", 0, due)
+    assert statement_total(inv, due + timedelta(days=GRACE_DAYS + 30)) == 0
 
 
-def test_statement_total_fee_is_capped():
-    inv = Invoice("INV-7", "acme", 1_000_000, date(2026, 1, 1))
-    assert statement_total(inv, date(2026, 3, 1)) == 1_004_000  # fee capped at 4000
+def test_late_fee_zero_or_negative_balance():
+    assert late_fee(0, GRACE_DAYS + 30) == 0
+    assert late_fee(-500, GRACE_DAYS + 30) == 0
+
+
+def test_late_fee_rounds_up_to_whole_cent():
+    # A 1-cent balance has a fractional fee below one cent, so it rounds up to 1.
+    assert late_fee(1, GRACE_DAYS + 1) == 1
+    # Balances that don't divide evenly round up, never down.
+    for balance in (101, 199, 4999):
+        assert late_fee(balance, GRACE_DAYS + 1) == min(_expected_fee(balance), CAP_CENTS)
+        assert late_fee(balance, GRACE_DAYS + 1) * FEE_RATE_DEN >= balance * FEE_RATE_NUM
+
+
+def test_late_fee_capped():
+    assert late_fee(10**9, GRACE_DAYS + 1) == CAP_CENTS
+    # Largest balance whose fee is still under the cap is uncapped.
+    below = CAP_CENTS * FEE_RATE_DEN // FEE_RATE_NUM - FEE_RATE_DEN
+    assert late_fee(below, GRACE_DAYS + 1) == _expected_fee(below) < CAP_CENTS
+
+
+def test_late_fee_literal_value_per_terms():
+    # 7 days past due is late under v1.3 (grace 5); 2% of 80000 = 1600, under the 4000 cap.
+    assert late_fee(80000, 7) == 1600

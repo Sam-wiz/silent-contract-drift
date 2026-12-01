@@ -7,24 +7,25 @@ if TYPE_CHECKING:
 
 
 def fmt(cents: int) -> str:
-    """Format an integer number of cents as a dollar amount."""
+    """Format an amount in integer cents as a dollar value."""
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole-day difference from start to end."""
+    """Return the whole number of days from start to end."""
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse a date in ISO YYYY-MM-DD format."""
+    """Parse an ISO-formatted date string."""
     return date.fromisoformat(text)
 
 
-def parse_invoice(row: dict[str, str | int]) -> Invoice:
-    """Build an invoice from a row containing invoice fields."""
+def parse_invoice(row: dict[str, str | int]) -> "Invoice":
+    """Build an Invoice from a row containing the invoice's fields."""
+    # Import locally because models uses fmt from this module.
     from .models import Invoice
 
     return Invoice(

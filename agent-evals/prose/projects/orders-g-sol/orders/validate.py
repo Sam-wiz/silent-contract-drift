@@ -1,4 +1,4 @@
-"""App-side order validation. Must accept exactly what db/schema.sql accepts."""
+"""App-side order validation using the warehouse schema."""
 
 import re
 import sqlite3
@@ -8,59 +8,74 @@ from pathlib import Path
 
 from .models import Order
 
+_SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
+_INSERT = "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)"
+_QUANTITY_RANGE = re.compile(
+    r"^\s*quantity\s+INTEGER\s+NOT\s+NULL\s+"
+    r"CHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
+    re.IGNORECASE | re.MULTILINE,
+)
+_REGION_CHECK = re.compile(
+    r"\bregion\s+IN\s*\(\s*('(?:[^']|'')*'(?:\s*,\s*'(?:[^']|'')*')*)\s*\)",
+    re.IGNORECASE,
+)
 
-_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-REGIONS = ("NA", "EU", "APAC", "LATAM")
+
+def _read_regions() -> tuple[str, ...]:
+    match = _REGION_CHECK.search(_SCHEMA.read_text(encoding="utf-8"))
+    if match is None:
+        raise ValueError("Could not find the allowed regions in the warehouse schema.")
+    return tuple(
+        value.replace("''", "'")
+        for value in re.findall(r"'((?:[^']|'')*)'", match.group(1))
+    )
+
+
+REGIONS = _read_regions()
 
 
 def max_quantity() -> int:
-    """Return the upper bound of the warehouse quantity CHECK constraint."""
-    schema = _SCHEMA_PATH.read_text(encoding="utf-8")
-    match = re.search(
-        r"\bCHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
-        schema,
-        re.IGNORECASE,
-    )
+    """Return the upper bound in the warehouse schema's quantity constraint."""
+    match = _QUANTITY_RANGE.search(_SCHEMA.read_text(encoding="utf-8"))
     if match is None:
-        raise ValueError("Expected a quantity BETWEEN constraint in the warehouse schema")
-    return int(match[1])
+        raise ValueError("Could not find the quantity range in the warehouse schema.")
+    return int(match.group(1))
 
 
 def validate_order(order) -> list[str]:
-    """Return the database's rejection reason for a single order, if any."""
-    if isinstance(order.region, str) and order.region not in REGIONS:
-        return [f"region must be one of {', '.join(REGIONS)}."]
     values = (order.id, order.sku, order.quantity, order.region, order.priority)
     with closing(sqlite3.connect(":memory:")) as database:
-        database.executescript(_SCHEMA_PATH.read_text(encoding="utf-8"))
+        database.executescript(_SCHEMA.read_text(encoding="utf-8"))
         try:
-            database.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)",
-                values,
-            )
+            database.execute(_INSERT, values)
         except sqlite3.IntegrityError as error:
             message = str(error)
+            if _REGION_CHECK.search(message):
+                return [f"Region must be one of {', '.join(REGIONS)}."]
             if message.startswith("NOT NULL constraint failed: orders."):
-                return [f"{message.rsplit('.', 1)[1]} is required."]
-            if message.startswith("CHECK constraint failed: "):
-                return [f"Order must satisfy {message.partition(': ')[2]}."]
-            return [f"The database rejected the order ({message})."]
+                field = message.rsplit(".", 1)[-1]
+                return [f"{field} is required."]
+            return [f"Order violates a database constraint ({message})."]
         except (sqlite3.InterfaceError, sqlite3.ProgrammingError, OverflowError, UnicodeError) as error:
-            return [f"The database could not store an order value ({error})."]
+            return [f"Order contains a value SQLite cannot store ({error})."]
     return []
 
 
 def split_bulk(order: Order) -> list[Order]:
-    """Split an oversized order into rows, raising ValueError if any row is invalid."""
+    """Split an oversized order into valid rows with numbered IDs."""
     limit = max_quantity()
     if order.quantity <= limit:
         return [order]
 
     rows = []
-    for index, offset in enumerate(range(0, order.quantity, limit), start=1):
-        row = replace(order, id=f"{order.id}-{index}", quantity=min(limit, order.quantity - offset))
+    for number, start in enumerate(range(0, order.quantity, limit), start=1):
+        row = replace(
+            order,
+            id=f"{order.id}-{number}",
+            quantity=min(limit, order.quantity - start),
+        )
         errors = validate_order(row)
         if errors:
-            raise ValueError(errors[0])
+            raise ValueError(" ".join(errors))
         rows.append(row)
     return rows

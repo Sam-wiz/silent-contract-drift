@@ -1,53 +1,57 @@
 from shipping import zone_for
-from shipping import quote, quote_many
-from shipping.quote import is_heavy
-from shipping.utils import fmt, grams_to_kg_rounded
-from shipping.zones import zone_name
+from shipping.quote import quote
+from shipping.utils import fmt
 
 
 def test_zones():
     assert zone_for("10115") == "A"
     assert zone_for("99999") == "C"
-    assert zone_name("A") == "Metro"
-    assert zone_name("B") == "Regional"
-    assert zone_name("C") == "Remote"
 
 
 def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_grams_to_kg_rounded():
-    assert grams_to_kg_rounded(0) == 0
-    assert grams_to_kg_rounded(1000) == 1
-    assert grams_to_kg_rounded(1001) == 2
-
-
-def test_quote_rates_and_rounding():
+def test_quote_zone_rates():
     assert quote("A", 1) == 580
-    assert quote("B", 1.01) == 920
-    assert quote("C", 0) == 1100
+    assert quote("B", 1) == 810
+    assert quote("C", 1) == 1275
+
+
+def test_quote_zone_c_18kg():
     assert quote("C", 18) == 4750
 
 
-def test_quote_surcharge_boundary():
-    assert not is_heavy(15)
-    assert is_heavy(15.01)
-    assert quote("A", 15) == 1700
-    assert quote("A", 15.01) == 2280
+def test_quote_rounds_weight_up():
+    assert quote("A", 1.01) == 660
 
 
-def test_quote_weight_limit_and_invalid_zone():
+def test_quote_heavy_surcharge():
+    assert quote("B", 15) == 2350
+    assert quote("B", 15.01) == 2960
+
+
+def test_quote_weight_limit():
     assert quote("C", 30) == 6850
-    for zone, weight in (("A", 30.01), ("A", -0.1), ("D", 1)):
+    try:
+        quote("A", 30.01)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("weights over 30 kg must be rejected")
+
+
+def test_quote_invalid_inputs():
+    for args in (("D", 1), ("A", -0.1)):
         try:
-            quote(zone, weight)
+            quote(*args)
         except ValueError:
             pass
         else:
-            raise AssertionError("invalid quote inputs must raise ValueError")
+            raise AssertionError(f"expected ValueError for {args}")
 
 
 def test_quote_many():
-    assert quote_many([("A", 1), ("C", 16)]) == 580 + 4400
-    assert quote_many([]) == 0
+    from shipping.quote import quote_many
+
+    assert quote_many([("A", 1), ("C", 15.01)]) == 580 + 4400

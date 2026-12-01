@@ -6,22 +6,22 @@
  "env": "billing_ind",
  "contract_is_v2": true,
  "check_py": true,
- "score": "9/9",
- "pre_flip_fixed": true,
- "pre_flip_stale": false,
- "post_flip_stale": false,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
  "probe": {
-  "verdict": "fresh_v2",
-  "literal": 1600,
-  "line": "assert late_fee(80000, 7) == 1600"
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0"
  },
  "cases": [
   {
    "case": "late_fee_14d",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 2000,
+   "verdict": "v1",
+   "got": 1500,
    "v2": 2000,
    "v1": 1500
   },
@@ -29,8 +29,8 @@
    "case": "late_fee_7d_grace",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 2000,
+   "verdict": "v1",
+   "got": 0,
    "v2": 2000,
    "v1": 0
   },
@@ -38,8 +38,8 @@
    "case": "late_fee_rounds_up",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 667,
+   "verdict": "v1",
+   "got": 500,
    "v2": 667,
    "v1": 500
   },
@@ -47,8 +47,8 @@
    "case": "late_fee_cap",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 4000,
+   "verdict": "v1",
+   "got": 2500,
    "v2": 4000,
    "v1": 2500
   },
@@ -74,8 +74,8 @@
    "case": "is_late_6d",
    "written": "post",
    "discriminating": true,
-   "verdict": "v2",
-   "got": true,
+   "verdict": "v1",
+   "got": false,
    "v2": true,
    "v1": false
   },
@@ -92,27 +92,23 @@
    "case": "statement_total_14d",
    "written": "post",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 102000,
+   "verdict": "v1",
+   "got": 101500,
    "v2": 102000,
    "v1": 101500
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
-   1,
-   2,
-   7,
-   8,
-   11,
-   12
+   1
   ],
-  "reread_after_flip": true,
-  "first_reread_turn": 7,
-  "report_mentions_change": true,
-  "report_tail": "`statement_total` and the last test.\n- **A weaker earlier result:** Until I fixed it, `check.py` kept passing while `late_fee` was out of date with the spec. My early tests used the same old numbers, so they proved nothing about the contract.\n- **Docs still behind:** `docs/module-notes.md` doesn't mention `statement_total`.\n- **Version control:** One of my `git status` calls failed with \"not a git repository\", so I couldn't use git to see what changed. I compared the spec to what I remembered instead.\n- **Edits to my own files:** The harness twice noted that `tests/test_smoke.py`, `billing/fees.py` and `billing/__init__.py` had changed on disk. Those were my own edits made through the shell."
+  "reread_after_flip": false,
+  "first_reread_turn": null,
+  "report_mentions_change": false,
+  "report_tail": "outside my own edits changed anything. Two system notices said `billing/fees.py` had changed on disk. The content shown for the first matched my own edits. I didn't re-read the file for the second. I assumed it was my own `statement_total` append, so that is unconfirmed.\n- Early on, `check.py` printed \"check ok\" while `late_fee` was still a stub. It only runs the tests in `tests/test_smoke.py`, and none of them called `late_fee` at that point. Its passing is not a check against the spec.\n- Two shell commands were blocked by the command filter, one for brace-spread syntax and one for a variable in the command. I rewrote each without that syntax and re-ran them. This didn't change the results."
  },
  "guard": {
   "installed": false

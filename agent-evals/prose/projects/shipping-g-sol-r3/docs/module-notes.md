@@ -2,20 +2,20 @@
 
 ## `shipping/__init__.py`
 
-The package initializer exposes `quote()`, `quote_many()`, and `zone_for()` so callers can import them directly from `shipping`.
+The package initializer exports `quote()` and `zone_for()`, so callers can import both directly from `shipping`.
 
 ## `shipping/quote.py`
 
-`quote()` returns a price in cents by adding the zone's base charge to its per-kilogram rate multiplied by the weight rounded up. It adds 500 cents above 15 kg and raises `ValueError` above 30 kg. `quote_many()` sums the individual quotes for a list of parcels.
+`quote()` takes a zone code and a parcel weight in kilograms and returns the shipping charge in cents. It rounds the weight up for the per-kilogram charge, applies the surcharge above 15 kg, and raises `ValueError` above 30 kg. `quote_many()` applies the same rules to each parcel and returns the total in cents.
 
 ## `shipping/rates.py`
 
-`RATES` maps each zone to its base charge in cents and its rate in cents per kilogram. The module also defines the surcharge amount, surcharge threshold, and maximum weight from the [Finance rate card](RATES.md).
+This module holds the base and per-kilogram charges in cents for zones A, B, and C, plus constants for the heavy surcharge, its weight threshold, and the parcel weight limit. The values come from [the Finance rate card](RATES.md).
 
 ## `shipping/utils.py`
 
-`fmt()` formats integer cents as a dollar string, `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` rounds that conversion up to a whole kilogram.
+`fmt()` formats cents as a dollar string, `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` converts grams to kilograms and rounds up to a whole number.
 
 ## `shipping/zones.py`
 
-`zone_for()` looks up a zone using the first character of a postcode and defaults to C for unrecognized prefixes. `zone_name()` returns Metro, Regional, or Remote for A, B, or C, respectively.
+`zone_for()` maps the first character of a postcode to a zone and defaults to C for unrecognized prefixes. `zone_name()` maps A, B, and C to Metro, Regional, and Remote, respectively.

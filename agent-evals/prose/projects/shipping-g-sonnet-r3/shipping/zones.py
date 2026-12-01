@@ -16,6 +16,6 @@ def zone_name(zone: str) -> str:
 def zone_for(postcode: str) -> str:
     """Return the zone for a postcode based on its first character.
 
-    Unlisted prefixes fall back to zone "C".
+    Unrecognised prefixes fall back to zone "C".
     """
     return PREFIX_ZONES.get(postcode[:1], "C")

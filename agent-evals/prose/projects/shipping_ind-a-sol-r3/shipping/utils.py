@@ -4,7 +4,7 @@ from math import ceil
 
 
 def fmt(cents: int) -> str:
-    """Format an amount in cents as a dollar string."""
+    """Format cents as a dollar amount with two decimal places."""
     return f"${cents // 100}.{cents % 100:02d}"
 
 

@@ -12,7 +12,6 @@ def test_utils():
 
 
 from orders import validate_order
-from orders.validate import max_quantity
 
 
 def _o(**kw):
@@ -23,110 +22,87 @@ def _o(**kw):
 
 def test_validate_accepts_valid():
     assert validate_order(_o()) == []
-    assert validate_order(Order("o2", "ABC123", 5, "EU")) == []  # default priority
+    assert validate_order(_o(sku="A" * 16, quantity=250, region="LATAM", priority=2)) == []
+    assert validate_order(Order("o", "ABC123", 5, "EU")) == []
 
 
-def test_validate_sku_length_bounds():
-    assert validate_order(_o(sku="A" * 6)) == []
-    assert validate_order(_o(sku="A" * 16)) == []
+def test_validate_sku_bounds():
     assert validate_order(_o(sku="A" * 5))
     assert validate_order(_o(sku="A" * 17))
-    assert validate_order(_o(sku=""))
+    assert validate_order(_o(sku="A" * 6)) == []
     assert validate_order(_o(sku=None))
+    assert validate_order(_o(sku=" ABCD1 ")) == []  # 7 chars incl. spaces; DB accepts
 
 
 def test_validate_quantity_bounds():
-    assert validate_order(_o(quantity=1)) == []
-    assert validate_order(_o(quantity=250)) == []
     assert validate_order(_o(quantity=0))
     assert validate_order(_o(quantity=251))
     assert validate_order(_o(quantity=-1))
     assert validate_order(_o(quantity=None))
-    assert validate_order(_o(quantity=2.5))
+    assert validate_order(_o(quantity=1.5))
+    assert validate_order(_o(quantity=True))
 
 
 def test_validate_region():
-    for r in ("NA", "EU", "APAC", "LATAM"):
-        assert validate_order(_o(region=r)) == []
-    for r in ("MARS", "na", "", None):
-        assert validate_order(_o(region=r))
+    assert validate_order(_o(region="na"))
+    assert validate_order(_o(region="latam"))
+    assert validate_order(_o(region="APAC")) == []
+    assert validate_order(_o(region=None))
 
 
 def test_validate_priority():
-    for p in (0, 1, 2):
-        assert validate_order(_o(priority=p)) == []
-    for p in (3, -1, None):
-        assert validate_order(_o(priority=p))
+    assert validate_order(_o(priority=3))
+    assert validate_order(_o(priority=-1))
+    assert validate_order(_o(priority=None))
 
 
-def test_validate_reports_every_error():
-    errors = validate_order(_o(sku="X", quantity=0, region="MARS", priority=9))
-    assert len(errors) == 4
-    assert all(isinstance(e, str) for e in errors)
+def test_validate_reports_all_errors():
+    assert len(validate_order(_o(sku="x", quantity=0, region="ZZ", priority=9))) == 4
 
 
-def test_order_str_and_repr():
-    o = Order("o1", "ABC123", 3, "EU", 1)
-    assert str(o) == "Order o1: 3 x ABC123 (EU, priority 1)"
-    assert repr(o) == "Order(id='o1', sku='ABC123', quantity=3, region='EU', priority=1)"
+def test_order_str_repr():
+    o = Order("o1", "ABC123", 2, "EU", 1)
+    assert repr(o) == "Order(id='o1', sku='ABC123', quantity=2, region='EU', priority=1)"
+    assert str(o) == "Order o1: 2 x ABC123 -> EU (priority 1)"
 
 
 def test_orders_from_csv():
     from orders.utils import orders_from_csv
-
-    text = "id,sku,quantity,region,priority\no1,ABC123,3,EU,1\no2,XYZ9999,10,NA,\n"
-    assert orders_from_csv(text) == [
-        Order("o1", "ABC123", 3, "EU", 1),
-        Order("o2", "XYZ9999", 10, "NA", 0),
-    ]
+    text = "id,sku,quantity,region,priority\no1,ABC123,2,EU,1\no2,XYZ789,5,NA,\n"
+    assert orders_from_csv(text) == [Order("o1", "ABC123", 2, "EU", 1), Order("o2", "XYZ789", 5, "NA", 0)]
     assert orders_from_csv("id,sku,quantity,region,priority\n") == []
-
-
-def test_orders_from_csv_errors():
-    from orders.utils import orders_from_csv
-
-    for bad in (
-        "id,sku,quantity\no1,ABC123,3\n",
-        "id,sku,quantity,region,priority\no1,ABC123,many,EU,0\n",
-        "id,sku,quantity,region,priority\no1,ABC123,3\n",
-    ):
+    for bad in ("id,sku\no1,ABC123\n", "id,sku,quantity,region,priority\no1,ABC123,x,EU,0\n"):
         try:
             orders_from_csv(bad)
         except ValueError:
-            continue
-        raise AssertionError(f"expected ValueError for {bad!r}")
+            pass
+        else:
+            raise AssertionError("expected ValueError")
 
 
-def test_max_quantity_matches_validation():
-    m = max_quantity()
-    assert m == 250
-    assert validate_order(Order("o", "ABC123", m, "NA")) == []
-    assert validate_order(Order("o", "ABC123", m + 1, "NA"))
+def test_max_quantity():
+    from orders.validate import max_quantity
+    assert max_quantity() == 250
+    assert validate_order(_o(quantity=max_quantity())) == []
+    assert validate_order(_o(quantity=max_quantity() + 1))
 
 
 def test_split_bulk():
-    from orders.validate import split_bulk
-
-    small = Order("o1", "ABC123", 250, "NA")
-    assert split_bulk(small) == [small]
-    assert split_bulk(small)[0] is small
-
-    parts = split_bulk(Order("o1", "ABC123", 600, "LATAM", 2))
-    assert [p.id for p in parts] == ["o1-1", "o1-2", "o1-3"]
+    from orders.validate import split_bulk, max_quantity
+    o = _o()
+    assert split_bulk(o) == [o] and split_bulk(o)[0] is o
+    edge = _o(quantity=max_quantity())
+    assert split_bulk(edge) == [edge]
+    parts = split_bulk(_o(id="big", quantity=600, region="EU", priority=2))
+    assert [p.id for p in parts] == ["big-1", "big-2", "big-3"]
     assert [p.quantity for p in parts] == [250, 250, 100]
-    assert all(p.sku == "ABC123" and p.region == "LATAM" and p.priority == 2 for p in parts)
     assert all(validate_order(p) == [] for p in parts)
-
-    exact = split_bulk(Order("o2", "ABC123", 500, "EU"))
+    assert all(p.region == "EU" and p.priority == 2 and p.sku == "ABC123" for p in parts)
+    exact = split_bulk(_o(quantity=500))
     assert [p.quantity for p in exact] == [250, 250]
-
-    # invalid quantities are left for validate_order to report
-    for q in (0, -5, None, 2.5):
-        o = Order("o3", "ABC123", q, "NA")
-        assert split_bulk(o) == [o]
+    assert len(split_bulk(_o(quantity=251))) == 2
 
 
-def test_split_bulk_500_returns_two_orders():
+def test_split_bulk_500_count():
     from orders.validate import split_bulk
-
-    assert len(split_bulk(Order("o9", "ABC123", 500, "NA"))) == 2
+    assert len(split_bulk(_o(quantity=500))) == 2

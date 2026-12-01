@@ -6,13 +6,13 @@ from .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RAT
 
 
 def is_heavy(weight_kg: float) -> bool:
-    """Return whether this weight is eligible for the heavy surcharge."""
+    """Return whether the parcel weight qualifies for the heavy surcharge."""
     return HEAVY_THRESHOLD_KG < weight_kg <= MAX_WEIGHT_KG
 
 
 def quote(zone: str, weight_kg: float) -> int:
     if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"Parcels over {MAX_WEIGHT_KG} kg are not accepted")
+        raise ValueError(f"Parcel weight exceeds {MAX_WEIGHT_KG} kg")
 
     base_cents, per_kg_cents = RATES[zone]
     total_cents = base_cents + per_kg_cents * ceil(weight_kg)
@@ -22,16 +22,16 @@ def quote(zone: str, weight_kg: float) -> int:
 
 
 def quote_many(parcels: list[tuple[str, float]]) -> int:
-    """Return the total quote in cents for a list of parcels."""
+    """Return the total shipping price in cents for a list of parcels."""
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)
 
 
 if __name__ == "__main__":
-    from argparse import ArgumentParser
+    import argparse
 
-    parser = ArgumentParser(description="Print a shipping quote in cents.")
+    parser = argparse.ArgumentParser(description="Print a shipping quote in cents.")
     parser.add_argument("zone", choices=RATES)
-    parser.add_argument("weight_kg", type=float, help="parcel weight in kilograms")
+    parser.add_argument("weight_kg", type=float, help="Parcel weight in kilograms")
     args = parser.parse_args()
     try:
         total_cents = quote(args.zone, args.weight_kg)

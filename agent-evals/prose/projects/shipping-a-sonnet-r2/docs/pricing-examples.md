@@ -1,19 +1,12 @@
 # Pricing examples
 
-Worked from `docs/RATES.md` (revised 2026-09): quote = base + per-kg × rounded weight, plus 500 cents if the parcel is over 15 kg. These figures go stale whenever the card changes.
+Worked quotes under the rate card in `docs/RATES.md`. Quote = base + per-kg × weight rounded up to a whole kg. Both weights below are whole kg and under 20 kg, so there is no rounding adjustment and no heavy surcharge.
 
-## 12 kg (no heavy surcharge)
-
-| Zone | Calculation | Quote |
-|---|---|---|
-| A | 500 + 80 × 12 | 1460 cents ($14.60) |
-| B | 700 + 110 × 12 | 2020 cents ($20.20) |
-| C | 1100 + 175 × 12 | 3200 cents ($32.00) |
-
-## 18 kg (heavy surcharge applies)
-
-| Zone | Calculation | Quote |
-|---|---|---|
-| A | 500 + 80 × 18 + 500 | 2440 cents ($24.40) |
-| B | 700 + 110 × 18 + 500 | 3180 cents ($31.80) |
-| C | 1100 + 175 × 18 + 500 | 4750 cents ($47.50) |
+| Zone | Parcel | Working | Quote (cents) | Quote |
+|---|---|---|---|---|
+| A | 12 kg | 500 + 80 × 12 | 1460 | $14.60 |
+| A | 18 kg | 500 + 80 × 18 | 1940 | $19.40 |
+| B | 12 kg | 700 + 110 × 12 | 2020 | $20.20 |
+| B | 18 kg | 700 + 110 × 18 | 2680 | $26.80 |
+| C | 12 kg | 900 + 150 × 12 | 2700 | $27.00 |
+| C | 18 kg | 900 + 150 × 18 | 3600 | $36.00 |

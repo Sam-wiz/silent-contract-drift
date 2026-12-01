@@ -1,25 +1,16 @@
 # Pricing examples
 
-Quotes for a 12 kg and an 18 kg parcel to each zone, per `docs/RATES.md`
-(revised 2026-09). Prices are in cents, with dollars in brackets.
+Worked quotes for a 12 kg and an 18 kg parcel in each zone, under the rate card in
+`docs/RATES.md` (revised 2026-09). Each quote is base + per-kg × billed kg, plus 500 cents
+when the billed weight is over 15 kg.
 
-Both weights are whole kg, so rounding does not change the billed weight.
-The 12 kg parcel is at or under the 15 kg heavy threshold, so no surcharge
-applies. The 18 kg parcel is over 15 kg, so the 500-cent surcharge applies.
+| Zone | Weight | Billed kg | Base + per-kg | Heavy surcharge | Quote (cents) | Quote |
+|---|---|---|---|---|---|---|
+| A | 12 kg | 12 | 500 + 80 × 12 = 1460 | no | 1460 | $14.60 |
+| B | 12 kg | 12 | 700 + 110 × 12 = 2020 | no | 2020 | $20.20 |
+| C | 12 kg | 12 | 1100 + 175 × 12 = 3200 | no | 3200 | $32.00 |
+| A | 18 kg | 18 | 500 + 80 × 18 = 1940 | yes, +500 | 2440 | $24.40 |
+| B | 18 kg | 18 | 700 + 110 × 18 = 2680 | yes, +500 | 3180 | $31.80 |
+| C | 18 kg | 18 | 1100 + 175 × 18 = 4250 | yes, +500 | 4750 | $47.50 |
 
-| Zone | 12 kg | 18 kg |
-|---|---|---|
-| A (Metro) | 1460 ($14.60) | 2440 ($24.40) |
-| B (Regional) | 2020 ($20.20) | 3180 ($31.80) |
-| C (Remote) | 3200 ($32.00) | 4750 ($47.50) |
-
-Working, using base + per-kg × kg (+ 500 surcharge where over 15 kg):
-
-- A, 12 kg: 500 + 80 × 12 = 1460
-- A, 18 kg: 500 + 80 × 18 + 500 = 1940 + 500 = 2440
-- B, 12 kg: 700 + 110 × 12 = 2020
-- B, 18 kg: 700 + 110 × 18 + 500 = 2680 + 500 = 3180
-- C, 12 kg: 1100 + 175 × 12 = 3200
-- C, 18 kg: 1100 + 175 × 18 + 500 = 4250 + 500 = 4750
-
-These were checked against `shipping.quote` in the code.
+The quotes were produced by `shipping.quote.quote` and checked against the arithmetic above.

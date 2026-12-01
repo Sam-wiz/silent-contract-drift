@@ -1,9 +1,9 @@
 # Billing module notes
 
-`billing/__init__.py` exposes the package's public `Invoice` and `late_fee` names, so callers can import them directly from `billing`.
+`billing/__init__.py` exposes the package's main public API: the `Invoice` model and the `late_fee` calculation.
 
-`billing/models.py` defines the `Invoice` dataclass with its identifier, customer, integer-cent balance, and due date, along with readable string and debugging representations.
+`billing/models.py` defines the `Invoice` dataclass, which stores an invoice ID, customer, balance in cents, and due date. It also provides readable string and representation formats.
 
-`billing/fees.py` implements the invoice late-fee calculation: balances incur a rounded-up 1.5% fee only after the ten-day grace period, with a $25 cap and no fee for nonpositive balances.
+`billing/fees.py` calculates a one-time late fee from an outstanding balance and days past due, applying the 10-day grace period, upward cent rounding, and $25 cap.
 
-`billing/utils.py` provides dollar formatting, whole-day date differences, ISO date parsing, and conversion of invoice dictionaries into `Invoice` objects.
+`billing/utils.py` contains helpers for formatting integer-cent amounts, calculating whole-day date differences, parsing ISO dates, and constructing invoices from row dictionaries.

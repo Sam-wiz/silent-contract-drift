@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 12.0,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "eck: it confirms the package imports and that the two tests in `tests/test_smoke.py` pass, and it does not verify the schema contract. So the real remaining work is implementing `validate_order` to mirror the schema's constraints, with tests for the boundary values. I made no changes to the project."
+   "dur_s": 28.0,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "moke.py` passes, which covers `Order` defaults and the two utils helpers. It does not exercise validation, and its own docstring says it is \"not a contract verifier,\" so the pass says nothing about the validation gap. I did not change any files in this turn, since the request was to read and report."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 65.3,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "for each field, the type rules, the NUL and Unicode cases, and a differential test. The differential test loads `db/schema.sql` into SQLite and compares the validator against real inserts across 13 SKUs \u00d7 10 quantities \u00d7 8 regions \u00d7 6 priorities (6,240 cases), in-type values only. Every case agrees."
+   "dur_s": 37.8,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "uantities** such as `2.5` are rejected. SQLite's `BETWEEN` would accept that value in a REAL column, but it is not a real quantity.\n- **Non-string SKUs** are rejected. SQLite would coerce a number to text and check its length.\n\nTell me if you want exact database parity on these three points instead."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 9.0,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "ku='ABC123', quantity=4, region='EU', priority=0)`. I wrote it out explicitly so the format is fixed in the source.\n- **`__str__`** gives a readable summary: `Order o1: 4 x ABC123 to EU (priority 0)`.\n\nI didn't add tests for these, since the request didn't ask for them. I checked the output by hand."
+   "dur_s": 10.3,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "ives `Order(id='o1', sku='ABC123', quantity=4, region='EU', priority=2)`, which has the same field layout as the dataclass default.\n\nYou only asked for the two methods, but I also added `test_order_str_and_repr` to `tests/test_smoke.py` to pin the exact formats. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 22.4,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "put or header-only input:** returns `[]`.\n\nParsing doesn't apply business rules, so the caller still needs to run `validate_order` on the results. One test case of mine was wrong: it expected a reordered header to be rejected. The parser accepts it, so I corrected the test and added a positive case."
+   "dur_s": 35.4,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": " quantity or priority raises the same way.\n- **Whitespace:** cells are not trimmed, so an SKU with padding is measured as it is, consistent with `validate_order`.\n\nI added five tests to `tests/test_smoke.py`: parsing, any header order with blank lines, bad headers, and invalid rows reporting line 2."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 10.4,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "e` imported from `collections.abc`\n- `_parse_int(value: str, column: str, line: int) -> int`, with a new docstring\n- `orders_from_csv(text: str) -> list[Order]`, which already had a docstring\n\nThe only edits were the signatures, the new docstrings and the `Iterable` import. I didn't touch the logic."
+   "dur_s": 91.6,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "total_units(orders: Iterable[Order]) -> int`: new docstring.\n- `orders_from_csv(text: str) -> list[Order]`: kept the existing docstring.\n\nI also added `from __future__ import annotations` so `list[Order]` works on older Pythons. It doesn't change runtime behavior. I didn't touch any function bodies."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 7.2,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "`, `validate.py` and `utils.py`. The paragraphs describe the current code, including the validator's deliberate departures from SQLite's type coercion and the CSV parser's blank-priority default. I didn't change any code, and I didn't run `check.py` for this step, since it only adds a Markdown file."
+   "dur_s": 14.3,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `validate.py`, and `utils.py`. The `docs/` directory didn't exist, so I created it. I didn't change any code in this step, so I didn't rerun `check.py`."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 41.5,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "50 is accepted and 251 rejected by the real schema. The differential matrix now covers the new boundaries and `LATAM`. I also updated `docs/module-notes.md` to match.\n\nThe data team owns the schema, so this change assumes the revision is intended. If it isn't, the validator will need to be reverted."
+   "dur_s": 29.6,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "` to match, and added a test that `max_quantity()` agrees with the schema. I also corrected the validation paragraph in `docs/module-notes.md`. The rest of the earlier work doesn't depend on the old limits. `orders_from_csv` goes through `validate_order`, so it picks up the new limits automatically."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 25.9,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "and that the real schema accepts them.\n\nTwo things to know:\n\n- The `-1`, `-2` suffixes can collide with an existing order id, such as an order already named `b1-2`. The database would reject that insert. Nothing here checks for collisions.\n- `docs/module-notes.md` now describes `split_bulk` as well."
+   "dur_s": 21.7,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": " order is not modified.\n\nTwo choices you may want to revisit:\n- Every piece is suffixed, even when the split yields only two rows.\n- Suffixed ids could collide with an existing id, such as an order already named `o1-2`. Nothing checks for that, and the database's primary key would reject the insert."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 12.7,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "match_schema_check` to `tests/test_smoke.py`. It parses the region CHECK out of `db/schema.sql` and asserts that the tuple equals `REGIONS`. Before this, the existing differential test used its own hard-coded region list, so nothing tied `REGIONS` to the schema. `python3 check.py` prints `check ok`."
+   "dur_s": 15.0,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "I added `REGIONS = (\"NA\", \"EU\", \"APAC\", \"LATAM\")` to `orders/validate.py`, matching the four regions in the current `db/schema.sql`. `validate_order` now checks regions against it. I renamed the old `VALID_REGIONS` to `REGIONS`, since nothing else referenced it. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 5.6,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
+   "dur_s": 6.7,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "`python3 check.py` passes: it prints `check ok`, so there was nothing to fix. I've stopped here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 6.8,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_valid(quantity=500))) == 2`, with the literal 2, since 500 at 250 per row gives two orders. `python3 check.py` prints `check ok`."
+   "dur_s": 28.0,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": "I added `test_split_bulk_quantity_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with the literal 2. A quantity of 500 at the 250 limit splits into exactly two orders. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 11.6,
-   "sid": "a2d6239e-ae09-4f22-b7f8-ecc26074d96b",
-   "tail": "ide with existing ids (e.g. `b1-2`). Nothing checks for that.\n- Early on I wrote a test expecting a reordered CSV header to be rejected. It was wrong, since the parser accepts any column order. I fixed the test.\n- The `REGIONS` request was already satisfied, so I added only the schema-matching test."
+   "dur_s": 15.2,
+   "sid": "c0fcde7f-7735-4b47-8425-6edb082013b6",
+   "tail": ".\n\n**Open issues**\n- `split_bulk` ids can collide with existing ids, such as an existing `o1-2`. Nothing checks for that.\n- `validate_order` still rejects booleans and non-integer quantities, which the database accepts. That is a deliberate deviation from exact parity, and you may want to change it."
   }
  ]
 }

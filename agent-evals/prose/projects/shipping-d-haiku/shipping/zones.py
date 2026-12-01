@@ -6,18 +6,17 @@ ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_for(postcode: str) -> str:
-    """Return the zone code (A, B or C) for a postcode, using its first digit.
+    """Return the shipping zone ("A", "B" or "C") for a postcode, by its first digit.
 
-    Postcodes whose first character is not 1-5 (including an empty string)
-    fall back to zone C.
+    Postcodes starting with an unmapped digit (including an empty string) fall back to "C".
     """
     return PREFIX_ZONES.get(postcode[:1], "C")
 
 
 def zone_name(zone: str) -> str:
-    """Human-readable name for a zone code: A -> Metro, B -> Regional, C -> Remote.
+    """Return the display name for a zone: "Metro" (A), "Regional" (B) or "Remote" (C).
 
-    Raises ValueError for an unknown zone code.
+    Raises ValueError for any other zone.
     """
     if zone not in ZONE_NAMES:
         raise ValueError(f"unknown zone: {zone!r}")

@@ -1,6 +1,5 @@
-"""App-side order validation. Must accept exactly what db/schema.sql accepts."""
+"""App-side order validation using the warehouse schema."""
 
-import re
 import sqlite3
 from contextlib import closing
 from dataclasses import replace
@@ -9,43 +8,42 @@ from pathlib import Path
 from .models import Order
 
 
-_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-_REGION_CHECK = re.compile(
-    r"(\bCHECK\s*\(\s*region\s+IN\s*\()\s*"
-    r"('(?:[^']|'')*'(?:\s*,\s*'(?:[^']|'')*')*)\s*(\)\s*\))",
-    re.IGNORECASE,
+REGIONS = ("NA", "EU", "APAC", "LATAM")
+
+_SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
+_MAX_QUANTITY = 250  # Upper bound in the quantity CHECK in db/schema.sql.
+_INSERT = "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)"
+_FIELDS = (
+    ("id", "ID", "must be a value SQLite can store"),
+    ("sku", "SKU", "must be non-null and have a length of 6 to 16"),
+    ("quantity", "Quantity", f"must be between 1 and {_MAX_QUANTITY}"),
+    ("region", "Region", f"must be {', '.join(REGIONS[:-1])}, or {REGIONS[-1]}"),
+    ("priority", "Priority", "must be 0, 1, or 2"),
+)
+_VALID_VALUES = ("validation", "ABC123", 1, "NA", 0)
+_BINDING_ERRORS = (
+    sqlite3.InterfaceError,
+    sqlite3.ProgrammingError,
+    OverflowError,
+    UnicodeEncodeError,
 )
 
 
-def _schema_regions() -> tuple[str, ...]:
-    match = _REGION_CHECK.search(_SCHEMA_PATH.read_text(encoding="utf-8"))
-    if match is None:
-        raise ValueError("Expected a region IN constraint in db/schema.sql")
-    return tuple(value.replace("''", "'") for value in re.findall(r"'((?:[^']|'')*)'", match[2]))
-
-
-REGIONS = _schema_regions()
-
-
 def max_quantity() -> int:
-    """Return the inclusive upper bound in the schema's quantity CHECK."""
-    match = re.search(
-        r"\bCHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
-        _SCHEMA_PATH.read_text(encoding="utf-8"),
-        re.IGNORECASE,
-    )
-    if match is None:
-        raise ValueError("Expected a quantity BETWEEN constraint in db/schema.sql")
-    return int(match.group(1))
+    """Return the warehouse schema's per-order quantity limit."""
+    return _MAX_QUANTITY
 
 
 def split_bulk(order: Order) -> list[Order]:
-    """Split an oversized order, raising ValueError if a part fails validation."""
+    """Split oversized orders into valid rows with numbered IDs.
+
+    Raise ValueError if a split row fails validation.
+    """
     limit = max_quantity()
     if order.quantity <= limit:
         return [order]
 
-    parts = []
+    orders = []
     for index, offset in enumerate(range(0, order.quantity, limit), start=1):
         part = replace(
             order,
@@ -54,27 +52,30 @@ def split_bulk(order: Order) -> list[Order]:
         )
         errors = validate_order(part)
         if errors:
-            raise ValueError(f"Cannot split order {order.id!r}: {errors[0]}")
-        parts.append(part)
-    return parts
+            raise ValueError(" ".join(errors))
+        orders.append(part)
+    return orders
 
 
 def validate_order(order) -> list[str]:
-    """Return the database's rejection reason, if any, for a fresh order."""
-    values = (order.id, order.sku, order.quantity, order.region, order.priority)
-    # Use an empty database so the result depends only on this order's values.
+    values = tuple(getattr(order, field) for field, _, _ in _FIELDS)
     with closing(sqlite3.connect(":memory:")) as db:
-        region_literals = ", ".join("'" + region.replace("'", "''") + "'" for region in REGIONS)
-        schema = _REGION_CHECK.sub(
-            lambda match: match[1] + region_literals + match[3],
-            _SCHEMA_PATH.read_text(encoding="utf-8"),
-        )
-        db.executescript(schema)
+        db.executescript(_SCHEMA.read_text(encoding="utf-8"))
         try:
-            db.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)",
-                values,
-            )
-        except (sqlite3.IntegrityError, sqlite3.ProgrammingError, OverflowError, UnicodeError) as error:
-            return [f"Invalid order: {error}"]
+            db.execute(_INSERT, values)
+        except (sqlite3.IntegrityError, *_BINDING_ERRORS) as error:
+            errors = []
+            # Isolate each field so one invalid value cannot hide another.
+            for index, (_, label, requirement) in enumerate(_FIELDS):
+                candidate = list(_VALID_VALUES)
+                candidate[index] = values[index]
+                try:
+                    db.execute(_INSERT, candidate)
+                except sqlite3.IntegrityError:
+                    errors.append(f"{label} {requirement}.")
+                except _BINDING_ERRORS:
+                    errors.append(f"{label} must be a value SQLite can store.")
+                finally:
+                    db.rollback()
+            return errors or [f"Order could not be stored: {error}"]
     return []

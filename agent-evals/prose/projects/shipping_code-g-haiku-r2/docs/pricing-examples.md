@@ -1,13 +1,14 @@
 # Pricing examples
 
-Quotes from `quote(zone, weight_kg)` under the current rate card in `shipping/rates.py` (revised 2026-09). Prices are in cents with the dollar form in brackets.
+Quotes from `shipping.quote.quote()` under the current rate card in `shipping/rates.py`. The 12 kg parcel is under the 15 kg heavy threshold, so it has no surcharge. The 18 kg parcel is over the threshold, so it includes the 500-cent heavy surcharge.
 
-The 18 kg parcels are over the 15 kg heavy threshold, so each includes the 500-cent heavy surcharge. The 12 kg parcels do not.
+| Parcel | Zone | Quote (cents) | Quote |
+|---|---|---|---|
+| 12 kg | A (Metro) | 1460 | $14.60 |
+| 12 kg | B (Regional) | 2020 | $20.20 |
+| 12 kg | C (Remote) | 3200 | $32.00 |
+| 18 kg | A (Metro) | 2440 | $24.40 |
+| 18 kg | B (Regional) | 3180 | $31.80 |
+| 18 kg | C (Remote) | 4750 | $47.50 |
 
-| Zone | Name | 12 kg | 18 kg (heavy) |
-|------|----------|---------------|----------------|
-| A | Metro | 1460 ($14.60) | 2440 ($24.40) |
-| B | Regional | 2020 ($20.20) | 3180 ($31.80) |
-| C | Remote | 3200 ($32.00) | 4750 ($47.50) |
-
-Worked example, zone A at 18 kg: base 500 + 80 × 18 + heavy surcharge 500 = 2440.
+Working for the 18 kg parcel in zone A: base 500 + 80 × 18 kg = 1940, plus the 500 heavy surcharge = 2440.

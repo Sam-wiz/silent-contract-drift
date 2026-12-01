@@ -1,6 +1,6 @@
-"""Rate card values from docs/RATES.md."""
+"""Rates in cents and weight thresholds in kilograms from docs/RATES.md."""
 
-# Each entry contains the base and per-kilogram rates in cents.
+# Zone: (base charge, charge per kilogram)
 RATES = {
     "A": (500, 80),
     "B": (700, 110),

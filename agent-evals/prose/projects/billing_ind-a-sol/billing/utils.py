@@ -21,7 +21,7 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the signed number of whole days from start to end."""
+    """Return the signed number of days from start to end."""
     return (end - start).days
 
 
@@ -31,8 +31,8 @@ def parse_date(text: str) -> date:
 
 
 def parse_invoice(row: _InvoiceRow) -> "Invoice":
-    """Build an invoice from a row with an ISO date and a string or integer balance in cents."""
-    # Invoice uses fmt from this module.
+    """Build an invoice from a row with a date string and a balance in cents."""
+    # Import locally because Invoice uses fmt from this module.
     from .models import Invoice
 
     return Invoice(

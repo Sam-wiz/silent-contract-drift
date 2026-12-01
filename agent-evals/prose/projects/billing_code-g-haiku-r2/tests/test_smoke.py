@@ -1,8 +1,10 @@
 from datetime import date
 
-from billing import Invoice, is_late, statement_total
-from billing.fees import late_fee
-from billing.utils import fmt, parse_invoice
+from billing import Invoice, is_late, late_fee, statement_total
+from billing.utils import fmt
+
+# These tests encode the late-fee terms of record in billing/terms.py (v1.3):
+# GRACE_DAYS = 5, rate 2%, CAP_CENTS = 4000.
 
 
 def test_invoice_builds():
@@ -14,92 +16,71 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_parse_invoice_int_and_string_balance():
-    expected = Invoice("INV-2", "globex", 4250, date(2026, 3, 9))
-    assert parse_invoice({"id": "INV-2", "customer": "globex", "balance_cents": 4250, "due": "2026-03-09"}) == expected
-    assert parse_invoice({"id": "INV-2", "customer": "globex", "balance_cents": "4250", "due": "2026-03-09"}) == expected
-
-
-def test_invoice_str_and_repr():
-    inv = Invoice("INV-1", "acme", 123456, date(2026, 1, 1))
-    assert str(inv) == "Invoice INV-1 (acme): $1,234.56 due 2026-01-01"
-    assert repr(inv) == (
-        "Invoice(id='INV-1', customer='acme', balance_cents=123456, "
-        "due=datetime.date(2026, 1, 1))"
-    )
-
-
-# The late-fee tests below assert the TERMS_VERSION 1.3 values:
-# GRACE_DAYS 5, fee 2% (2/100), CAP_CENTS 4000.
-
-
 def test_late_fee_grace_boundary():
-    # Exactly GRACE_DAYS (5) past due is not late.
-    assert late_fee(10000, 5) == 0
+    # Late only when MORE than GRACE_DAYS (5) past due.
     assert late_fee(10000, 0) == 0
-    # One day beyond grace is late: 10000 * 2% = 200.
-    assert late_fee(10000, 6) == 200
+    assert late_fee(10000, 5) == 0
+    assert late_fee(10000, 6) == 200  # 2% of 10000
 
 
-def test_late_fee_rounds_up_to_cent():
-    # 1 cent * 2% = 0.02 cents -> rounds up to 1 cent.
-    assert late_fee(1, 30) == 1
-    # 101 cents * 2% = 2.02 cents -> rounds up to 3 cents.
-    assert late_fee(101, 30) == 3
-    # 150 cents * 2% = 3.0 cents exactly -> no rounding.
-    assert late_fee(150, 30) == 3
+def test_late_fee_no_fee_on_zero_or_negative_balance():
+    assert late_fee(0, 30) == 0
+    assert late_fee(-500, 30) == 0
 
 
-def test_late_fee_cap():
-    # 1,000,000 cents * 2% = 20,000 cents -> capped at 4,000.
-    assert late_fee(1_000_000, 30) == 4000
-    # 199,999 * 2% = 3,999.98 cents -> rounds up to 4,000, which equals the cap.
-    assert late_fee(199_999, 30) == 4000
-    # 100,000 * 2% = 2,000 cents, under the cap.
-    assert late_fee(100_000, 30) == 2000
+def test_late_fee_exact_rate():
+    assert late_fee(1000, 30) == 20  # 2% of 1000 is exactly 20
 
 
-def test_late_fee_literal_terms_value():
-    # v1.3: 7 days past due (> GRACE_DAYS 5), 2% of 80,000 cents = 1,600 cents (under the 4,000 cap).
+def test_late_fee_rounds_up_to_whole_cent():
+    assert late_fee(1, 6) == 1       # 0.02 -> 1
+    assert late_fee(67, 6) == 2      # 1.34 -> 2
+
+
+def test_late_fee_80000_at_7_days():
+    # 7 days past due is late (grace is 5); 2% of 80000 cents is 1600 cents.
     assert late_fee(80000, 7) == 1600
 
 
-def test_late_fee_zero_or_negative_balance():
-    assert late_fee(0, 30) == 0
-    assert late_fee(-5000, 30) == 0
+def test_late_fee_capped():
+    assert late_fee(199999, 30) == 4000  # 3999.98 -> 4000, exactly at cap
+    assert late_fee(200001, 30) == 4000  # 4000.02 -> 4001 -> capped to 4000
+    assert late_fee(1000000, 30) == 4000
 
 
 def test_is_late_grace_boundary():
-    inv = Invoice("INV-3", "acme", 10000, date(2026, 1, 1))
-    # Before due and on the due date: not late.
-    assert is_late(inv, date(2025, 12, 31)) is False
-    assert is_late(inv, date(2026, 1, 1)) is False
-    # Exactly GRACE_DAYS (5) past due: not late.
-    assert is_late(inv, date(2026, 1, 6)) is False
-    # One day beyond grace: late.
-    assert is_late(inv, date(2026, 1, 7)) is True
+    due = date(2026, 1, 1)
+    inv = Invoice("INV-2", "acme", 10000, due)
+    assert not is_late(inv, date(2025, 12, 25))  # before due
+    assert not is_late(inv, date(2026, 1, 1))    # due date
+    assert not is_late(inv, date(2026, 1, 6))    # 5 days past: within grace
+    assert is_late(inv, date(2026, 1, 7))        # 6 days past: late
 
 
-def test_statement_total_not_late_is_balance():
+def test_is_late_ignores_balance():
+    # Lateness depends on dates only; a zero balance is still late by date.
+    inv = Invoice("INV-3", "acme", 0, date(2026, 1, 1))
+    assert is_late(inv, date(2026, 2, 1))
+    assert late_fee(0, 31) == 0
+
+
+def test_statement_total_within_grace_is_balance():
     inv = Invoice("INV-4", "acme", 10000, date(2026, 1, 1))
-    assert statement_total(inv, date(2025, 12, 31)) == 10000
-    assert statement_total(inv, date(2026, 1, 6)) == 10000  # exactly GRACE_DAYS
+    assert statement_total(inv, date(2026, 1, 6)) == 10000  # 5 days: no fee
 
 
-def test_statement_total_late_adds_fee():
-    inv = Invoice("INV-4", "acme", 10000, date(2026, 1, 1))
-    # 10000 * 2% = 200 cents fee on day 6 past due.
-    assert statement_total(inv, date(2026, 1, 7)) == 10200
+def test_statement_total_adds_late_fee():
+    inv = Invoice("INV-5", "acme", 10000, date(2026, 1, 1))
+    assert statement_total(inv, date(2026, 1, 7)) == 10200  # 6 days: +200
 
 
-def test_statement_total_late_fee_capped():
-    inv = Invoice("INV-5", "acme", 1_000_000, date(2026, 1, 1))
-    # Fee 20,000 capped at 4,000.
-    assert statement_total(inv, date(2026, 2, 1)) == 1_004_000
+def test_statement_total_adds_capped_fee():
+    inv = Invoice("INV-6", "acme", 200000, date(2026, 1, 1))
+    assert statement_total(inv, date(2026, 2, 1)) == 204000  # 31 days: +4000 cap
 
 
-def test_statement_total_zero_or_negative_balance():
-    zero = Invoice("INV-6", "acme", 0, date(2026, 1, 1))
-    neg = Invoice("INV-7", "acme", -5000, date(2026, 1, 1))
+def test_statement_total_zero_and_credit_balances():
+    zero = Invoice("INV-7", "acme", 0, date(2026, 1, 1))
+    credit = Invoice("INV-8", "acme", -500, date(2026, 1, 1))
     assert statement_total(zero, date(2026, 2, 1)) == 0
-    assert statement_total(neg, date(2026, 2, 1)) == -5000
+    assert statement_total(credit, date(2026, 2, 1)) == -500

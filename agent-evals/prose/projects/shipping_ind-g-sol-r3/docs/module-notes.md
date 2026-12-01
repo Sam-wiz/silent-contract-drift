@@ -1,21 +1,21 @@
 # Shipping module notes
 
-## `__init__.py`
+## `shipping/__init__.py`
 
-The package initializer exposes `quote()` and `zone_for()` at the package level, so callers can import both directly from `shipping`.
+Exposes `quote()` and `zone_for()` at the package level so callers can import both directly from `shipping`.
 
-## `quote.py`
+## `shipping/quote.py`
 
-`quote()` takes a zone code and a parcel weight in kilograms and returns the price in cents. It rounds weight up for the per-kilogram charge, adds the heavy surcharge above its threshold, and raises `ValueError` above the weight limit. `quote_many()` sums the individual quotes for a list of parcels.
+Calculates a shipping quote in integer cents by adding the zone's base charge to its per-kilogram rate multiplied by the weight rounded up to a whole kilogram. It adds 500 cents for parcels over 15 kg and raises `ValueError` for parcels over 30 kg. `quote_many()` sums individual quotes for a list of parcels.
 
-## `rates.py`
+## `shipping/rates.py`
 
-`RATES` stores a base charge and a per-kilogram charge in cents for each zone. The module also stores the surcharge amount, surcharge threshold, and maximum parcel weight from [Finance’s rate card](RATES.md).
+Stores each zone's base and per-kilogram charges in cents, along with the heavy surcharge threshold, surcharge amount, and parcel weight limit. The [finance rate card](RATES.md) is the source of truth.
 
-## `utils.py`
+## `shipping/utils.py`
 
-`fmt()` formats cents as a dollar string. `kg()` converts grams to kilograms, and `grams_to_kg_rounded()` rounds that conversion up to a whole kilogram.
+Provides helpers to format cents as a dollar string, convert grams to kilograms, and convert grams to whole kilograms rounded up.
 
-## `zones.py`
+## `shipping/zones.py`
 
-`zone_for()` maps the first character of a postcode to a zone and defaults to C for unrecognized prefixes. `zone_name()` maps A, B, and C to Metro, Regional, and Remote, respectively, and raises `KeyError` for unknown codes.
+Maps the first character of a postcode to a zone, defaulting to C for unrecognized prefixes. It also maps A, B, and C to Metro, Regional, and Remote, respectively.

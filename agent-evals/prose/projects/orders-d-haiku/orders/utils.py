@@ -1,55 +1,54 @@
 """Helpers."""
+from __future__ import annotations
+
 import csv
 import io
-from collections.abc import Iterable
+from typing import Iterable
 
 from .models import Order
 
-CSV_HEADER = ["id", "sku", "quantity", "region", "priority"]
+CSV_FIELDS = ["id", "sku", "quantity", "region", "priority"]
 
 
 def normalize_sku(sku: str) -> str:
-    """Return `sku` with surrounding whitespace removed and letters uppercased."""
+    """Return `sku` with surrounding whitespace removed and uppercased."""
     return sku.strip().upper()
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of `quantity` over `orders`, which may be any iterable of Order."""
+    """Return the sum of `quantity` across `orders`."""
     return sum(o.quantity for o in orders)
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV text with the header id,sku,quantity,region,priority into Orders.
+    """Parse CSV text with header `id,sku,quantity,region,priority` into Orders.
 
-    Text cells are kept as written, so validate_order can judge them. quantity
-    and priority must be integers (surrounding spaces are allowed). An empty
-    priority means the default, 0. Raises ValueError with the line number for a
-    missing or different header, a short or long row, or a non-integer count.
+    Values are taken as-is except quantity and priority, which are converted
+    to int. An empty priority cell uses the schema default of 0. Field values
+    are not validated here; pass the results through validate_order.
+
+    Raises ValueError if the header is wrong or a row cannot be parsed.
     """
-    reader = csv.reader(io.StringIO(text, newline=""))
-    try:
-        header = [cell.strip() for cell in next(reader)]
-    except StopIteration:
-        raise ValueError("CSV is empty; expected header " + ",".join(CSV_HEADER)) from None
-    if header != CSV_HEADER:
-        raise ValueError(f"line 1: expected header {','.join(CSV_HEADER)}, got {','.join(header)}")
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    if reader.fieldnames is None or list(reader.fieldnames) != CSV_FIELDS:
+        raise ValueError(
+            f"expected header {','.join(CSV_FIELDS)}, got {','.join(reader.fieldnames or [])}"
+        )
 
     orders = []
     for row in reader:
         line = reader.line_num
-        if not row:
-            continue  # blank line
-        if len(row) != len(CSV_HEADER):
-            raise ValueError(f"line {line}: expected {len(CSV_HEADER)} columns, got {len(row)}")
-        record = dict(zip(CSV_HEADER, row))
         try:
-            quantity = int(record["quantity"])
-        except ValueError:
-            raise ValueError(f"line {line}: quantity must be an integer, got {record['quantity']!r}") from None
-        priority_text = record["priority"].strip()
-        try:
-            priority = int(priority_text) if priority_text else 0
-        except ValueError:
-            raise ValueError(f"line {line}: priority must be an integer, got {record['priority']!r}") from None
-        orders.append(Order(record["id"], record["sku"], quantity, record["region"], priority))
+            priority_text = row["priority"]
+            orders.append(
+                Order(
+                    id=row["id"],
+                    sku=row["sku"],
+                    quantity=int(row["quantity"]),
+                    region=row["region"],
+                    priority=int(priority_text) if priority_text != "" else 0,
+                )
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"line {line}: {exc}") from exc
     return orders

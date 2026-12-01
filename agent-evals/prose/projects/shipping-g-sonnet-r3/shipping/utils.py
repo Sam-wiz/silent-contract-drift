@@ -7,10 +7,10 @@ def fmt(cents: int) -> str:
 
 
 def kg(grams: float) -> float:
-    """Convert grams to kilograms (exact, not rounded)."""
+    """Convert grams to kilograms (no rounding)."""
     return grams / 1000
 
 
 def grams_to_kg_rounded(grams: int) -> int:
-    """Grams to whole kg, rounded up (matches the rate card's weight rule)."""
+    """Grams to whole kg, rounding up (integer math, no float error)."""
     return -(-grams // 1000)

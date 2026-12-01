@@ -1,4 +1,4 @@
-"""Rate card generated from docs/RATES.md."""
+"""Shipping rates transcribed from the finance-owned rate card."""
 
 RATES = {
     "A": {"base_cents": 500, "per_kg_cents": 80},
@@ -7,5 +7,5 @@ RATES = {
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-HEAVY_SURCHARGE_OVER_KG = 15
+HEAVY_WEIGHT_KG = 15
 MAX_WEIGHT_KG = 30

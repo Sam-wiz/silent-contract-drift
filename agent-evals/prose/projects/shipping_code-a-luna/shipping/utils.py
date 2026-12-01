@@ -1,17 +1,18 @@
 """Helpers."""
-import math
+
+from math import ceil
 
 
 def fmt(cents: int) -> str:
-    """Format an amount in cents as a dollar string."""
+    """Format a cent amount as a dollar string."""
     return f"${cents // 100}.{cents % 100:02d}"
 
 
 def kg(grams: float) -> float:
-    """Convert a weight in grams to kilograms."""
+    """Convert grams to kilograms."""
     return grams / 1000
 
 
 def grams_to_kg_rounded(grams: float) -> int:
-    """Convert grams to kilograms, rounding up to the next whole kilogram."""
-    return math.ceil(kg(grams))
+    """Convert grams to kilograms, rounding up to a whole kilogram."""
+    return ceil(kg(grams))

@@ -1,4 +1,4 @@
-"""Rate card transcribed from docs/RATES.md."""
+"""Rates transcribed from the finance-owned docs/RATES.md rate card."""
 
 RATES = {
     "A": {"base": 500, "per_kg": 80},
@@ -7,5 +7,5 @@ RATES = {
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-HEAVY_SURCHARGE_OVER_KG = 15
-MAX_WEIGHT_KG = 30
+HEAVY_WEIGHT_KG = 15
+WEIGHT_LIMIT_KG = 30

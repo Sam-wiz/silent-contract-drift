@@ -1,9 +1,17 @@
-# retention module notes
+# Module notes
 
-**`retention/__init__.py`** is the package entry point. It re-exports `Record` from `models` and `retention_days` from `policy`, so callers can write `from retention import Record, retention_days`. It defines `__all__` to list those two names.
+## `retention/__init__.py`
 
-**`retention/models.py`** defines `Record`, a dataclass with `id`, `category` and `created` (a `date`). It overrides the generated `__str__` and `__repr__` to give a readable one-line form and an unambiguous constructor-style form.
+Package entry point. It re-exports `Record` and `retention_days` so callers can import them directly from `retention`, and lists them in `__all__`.
 
-**`retention/policy.py`** holds the retention periods from `docs/POLICY.md` as a lookup table (`logs` 30, `support_tickets` 365, `invoices` 2555 days). `retention_days(category)` returns the period for a category and raises `ValueError` for anything unlisted, so unknown categories are never kept indefinitely. It does not yet apply the expiry rule (age strictly greater than the period).
+## `retention/models.py`
 
-**`retention/utils.py`** contains date helpers. `age_days(created, today)` returns the whole number of days between two dates, `parse_date(text)` parses a YYYY-MM-DD string, and `parse_record(row)` builds a `Record` from a dict with `id`, `category` and `created` keys.
+Domain models. Holds the `Record` dataclass (`id`, `category`, `created`). It has a readable `__str__` and an unambiguous `__repr__`, both showing `created` as an ISO date.
+
+## `retention/policy.py`
+
+Retention logic that implements `docs/POLICY.md`. `retention_days(category)` returns the keep period in days for `logs`, `support_tickets` or `invoices`, and raises `ValueError` for any other category. `is_expired(record, today)` applies the expiry rule: a record is expired when its age in whole days is strictly greater than its category's period, so the last day of the period is still kept.
+
+## `retention/utils.py`
+
+Date helpers. `age_days` gives the age in whole days, `parse_date` parses an ISO `YYYY-MM-DD` string, and `parse_record` builds a `Record` from a dict with keys `id`, `category` and `created`.

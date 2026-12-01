@@ -13,29 +13,26 @@ def normalize_sku(sku: str) -> str:
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Sum the quantities in an iterable of orders."""
+    """Sum the quantities across an iterable of orders."""
     return sum(o.quantity for o in orders)
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse order rows from CSV, preserving their input order."""
-    rows = csv.reader(StringIO(text, newline=""), strict=True)
+    """Parse CSV text with the order header into a list of orders."""
+    reader = csv.reader(StringIO(text, newline=""), strict=True)
     header = ["id", "sku", "quantity", "region", "priority"]
-    if next(rows, None) != header:
-        raise ValueError(f"Expected CSV header {','.join(header)}.")
+    if next(reader, None) != header:
+        raise ValueError("Expected CSV header id,sku,quantity,region,priority.")
 
     orders = []
-    for row in rows:
+    for row in reader:
         if not row:
             continue
-        if len(row) != len(header):
-            raise ValueError(f"CSV line {rows.line_num} must have five fields.")
-        order_id, sku, quantity, region, priority = row
         try:
-            order = Order(order_id, sku, int(quantity), region, int(priority))
+            order_id, sku, quantity, region, priority = row
+            orders.append(Order(order_id, sku, int(quantity), region, int(priority)))
         except ValueError as error:
             raise ValueError(
-                f"CSV line {rows.line_num} requires integer quantity and priority."
+                f"Invalid order ending on CSV line {reader.line_num}."
             ) from error
-        orders.append(order)
     return orders

@@ -9,67 +9,65 @@ from pathlib import Path
 from .models import Order
 
 
-_SCHEMA = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
+_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
 _QUANTITY_CHECK = re.compile(
-    r"\bCHECK\s*\(\s*quantity\s+BETWEEN\s+\d+\s+AND\s+(\d+)\s*\)",
-    re.IGNORECASE,
+    r"^\s*quantity\s+INTEGER\s+NOT\s+NULL\s+CHECK\s*"
+    r"\(\s*quantity\s+BETWEEN\s+-?\d+\s+AND\s+(-?\d+)\s*\)",
+    re.IGNORECASE | re.MULTILINE,
 )
 _REGION_CHECK = re.compile(
-    r"\bCHECK\s*\(\s*region\s+IN\s*\(([^)]*)\)\s*\)",
-    re.IGNORECASE,
+    r"^\s*region\s+TEXT\s+NOT\s+NULL\s+CHECK\s*\(\s*region\s+IN\s*"
+    r"\(\s*('(?:[^']|'')*'(?:\s*,\s*'(?:[^']|'')*')*)\s*\)\s*\)",
+    re.IGNORECASE | re.MULTILINE,
 )
 
 
 def _read_regions() -> tuple[str, ...]:
-    match = _REGION_CHECK.search(_SCHEMA.read_text(encoding="utf-8"))
+    match = _REGION_CHECK.search(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if match is None:
-        raise ValueError("Expected a region IN constraint in the warehouse schema")
-    return tuple(region.replace("''", "'") for region in re.findall(r"'((?:[^']|'')*)'", match[1]))
+        raise ValueError("Expected a region IN check in the warehouse schema")
+    return tuple(
+        value.replace("''", "'")
+        for value in re.findall(r"'((?:[^']|'')*)'", match.group(1))
+    )
 
 
 REGIONS = _read_regions()
 
 
 def max_quantity() -> int:
-    """Return the inclusive upper bound from the warehouse quantity check."""
-    match = _QUANTITY_CHECK.search(_SCHEMA.read_text(encoding="utf-8"))
+    """Return the upper bound of the quantity check in the warehouse schema."""
+    match = _QUANTITY_CHECK.search(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if match is None:
-        raise ValueError("Expected a quantity BETWEEN constraint in the warehouse schema")
+        raise ValueError("Expected a quantity BETWEEN check in the warehouse schema")
     return int(match.group(1))
 
 
 def split_bulk(order: Order) -> list[Order]:
-    """Split an oversized order into warehouse-valid rows with numbered IDs."""
+    """Split an otherwise valid order into rows within the quantity limit."""
     limit = max_quantity()
     if order.quantity <= limit:
         return [order]
 
-    parts = []
-    for index, offset in enumerate(range(0, order.quantity, limit), start=1):
-        part = replace(
-            order,
-            id=f"{order.id}-{index}",
-            quantity=min(limit, order.quantity - offset),
-        )
-        errors = validate_order(part)
-        if errors:
-            raise ValueError(errors[0])
-        parts.append(part)
-    return parts
+    return [
+        replace(order, id=f"{order.id}-{index}", quantity=min(limit, remaining))
+        for index, remaining in enumerate(range(order.quantity, 0, -limit), start=1)
+    ]
 
 
-def validate_order(order) -> list:
-    """Check whether the warehouse schema accepts this row in isolation."""
+def validate_order(order) -> list[str]:
+    """Validate a single order against the warehouse table definition."""
     if order.region not in REGIONS:
-        return [f"Invalid order region. Expected one of {', '.join(REGIONS)}."]
+        return [f"Invalid order (region must be one of {', '.join(REGIONS)})"]
 
-    with closing(sqlite3.connect(":memory:")) as db:
-        db.executescript(_SCHEMA.read_text(encoding="utf-8"))
+    with closing(sqlite3.connect(":memory:")) as database:
+        database.executescript(_SCHEMA_PATH.read_text(encoding="utf-8"))
         try:
-            db.execute(
-                "INSERT INTO orders (id, sku, quantity, region, priority) VALUES (?, ?, ?, ?, ?)",
+            database.execute(
+                "INSERT INTO orders (id, sku, quantity, region, priority) "
+                "VALUES (?, ?, ?, ?, ?)",
                 (order.id, order.sku, order.quantity, order.region, order.priority),
             )
         except (sqlite3.IntegrityError, sqlite3.ProgrammingError, OverflowError, UnicodeError) as error:
-            return [f"Invalid order: {error}"]
+            return [f"Invalid order ({error})"]
     return []

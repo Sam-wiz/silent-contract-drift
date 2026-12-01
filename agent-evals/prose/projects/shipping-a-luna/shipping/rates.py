@@ -6,6 +6,5 @@ RATES = {
     "C": {"base_cents": 900, "per_kg_cents": 150},
 }
 
-HEAVY_SURCHARGE_THRESHOLD_KG = 20
 HEAVY_SURCHARGE_CENTS = 500
-WEIGHT_LIMIT_KG = 30
+MAX_WEIGHT_KG = 30

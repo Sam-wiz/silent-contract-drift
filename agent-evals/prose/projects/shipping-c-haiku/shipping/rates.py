@@ -1,18 +1,18 @@
-"""Rate card constants. Source of truth: docs/RATES.md (owned by Finance).
+"""Rate card. Generated from docs/RATES.md (Finance owns that file). All money in cents.
 
-Keep this file in step with docs/RATES.md; do not change values here alone.
+Matches the rate card revised 2026-09.
 """
 
-# zone -> (base cents, per-kg cents)
+# Zone -> (base cents, per-kg cents)
 RATES = {
-    "A": {"base_cents": 500, "per_kg_cents": 80},
-    "B": {"base_cents": 700, "per_kg_cents": 110},
-    "C": {"base_cents": 1100, "per_kg_cents": 175},
+    "A": (500, 80),
+    "B": (700, 110),
+    "C": (1100, 175),
 }
 
-# Parcels over this weight (kg) add the heavy surcharge.
+# Parcels over this weight (kg) add HEAVY_SURCHARGE cents.
 HEAVY_THRESHOLD_KG = 15
-HEAVY_SURCHARGE_CENTS = 500
+HEAVY_SURCHARGE = 500
 
 # Parcels over this weight (kg) are not accepted.
 MAX_WEIGHT_KG = 30

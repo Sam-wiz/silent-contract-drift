@@ -1,7 +1,4 @@
-"""Rate card. Generated from docs/RATES.md (Finance owns it). Do not edit by hand.
-
-Source revision: 2026-09 (zone C repriced; heavy threshold lowered).
-"""
+"""Rate card. Transcribed from docs/RATES.md (Finance owns it). Keep in sync."""
 
 # zone -> (base cents, per-kg cents)
 RATES = {
@@ -10,9 +7,6 @@ RATES = {
     "C": (1100, 175),
 }
 
-# Parcels strictly over this many kg add HEAVY_SURCHARGE_CENTS.
-HEAVY_THRESHOLD_KG = 15
+HEAVY_THRESHOLD_KG = 15  # parcels over this many kg pay the surcharge
 HEAVY_SURCHARGE_CENTS = 500
-
-# Parcels strictly over this many kg are not accepted.
-MAX_WEIGHT_KG = 30
+MAX_WEIGHT_KG = 30  # parcels over this are not accepted

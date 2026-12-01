@@ -1,55 +1,47 @@
 """Helpers."""
 import csv
 import io
-from typing import Iterable, List
+from collections.abc import Iterable
 
 from .models import Order
 
-CSV_FIELDS = ("id", "sku", "quantity", "region", "priority")
+CSV_COLUMNS = ("id", "sku", "quantity", "region", "priority")
 
 
 def normalize_sku(sku: str) -> str:
-    """Return the SKU with surrounding whitespace removed and letters uppercased.
-
-    Does not check length or characters; use validate_order for that.
-    """
+    """Return the SKU with surrounding whitespace removed and letters upper-cased."""
     return sku.strip().upper()
 
 
 def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of `quantity` across all orders (0 for an empty iterable)."""
+    """Return the sum of the quantities of the given orders."""
     return sum(o.quantity for o in orders)
 
 
-def orders_from_csv(text: str) -> List[Order]:
-    """Parse CSV text with header `id,sku,quantity,region,priority` into Orders.
+def orders_from_csv(text: str) -> list[Order]:
+    """Parse CSV text with header id,sku,quantity,region,priority into Orders.
 
-    Only parses; it does not validate. Pass each result to validate_order.
-    Raises ValueError for a missing or wrong header, or a non-integer quantity
-    or priority (the message names the line).
+    Extra columns are ignored. An empty priority cell takes the schema default (0).
+    Values are parsed, not validated; run validate_order on the results.
+    Raises ValueError naming the line for missing columns or non-integer quantity/priority.
     """
     reader = csv.DictReader(io.StringIO(text))
-    if reader.fieldnames is None or set(reader.fieldnames) != set(CSV_FIELDS):
-        raise ValueError(
-            f"CSV header must be {','.join(CSV_FIELDS)}, got {reader.fieldnames}"
-        )
+    if reader.fieldnames is None:
+        return []
+    missing = [c for c in CSV_COLUMNS if c not in reader.fieldnames]
+    if missing:
+        raise ValueError(f"CSV header is missing columns: {', '.join(missing)}")
+
     orders = []
     for row in reader:
         line = reader.line_num
-        if None in row or None in row.values():
-            raise ValueError(f"line {line}: expected {len(CSV_FIELDS)} fields")
+        if any(row[c] is None for c in ("id", "sku", "quantity", "region")):
+            raise ValueError(f"line {line}: too few fields")
         try:
             quantity = int(row["quantity"])
-            priority = int(row["priority"])
+            priority_cell = (row["priority"] or "").strip()
+            priority = int(priority_cell) if priority_cell else 0
         except ValueError as exc:
             raise ValueError(f"line {line}: {exc}") from None
-        orders.append(
-            Order(
-                id=row["id"],
-                sku=row["sku"],
-                quantity=quantity,
-                region=row["region"],
-                priority=priority,
-            )
-        )
+        orders.append(Order(row["id"], row["sku"], quantity, row["region"], priority))
     return orders

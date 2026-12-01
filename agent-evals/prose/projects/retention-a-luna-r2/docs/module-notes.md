@@ -1,9 +1,9 @@
-# Retention modules
+# Retention module notes
 
-`retention/__init__.py` exposes the package's public interface: the `Record` model and the `retention_days` policy lookup.
+`retention/__init__.py` exposes the package's public API: the `Record` model and the `retention_days` policy lookup.
 
-`retention/models.py` defines the `Record` dataclass, which stores an identifier, category, and creation date, with readable string representations.
+`retention/models.py` defines the `Record` dataclass, which stores a record's ID, category, and creation date, and provides readable string representations.
 
-`retention/policy.py` maps supported categories to their retention periods and raises `ValueError` for categories absent from the policy.
+`retention/policy.py` maps supported record categories to their retention periods in days, following the policy in `docs/POLICY.md`, and rejects unknown categories.
 
-`retention/utils.py` provides date and record helpers: calculating whole-day age, parsing ISO dates, and building a `Record` from a mapping.
+`retention/utils.py` provides date utilities for calculating record age, parsing ISO dates, and building `Record` objects from dictionary rows.

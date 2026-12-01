@@ -1,8 +1,7 @@
 """Helpers."""
-
 import csv
 from io import StringIO
-from typing import Iterable
+from collections.abc import Sequence
 
 from .models import Order
 
@@ -12,17 +11,18 @@ def normalize_sku(sku: str) -> str:
     return sku.strip().upper()
 
 
-def total_units(orders: Iterable[Order]) -> int:
-    """Return the sum of the quantities in ``orders``."""
+def total_units(orders: Sequence[Order]) -> int:
+    """Return the sum of the quantities in a sequence of orders."""
     return sum(o.quantity for o in orders)
 
 
 def orders_from_csv(text: str) -> list[Order]:
-    """Parse CSV text with an ``id,sku,quantity,region,priority`` header."""
+    """Parse CSV with the order header into a list of ``Order`` objects."""
     reader = csv.DictReader(StringIO(text))
     expected = ["id", "sku", "quantity", "region", "priority"]
     if reader.fieldnames != expected:
         raise ValueError(f"CSV header must be {','.join(expected)}")
+
     return [
         Order(
             id=row["id"],

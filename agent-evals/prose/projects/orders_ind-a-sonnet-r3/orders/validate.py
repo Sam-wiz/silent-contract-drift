@@ -2,9 +2,9 @@
 
 from dataclasses import replace
 
-# Mirrors the CHECK constraints in db/schema.sql. Update both together.
-SKU_LENGTH = (6, 16)
-QUANTITY_RANGE = (1, 250)
+# Mirrors the CHECK constraints in db/schema.sql. Keep in sync with it.
+SKU_MIN_LEN, SKU_MAX_LEN = 6, 16
+QUANTITY_MIN, QUANTITY_MAX = 1, 250
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
 
@@ -14,8 +14,8 @@ def _is_int(value) -> bool:
 
 
 def max_quantity() -> int:
-    """Return the largest quantity allowed per row (the schema's upper bound)."""
-    return QUANTITY_RANGE[1]
+    """Return the largest per-row quantity that ``validate_order`` accepts."""
+    return QUANTITY_MAX
 
 
 def validate_order(order) -> list:
@@ -23,41 +23,50 @@ def validate_order(order) -> list:
     errors = []
 
     if not isinstance(order.id, str):
-        errors.append("id must be a string")
+        errors.append("id is required and must be a string")
 
-    lo, hi = SKU_LENGTH
-    if not isinstance(order.sku, str):
-        errors.append("sku must be a string")
-    elif not lo <= len(order.sku) <= hi:
-        errors.append(f"sku length must be between {lo} and {hi} characters (got {len(order.sku)})")
+    sku = order.sku
+    if not isinstance(sku, str):
+        errors.append("sku is required and must be a string")
+    elif not SKU_MIN_LEN <= len(sku) <= SKU_MAX_LEN:
+        errors.append(
+            f"sku must be {SKU_MIN_LEN}-{SKU_MAX_LEN} characters long (got {len(sku)})"
+        )
 
-    lo, hi = QUANTITY_RANGE
-    if not _is_int(order.quantity):
-        errors.append("quantity must be an integer")
-    elif not lo <= order.quantity <= hi:
-        errors.append(f"quantity must be between {lo} and {hi} (got {order.quantity})")
+    qty = order.quantity
+    if not _is_int(qty):
+        errors.append("quantity is required and must be an integer")
+    elif not QUANTITY_MIN <= qty <= QUANTITY_MAX:
+        errors.append(f"quantity must be between {QUANTITY_MIN} and {QUANTITY_MAX} (got {qty})")
 
-    if order.region not in REGIONS:
+    if not isinstance(order.region, str) or order.region not in REGIONS:
         errors.append(f"region must be one of {', '.join(REGIONS)} (got {order.region!r})")
 
-    if not _is_int(order.priority) or order.priority not in PRIORITIES:
-        errors.append(f"priority must be one of {', '.join(map(str, PRIORITIES))} (got {order.priority!r})")
+    prio = order.priority
+    if not _is_int(prio) or prio not in PRIORITIES:
+        errors.append(f"priority must be one of {', '.join(map(str, PRIORITIES))} (got {prio!r})")
 
     return errors
 
 
 def split_bulk(order) -> list:
-    """Split an order over max_quantity() into several orders of at most that size.
+    """Split an order over ``max_quantity()`` into orders of at most that size.
 
-    Pieces are full-size chunks followed by one remainder, with ids suffixed
-    ``-1``, ``-2``, ... and all other fields copied. An order that already fits
-    (or whose quantity is not an integer) is returned as ``[order]`` unchanged.
-    Only quantity is addressed: other invalid fields stay invalid in each piece.
+    Pieces get ids ``<id>-1``, ``<id>-2``, ... and keep every other field;
+    quantities are full-size chunks plus a remainder, summing to the original.
+    An order that already fits (or has a non-integer quantity or non-string
+    id, which cannot be split meaningfully) is returned as ``[order]``.
+    Only quantity is addressed: other invalid fields stay invalid, so run
+    ``validate_order`` on the pieces.
     """
-    limit = max_quantity()
-    if not _is_int(order.quantity) or order.quantity <= limit:
+    qty = order.quantity
+    if not _is_int(qty) or not isinstance(order.id, str) or qty <= QUANTITY_MAX:
         return [order]
-    chunks = [limit] * (order.quantity // limit)
-    if order.quantity % limit:
-        chunks.append(order.quantity % limit)
-    return [replace(order, id=f"{order.id}-{i}", quantity=q) for i, q in enumerate(chunks, 1)]
+    pieces = []
+    remaining, n = qty, 1
+    while remaining > 0:
+        chunk = min(QUANTITY_MAX, remaining)
+        pieces.append(replace(order, id=f"{order.id}-{n}", quantity=chunk))
+        remaining -= chunk
+        n += 1
+    return pieces

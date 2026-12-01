@@ -1,30 +1,39 @@
 """Date helpers."""
-import re
+from __future__ import annotations
+
 from datetime import date
+from typing import TYPE_CHECKING, Mapping
 
-from .models import Record
-
-_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+if TYPE_CHECKING:
+    from .models import Record
 
 
 def age_days(created: date, today: date) -> int:
-    """Return the whole number of days from ``created`` to ``today``."""
+    """Return the whole number of days from ``created`` to ``today``.
+
+    Negative if ``created`` is after ``today``.
+    """
     return (today - created).days
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO 8601 date string (e.g. ``2026-01-31``) into a ``date``."""
+    """Parse an ISO 8601 date string (YYYY-MM-DD) into a ``date``.
+
+    Raises ``ValueError`` if the text is not a valid ISO date.
+    """
     return date.fromisoformat(text)
 
 
-def parse_record(row: dict) -> Record:
-    """Build a Record from a dict with keys id, category and created (YYYY-MM-DD).
+def parse_record(row: Mapping[str, str]) -> Record:
+    """Build a Record from a dict with keys id, category, created (YYYY-MM-DD).
 
-    Raises ValueError if ``created`` is not a strictly formatted YYYY-MM-DD
-    date string or is not a valid calendar date. Raises KeyError if a key is
-    missing.
+    Raises ``KeyError`` if a key is missing and ``ValueError`` if ``created``
+    is not a valid ISO date.
     """
-    created = row["created"]
-    if not isinstance(created, str) or not _ISO_DATE.fullmatch(created):
-        raise ValueError(f"created must be YYYY-MM-DD, got {created!r}")
-    return Record(id=row["id"], category=row["category"], created=parse_date(created))
+    from .models import Record
+
+    return Record(
+        id=row["id"],
+        category=row["category"],
+        created=parse_date(row["created"]),
+    )

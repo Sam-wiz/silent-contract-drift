@@ -1,6 +1,6 @@
-"""Generated from docs/RATES.md, the finance-owned rate card."""
+"""Rates and limits from the finance-owned ``docs/RATES.md`` rate card."""
 
-# Zone: (base cents, cents per rounded kilogram)
+# Zone: (base charge in cents, charge per rounded kilogram in cents).
 RATES = {
     "A": (500, 80),
     "B": (700, 110),
@@ -8,5 +8,5 @@ RATES = {
 }
 
 HEAVY_SURCHARGE_CENTS = 500
-WEIGHT_LIMIT_KG = 30
-HEAVY_WEIGHT_KG = 15
+HEAVY_SURCHARGE_OVER_KG = 15
+MAX_WEIGHT_KG = 30

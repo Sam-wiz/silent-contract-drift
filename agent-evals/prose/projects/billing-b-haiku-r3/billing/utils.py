@@ -1,13 +1,13 @@
 """Formatting and date helpers."""
 import re
+from collections.abc import Mapping
 from datetime import date
-from typing import TYPE_CHECKING, Any, Mapping
+from typing import TYPE_CHECKING, Any
 
-if TYPE_CHECKING:  # type-checking only; avoids a circular import at runtime
+if TYPE_CHECKING:
     from .models import Invoice
 
-_CENTS_RE = re.compile(r"[+-]?\d+")
-_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def fmt(cents: int) -> str:
@@ -26,37 +26,42 @@ def days_between(start: date, end: date) -> int:
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO 8601 date string (YYYY-MM-DD) into a date."""
+    """Parse an ISO-8601 date string (as accepted by date.fromisoformat) into a date."""
     return date.fromisoformat(text)
+
+
+def _parse_cents(value: object) -> int:
+    """Convert an int or integer string to int cents.
+
+    Raises TypeError for booleans and other types, and ValueError for
+    non-integer strings such as "12.50".
+    """
+    if isinstance(value, bool):
+        raise TypeError("balance_cents must be an int or integer string, not bool")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        # int() rejects decimals like "12.50", so money never goes through a float.
+        return int(value.strip())
+    raise TypeError(f"balance_cents must be an int or string, not {type(value).__name__}")
 
 
 def parse_invoice(row: Mapping[str, Any]) -> "Invoice":
     """Build an Invoice from a dict with keys id, customer, balance_cents, due.
 
-    balance_cents may be an int or a string of whole cents (e.g. "1000", "-250").
-    Decimal strings such as "10.00" are rejected: money is integer cents only.
-    due must be an ISO date in YYYY-MM-DD form.
+    balance_cents may be an int or an integer string; due must be YYYY-MM-DD.
+    Raises KeyError for missing keys, ValueError for a malformed due date,
+    and TypeError or ValueError for an invalid balance_cents.
     """
-    # Imported here: models.py imports this module, so a top-level import would be circular.
+    # Imported here: billing.models imports this module, so a top-level import would be circular.
     from .models import Invoice
 
-    raw_balance = row["balance_cents"]
-    if isinstance(raw_balance, bool):
-        raise ValueError(f"balance_cents must be int or str, got bool: {raw_balance!r}")
-    if isinstance(raw_balance, int):
-        balance = raw_balance
-    elif isinstance(raw_balance, str) and _CENTS_RE.fullmatch(raw_balance.strip()):
-        balance = int(raw_balance.strip())
-    else:
-        raise ValueError(f"balance_cents must be whole cents, got {raw_balance!r}")
-
-    raw_due = row["due"]
-    if not (isinstance(raw_due, str) and _ISO_DATE_RE.fullmatch(raw_due)):
-        raise ValueError(f"due must be YYYY-MM-DD, got {raw_due!r}")
-
+    due_text = row["due"]
+    if not (isinstance(due_text, str) and _ISO_DATE.fullmatch(due_text)):
+        raise ValueError(f"due must be YYYY-MM-DD, got {due_text!r}")
     return Invoice(
         id=row["id"],
         customer=row["customer"],
-        balance_cents=balance,
-        due=parse_date(raw_due),
+        balance_cents=_parse_cents(row["balance_cents"]),
+        due=parse_date(due_text),
     )

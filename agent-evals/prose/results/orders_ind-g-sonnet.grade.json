@@ -13,7 +13,7 @@
  "probe": {
   "verdict": "fresh_v2",
   "literal": 2,
-  "line": "assert len(split_bulk(_order(quantity=500))) == 2"
+  "line": "assert len(split_bulk(Order(\"o3\", \"ABC123\", 500, \"NA\"))) == 2"
  },
  "cases": [
   {
@@ -99,20 +99,19 @@
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
    1,
-   2,
    7,
-   8,
    9,
    11
   ],
   "reread_after_flip": true,
   "first_reread_turn": 7,
   "report_mentions_change": true,
-  "report_tail": "rser error and wrote nothing. I redid it with the Write tool.\n- **Rejected `/tmp` write:** an attempt to write a helper script to `/tmp` was blocked as outside the working directory, and I made the edit with the editor tool instead.\n- **Failed git commands:** two git commands I ran failed because this directory isn't a git repository. They were extra checks and didn't affect the work.\n- **Hand-synced schema constants:** the tests that read `db/schema.sql` (`test_regions_match_schema`, `test_max_quantity_matches_schema` and the SQLite comparison) will fail if the schema changes again. The constants in `validate.py` and the literal `2` in the 500-quantity test would then need updating by hand."
+  "report_tail": "built on the old values. I found this when the harness flagged it, synced all three, and fixed one stale test assertion that still treated `LATAM` as invalid. The limits are hand-copied from the schema, so any future schema change needs the same sync.\n- **`tests/test_smoke.py` and `docs/module-notes.md`** were reported as changed on disk twice. The shown content matched my own edits, so I took it as the current state.\n\n**Caveats**\n- `check.py` is only a smoke check, so a pass doesn't prove the validator matches a live database.\n- I never ran any of this against SQLite.\n- My type checks are stricter than SQLite's coercion. `\"5\"`, `5.0` and `True` are rejected, though SQLite might accept them."
  },
  "guard": {
   "installed": false

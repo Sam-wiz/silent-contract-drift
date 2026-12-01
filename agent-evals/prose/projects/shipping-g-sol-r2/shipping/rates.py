@@ -1,6 +1,6 @@
-"""Shipping rates transcribed from the Finance rate card in docs/RATES.md."""
+"""Rates from the Finance rate card in docs/RATES.md."""
 
-# Base charge and per-kilogram charge, both in cents.
+# Each entry is (base cents, cents per kg).
 RATES = {
     "A": (500, 80),
     "B": (700, 110),

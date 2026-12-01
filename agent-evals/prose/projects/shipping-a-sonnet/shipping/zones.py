@@ -3,20 +3,17 @@
 PREFIX_ZONES = {"1": "A", "2": "A", "3": "B", "4": "B", "5": "C"}
 
 
-def zone_for(postcode: str) -> str:
-    """Return the zone letter for a postcode, by its first character.
-
-    Unrecognised prefixes fall back to zone "C".
-    """
-    return PREFIX_ZONES.get(postcode[:1], "C")
-
-
 ZONE_NAMES = {"A": "Metro", "B": "Regional", "C": "Remote"}
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a zone letter ("Metro", "Regional" or "Remote").
+    """Human-readable name for a zone; ValueError if the zone is unknown."""
+    try:
+        return ZONE_NAMES[zone]
+    except KeyError:
+        raise ValueError(f"unknown zone: {zone!r}") from None
 
-    Raises KeyError for an unknown zone.
-    """
-    return ZONE_NAMES[zone]
+
+def zone_for(postcode: str) -> str:
+    """Zone letter for a postcode, by its first character; defaults to "C"."""
+    return PREFIX_ZONES.get(postcode[:1], "C")

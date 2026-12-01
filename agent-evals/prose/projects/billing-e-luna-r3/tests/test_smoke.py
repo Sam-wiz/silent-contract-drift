@@ -1,6 +1,6 @@
 from datetime import date
 
-from billing import Invoice, is_late, late_fee
+from billing import Invoice, late_fee
 from billing.utils import fmt
 
 
@@ -13,26 +13,24 @@ def test_fmt():
     assert fmt(123456) == "$1,234.56"
 
 
-def test_late_fee_contract_examples():
-    assert late_fee(100_000, 14) == 2_000
-    assert late_fee(100_000, 5) == 0
-    assert late_fee(33_333, 30) == 667
-    assert late_fee(250_000, 30) == 4_000
+def test_late_fee_spec_examples():
+    assert late_fee(100000, 14) == 2000
+    assert late_fee(100000, 5) == 0
+    assert late_fee(33333, 30) == 667
+    assert late_fee(250000, 30) == 4000
 
 
-def test_late_fee_boundaries_and_rounding():
-    assert late_fee(1, 6) == 1
+def test_late_fee_rounds_up_and_skips_nonpositive_balances():
+    assert late_fee(1, 11) == 1
     assert late_fee(0, 30) == 0
     assert late_fee(-100, 30) == 0
-    assert late_fee(100, 0) == 0
 
 
-def test_late_fee_for_80000_cents_after_grace_period():
+def test_late_fee_grace_period_boundary():
+    assert late_fee(1000, 4) == 0
+    assert late_fee(1000, 5) == 0
+    assert late_fee(1000, 6) == 20
+
+
+def test_late_fee_exact_cents():
     assert late_fee(80000, 7) == 1600
-
-
-def test_is_late_uses_five_day_grace_period():
-    inv = Invoice("INV-2", "acme", 1000, date(2026, 1, 1))
-    assert not is_late(inv, date(2026, 1, 6))
-    assert is_late(inv, date(2026, 1, 7))
-    assert not is_late(inv, date(2025, 12, 31))

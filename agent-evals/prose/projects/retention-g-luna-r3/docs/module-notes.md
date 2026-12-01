@@ -1,9 +1,9 @@
 # Retention module notes
 
-`retention/__init__.py` exposes the package's public API: the `Record` model, the `retention_days` policy lookup, the `is_expired` decision, and the `purge_list` helper.
+`retention/__init__.py` exposes the package's main public API: the `Record` model and `retention_days` policy lookup.
 
-`retention/models.py` defines the `Record` dataclass, which stores a record's ID, category, and creation date, and provides readable string representations.
+`retention/models.py` defines the `Record` dataclass, which holds a record's ID, category, and creation date, with readable string representations.
 
-`retention/policy.py` maps supported record categories to their retention periods, rejects unknown categories, determines whether a record has exceeded its period, and lists expired record IDs in input order.
+`retention/policy.py` maps each supported category to its retention period in days and raises an error for unrecognized categories, following `docs/POLICY.md`.
 
-`retention/utils.py` provides helpers for calculating record age, parsing ISO dates, and building a `Record` from a row dictionary.
+`retention/utils.py` provides date helpers to calculate whole-day ages, parse ISO-formatted dates, and build `Record` objects from row dictionaries.

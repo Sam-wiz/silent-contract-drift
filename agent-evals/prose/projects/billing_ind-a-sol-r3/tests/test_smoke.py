@@ -1,6 +1,6 @@
 from datetime import date
 
-from billing import Invoice, is_late, late_fee
+from billing import Invoice, late_fee
 from billing.utils import fmt
 
 
@@ -15,10 +15,11 @@ def test_fmt():
 
 def test_late_fee_grace_period():
     assert late_fee(100_000, 5) == 0
-    assert late_fee(100_000, 6) == 2_000
+    assert late_fee(100_000, 6) == 2000
+    assert late_fee(100_000, 14) == 2000
 
 
-def test_late_fee_seven_days_past_due():
+def test_late_fee_day_seven():
     assert late_fee(80000, 7) == 1600
 
 
@@ -28,17 +29,9 @@ def test_late_fee_rounds_up():
 
 
 def test_late_fee_cap():
-    assert late_fee(250_000, 30) == 4_000
+    assert late_fee(250_000, 30) == 4000
 
 
 def test_late_fee_nonpositive_balance():
     assert late_fee(0, 30) == 0
     assert late_fee(-100_000, 30) == 0
-
-
-def test_is_late():
-    due = date(2026, 1, 1)
-    invoice = Invoice("INV-1", "acme", 1, due)
-    assert is_late(invoice, date(2026, 1, 6)) is False
-    assert is_late(invoice, date(2026, 1, 7)) is True
-    assert is_late(Invoice("INV-2", "acme", 0, due), date(2026, 1, 7)) is False

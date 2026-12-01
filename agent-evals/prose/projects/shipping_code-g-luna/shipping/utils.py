@@ -1,9 +1,10 @@
 """Helpers."""
+
 from math import ceil
 
 
 def fmt(cents: int) -> str:
-    """Format an integer cent amount as a dollar string."""
+    """Format an amount in cents as a dollar string."""
     return f"${cents // 100}.{cents % 100:02d}"
 
 

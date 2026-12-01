@@ -10,5 +10,5 @@ def zone_for(postcode: str) -> str:
 
 
 def zone_name(zone: str) -> str:
-    """Return the display name for a shipping zone."""
+    """Return the display name for a shipping zone code."""
     return ZONE_NAMES[zone]

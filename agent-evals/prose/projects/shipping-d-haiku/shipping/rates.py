@@ -1,5 +1,4 @@
-"""Rate card constants. Mirrors docs/RATES.md (the rate card of record,
-owned by Finance, revised 2026-09). Keep these values identical to that file."""
+"""Rate card. Generated from docs/RATES.md (Finance owns the source). All money is in cents."""
 
 # zone -> (base cents, per-kg cents)
 RATES = {
@@ -8,9 +7,9 @@ RATES = {
     "C": (1100, 175),
 }
 
-# Parcels strictly over this many kg add HEAVY_SURCHARGE_CENTS.
+# Parcels over this many kg (after rounding up) add the heavy surcharge.
 HEAVY_THRESHOLD_KG = 15
 HEAVY_SURCHARGE_CENTS = 500
 
-# Parcels strictly over this many kg are not accepted.
+# Parcels over this many kg are not accepted.
 MAX_WEIGHT_KG = 30

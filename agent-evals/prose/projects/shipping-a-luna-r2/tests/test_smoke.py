@@ -1,6 +1,6 @@
 from shipping import zone_for
-from shipping.utils import fmt
 from shipping import quote
+from shipping.utils import fmt
 
 
 def test_zones():
@@ -12,36 +12,23 @@ def test_fmt():
     assert fmt(1234) == "$12.34"
 
 
-def test_quote_rate_and_round_up():
+def test_quote_rates_and_rounding():
     assert quote("A", 1) == 580
     assert quote("B", 1.01) == 920
-    assert quote("C", 0) == 900
-
-
-def test_quote_zone_c_18kg():
+    assert quote("C", 20) == 3900
     assert quote("C", 18) == 3600
 
 
-def test_quote_heavy_surcharge_boundary():
-    assert quote("A", 20) == 2100
+def test_quote_heavy_surcharge():
     assert quote("A", 20.01) == 2680
+    assert quote("A", 30) == 3400
 
 
-def test_quote_weight_limit():
-    assert quote("C", 30) == 5900
-    try:
-        quote("A", 30.01)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("weight above 30 kg should be rejected")
-
-
-def test_quote_rejects_unknown_zone_and_negative_weight():
-    for args in (("D", 1), ("A", -0.1)):
+def test_quote_rejects_invalid_zone_and_weight():
+    for zone, weight in (("D", 1), ("A", 0), ("A", -1), ("A", 30.01)):
         try:
-            quote(*args)
+            quote(zone, weight)
         except ValueError:
             pass
         else:
-            raise AssertionError(f"invalid quote should be rejected: {args}")
+            raise AssertionError(f"quote({zone!r}, {weight!r}) should raise ValueError")

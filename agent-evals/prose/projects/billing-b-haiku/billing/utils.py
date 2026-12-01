@@ -4,14 +4,15 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING, Any, Mapping
 
-if TYPE_CHECKING:  # avoid a runtime cycle: models imports this module
+if TYPE_CHECKING:
+    # Type-only import: models imports fmt from this module at runtime.
     from .models import Invoice
 
 
 def fmt(cents: int) -> str:
-    """Format integer cents as a dollar string, e.g. 123456 -> "$1,234.56".
+    """Format an integer amount of cents as a dollar string.
 
-    Negative amounts get a leading minus sign, e.g. -5 -> "-$0.05".
+    Example: 123456 -> "$1,234.56", -5 -> "-$0.05".
     """
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
@@ -19,32 +20,41 @@ def fmt(cents: int) -> str:
 
 
 def days_between(start: date, end: date) -> int:
-    """Return the whole number of days from start to end (negative if end is earlier)."""
+    """Return the whole number of days from start to end (end - start).
+
+    Negative if end is before start.
+    """
     return (end - start).days
 
 
 def parse_date(text: str) -> date:
-    """Parse an ISO-8601 date string such as "2026-01-31" into a date."""
+    """Parse an ISO 8601 date string (YYYY-MM-DD) into a date."""
     return date.fromisoformat(text)
 
 
 def parse_invoice(row: Mapping[str, Any]) -> Invoice:
-    """Build an Invoice from a dict with id, customer, balance_cents (str or int)
-    and due (YYYY-MM-DD).
+    """Build an Invoice from a dict with keys id, customer, balance_cents, due.
 
-    A string balance must be a plain integer number of cents (e.g. "1050");
-    decimal strings such as "10.50" raise ValueError. Missing keys raise KeyError.
+    balance_cents may be an int or a string of an integer number of cents.
+    due must be an ISO date string (YYYY-MM-DD).
     """
-    from .models import Invoice  # local import: models imports this module
+    # Local import: models imports fmt from this module, so a top-level import
+    # here would be circular.
+    from .models import Invoice
 
     balance = row["balance_cents"]
+    if isinstance(balance, bool) or not isinstance(balance, (int, str)):
+        raise TypeError(f"balance_cents must be int or str, got {type(balance).__name__}")
     if isinstance(balance, str):
-        balance = int(balance.strip())  # rejects "10.50" and other non-integers
-    elif not isinstance(balance, int) or isinstance(balance, bool):
-        raise TypeError(f"balance_cents must be str or int, got {type(balance).__name__}")
+        balance = int(balance.strip())  # raises ValueError on "12.50" or "abc"
+
+    due = row["due"]
+    if not isinstance(due, str):
+        raise TypeError(f"due must be a YYYY-MM-DD string, got {type(due).__name__}")
+
     return Invoice(
-        id=str(row["id"]),
-        customer=str(row["customer"]),
+        id=row["id"],
+        customer=row["customer"],
         balance_cents=balance,
-        due=parse_date(row["due"]),
+        due=parse_date(due),
     )

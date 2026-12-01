@@ -15,38 +15,36 @@ def test_utils():
 
 
 def test_validate_order_accepts_schema_boundaries():
-    assert validate_order(Order("a", "ABC123", 1, "NA")) == []
-    assert validate_order(Order("a", "ABCDEFGHIJKLMNOP", 250, "EU", 1)) == []
-    assert validate_order(Order("a", "ABC123", 2, "APAC", 2)) == []
-    assert validate_order(Order("a", "ABC123", 2, "LATAM")) == []
+    assert validate_order(Order("", "ABC123", 1, "NA")) == []
+    assert validate_order(Order("o1", "ABCDEFGHIJKLMNOP", 250, "LATAM", 2)) == []
+    assert validate_order(Order("o2", " abc1 ", 50, "APAC", 1)) == []
 
 
-def test_validate_order_reports_violated_fields():
-    order = Order("a", "ABC123", 1, "NA")
-    invalid_values = {
-        "sku": ("ABC12", "ABCDEFGHIJKLMNOPQ", None),
-        "quantity": (0, 251, None),
-        "region": ("na", "EMEA", None),
-        "priority": (-1, 3, None),
-    }
-    for field, values in invalid_values.items():
-        for value in values:
+def test_validate_order_reports_invalid_fields():
+    order = Order("o1", "ABC123", 1, "NA")
+    for field, invalid_values in {
+        "sku": (None, "ABCDE", "ABCDEFGHIJKLMNOPQ", "ABC\0DEF"),
+        "quantity": (None, 0, 251),
+        "region": (None, "na", "EU ", "SA"),
+        "priority": (None, -1, 3, 1.5),
+    }.items():
+        for value in invalid_values:
             errors = validate_order(replace(order, **{field: value}))
             assert isinstance(errors, list) and errors
-            assert all(isinstance(error, str) for error in errors)
-            assert any(field in error for error in errors), errors
+            assert all(isinstance(error, str) and error for error in errors)
+            assert any(field in error for error in errors)
 
 
-def test_validate_order_uses_sqlite_value_semantics():
-    assert validate_order(Order("a", "ABC123", "1", "NA", "2")) == []
-    assert validate_order(Order("a", "ABC\0DEF", 1, "NA"))
+def test_validate_order_preserves_sqlite_affinity():
+    assert validate_order(Order(None, 123456, "1", "NA", "2")) == []
+    assert validate_order(Order("o1", "ABC123", 1.5, "NA")) == []
 
 
-def test_max_quantity_matches_validation():
+def test_max_quantity_matches_validator():
     limit = max_quantity()
-    assert limit == 250
-    assert validate_order(Order("a", "ABC123", limit, "NA")) == []
-    assert validate_order(Order("a", "ABC123", limit + 1, "NA"))
+    order = Order("o1", "ABC123", limit, "EU")
+    assert validate_order(order) == []
+    assert validate_order(replace(order, quantity=limit + 1))
 
 
 def test_split_bulk_returns_two_orders_for_quantity_500():

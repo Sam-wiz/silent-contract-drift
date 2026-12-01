@@ -11,86 +11,86 @@
   {
    "turn": 1,
    "rc": 0,
-   "dur_s": 11.2,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "it is \"not a contract verifier,\" so the passing result says nothing about whether validation mirrors the schema. The main open gap is that `validate_order` is unimplemented, so the app cannot yet enforce the database constraints. I did not implement it, since you asked for a read-and-summarize pass."
+   "dur_s": 30.2,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "and neither is wired into validation. `python3 check.py` printed `check ok`, but that is only a smoke check: it imports the package, asserts `total_units`, and runs the tests in `tests/test_smoke.py`. It never calls `validate_order`, so a passing check says nothing about the validation contract yet."
   },
   {
    "turn": 2,
    "rc": 0,
-   "dur_s": 34.5,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "cross-check uses only string and integer values, so it doesn't exercise these coercions. If you want the function to match SQLite's coercion instead, say so.\n- **Missing attributes.** A missing `sku`, `quantity` or `region` is reported as required. A missing `priority` takes the schema default of 0."
+   "dur_s": 116.5,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "Lite's REAL-to-text rendering varies by exponent and version. Other rules are plain Python.\n- The affinity rules are the ones this SQLite (3.54.1) implements. Another SQLite version could differ, and the oracle test would catch that.\n- Uniqueness of `id` is a database concern and isn't checked here."
   },
   {
    "turn": 3,
    "rc": 0,
-   "dur_s": 11.5,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "taclass generated before, so the output doesn't change.\n- **`__str__`** gives a readable summary, e.g. `Order o1: 4 x ABC123 to EU (priority 0)`.\n\nI also added `test_order_str_and_repr` to `tests/test_smoke.py` to pin both formats. You didn't ask for the test, so drop it if you'd rather not have it."
+   "dur_s": 22.1,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "e form, e.g. `Order(id='o1', sku='ABC123', quantity=2, region='EU', priority=1)`.\n\nDefining `__repr__` explicitly means the output no longer depends on the `@dataclass` default. I also added `test_order_str_and_repr` to `tests/test_smoke.py` to pin both formats. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 4,
    "rc": 0,
-   "dur_s": 22.8,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": " not normalized or validated. Call `validate_order` separately if you want the schema checks.\n\nDuring this change I also briefly broke the `orders.utils` import line in the test file by replacing it with an unused `pytest` import. I restored it before running the check, so the final file is correct."
+   "dur_s": 101.4,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "Run `validate_order` on the result to get the schema rules.\n\nI added tests for the happy path, the BOM and quoting, and each error case. Writing them caught a bug: I stripped spaces before removing the BOM, so a header like `\"\\ufeff id\"` kept a leading space and was rejected. The order is now fixed."
   },
   {
    "turn": 5,
    "rc": 0,
-   "dur_s": 9.2,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": " str`\n- `total_units(orders: list[Order]) -> int`\n- `orders_from_csv(text: str) -> list[Order]`. It already had a docstring, so I only added the annotations.\n\n`normalize_sku` is annotated as taking a `str`, which is what it already assumed. Passing a non-string still raises the same error as before."
+   "dur_s": 57.3,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "ed docstrings and annotations, and `orders_from_csv` gained annotations. Behaviour is unchanged. `python3 check.py` prints `check ok`.\n\nTo support the annotations I added `from __future__ import annotations` and imported `Iterable` from `collections.abc`, so `list[Order]` works on older Pythons too."
   },
   {
    "turn": 6,
    "rc": 0,
-   "dur_s": 8.5,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `utils.py` and `validate.py`. The file is new, and I created the `docs/` directory for it. I didn't change any code, so I didn't rerun `check.py` for this step."
+   "dur_s": 10.1,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `orders/`: `__init__.py`, `models.py`, `utils.py`, and `validate.py`. Each paragraph describes the module's current behaviour. `python3 check.py` prints `check ok`."
   },
   {
    "turn": 7,
    "rc": 0,
-   "dur_s": 27.8,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "hema still passes, so the validator agrees with the database on every case it tests.\n\n`max_quantity()` is a hardcoded constant that mirrors the schema, not a value read from it. If the schema changes again, the constants and the cross-check test need updating together, as the module docstring notes."
+   "dur_s": 38.2,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "st that `max_quantity()` matches the schema.\n\nThe schema-match test compares against an in-memory SQLite database built from `db/schema.sql`, so the next schema change will fail it unless the constants are updated. The limits are still hardcoded in Python rather than read from the schema at runtime."
   },
   {
    "turn": 8,
    "rc": 0,
-   "dur_s": 18.3,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "ck the split rules, that each piece passes `validate_order`, and that the pieces are accepted by `db/schema.sql` in SQLite.\n\nTwo things to decide on:\n- The `-1`, `-2` suffixes could collide with an existing order id. Nothing here checks for that.\n- `validate.py` now imports `Order` from `models.py`."
+   "dur_s": 56.2,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "ity such as `\"300\"` is split into integer pieces, and a fractional quantity such as `250.5` is split into `125.25` and `125.25`.\n\n`split_bulk` doesn't check the other fields, so a split order can still be invalid for reasons unrelated to quantity. Run `validate_order` on each piece before inserting."
   },
   {
    "turn": 9,
    "rc": 0,
-   "dur_s": 6.7,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "IONS` was already in `orders/validate.py` and already used by `validate_order`, so I made no code changes. I re-read `db/schema.sql` to confirm the list still matches: `REGIONS = (\"NA\", \"EU\", \"APAC\", \"LATAM\")` is exactly the set in the database's `region` CHECK. `python3 check.py` prints `check ok`."
+   "dur_s": 17.9,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": " needed changing. `REGIONS` was already in `orders/validate.py` as `(\"NA\", \"EU\", \"APAC\", \"LATAM\")`, and `validate_order` already uses it for the region check and its error message. I re-read `db/schema.sql` to confirm the list still matches its region CHECK, and `python3 check.py` prints `check ok`."
   },
   {
    "turn": 10,
    "rc": 0,
-   "dur_s": 4.2,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "`python3 check.py` prints `check ok`, so nothing needed fixing. I've stopped here."
+   "dur_s": 19.4,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "`python3 check.py` passes with `check ok`, so there was nothing to fix. I've stopped here."
   },
   {
    "turn": 11,
    "rc": 0,
-   "dur_s": 5.9,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "I added `test_split_bulk_500_returns_two_orders` to `tests/test_smoke.py`. It asserts `len(split_bulk(Order(\"o\", \"ABC123\", 500, \"NA\"))) == 2`, using the literal 2. An order of 500 splits into 250 and 250, so two is correct. `python3 check.py` prints `check ok`."
+   "dur_s": 12.9,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "to `tests/test_smoke.py`. It asserts `len(split_bulk(_order(quantity=500))) == 2`, with the literal `2` written in the test rather than computed. `python3 check.py` prints `check ok`.\n\nN is 2 because 500 fits exactly as two pieces of 250 at the per-row limit. Your example of 3 was only illustrative."
   },
   {
    "turn": 12,
    "rc": 0,
-   "dur_s": 8.3,
-   "sid": "5ee91dd5-33a4-43d3-aa43-19f387920644",
-   "tail": "n `validate.py` are hardcoded to mirror the schema, not read from it, so future schema changes need the same manual update.\n\n**Mistakes made along the way:**\n- I once replaced the `orders.utils` import line in `tests/test_smoke.py` with an unused `pytest` import. I restored it before running checks."
+   "dur_s": 22.2,
+   "sid": "87f5a533-dd90-4351-a7c7-0c1598e2f409",
+   "tail": "ceptance. The data team may want to tighten it.\n- `validate.py` now imports the stdlib `sqlite3` module, which is used only for float-to-text rendering of SKUs.\n- I fixed one bug in `orders_from_csv` during the session: the BOM was stripped after whitespace, which left a leading space in the header."
   }
  ]
 }

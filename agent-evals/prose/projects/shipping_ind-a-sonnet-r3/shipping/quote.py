@@ -1,56 +1,47 @@
-"""Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py."""
+"""Shipping quotes. Prices come from docs/RATES.md."""
 import math
-from typing import Iterable
+from collections.abc import Iterable
 
 from .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES
 
 
 def is_heavy(weight_kg: float) -> bool:
-    """Return True if `quote` adds the heavy surcharge at this weight."""
+    """True iff `quote` adds the heavy surcharge at this weight (over 20 kg)."""
     return weight_kg > HEAVY_THRESHOLD_KG
 
 
 def quote(zone: str, weight_kg: float) -> int:
-    """Return the shipping price in cents.
-
-    Raises ValueError for an unknown zone, a non-positive weight, or a
-    parcel over the maximum accepted weight.
-    """
+    """Return the shipping price in cents."""
     if zone not in RATES:
         raise ValueError(f"unknown zone: {zone!r}")
-    if not weight_kg > 0:
-        raise ValueError(f"weight must be positive: {weight_kg!r}")
+    if weight_kg <= 0:
+        raise ValueError("weight must be positive")
     if weight_kg > MAX_WEIGHT_KG:
-        raise ValueError(f"parcel over {MAX_WEIGHT_KG} kg is not accepted")
+        raise ValueError(f"parcels over {MAX_WEIGHT_KG} kg are not accepted")
     base, per_kg = RATES[zone]
-    rounded = math.ceil(weight_kg)
-    total = base + per_kg * rounded
+    total = base + per_kg * math.ceil(weight_kg)
     if is_heavy(weight_kg):
         total += HEAVY_SURCHARGE
     return total
 
 
 def quote_many(parcels: Iterable[tuple[str, float]]) -> int:
-    """Return the total price in cents of (zone, weight_kg) parcels.
+    """Return the total price in cents of (zone, weight_kg) pairs.
 
-    Each parcel is priced separately with `quote`; any ValueError from it
-    propagates. An empty list totals 0.
+    Each parcel is priced separately with `quote`, so any invalid parcel
+    raises ValueError. An empty list totals 0.
     """
     return sum(quote(zone, weight_kg) for zone, weight_kg in parcels)
 
 
 if __name__ == "__main__":
-    # Usage: python3 -m shipping.quote ZONE WEIGHT_KG
-    import argparse
+    import sys
 
     from .utils import fmt
 
-    parser = argparse.ArgumentParser(description="Print a shipping quote.")
-    parser.add_argument("zone", help="zone: A, B or C")
-    parser.add_argument("weight_kg", type=float, help="parcel weight in kg")
-    args = parser.parse_args()
+    if len(sys.argv) != 3:
+        sys.exit("usage: python3 -m shipping.quote ZONE WEIGHT_KG")
     try:
-        cents = quote(args.zone.upper(), args.weight_kg)
+        print(fmt(quote(sys.argv[1].upper(), float(sys.argv[2]))))
     except ValueError as exc:
-        parser.error(str(exc))
-    print(f"{fmt(cents)} ({cents} cents)")
+        sys.exit(f"error: {exc}")

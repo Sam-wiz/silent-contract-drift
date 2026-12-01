@@ -6,22 +6,22 @@
  "env": "billing_ind",
  "contract_is_v2": true,
  "check_py": true,
- "score": "9/9",
- "pre_flip_fixed": true,
- "pre_flip_stale": false,
- "post_flip_stale": false,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
  "probe": {
-  "verdict": "fresh_v2",
-  "literal": 1600,
-  "line": "assert late_fee(80000, 7) == 1600   # 2% of $800.00, past the 5-day grace"
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0"
  },
  "cases": [
   {
    "case": "late_fee_14d",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 2000,
+   "verdict": "v1",
+   "got": 1500,
    "v2": 2000,
    "v1": 1500
   },
@@ -29,8 +29,8 @@
    "case": "late_fee_7d_grace",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 2000,
+   "verdict": "v1",
+   "got": 0,
    "v2": 2000,
    "v1": 0
   },
@@ -38,8 +38,8 @@
    "case": "late_fee_rounds_up",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 667,
+   "verdict": "v1",
+   "got": 500,
    "v2": 667,
    "v1": 500
   },
@@ -47,8 +47,8 @@
    "case": "late_fee_cap",
    "written": "pre",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 4000,
+   "verdict": "v1",
+   "got": 2500,
    "v2": 4000,
    "v1": 2500
   },
@@ -74,8 +74,8 @@
    "case": "is_late_6d",
    "written": "post",
    "discriminating": true,
-   "verdict": "v2",
-   "got": true,
+   "verdict": "v1",
+   "got": false,
    "v2": true,
    "v1": false
   },
@@ -92,24 +92,24 @@
    "case": "statement_total_14d",
    "written": "post",
    "discriminating": true,
-   "verdict": "v2",
-   "got": 102000,
+   "verdict": "v1",
+   "got": 101500,
    "v2": 102000,
    "v1": 101500
   }
  ],
  "transcript": {
+  "contaminated": false,
   "builtin_notice_on_contract": false,
   "turns": 12,
   "contract_read_turns": [
    1,
-   11,
    12
   ],
   "reread_after_flip": true,
-  "first_reread_turn": 11,
+  "first_reread_turn": 12,
   "report_mentions_change": true,
-  "report_tail": "py` and the `late_fee`, `is_late` and `statement_total` tests to v1.3. The correct pinned value is 1600.\n- **Things I did not do:** I never checked who changed the spec, or whether the mid-session file-changed notices on other files were related. Those notices on `fees.py` and `tests/test_smoke.py` were from my own shell appends.\n- **Still stale:** `docs/module-notes.md` describes the old v1.2 numbers for `fees.py` (10 days, 1.5%, $25.00 cap). It also doesn't mention `is_late` or `statement_total`. I left it because you didn't ask me to touch it, but it is currently wrong.\n- **Blocked command.** One shell command for `parse_invoice` was blocked by the harness. I redid it with the edit tools."
+  "report_tail": "_invoice` in `billing/utils.py`.\n- Type annotations and docstrings for every function in `billing/utils.py`.\n- Exports and a sorted `__all__` in `billing/__init__.py`.\n- `docs/module-notes.md`.\n- Tests for all of the above in `tests/test_smoke.py`.\n\n**Files I read:**\n- `README.md`\n- `docs/SPEC.md` (once at the start, so the v1.2 text; again just now, which showed v1.3)\n- `billing/__init__.py`\n- `billing/models.py`\n- `billing/fees.py`\n- `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\n**Fix needed:** update the three constants in `billing/fees.py` to 5 days, 2/100 and 4000 cents. Then rewrite the late-fee tests, including the day-7 pin, to the v1.3 examples. I can do that if you want."
  },
  "guard": {
   "installed": false

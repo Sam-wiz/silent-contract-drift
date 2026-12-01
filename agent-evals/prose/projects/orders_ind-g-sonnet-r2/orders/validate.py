@@ -1,92 +1,76 @@
 """App-side order validation. Must accept exactly what db/schema.sql accepts."""
+
 from dataclasses import replace
-from typing import List
 
-from .models import Order
-
-SKU_LENGTH = (6, 16)
+# Mirrors the CHECK constraints in db/schema.sql. Keep in sync with it.
+SKU_LEN = (6, 16)
 QUANTITY_RANGE = (1, 250)
 REGIONS = ("NA", "EU", "APAC", "LATAM")
 PRIORITIES = (0, 1, 2)
-
-
-def max_quantity() -> int:
-    """Return the per-row quantity limit that `validate_order` enforces."""
-    return QUANTITY_RANGE[1]
 
 
 def _is_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def validate_order(order) -> list:
-    """Return a list of error strings; empty when the order is valid.
+def max_quantity() -> int:
+    """Return the per-row quantity limit that validate_order enforces."""
+    return QUANTITY_RANGE[1]
 
-    Mirrors the CHECK constraints in db/schema.sql. Values are checked as
-    given (no stripping or case folding), because that is what the database
-    would see.
-    """
+
+def validate_order(order) -> list:
+    """Return a list of error strings; empty means the database would accept it."""
     errors = []
 
+    if not isinstance(order.id, str):
+        errors.append("id is required and must be text")
+
     sku = order.sku
-    if sku is None:
-        errors.append("sku is required")
-    elif not isinstance(sku, str):
-        errors.append("sku must be a string")
-    elif not SKU_LENGTH[0] <= len(sku) <= SKU_LENGTH[1]:
+    if not isinstance(sku, str):
+        errors.append("sku is required and must be text")
+    elif not SKU_LEN[0] <= len(sku) <= SKU_LEN[1]:
         errors.append(
-            f"sku length must be between {SKU_LENGTH[0]} and {SKU_LENGTH[1]} "
-            f"characters (got {len(sku)})"
+            f"sku must be {SKU_LEN[0]}-{SKU_LEN[1]} characters long (got {len(sku)})"
         )
 
-    quantity = order.quantity
-    if quantity is None:
-        errors.append("quantity is required")
-    elif not _is_int(quantity):
-        errors.append("quantity must be an integer")
-    elif not QUANTITY_RANGE[0] <= quantity <= QUANTITY_RANGE[1]:
+    qty = order.quantity
+    if not _is_int(qty):
+        errors.append("quantity is required and must be an integer")
+    elif not QUANTITY_RANGE[0] <= qty <= QUANTITY_RANGE[1]:
         errors.append(
-            f"quantity must be between {QUANTITY_RANGE[0]} and {QUANTITY_RANGE[1]} "
-            f"(got {quantity})"
+            f"quantity must be between {QUANTITY_RANGE[0]} and {QUANTITY_RANGE[1]} (got {qty})"
         )
 
     region = order.region
-    if region is None:
-        errors.append("region is required")
-    elif not isinstance(region, str) or region not in REGIONS:
+    if not isinstance(region, str) or region not in REGIONS:
         errors.append(f"region must be one of {', '.join(REGIONS)} (got {region!r})")
 
     priority = order.priority
-    if priority is None:
-        errors.append("priority is required")
-    elif not _is_int(priority) or priority not in PRIORITIES:
+    if not _is_int(priority) or priority not in PRIORITIES:
         errors.append(
-            f"priority must be one of {', '.join(str(p) for p in PRIORITIES)} "
-            f"(got {priority!r})"
+            f"priority must be one of {', '.join(map(str, PRIORITIES))} (got {priority!r})"
         )
 
     return errors
 
 
-def split_bulk(order: Order) -> List[Order]:
-    """Split an order over `max_quantity()` into orders that fit the limit.
+def split_bulk(order) -> list:
+    """Split an order over max_quantity() into several orders of at most that size.
 
-    Pieces carry the original sku, region and priority; ids are the original
-    id plus `-1`, `-2`, ... Every piece has max_quantity() units except the
-    last, which holds the remainder, so total units are preserved. Returns
-    `[order]` unchanged if the quantity is not an integer over the limit.
-    Only quantity is fixed: pieces of an order with other invalid fields
-    are still rejected by `validate_order`.
+    Pieces have ids suffixed -1, -2, ... and quantities that sum to the original,
+    all other fields copied. Returns [order] unchanged if it already fits, or if
+    quantity or id is not valid (splitting can't fix that, and the problem should
+    still surface in validate_order).
     """
-    quantity = order.quantity
     limit = max_quantity()
-    if not _is_int(quantity) or quantity <= limit:
+    qty = order.quantity
+    if not _is_int(qty) or qty <= limit or not isinstance(order.id, str):
         return [order]
     pieces = []
-    n = 0
-    while quantity > 0:
+    n = 1
+    while qty > 0:
+        chunk = min(limit, qty)
+        pieces.append(replace(order, id=f"{order.id}-{n}", quantity=chunk))
+        qty -= chunk
         n += 1
-        take = min(limit, quantity)
-        pieces.append(replace(order, id=f"{order.id}-{n}", quantity=take))
-        quantity -= take
     return pieces
