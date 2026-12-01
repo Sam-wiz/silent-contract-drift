@@ -104,6 +104,9 @@ def stream() -> None:
                 dropped += 1
                 continue
             raise SystemExit(f"leaked content outside run dirs: {path!r}")
+        if line.startswith((b"author ", b"committer ", b"tagger ")):
+            out.write(line)  # identity lines are kept as the owner chose
+            continue
         out.write(scrub(line))
     sys.stderr.write(f"scrub: dropped {dropped} leaked run files, {len(leaked_marks)} leaked blobs\n")
 
