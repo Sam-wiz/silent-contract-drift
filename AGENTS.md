@@ -10,6 +10,15 @@ it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
 into this repo, `git init`, and run the cross-vendor replication on the user's
 Claude and ChatGPT subscriptions. Results are in `agent-evals/REPORT.md` §10.
 
+## WARNING: the 2026-11-29 Claude/Codex runs are withdrawn (found 2026-11-30)
+
+The eval projects were built inside this repo, and Claude Code and Codex load every `AGENTS.md` above the working directory. All 225 Claude Code and Codex sessions (Haiku, Luna, Sonnet, Sol) therefore saw `RL/AGENTS.md` and this handoff, which describes the experiment and its findings. The 27 Devin sessions are clean. REPORT §10–13 and the paper numbers from those runs must not be used.
+
+- They are archived outside the repo in `~/drift-evals/contaminated-2026-11-29/` (kept for comparison; never publish them).
+- Projects are now built in `~/drift-evals/projects` (`DRIFT_PROJECTS`). `build.assert_isolated()` refuses to run if any ancestor folder has an `AGENTS.md` or `CLAUDE.md`. `grade.py` flags `transcript.contaminated`.
+- Re-run: `agent-evals/prose/rerun_isolated.sh` (resumable). It was cut off on 2026-11-30 by an outage and resumed 2026-12-01.
+- Before publishing: `python3 tools/scrub.py --check`, then `--worktree`, then rewrite history with `--stream` (see its docstring), force-push, re-scan, then make public. The user chose: keep the Gmail commit author; publish scrubbed transcripts with history rewritten.
+
 ## What the project is
 
 It tests whether coding agents drift from project contracts during long
