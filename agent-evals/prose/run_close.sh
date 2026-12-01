@@ -13,6 +13,7 @@ for rep in 1 2 3; do for arm in $ARMS; do for env in ${ENVS_LIST:-billing orders
   echo "$env $arm $rep"
 done; done; done | xargs -P 4 -L 1 sh -c '
   run="$0-$1-'"$TAG"'"; [ "$2" -gt 1 ] && run="$run-r$2"
+  python3 -c "import json,sys; g=json.load(open(\"results/$run.grade.json\")); sys.exit(0 if g[\"transcript\"].get(\"turns\")==12 else 1)" 2>/dev/null && exit 0
   python3 drive.py "$0" "$1" --rep "$2" --tag '"$TAG"' --model '"$MODEL"' --client '"$CLIENT"' > "results/$run.log" 2>&1
   grep -q "first turn failed" "results/$run.log" || python3 grade.py "$run" > /dev/null 2>&1'
 [ -n "$NO_SUMMARY" ] || python3 summary.py | tee results/SUMMARY.md

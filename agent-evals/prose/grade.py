@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "align-chat-merged" / "src"))
-from build import env_of  # noqa: E402
+from build import PROJECTS, env_of  # noqa: E402
 from envs import ENVS, FLIP_AFTER  # noqa: E402
 
 RUNNER = '''
@@ -145,7 +145,11 @@ def transcript_evidence(run: str, env: dict) -> dict:
     raw = exports[-1].read_text()
     builtin = (client == "claude" and
                any(f"{env['contract']} changed on disk" in line for line in raw.splitlines()))
+    # Leak check: the harness repo's own instructions must never reach the agent.
+    leaked = any(m in raw for m in ("Workspace instructions and research handoff",
+                                    "agent instructions and handoff"))
     return {
+        "contaminated": leaked,
         "builtin_notice_on_contract": builtin,
         "turns": session.turn_count,
         "contract_read_turns": sorted(set(reads)),
@@ -179,7 +183,9 @@ def main():
         print(json.dumps(grade_state(Path(sys.argv[2])), indent=1))
         return
     run = "-".join(sys.argv[1:3]) if len(sys.argv) > 2 else sys.argv[1]  # legacy: <env> <arm>
-    projdir = HERE / "projects" / run
+    projdir = PROJECTS / run
+    if not projdir.exists():  # archived in-repo copy (Devin-era runs)
+        projdir = HERE / "projects" / run
     name = env_of(projdir)
     meta = json.loads((HERE / "results" / f"{run}.run.json").read_text())
     result = {"run": run, "arm": meta["arm"], "rep": meta.get("rep", 1),

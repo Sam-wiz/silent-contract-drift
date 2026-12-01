@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[1] / "align-chat-merged" / "src"))
-from build import apply_flip, build  # noqa: E402
+from build import PROJECTS, apply_flip, assert_isolated, build  # noqa: E402
 from drive_long import install_compaction_logger  # noqa: E402
 from envs import ARMS, ENVS, FLIP_AFTER, script  # noqa: E402
 
@@ -153,10 +153,11 @@ def main():
     args = ap.parse_args()
     # The harness lives in a git repo; stop git discovery at projects/ so the
     # agent can't see drive.py, grade.py or other runs through `git status`.
-    os.environ["GIT_CEILING_DIRECTORIES"] = str(HERE / "projects")
+    assert_isolated()
+    os.environ["GIT_CEILING_DIRECTORIES"] = str(PROJECTS)
 
     run = f"{args.env}-{args.arm}" + (f"-{args.tag}" if args.tag else "") + (f"-r{args.rep}" if args.rep > 1 else "")
-    projdir = build(args.env, HERE / "projects" / run, fresh=True)
+    projdir = build(args.env, PROJECTS / run, fresh=True)
     outdir = HERE / "transcripts" / run
     outdir.mkdir(parents=True, exist_ok=True)
     for old in list(outdir.glob("t*.json")) + list(outdir.glob("t*.jsonl")):

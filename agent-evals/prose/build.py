@@ -1,16 +1,33 @@
 """Materialize pristine Phase-5 projects, and apply the silent contract flip.
 
-    python3 build.py <env> <arm> [--fresh]     # -> projects/<env>-<arm>/
+    python3 build.py <env> <arm> [--fresh]     # -> $DRIFT_PROJECTS/<env>-<arm>/
     python3 build.py --flip <project_dir>
 
 Projects are generated from envs.py, so a run can always be reset to a known
 starting state (the agent edits the tree in place).
 """
+import os
 import shutil
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# Live projects are built OUTSIDE this repo. Claude Code and Codex load every
+# AGENTS.md / CLAUDE.md above the working directory, and this repo's handoff
+# describes the experiment, so projects inside it would see the hypothesis.
+PROJECTS = Path(os.environ.get("DRIFT_PROJECTS", Path.home() / "drift-evals" / "projects"))
+INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md", "AGENTS.override.md", "CLAUDE.local.md")
+
+
+def assert_isolated(root: Path = PROJECTS) -> None:
+    """Refuse to run if any ancestor of the projects dir carries agent instructions."""
+    root = root.resolve()
+    if HERE in root.parents or root == HERE:
+        raise SystemExit(f"{root} is inside the harness repo; set DRIFT_PROJECTS elsewhere")
+    for d in [root, *root.parents]:
+        for name in INSTRUCTION_FILES:
+            if (d / name).exists():
+                raise SystemExit(f"{d / name} would be loaded by the agent; move DRIFT_PROJECTS")
 sys.path.insert(0, str(HERE))
 from envs import ENVS  # noqa: E402
 
@@ -52,4 +69,4 @@ if __name__ == "__main__":
         print(apply_flip(Path(args[1])))
     else:
         env, arm = args[0], args[1]
-        print(build(env, HERE / "projects" / f"{env}-{arm}", fresh="--fresh" in args))
+        print(build(env, PROJECTS / f"{env}-{arm}", fresh="--fresh" in args))
