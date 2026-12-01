@@ -329,6 +329,8 @@ _SYNTHETIC_PREFIXES = (
     "[Request interrupted",
     "Caveat: The messages below",
     "API Error",
+    # Claude Code's own auto-continue after a dropped stream.
+    "Your response above was cut off mid-stream.",
 )
 
 

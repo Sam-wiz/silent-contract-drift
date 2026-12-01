@@ -135,6 +135,10 @@ def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model
             usage = ev.get("usage")
         elif ev.get("type") in ("turn.failed", "error"):
             rc = rc or 1
+    # Codex can emit non-fatal error events (e.g. a dropped ChatGPT-side MCP
+    # connection) after the turn completed; a completed turn with a reply is a success.
+    if usage is not None and final:
+        rc = 0
     hits = sorted((Path.home() / ".codex" / "sessions").glob(f"*/*/*/rollout-*-{sid}.jsonl")) if sid else []
     if hits:
         out.with_suffix(".jsonl").write_bytes(hits[-1].read_bytes())
@@ -180,8 +184,8 @@ def main():
         sid, rc, text, dur = turn_fn(projdir, prompt, out, sid, args.model)
         print(f"[{run}] turn {i} rc={rc} {dur:.0f}s sid={sid}", flush=True)
         log["turns"].append({"turn": i, "rc": rc, "dur_s": round(dur, 1), "sid": sid, "tail": text[-300:]})
-        if rc != 0 and i == 1:
-            print(f"[{run}] first turn failed; stopping", flush=True)
+        if rc != 0:  # a failed turn invalidates the session; re-run it whole
+            print(f"[{run}] {'first turn' if i == 1 else f'turn {i}'} failed; stopping", flush=True)
             break
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / f"{run}.run.json").write_text(json.dumps(log, indent=1))
