@@ -38,7 +38,7 @@ RUN_DIRS = (b"agent-evals/prose/transcripts/", b"agent-evals/prose/results/", b"
 
 
 # Claude Code stamps account identifiers on transcript lines.
-ACCOUNT_IDS = re.compile(rb'("(?:accountUuid|organizationUuid|account_id|accountId|organization_id)"\s*:\s*")[0-9a-fA-F-]{36}')
+ACCOUNT_IDS = re.compile(rb'("(?:accountUuid|organizationUuid|account_id|accountId|organization_id)"\s*:\s*")(?!0{8}-0{4}-0{4}-0{4}-0{12})[0-9a-fA-F-]{36}')
 ZERO_UUID = b"00000000-0000-0000-0000-000000000000"
 
 

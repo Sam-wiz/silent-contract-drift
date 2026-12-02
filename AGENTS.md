@@ -3,7 +3,7 @@
 This file is the handoff for this project, shared by Codex and Claude. Keep it
 updated as work progresses. The root `RL/AGENTS.md` only routes here.
 
-## Status: REOPENED for the paper (2026-11-29); clean re-run done 2026-12-01
+## Status: REOPENED for the paper (2026-11-29); clean re-run done 2026-12-01; public, paper complete 2026-12-02
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
@@ -65,4 +65,6 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] Larger model per vendor (Sonnet 5.5, gpt-6.2-sol; arms a/g; 72 sessions) plus indirect env variants (`*_ind`). Both larger models repair cued envs unaided (18/18). On indirect envs Sonnet drops to 5/9 (1/6 prose/markdown) and the notice restores 9/9; gpt-6.2-sol re-grounds unprompted (9/9). Paper reframed around grounding habit. REPORT §13.
 - [ ] Real-repository env (psf/httpbin + planted `docs/LIMITS.md`, designed): blocked; the auto-mode classifier denied `pip install` of its deps. Needs the user to install or allow it.
 - [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); harder or longer sessions for gpt-6.2-sol; small models on `*_ind`.
-- [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git` (private). Before making it public, scrub absolute local paths from transcripts and `.adrift/` DBs (history too).
+- [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
+- [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.
+- [ ] Owner decisions: license (none yet), arXiv submission, venue (SEA@ICLR deadline 2027-02-01). A research agent's next-level plan was relayed in chat on 2026-12-02.

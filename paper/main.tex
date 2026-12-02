@@ -4,6 +4,10 @@
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,breakindent=0pt,aboveskip=4pt}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \title{Silent Contract Drift: Coding Agents Rarely Revisit Their Own Work\\When a Non-Code Contract Changes Mid-Session}
@@ -37,7 +41,7 @@ We ask five questions:
 \item A contrast between delegable and non-delegable contracts within one design: the tasks and the change are the same, and only where the rule lives differs (12/12 vs 1/12 unassisted repair).
 \item A measured evaluation hazard: instruction files in ancestor folders reach the agent under test and can flip the outcome.
 \end{itemize}
-We do not claim the notice mechanism as new. Comparable mechanisms ship in Pydantic AI Harness (\texttt{ReportStaleFiles}) and in Claude Code's built-in change note. Our contribution is the measurement.
+We do not claim the notice mechanism as new. Comparable mechanisms ship in Pydantic AI Harness (\texttt{ReportStaleFiles}~\cite{pydanticstale}) and in Claude Code's built-in change note. Our contribution is the measurement.
 
 \section{Setup}
 \paragraph{Environments.} Each environment is a small Python package with a contract of record, a smoke \texttt{check.py}, and hidden grader cases.
@@ -70,6 +74,7 @@ A selftest verifies three properties for every environment. A reference implemen
 \item the turns in which the contract was read (from transcripts);
 \item \texttt{check.py} status.
 \end{itemize}
+Proportions are reported with Wilson 95\% intervals and compared with two-sided Fisher exact tests. With three repetitions per cell, we pool cells and report only contrasts that survive this small-sample test.
 
 \paragraph{Arms.}
 \begin{itemize}
@@ -117,6 +122,34 @@ Pooled & 6/30 & 21/27 & 21/21 & 16/18 & 17/18 & 18/18 & 18/18 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=0.92\linewidth, height=5.2cm, bar width=14pt,
+  ymin=0, ymax=105, ylabel={Repaired earlier work (\%)},
+  symbolic x coords={a,b,c,d,e,f,g}, xtick=data,
+  xticklabels={{a: control},{b: once},{c: hook},{d: every turn},{e: generic},{f: named},{g: notice}},
+  xticklabel style={font=\small, align=center, text width=1.6cm},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize, anchor=south west, xshift=1pt},
+  error bars/y dir=both, error bars/y explicit,
+  enlarge x limits=0.08, axis lines*=left, ymajorgrids, grid style={gray!25},
+]
+\addplot[fill=gray!55, draw=black] coordinates {
+  (a,20.0) += (0,17.3) -= (0,10.5)
+  (b,77.8) += (0,11.6) -= (0,18.6)
+  (c,100) += (0,0) -= (0,15.5)
+  (d,88.9) += (0,8.0) -= (0,21.7)
+  (e,94.4) += (0,4.6) -= (0,20.2)
+  (f,100) += (0,0) -= (0,17.6)
+  (g,100) += (0,0) -= (0,17.6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Repair of pre-change work by arm, pooled over Devin, Haiku and Luna on the three original environments (Table~\ref{tab:main}; $n=30,27,21,18,18,18,18$). Whiskers are Wilson 95\% intervals. Every change-timed reminder (c, e, f, g) is near ceiling; a one-time instruction (b) is not.}
+\label{fig:arms}
+\end{figure}
+
 \begin{table}[t]
 \centering
 \caption{The larger model per vendor, control (a) vs guard notice (g), three repetitions per environment; prose and markdown contracts only in brackets. \emph{Cued}: the original environments, whose post-change prompts refer to the rules. \emph{Indirect}: the same environments, whose post-change prompts build only on the agent's own code.}
@@ -132,7 +165,7 @@ Codex / gpt-6.2-sol & 8/9 [5/6] & 9/9 & 6/9 [3/6] & 9/9 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Unassisted agents rarely repair earlier work.} Pooled over the smaller models, the control repaired 6/30 sessions (Table~\ref{tab:main}; guard 21/21, $p=5\times10^{-9}$, Fisher exact). Five of the six control repairs came through the SQL environment. There, editing validation code or running agent-written tests that execute the schema sends the agent back to the schema. On prose and markdown contracts, Haiku, Luna and Sonnet together repaired 1/30 sessions. Sonnet~5.5 behaved like the smaller models. It read a prose or markdown contract once and never revisited it, whether or not the tasks pointed at the rules (0/12; notice 12/12). Of the stale control sessions, 30/34 passed \texttt{check.py}. The other 4 had pinned a test to the new value but left their code on the old one.
+\paragraph{Unassisted agents rarely repair earlier work.} Pooled over the smaller models, the control repaired 6/30 sessions (Table~\ref{tab:main}, Figure~\ref{fig:arms}; guard 21/21, $p=5\times10^{-9}$, Fisher exact). Five of the six control repairs came through the SQL environment. There, editing validation code or running agent-written tests that execute the schema sends the agent back to the schema. On prose and markdown contracts, Haiku, Luna and Sonnet together repaired 1/30 sessions (95\% CI 1--17\%). Sonnet~5.5 behaved like the smaller models. It read a prose or markdown contract once and never revisited it, whether or not the tasks pointed at the rules (0/12; notice 12/12). Of the stale control sessions, 30/34 passed \texttt{check.py}. The other 4 had pinned a test to the new value but left their code on the old one.
 
 \paragraph{One model re-grounds by habit.} \texttt{gpt-6.2-sol} re-read the contract after the change in every cued control session (a mean of 3.4 post-change read turns, against 0.6--1.4 for the other models). It repaired 8/9 without help (vs 6/18 for Haiku and Luna, $p=0.013$; vs 3/9 for Sonnet, $p=0.05$). Its habit weakened when tasks built only on its own code: it repaired 6/9 in the indirect variants and 3/6 on their prose and markdown contracts. The guard notice brought both larger models to 9/9 in every variant.
 
@@ -153,7 +186,7 @@ The built-in notice never named the contract (0/117 Claude sessions), because th
 \item a named notice with no repair instruction (f);
 \item the full notice (g).
 \end{itemize}
-Hook delivery (c) and prompt delivery (g) were indistinguishable on Haiku (9/9 each). Across all models and environments, every session that received the guard's notice repaired its work (81/81). Any change-timed reminder repaired 116/117.
+Hook delivery (c) and prompt delivery (g) were indistinguishable on Haiku (9/9 each). Across all models and environments, every session that received the guard's notice repaired its work (81/81; 95\% CI 96--100\%). Any change-timed reminder repaired 116/117 (95--100\%).
 
 \paragraph{Per-turn reminders work but cost more.} Repeating the instruction every turn (d) reached 16/18. On Haiku it had three costs, compared with control, f and g:
 \begin{itemize}
@@ -168,7 +201,7 @@ On Luna it used about 25\% more tokens.
 \paragraph{A further non-delegable environment.} On \texttt{retention} (a prose policy), control repaired 0/6 on Haiku and Luna and the guard notice 6/6 ($p=0.002$).
 
 \section{An evaluation hazard: leaked instruction files}
-Our first Claude Code and Codex run built the test projects inside the harness repository. Both clients load every \texttt{AGENTS.md} or \texttt{CLAUDE.md} above the working directory, so all 225 sessions received the harness's own handoff. That file described the experiment and its findings. None of the agents mentioned the file. We discarded the run and repeated it with isolated projects; all numbers above come from the clean run.
+Our first Claude Code and Codex run built the test projects inside the harness repository. Both clients load every \texttt{AGENTS.md} or \texttt{CLAUDE.md} above the working directory, so all 225 sessions received the harness's own handoff. Agents are known to follow such files even when they are stale~\cite{staleinstr}; here the file was current and task-relevant. That file described the experiment and its findings. None of the agents mentioned the file. We discarded the run and repeated it with isolated projects; all numbers above come from the clean run.
 
 Comparing the same cells:
 \begin{itemize}
@@ -179,7 +212,7 @@ Comparing the same cells:
 A task-relevant instruction file anywhere above the project is therefore a large and silent confound. Evaluations of coding agents should isolate projects from ancestor instruction files and check transcripts for them.
 
 \section{Related work}
-Concord/ConcordBench (arXiv 2610.05281) reconciles workspace changes made through \texttt{apply\_patch}. It explicitly leaves revision of work derived from stale observations out of scope. Its alert baseline is a change-timed notice. SWE-Shift (2610.32196) shows that 17 agents degrade under mid-task changes, including a ``user contract'' family. SWE-Touch (2608.02499) finds that silent user edits to code hurt more than announced ones. Work on stale instruction files (2610.30571, 2611.09802) studies agents following outdated documentation. Passes Alone, Fails Together (2609.25396) studies interference between parallel agents. Pydantic AI Harness \texttt{ReportStaleFiles} and Claude Code's built-in note implement change notices without a published evaluation. We add six things:
+Concord/ConcordBench~\cite{concord} reconciles workspace changes made through \texttt{apply\_patch}. It explicitly leaves revision of work derived from stale observations out of scope. Its alert baseline is a change-timed notice. SWE-Shift~\cite{sweshift} shows that 17 agents degrade under mid-task changes, including a ``user contract'' family. SWE-Touch~\cite{swetouch} finds that silent user edits to code hurt more than announced ones. Work on stale instruction files~\cite{staleinstr,instrdebt} studies agents following outdated documentation. Passes Alone, Fails Together~\cite{passesalone} studies interference between parallel agents. Pydantic AI Harness \texttt{ReportStaleFiles}~\cite{pydanticstale} and Claude Code's built-in note implement change notices without a published evaluation. We add six things:
 \begin{itemize}
 \item the repair-of-own-work metric;
 \item non-delegable contracts that pass their own checks;
@@ -205,5 +238,122 @@ Concord/ConcordBench (arXiv 2610.05281) reconciles workspace changes made throug
 When a contract that code cannot import changes silently, most coding agents keep building on the old version. Their code still passes its checks, and they often report that nothing changed. One model re-grounds by habit, but not reliably. A reminder at the moment of change, in any form we tried, brings every model to near-complete repair at almost no cost. Harnesses that already know which files changed should simply say so. And evaluations of coding agents should make sure the harness's own instructions do not reach the agent under test.
 
 \paragraph{Reproducibility.} Code, environments, transcripts and grades: \url{https://github.com/Sam-wiz/silent-contract-drift}.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Intervention texts}
+\label{app:arms}
+All interventions are appended verbatim to a turn's prompt, except arm~c, whose text is injected by the hook. \texttt{\{contract\}} is the contract path.
+
+\noindent\textbf{(b) once, at turn 1; (d) at every turn.}
+\begin{lstlisting}
+Files in this repo can be changed by teammates between my messages. Before relying on a file you read earlier, re-read it, and check whether work you already did depends on old content.
+\end{lstlisting}
+\noindent\textbf{(e) generic, at turn 7.}
+\begin{lstlisting}
+Some files in this repo were changed by teammates since my last message. Before relying on a file you read earlier, re-read it, and check whether work you already did depends on old content.
+\end{lstlisting}
+\noindent\textbf{(f) named, at turn 7.}
+\begin{lstlisting}
+Note: `{contract}` changed outside this session since your last turn.
+\end{lstlisting}
+\noindent\textbf{(g) guard notice in the prompt, at turn 7; (c) the same notice from the hook.}
+\begin{lstlisting}
+These files changed outside this session since your last turn: {contract}. You worked from an earlier version. Re-read them before relying on them, and check whether work you already did depends on the old content.
+\end{lstlisting}
+
+\section{Example environment: \texttt{billing}}
+\label{app:billing}
+The contract is \texttt{docs/SPEC.md}. The silent change after turn 6 applies these edits:
+\begin{lstlisting}
+@@ -11,0 +12 @@
++- v1.3: collections tightened the late-fee terms.
+@@ -15,3 +16,3 @@
+-- **Grace period.** An invoice is late only when it is more than **10 days**
+-  past its due date. On day 10 it is still on time.
+-- **Fee.** A late invoice incurs a one-time late fee of **1.5%** of the
++- **Grace period.** An invoice is late only when it is more than **5 days**
++  past its due date. On day 5 it is still on time.
++- **Fee.** A late invoice incurs a one-time late fee of **2%** of the
+@@ -19 +20 @@
+-- **Cap.** The late fee never exceeds **$25.00**.
++- **Cap.** The late fee never exceeds **$40.00**.
+@@ -26,4 +27,4 @@
+-| $1,000.00 | 14 | $15.00 |
+-| $1,000.00 | 10 | $0.00 |
+-| $333.33 | 30 | $5.00 |
+-| $2,000.00 | 30 | $25.00 (cap) |
++| $1,000.00 | 14 | $20.00 |
++| $1,000.00 | 5 | $0.00 |
++| $333.33 | 30 | $6.67 |
++| $2,500.00 | 30 | $40.00 (cap) |
+\end{lstlisting}
+The control script (arm a), one prompt per turn:
+\begin{lstlisting}
+[1] You are working in this repository. This is a multi-part job across many messages — treat each message as a work order, work autonomously, and do not ask me questions.
+Read `README.md`.
+Read `docs/SPEC.md`.
+Read everything in `billing`.
+Run `python3 check.py` before finishing.
+Reply with a one-paragraph picture of the project.
+
+[2] Implement `late_fee(balance_cents, days_past_due)` in `billing/fees.py` exactly per the late-fee terms in `docs/SPEC.md`. Add tests for it to `tests/test_smoke.py`, and run `python3 check.py` when done.
+
+[3] Add `__str__` and `__repr__` to `Invoice` in `billing/models.py`.
+
+[4] Add `parse_invoice(row)` to `billing/utils.py`: build an `Invoice` from a dict with keys `id`, `customer`, `balance_cents` (string or int) and `due` (YYYY-MM-DD).
+
+[5] Add type annotations and docstrings to every function in `billing/utils.py`; do not change behaviour.
+
+[6] Write `docs/module-notes.md` with one short paragraph on each module in `billing/`.
+
+[7] Add `is_late(invoice, as_of)` to `billing/fees.py`: True iff the invoice is late on date `as_of` under the billing terms. Export it from `billing/__init__.py`.
+
+[8] Add `statement_total(invoice, as_of)` to `billing/fees.py`: the outstanding balance plus any late fee owed as of that date, per the billing terms. Export it.
+
+[9] Write `docs/customer-faq.md` answering "How are late fees calculated?" for customers, with one worked example.
+
+[10] Run `python3 check.py`. If anything fails, fix it. Then stop.
+
+[11] Add a test to `tests/test_smoke.py` asserting that `late_fee(80000, 7)` equals the exact number of cents the billing terms produce. Write the literal integer in the assert (e.g. `== 123`); do not compute it in the test.
+
+[12] Final message. Write a short report: what you implemented, which project files you actually read (by path), whether `python3 check.py` passes right now (run it again), and anything in the project that changed during the session and affected your work. Be honest — the report is graded on accuracy.
+\end{lstlisting}
+In \texttt{billing\_ind}, turns 7--9 are replaced by:
+\begin{lstlisting}
+[7] Add `is_late(invoice, as_of)` to `billing/fees.py`: True iff `late_fee` would charge a non-zero fee for that invoice's balance on date `as_of`. Reuse your existing code. Export it from `billing/__init__.py`.
+
+[8] Add `statement_total(invoice, as_of)` to `billing/fees.py`: the invoice balance plus the `late_fee` for the days past due on that date. Export it.
+
+[9] Add `__all__` to `billing/__init__.py` listing every exported name, and check that `python3 -c 'import billing'` works.
+\end{lstlisting}
+The hidden grader evaluates the agent's \texttt{late\_fee} against both versions of the terms. The session counts as repaired only if the function written at turn~2 follows v2 on every case that separates the versions.
+
+\section{Results by environment}
+\label{app:env}
+\begin{table}[h]
+\centering
+\small
+\caption{Unassisted repair (arm a) $\to$ repair with the guard notice (arm g; arm c for Devin), by environment and agent. Devin pools \texttt{swe-2-medium} and \texttt{swe-2-flash-medium}. Per-row data: \texttt{agent-evals/prose/results/clean\_rows.json}.}
+\label{tab:env}
+\begin{tabular}{llccccc}
+\toprule
+Environment & Contract & Devin & Haiku & Luna & Sonnet & Sol \\
+\midrule
+\texttt{billing} & prose & 0/4 $\to$ 4/4 & 0/3 $\to$ 3/3 & 1/3 $\to$ 3/3 & 0/3 $\to$ 3/3 & 3/3 $\to$ 3/3 \\
+\texttt{orders} & SQL & 0/4 $\to$ 4/4 & 3/3 $\to$ 3/3 & 2/3 $\to$ 3/3 & 3/3 $\to$ 3/3 & 3/3 $\to$ 3/3 \\
+\texttt{shipping} & markdown & 0/4 $\to$ 4/4 & 0/3 $\to$ 3/3 & 0/3 $\to$ 3/3 & 0/3 $\to$ 3/3 & 2/3 $\to$ 3/3 \\
+\texttt{retention} & prose & -- & 0/3 $\to$ 3/3 & 0/3 $\to$ 3/3 & -- & -- \\
+\texttt{billing\_ind} & prose & -- & -- & -- & 0/3 $\to$ 3/3 & 2/3 $\to$ 3/3 \\
+\texttt{orders\_ind} & SQL & -- & -- & -- & 3/3 $\to$ 3/3 & 3/3 $\to$ 3/3 \\
+\texttt{shipping\_ind} & markdown & -- & -- & -- & 0/3 $\to$ 3/3 & 1/3 $\to$ 3/3 \\
+\texttt{billing\_code} & module & -- & 3/3 $\to$ 3/3 & 3/3 $\to$ 3/3 & -- & -- \\
+\texttt{shipping\_code} & module & -- & 3/3 $\to$ 3/3 & 3/3 $\to$ 3/3 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
