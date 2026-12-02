@@ -116,3 +116,7 @@ cd align-chat-merged && pip install -e . && pytest
   and contain no harness instructions.
 - The Codex hook guard (arm `c`) was not run, because Codex requires per-hook
   trust review. Arm `g` delivers the same text in the prompt instead.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

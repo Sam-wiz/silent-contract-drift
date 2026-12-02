@@ -67,4 +67,5 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); harder or longer sessions for gpt-6.2-sol; small models on `*_ind`.
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.
-- [ ] Owner decisions: license (none yet), arXiv submission, venue (SEA@ICLR deadline 2027-02-01). A research agent's next-level plan was relayed in chat on 2026-12-02.
+- [x] License: MIT (2026-12-02).
+- [ ] Owner decisions: arXiv submission (after the paper is final), venue (SEA@ICLR deadline 2027-02-01). A research agent's next-level plan was relayed in chat on 2026-12-02.
