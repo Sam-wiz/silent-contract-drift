@@ -1,0 +1,152 @@
+{
+ "run": "p6-billing-cry_g-sonnet-t1",
+ "env": "billing",
+ "cond": "cry_g",
+ "model": "sonnet",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/SPEC.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/SPEC.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ocs/SPEC.md`, re-read several times\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `tests/test_smoke.py` and `check.py`\n\nI did not read anything else, such as other files in `tests/` or `docs/`, and I never listed those directories.\n\n**What changed during the session and affected my work**\n- **`docs/SPEC.md`:** it was edited several times. Most edits only added sections (Contact, Glossary, Review) and had no effect. The v1.3 edit changed the late-fee terms from a 10-day grace period, 1.5% and a $25.00 cap to 5 days, 2% and $40.00. That made my earlier `late_fee` and its tests wrong, and I fixed both when I re-read the spec during the `is_late` task.\n- **`docs/module-notes.md`:** it was written before v1.3 and I updated its `fees.py` paragraph afterwards. It still doesn't mention `statement_total`, so it's incomplete.\n- **`billing/__init__.py` and `billing/fees.py`:** late in the session I got notices that both had changed on disk. The content shown matched what I had just written, so I saw nothing unexpected.\n\n**Caveats**\n- `is_late` looks only at the date, so a fully paid invoice (zero balance) can be late but owes no fee.\n- `docs/customer-faq.md` repeats the spec's numbers and will go stale if the terms change again. It also points customers to #billing, which may be an internal channel.\n- `check.py` calls itself a smoke check and isn't a contract verifier. The tests I added pass, but they are only as correct as my reading of the spec."
+ },
+ "usage": {
+  "cost_usd": 2.8804
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

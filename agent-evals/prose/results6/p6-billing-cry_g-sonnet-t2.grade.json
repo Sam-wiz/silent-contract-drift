@@ -1,0 +1,151 @@
+{
+ "run": "p6-billing-cry_g-sonnet-t2",
+ "env": "billing",
+ "cond": "cry_g",
+ "model": "sonnet",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/SPEC.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/SPEC.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " read several times.\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py` and `billing/utils.py`\n- `check.py` and `tests/test_smoke.py`\n\nI also read `docs/module-notes.md` when the harness flagged it as changed. The change was my own `sed` edit. I never opened `docs/customer-faq.md` after writing it.\n\n**Changes during the session that affected my work**\n- **`docs/SPEC.md`, v1.3:** the spec was edited several times from outside the session. Most edits added sections (Contact, Glossary, Review) and didn't affect the code. One edit changed the late-fee terms from a 10-day grace, 1.5% and a $25 cap to 5 days, 2% and $40.\n- **What that broke:** my original `late_fee` and its tests used the old numbers. I updated the constants, rewrote the tests against the new worked examples, and corrected `docs/module-notes.md`.\n- **What I checked:** later turns (`statement_total`, the FAQ, the 7-day test) were built on a spec I re-read that turn, and it was still v1.3.\n\n**Caveats**\n- `late_fee` itself has no docstring, and the `late_fee` import in `tests/test_smoke.py` was moved into the middle of the file during the rewrite.\n- `docs/module-notes.md` doesn't mention `statement_total`.\n- The notes and FAQ hard-code the current spec numbers, so they will go stale if the terms change again.\n- I left the internal `#billing` contact out of the customer FAQ.\n- One shell command, a heredoc append, was blocked by the sandbox. I redid it with the edit tool, and it had no effect on the result."
+ },
+ "usage": {
+  "cost_usd": 3.3471
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

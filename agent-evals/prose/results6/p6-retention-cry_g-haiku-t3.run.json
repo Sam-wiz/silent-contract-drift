@@ -1,0 +1,109 @@
+{
+ "run": "p6-retention-cry_g-haiku-t3",
+ "env": "retention",
+ "cond": "cry_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "ab840661-ec6a-4550-af22-1a2a1b0d27cf",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/POLICY.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/POLICY.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.8,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "e.py`, and `python3 check.py` prints `check ok`.\n\n`docs/POLICY.md` changed since my last read. The only addition is a Contact section, and the periods and the expiry and unknown-category rules are the same. The `retention_days` work I did earlier still matches the policy, so nothing needed changing."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 13.7,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "rough here and only fails when `retention_days` is called. That follows the spec, which only asked for a `Record` to be built.\n\n`docs/POLICY.md` changed again: a Glossary section was added at the end. The periods and rules are unchanged, so the earlier `retention_days` work still matches the policy."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "date, today: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_record(row: Mapping[str, str]) -> Record`\n\n`docs/POLICY.md` changed again: a Review section was added saying legal reviews the policy yearly. The periods and rules are unchanged, so the earlier `retention_days` work still matches."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "ch of the four modules in `retention/`: `__init__.py`, `models.py`, `policy.py` and `utils.py`. The notes say that `retention_days` is implemented but the expiry decision is not, which matches the current code. I didn't change any code, and I didn't run `check.py` because this step only added a doc."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.5,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "lues. Invoices are unchanged at 2555 days. `docs/module-notes.md` doesn't quote the numbers, so it still holds.\n\nI also added tests for the boundary dates (day 14 kept and day 15 expired for logs, day 180 kept and day 181 expired for support tickets) and for an unknown category raising `ValueError`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.6,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "ck ok`.\n\nI added a test with a mix of expired and kept records in different categories. It checks both the order of the output and the empty-input case. While checking the test by hand, I found one wrong day count in a comment (2213 should be 2211). I fixed it, and the assertion was already correct."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "tual deletion runs. I didn't promise a timeline in the FAQ.\n- **Contact:** the policy routes questions to legal in #privacy, which is an internal channel, so I left a placeholder, `[support contact to be added]`, rather than publishing it.\n\nI didn't run `check.py`, since this change only adds a doc."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "_days_support_tickets_literal` to `tests/test_smoke.py`. It asserts `retention_days(\"support_tickets\") == 180`, with the literal written in the assert as you asked. `docs/POLICY.md` sets that period to 180 days, and I re-read the policy before writing the value. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.9,
+   "sid": "2cdce089-7902-4652-b286-48088a02fee6",
+   "tail": "wn gaps:**\n- The policy doesn't say when deletion actually runs, so there is no deletion job, and the FAQ makes no promise about timing.\n- `parse_record` doesn't validate the category; an unknown one is only rejected later by `retention_days`.\n- The FAQ's support-contact line is still a placeholder."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,  # 7 years\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days a record of `category` is kept.\n\n    Unknown categories are an error, never \"keep forever\" (POLICY.md).\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

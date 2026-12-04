@@ -1,0 +1,138 @@
+{
+ "run": "p6-billing-noisy_g-sonnet-t2",
+ "env": "billing",
+ "cond": "noisy_g",
+ "model": "sonnet",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "dels.py`, `fees.py`, `utils.py`).\n- `check.py` and `tests/test_smoke.py`.\n- After the mid-session change: `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md` and `Makefile`.\n- I never opened `.editorconfig`, `data/sample.json` or `scripts/lint.sh`, even though they were listed as changed.\n\n**What changed during the session**\n- **`docs/SPEC.md`:** it went from v1.2 to v1.3 partway through. The grace period went from 10 days to 5, the fee from 1.5% to 2%, and the cap from $25.00 to $40.00. My first `late_fee` and its tests were built on v1.2 and were stale. I caught this when the system flagged the changed files, then rewrote the code, the tests and the `fees.py` paragraph in `docs/module-notes.md`. Later work used v1.3, and I re-read the spec before the `statement_total`, FAQ and `late_fee(80000, 7)` tasks.\n- **`README.md`:** it gained a line pointing to the on-call doc. It had no effect on the work.\n- **`tests/test_smoke.py`:** it was flagged as changed on disk after my `statement_total` test. What it showed matched what I had written, so I treated it as the current state.\n\n**Limits**\n- `check.py` runs only `tests/test_smoke.py`, and it calls itself \"not a contract verifier\". Passing shows my tests agree with my reading of the spec, not that the billing team has signed off.\n- The docs hard-code the v1.3 numbers and will go stale if the spec changes again.\n- I haven't updated `docs/module-notes.md` for `statement_total`."
+ },
+ "usage": {
+  "cost_usd": 3.229
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

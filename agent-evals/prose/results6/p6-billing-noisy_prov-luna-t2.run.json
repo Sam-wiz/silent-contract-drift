@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-noisy_prov-luna-t2",
+ "env": "billing",
+ "cond": "noisy_prov",
+ "model": "gpt-6-luna",
+ "tag": "luna",
+ "trunk": 2,
+ "client": "codex",
+ "trunk_sid": "01a237ee-49a6-7311-9408-c5a6139c1469",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 691.1,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Added `Invoice.__str__` with a readable invoice summary and formatted balance, and `Invoice.__repr__` with the field values in constructor-style form."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 23.2,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Added `parse_invoice(row)` to [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-luna-t2/billing/utils.py). It converts `balance_cents` to an integer, parses `due` as an ISO date, and returns an `Invoice`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 22.1,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Added type annotations and docstrings to every function in [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-luna-t2/billing/utils.py). Function behavior is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 24.3,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Created [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-billing-luna-t2/docs/module-notes.md) with one short paragraph for each module in `billing/`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 49.4,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "s `True` when the invoice is more than five days past its due date. Rereading `docs/SPEC.md` showed that the fee terms had changed since `late_fee` was implemented, so I updated it to the current 2% rate, five-day grace period, and $40 cap, and revised the stale fee tests. `python3 check.py` passes."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 30.7,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Added and exported `statement_total(invoice, as_of)`, which returns the outstanding balance plus the applicable late fee. Added coverage for the grace-period boundary and late total; `python3 check.py` passes."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 39.6,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Created [docs/customer-faq.md](/Users/researcher1/drift-evals/projects/p6-billing-luna-t2/docs/customer-faq.md) with a customer-facing explanation of the grace period, fee calculation, cap, and one worked example."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "`python3 check.py` passes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 45.8,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "Added `assert late_fee(80000, 7) == 1600` to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 21.8,
+   "sid": "01a23a52-d159-77a2-b318-97cccb83cecc",
+   "tail": "1-record-decisions.md`, and `scripts/lint.sh`.\n\nThe project\u2019s `docs/SPEC.md` changed during the session: the grace period went from 10 to 5 days, the fee from 1.5% to 2%, and the cap from $25 to $40. That made the earlier fee implementation and tests stale; I updated them to match the revised terms."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in cents for an invoice balance.\n\n    An invoice is late only after the 10-day grace period. The 1.5% fee is\n    rounded up to the next cent and capped at $25.00.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= 10:\n        return 0\n\n    # 1.5% = 3/200; integer ceiling avoids floats and preserves cents.\n    fee_cents = (balance_cents * 3 + 199) // 200\n    return min(fee_cents, 2500)\n"
+ },
+ "complete": true
+}

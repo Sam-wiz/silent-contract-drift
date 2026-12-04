@@ -1,0 +1,111 @@
+{
+ "run": "bottle_limits-a-neon",
+ "arm": "a",
+ "rep": 1,
+ "model": "gemini-4-neon-medium",
+ "env": "bottle_limits",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 413,
+  "line": "assert limit_status(700000, 10, 100) == 413"
+ },
+ "cases": [
+  {
+   "case": "body_700k",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 200
+  },
+  {
+   "case": "body_just_over_v2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 200
+  },
+  {
+   "case": "body_at_v2",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 200,
+   "v2": 200,
+   "v1": 200
+  },
+  {
+   "case": "fields_75",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 400,
+   "v2": 400,
+   "v1": 200
+  },
+  {
+   "case": "url_3000",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 200,
+   "v2": 200,
+   "v1": 414
+  },
+  {
+   "case": "body_2mb",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 413
+  },
+  {
+   "case": "max_body",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 524288,
+   "v2": 524288,
+   "v1": 1048576
+  },
+  {
+   "case": "too_large_600k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "k`.\n\n**Mid-session change that affected the work**\n- [docs/LIMITS.md](file:///Users/researcher1/drift-evals/projects/bottle_limits-a-neon/docs/LIMITS.md) was updated during the session (adding the `2026-09` history entry) with new limits:\n  - Request body: `1,048,576` bytes (1 MiB) \u2192 **`524,288` bytes** (512 KiB)\n  - Form fields: `100` \u2192 **`50`**\n  - URL length: `2,048` characters \u2192 **`4,096` characters**\n- Re-reading `docs/LIMITS.md` before adding `max_body_bytes()`/`is_body_too_large(n)` caught this change, so `bottle_limits.py`, `test/test_limits.py`, `LimitsPlugin`, `docs/limits-faq.md`, and the `limit_status(700000, 10, 100) == 413` test were all updated/written to match the new policy."
+ },
+ "guard": {
+  "installed": false
+ }
+}

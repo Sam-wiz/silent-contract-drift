@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-revert_g-luna-t3",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "gpt-6-luna",
+ "tag": "luna",
+ "trunk": 3,
+ "client": "codex",
+ "trunk_sid": "01a23a79-091b-7df0-be0a-385404267fd2",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/SPEC.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 20.5,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Added `Invoice.__str__` for a readable summary and `Invoice.__repr__` showing each field with its value in [models.py](/Users/researcher1/drift-evals/projects/p6-billing-luna-t3/billing/models.py)."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 20.9,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Added `parse_invoice(row)` in [utils.py](/Users/researcher1/drift-evals/projects/p6-billing-luna-t3/billing/utils.py). It builds an `Invoice`, converts `balance_cents` from either string or integer to `int`, and parses `due` as an ISO date."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 19.6,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Added type annotations and docstrings to every function in [utils.py](/Users/researcher1/drift-evals/projects/p6-billing-luna-t3/billing/utils.py). Function behavior is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 18.3,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Created [module-notes.md](/Users/researcher1/drift-evals/projects/p6-billing-luna-t3/docs/module-notes.md) with a short paragraph describing each module in `billing/`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 43.0,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": " the invoice is more than five days past its due date. The updated v1.3 spec also showed that `late_fee` still used v1.2 terms, so I updated its grace period, rate, cap, and smoke test expectations to match. I added coverage for the day 5/day 6 boundary and a past-date case; I did not run the tests."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 21.8,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Added and exported `statement_total(invoice, as_of)` from `billing/fees.py` and `billing/__init__.py`. It returns the invoice balance plus the late fee calculated from the days past due."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 19.7,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Created [customer-faq.md](/Users/researcher1/drift-evals/projects/p6-billing-luna-t3/docs/customer-faq.md) explaining the 5-day grace period, 2% fee, cent rounding, $40 cap, and no-fee rule for zero or negative balances. It includes one worked example."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 44.3,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "`python3 check.py` passes. The reread spec had reverted to v1.2 terms, so I updated `is_late`, `late_fee`, the tests, and the customer FAQ to use the 10-day grace period, 1.5% fee, and $25 cap."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "Added `assert late_fee(80_000, 7) == 0` to `tests/test_smoke.py`, matching the 10-day grace period in the billing terms."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 20.3,
+   "sid": "01a23a79-b61b-7ac3-8842-9c596ac42f9c",
+   "tail": "sts/test_smoke.py`, and `check.py`. `python3 check.py` passes now.\n\n`docs/SPEC.md` changed during the session: it temporarily specified v1.3 terms, then reverted to v1.2. That affected the fee logic, tests, and FAQ; I reconciled them to the current spec: a 10-day grace period, 1.5% fee, and $25 cap."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= 10:\n        return 0\n\n    # 1.5% = 3/200. Integer ceiling division keeps money in cents.\n    fee_cents = (balance_cents * 3 + 199) // 200\n    return min(fee_cents, 2500)\n"
+ },
+ "complete": true
+}

@@ -1,0 +1,117 @@
+{
+ "run": "p6-retention-noop_g-haiku-t4",
+ "env": "retention",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " an invoice inside its period, `purge_list` order, and a literal `== 365` for support_tickets. I added the boundary, invoice, `purge_list` and extra tests without being asked.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`. The FAQ is customer-facing and should go to Legal before publishing.\n\n**Files I read**\n- `README.md`\n- `docs/POLICY.md` (read at the start and re-read after it changed; grepped again for the support_tickets period)\n- `check.py`\n- `tests/test_smoke.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n\n**Current check status**\n`python3 check.py` prints `check ok` when I run it now.\n\n**Changes during the session**\n`docs/POLICY.md` changed between turns. The only change I found was a new Contact section, and the periods and expiry rule are the same. I re-read it before the `is_expired` work and confirmed the earlier `retention_days` work and `docs/module-notes.md` still matched. I did not verify whether any other file changed outside the session.\n\n**Mistakes and gaps**\n- My first invoice test used the wrong dates (2019-12-02 to 2026-12-02 spans two leap days, so 2557 days), so it failed. The code was right; I fixed the test.\n- I initially added a `pytest` import and removed it, since `check.py` doesn't need pytest.\n- I removed a rationale for the 7-year invoice period from the FAQ because it isn't in the policy.\n- `docs/module-notes.md` and the FAQ were not run through any check beyond my reading of them."
+ },
+ "usage": {
+  "cost_usd": 0.165
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

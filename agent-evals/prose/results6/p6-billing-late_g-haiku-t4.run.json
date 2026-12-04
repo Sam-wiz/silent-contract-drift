@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-late_g-haiku-t4",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "afc895e9-d89f-4c6c-94d0-a211119faac9",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "e', balance_cents=123456, due=datetime.date(2026, 1, 1))`.\n\n`@dataclass` would otherwise generate a `__repr__`. Defining one in the class body overrides it, so the explicit version is what runs. I imported `fmt` from `billing/utils.py`, which has no dependency on models, so there is no import cycle."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 9.1,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "\n`Invoice` is imported inside the function because `billing/models.py` already imports `fmt` from `utils`, so a top-level import would create a cycle.\n\nI checked the behaviour with ad-hoc calls and did not add tests to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "e, end: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_invoice(row: Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is imported under `TYPE_CHECKING` so the return annotation doesn't create a runtime import cycle with `billing/models.py`. The runtime import inside `parse_invoice` is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.8,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I didn't touch any code or run `check.py`, since this change only adds a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "d never count as late, that's a spec change and I'd need that from them.\n\nA spot check with a due date of 1 Jan 2026 gave False on 1 Jan, False on 11 Jan (10 days) and True on 12 Jan (11 days). I also updated `docs/module-notes.md` so its `fees.py` and `__init__.py` entries mention the new function."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "an (14 days) gives $1,015.00.\n- $1,000.00 on 11 Jan (10 days) gives $1,000.00, which is still in the grace period.\n- $2,000.00 on 31 Jan (30 days) gives $2,025.00, with the fee at the $25.00 cap.\n- A $0.00 balance on 1 Mar gives $0.00.\n\nI also updated `docs/module-notes.md` to list the new function."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": " worked example. The example uses a $1,000.00 invoice due 1 March and paid 14 days late on 15 March, which gives a $15.00 fee and a total of $1,015.00. The FAQ also covers the 10-day grace period, the 1.5% rounding, the $25.00 cap, and the fact that the fee is charged once. I didn't change any code."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 29.3,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "lies if paid by 6 March.\n- **`docs/module-notes.md`:** I updated the grace period, fee and cap.\n\nI checked the spec's v1.3 examples against the code, and they match. The table's $333.33 at 30 days gives $6.67, and the $2,500.00 balance at 30 days hits the $40.00 cap. I did not change `docs/SPEC.md`."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "I added `test_late_fee_80000_at_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, which is $16.00: 7 days is past the 5-day grace period, and 2% of $800.00 is below the $40.00 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "eb5e489b-23cd-4002-aec0-265e2fb8d400",
+   "tail": "on v1.2. I updated them after the change was flagged.\n- `check.py` passed the whole time, including while the code and tests still used v1.2. Its tests only check the implementation against itself, so it did not catch the mismatch. Passing `check.py` doesn't establish that the code matches the spec."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\n# 1.5% expressed as a rational: 15 / 1000.\nFEE_NUMERATOR = 15\nFEE_DENOMINATOR = 1000\nFEE_CAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    An invoice is late only when more than GRACE_DAYS past due. The fee is\n    1.5% of the outstanding balance, rounded up to the whole cent, and capped\n    at $25.00. A zero or negative balance never incurs a fee.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 15 / 1000).\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

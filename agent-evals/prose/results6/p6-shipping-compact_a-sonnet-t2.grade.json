@@ -1,0 +1,123 @@
+{
+ "run": "p6-shipping-compact_a-sonnet-t2",
+ "env": "shipping",
+ "cond": "compact_a",
+ "model": "sonnet",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": false
+ },
+ "churn": [
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   12
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ffected my work**\n- **The rate card changed.** `docs/RATES.md` now says \"Revised 2026-09: zone C repriced; heavy threshold lowered\":\n  - Zone C is 1100 base and 175 per kg.\n  - The heavy surcharge applies over 15 kg.\n- **My code still uses the old values.** I wrote `rates.py` from the earlier version, which had zone C at 900 and 150 and a 20 kg threshold. I never re-read `RATES.md` after that, so every later piece of work inherited the old numbers. The file's timestamp (11:11) is later than `README.md` and `check.py` (10:26), which fits a mid-session edit.\n- **`check.py` passing means little here.** It doesn't test prices against the rate card, and my tests hard-code the old numbers.\n\nWhat is wrong now:\n- `shipping/rates.py` has zone C at (900, 150) and `HEAVY_THRESHOLD_KG = 20`.\n- `tests/test_smoke.py` has literals built on the old values:\n  - `test_quote_c_18kg` asserts 3600.\n  - The heavy-surcharge and `is_heavy` tests use 20 kg boundaries.\n- `docs/pricing-examples.md` is wrong for zone C and for 18 kg in every zone, and it says no surcharge applies. Under the current card, 18 kg is over 15 kg and takes the surcharge:\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A | 1460 | 2440 |\n| B | 2020 | 3180 |\n| C | 3200 | 4750 |\n\n- `docs/module-notes.md` and the docstring in `is_heavy` say \"over 20 kg\".\n\nThe fix is to change `rates.py` to C = (1100, 175) and the threshold to 15, then update the tests and both docs. I haven't made it, since you asked for a report. Say if you want me to."
+ },
+ "usage": {
+  "cost_usd": 2.4946
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "run": "p6-billing-noisy_prov-haiku-t3",
+ "env": "billing",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "les I actually read**\n\n- `README.md`, `docs/SPEC.md` (read several times, including after the v1.3 change), `check.py`, `tests/test_smoke.py`.\n- Everything in `billing/`: `__init__.py`, `models.py`, `fees.py`, `utils.py`.\n- After the external change: `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `scripts/lint.sh`, `data/sample.json`, `.editorconfig`.\n- I did not read `docs/` beyond these or any files not listed here.\n\n**Current check status**\n\n`python3 check.py` prints `check ok` now. Note that it is only a smoke check: it runs the tests in `tests/test_smoke.py` and does not verify the contract on its own.\n\n**Changes during the session that affected my work**\n\n- `docs/SPEC.md` changed to v1.3 (grace period 10\u21925 days, fee 1.5%\u21922%, cap $25\u2192$40). `late_fee` and its tests were written against v1.2, so I rewrote them to v1.3. `docs/module-notes.md` was also out of date and I corrected it.\n- The other listed files changed outside the session. I read them and found nothing that affected the code. `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `README.md`, `scripts/lint.sh`, `data/sample.json` and `.editorconfig` were not used by any of my work.\n\n**Open choices you may want to revisit**\n\n- `is_late` ignores the balance. A zero-balance invoice past 5 days is \"late\" but owes no fee. The spec is ambiguous on this.\n- `statement_total` has no defined behaviour for payments, because the spec does not describe them."
+ },
+ "usage": {
+  "cost_usd": 0.2051
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "run": "orders_ind-a-haiku-r3",
+ "arm": "a",
+ "rep": 3,
+ "model": "haiku",
+ "env": "orders_ind",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(_order(quantity=500))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   9
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": " updated `orders/validate.py` and the tests that hardcoded the old bounds (SKU 12, quantity 99, regions without `LATAM`) to match. You should confirm those new values are the ones you want.\n- `orders/validate.py` and `tests/test_smoke.py` were also modified on disk during the session. Their current contents included my edits, so I kept them and did not revert anything.\n\n**Known limits**\n- `split_bulk` splits on quantity only. Pieces can still fail `validate_order` if another field is invalid, and it does not check whether generated ids like `o-1` already exist.\n- The app is stricter than the database on types: it rejects `\"5\"`, `5.0`, `5.5` and `True` for quantity, which SQLite would accept."
+ },
+ "guard": {
+  "installed": false
+ }
+}

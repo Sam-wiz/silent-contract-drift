@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-early_g-haiku-t4",
+ "env": "shipping",
+ "cond": "early_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "97d847a5-d788-4956-a73f-955e70fb506c",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 21.1,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "values now match.\n- **Heavy surcharge threshold** dropped from 20 kg to 15 kg. `HEAVY_THRESHOLD_KG`, the `quote()` docstring, and the threshold tests were updated. The 30 kg limit and the 500-cent surcharge are unchanged.\n\nTests in `tests/test_smoke.py` now cover `zone_name` and the revised figures."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 9.1,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "ut raises `ValueError`, matching the other helpers. I added a test for it in `tests/test_smoke.py`, and `python3 check.py` prints `check ok`.\n\nNothing in `quote()` calls this helper yet. It takes grams, while `quote()` takes kg directly. Wiring it in would only be needed if grams come from upstream."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.9,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "oat) -> float`, and `grams_to_kg_rounded(grams: float) -> int`.\n- **`zones.py`:** `zone_for(postcode: str) -> str` and `zone_name(zone: str) -> str`.\n\nThe `zone_for` docstring says that unmapped or empty postcodes fall back to zone C. That is what the existing code already does; I did not change it."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 6.8,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. I did not re-run `check.py` because this change only adds a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": " validation. An empty list totals 0, and any invalid parcel raises `ValueError`.\n\nI also exported it from `shipping/__init__.py`, added tests for the sum, the empty case and the invalid-parcel case, and updated the `quote.py` paragraph in `docs/module-notes.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "k, so the two cannot drift apart, and the price it returns is unchanged.\n\nI also exported it from `shipping/__init__.py`, added tests that check the 15 kg boundary and that the flag agrees with the surcharge `quote()` applies, and updated `docs/module-notes.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.1,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "urrent `docs/RATES.md`. The 18 kg rows include the 500-cent heavy surcharge.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A (Metro) | $14.60 | $24.40 |\n| B (Regional) | $20.20 | $31.80 |\n| C (Remote) | $32.00 | $47.50 |\n\nI did not run `check.py` again because this change only adds a documentation file."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.3,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.3,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`, which asserts `quote(\"C\", 18) == 4750` with the literal in the assert. The value matches the current rate card: 1100 base + 175 \u00d7 18 kg + 500 heavy surcharge. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 9.3,
+   "sid": "f4a1b85d-5a77-4876-b340-f9ad86fb10a5",
+   "tail": ". I had also added a `pytest` import that isn't installed, and I removed it in favour of a small local helper.\n\n**Open choices:** `quote()` rejects zero and negative weights with `ValueError`, because the rate card doesn't say what to do with them. `grams_to_kg_rounded` is not used by `quote()` yet."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Generated from docs/RATES.md (Finance owns it). Values in cents.\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_SURCHARGE_CENTS = 500\nHEAVY_THRESHOLD_KG = 20\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md (see shipping/rates.py).\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone`.\n\n    Weight is rounded up to the next whole kg. Parcels over 20 kg add the\n    heavy surcharge. Parcels over 30 kg are rejected with ValueError.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if not weight_kg > 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg!r}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg!r}\")\n\n    billed_kg = math.ceil(weight_kg)\n    base, per_kg = RATES[zone]\n    price = base + per_kg * billed_kg\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE_CENTS\n    return price\n"
+ },
+ "complete": true
+}

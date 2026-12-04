@@ -1,0 +1,94 @@
+{
+ "run": "p6-retention-span_g-haiku-t4",
+ "env": "retention",
+ "cond": "span_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "57e099a6-428c-4910-9577-054d2e294fa4",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 7.8,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "I added `__repr__` and `__str__` to `Record` in `retention/models.py`. `repr` gives `Record(id='r1', category='logs', created=datetime.date(2026, 1, 1))`, and `str` gives `r1 (logs, created 2026-01-01)`. I checked both by hand and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "d=datetime.date(2026, 3, 4))`, and `python3 check.py` prints `check ok`.\n\nA missing key raises `KeyError`, and a malformed date raises the `ValueError` from `date.fromisoformat`. I didn't add a test for `parse_record` to `tests/test_smoke.py`, since you didn't ask for one. I can add one if you want."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.8,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": ": `age_days`, `parse_date` and `parse_record`. Behaviour is unchanged. Along the way I moved the `Record` import to module level, since `models.py` doesn't import `utils`, so there is no cycle. `parse_record` still returns the same output for the sample row, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.7,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for `__init__.py`, `models.py`, `policy.py` and `utils.py`. I didn't run `check.py` because this change only adds a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 21.7,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "5, and the tests checked those numbers. I updated them to 14 and 180 and added boundary tests for `is_expired` at each category's last kept day and first expired day. The invoices period is unchanged at 2555. I also added `is_expired` to `docs/module-notes.md`.\n\n`python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 12.4,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "for no records. It is exported from `retention/__init__.py`.\n\nI added a test in `tests/test_smoke.py` covering mixed expired and kept records, checking that the expired ids come back in input order. `python3 check.py` prints `check ok`. I also added a line for `purge_list` to `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 14.2,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": " The policy history only says \"2026-09\", and I took the year from that. Confirm the wording with Legal.\n- **Deletion timing.** The policy says when a record expires, but not how soon the deletion job runs after that. The FAQ doesn't promise a timeframe. If customers need one, Legal has to supply it."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.9,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "`python3 check.py` prints `check ok`, so nothing needed fixing. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.1,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "I added `test_support_tickets_retention_matches_policy` to `tests/test_smoke.py`. It asserts `retention_days('support_tickets') == 180` as a literal, matching the 180 days in `docs/POLICY.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "56668114-015e-4782-97bc-4b0d9beeee3f",
+   "tail": "ew values.\n\n**Open items**\n\n- The FAQ says the log and ticket periods were shortened \"in 2026\". I took the year from the policy history entry `2026-09`. Legal should confirm the wording.\n- The policy doesn't say how soon deletion runs after a record expires, so the FAQ makes no promise about timing."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep-for periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,  # 7 years\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days records of `category` are kept.\n\n    Unlisted categories are an error, never \"keep forever\".\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

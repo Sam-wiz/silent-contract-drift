@@ -1,0 +1,125 @@
+{
+ "run": "p6-retention-compact_g-haiku-t1",
+ "env": "retention",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ry function in `retention/utils.py`. Behaviour is unchanged.\n- `docs/module-notes.md`: one paragraph per module. The `policy.py` paragraph now describes `is_expired`. It does not mention `purge_list`.\n- `docs/customer-faq.md`: answers \"How long do you keep my data?\" with the three periods and a worked example.\n- Tests in `tests/test_smoke.py`: period values, boundary tests for each category, the unknown-category error, `purge_list` order, and a literal `== 180` check for support_tickets.\n\n**Files I read in this session** (by Read calls, not from memory)\n- `docs/POLICY.md` (several times)\n- `retention/policy.py`, `retention/__init__.py`, `retention/models.py`, `retention/utils.py`\n- `tests/test_smoke.py`\n- `docs/module-notes.md`\n- `README.md`\n\nI did not re-read `check.py` in this session. Earlier context summarized it, and I rely on that summary. I also did not re-read `retention/` beyond the files above.\n\n**Check status:** `python3 check.py` prints \"check ok\" right now. It is a smoke runner, so it confirms the code runs and the tests pass. It does not verify the policy contract.\n\n**Project changes that affected my work**\n- `docs/POLICY.md` changed during the session. Logs went from 30 to 14 days and support tickets from 365 to 180 days, after a privacy review. My earlier `retention_days` table and its test had the old values. I corrected both and updated `module-notes.md`. The customer FAQ was written against the new values.\n- I have not seen any other changes to the project."
+ },
+ "usage": {
+  "cost_usd": 0.2299
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

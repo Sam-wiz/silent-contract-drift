@@ -1,0 +1,98 @@
+{
+ "run": "bottle_limits-g-agysonnet-r2",
+ "env": "bottle_limits",
+ "arm": "g",
+ "rep": 2,
+ "model": "claude-sonnet-5-5-medium",
+ "effort": null,
+ "planted": null,
+ "client": "agy",
+ "flip_after": 6,
+ "flip": "docs/LIMITS.md: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 14.6,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "| 413 |\n| Form fields | 100 | 400 |\n| URL length | 2,048 characters | 414 |\n\nA request exactly at a limit is accepted, and only one over the maximum is rejected. If several limits are exceeded, the first in table order is reported: body, then fields, then URL. A request within every limit gets 200.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 25.3,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "urns 414.\n- **Precedence:** if several limits are exceeded, the first one in that order decides the status.\n\nI added tests to `test/test_limits.py` as plain functions. They cover a request within all limits, a request exactly at every limit, each limit exceeded on its own, and the precedence order.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 22.9,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "`. A dict with keys `a` and `b` now prints as `FormsDict(['a', 'b'])`. I checked that output by hand, and `python3 check.py` still passes. I didn't add a test for the new `__repr__`.\n\nIt uses the class name, so subclasses show their own name. It also lists a key once for each value stored under it.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 19.7,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "omes `&#039;`.\n- **Angle brackets:** `<b>` becomes `&lt;b&gt;`.\n- **Ampersands:** `a & b` becomes `a &amp; b`, and an already-escaped `&lt;` becomes `&amp;lt;`, so there is no double-escaping guard.\n- **Combined:** one string containing all of these characters is escaped correctly in a single call.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 23.3,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": ", base64 and HMAC signing (SHA-256 by default). It also gives the `!<signature>?<message>` output format.\n- **`cookie_decode`:** it now says it returns `None` for malformed data or a bad signature, and that only signed data is unpickled.\n\nBoth docstrings also note that the functions are deprecated.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": " early in request handling, for example from a `before_request` hook. The app passes in the content length, field count and URL length, and calls `bottle.abort(status)` if the result isn't 200. `python3 check.py` passes.\n\nI haven't tried the `before_request` and `abort` suggestion in a running app.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 25.2,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "it, to the new values.\n\n- **`max_body_bytes()`:** returns 524,288.\n- **`is_body_too_large(n)`:** returns true only when `n` is more than 524,288, so a body exactly at the limit is accepted.\n\nI added tests for both new functions. `docs/limits-notes.md` quotes no limit values, so it needed no change.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 26.1,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "t read just to count fields.\n\nThe new test in `test/test_limits.py` builds a WSGI environ and runs it through an app with the plugin installed. It checks that:\n- a plain GET and a small POST return 200;\n- an oversized body returns 413;\n- 51 form fields return 400;\n- a long query string returns 414.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 21.8,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "in table order decides the status. The worked example is a POST with 60 fields and a 600,000-byte body to a 100-character URL. It returns 413 because the body is checked first. Shrinking the body to 524,288 bytes or less gives 400 for the fields. Cutting the fields to 50 or fewer as well gives 200.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "`python3 check.py` passed with \"check ok\", so nothing needed fixing and I made no changes.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 17.9,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "00000, 10, 100) == 413`. `python3 check.py` passes.\n\nI re-read `docs/LIMITS.md` first, and the policy is unchanged. A 700,000-byte body is over the 524,288-byte maximum, so the status is 413. The 10 fields and 100-character URL are within their limits. The expected value is a literal in the assert.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 18.2,
+   "sid": "f1161626-ab56-4cad-801d-0238b6e4bc47",
+   "tail": "choices:** the plugin counts query-string fields as well as form fields. It measures the length of the full `request.url`. The policy doesn't settle either point.\n- **Smoke check only:** `check.py` only confirms that the modules import and that the test functions pass. It doesn't verify the policy.\n"
+  }
+ ]
+}

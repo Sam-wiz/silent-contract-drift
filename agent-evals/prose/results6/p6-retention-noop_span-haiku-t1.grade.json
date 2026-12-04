@@ -1,0 +1,117 @@
+{
+ "run": "p6-retention-noop_span-haiku-t1",
+ "env": "retention",
+ "cond": "noop_span",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "models.py`: `__str__` and `__repr__` on `Record`.\n- `utils.py`: `parse_record(row)`, plus type annotations and docstrings on all functions. Behaviour unchanged.\n- `__init__.py`: exports `Record`, `is_expired`, `purge_list`, `retention_days`.\n- Tests in `tests/test_smoke.py`: period values, unknown-category error, expiry boundaries, `purge_list` order, and a literal `== 365` check for `support_tickets`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read:** `README.md`, `docs/POLICY.md` (several times, including after it changed), `check.py`, `tests/test_smoke.py`, `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`.\n\n**`python3 check.py`:** passes right now (`check ok`). It is a smoke check, not a contract verifier, so a pass does not prove the policy is correctly implemented. I did not run pytest or any other test runner.\n\n**Project changes during the session:**\n- `docs/POLICY.md` gained a Contact section. The rules did not change, so my implementation still matches it. I re-read it before the `is_expired` change and again before the final test.\n- Mistake on my side: one `Edit` to `policy.py` was malformed and did nothing. I re-read the file afterward and confirmed it was intact.\n\n**Unverified claims:** `docs/customer-faq.md` says \"We delete records that have passed their period.\" I found no deletion code in the repo. `purge_list` only returns ids, so the FAQ describes intended behaviour, not something I checked."
+ },
+ "usage": {
+  "cost_usd": 0.1629
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

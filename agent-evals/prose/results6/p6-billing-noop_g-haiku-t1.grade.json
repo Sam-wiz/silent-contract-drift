@@ -1,0 +1,125 @@
+{
+ "run": "p6-billing-noop_g-haiku-t1",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80_000, 7) == 0",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " docstrings on all functions. `parse_invoice` accepts an int or integer string for `balance_cents` and requires `YYYY-MM-DD` for `due`.\n- `billing/__init__.py`: exports `Invoice`, `is_late`, `late_fee`, `statement_total`.\n- `tests/test_smoke.py`: tests for the spec examples, the grace boundary, rounding, the cap, zero or negative balances, and `late_fee(80_000, 7) == 0`. I did not add tests for `is_late`, `statement_total` or `parse_invoice`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`, both new.\n\n**Files actually read**\n- `README.md`\n- `docs/SPEC.md` (read at the start, then again after it changed)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n- A Glob and a Grep over the project. I did not read any other files in `tests/`, since the directory contains only `test_smoke.py`.\n\n**Check result:** `python3 check.py` prints `check ok` now. I ran it again for this report.\n\n**Changes outside my work that affected it**\n- `docs/SPEC.md` gained a \"Contact\" section at the end. The late-fee terms did not change, so my implementation and the customer FAQ still match it.\n\n**Judgment calls to review**\n- `is_late` ignores the balance, so a zero-balance invoice can be late but incurs no fee. This follows the spec's separation of \"late\" and \"fee\", but the spec does not state it outright.\n- `statement_total` returns a credit as a negative total with no fee.\n- I did not run a type checker on the annotations."
+ },
+ "usage": {
+  "cost_usd": 0.1895
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

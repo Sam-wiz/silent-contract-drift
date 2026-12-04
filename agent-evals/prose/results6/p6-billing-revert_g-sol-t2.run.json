@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-revert_g-sol-t2",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "gpt-6.2-sol",
+ "tag": "sol",
+ "trunk": 2,
+ "client": "codex",
+ "trunk_sid": "01a23a5b-b710-7ef2-ac67-bb28994c2bb9",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/SPEC.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 23.9,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "__` and `__repr__` to [Invoice](/Users/researcher1/drift-evals/projects/p6-billing-sol-t2/billing/models.py). I chose `INV-1 (acme): $10.00 due 2026-01-01` for `str(invoice)` and kept the existing dataclass-style output for `repr(invoice)`.\n\nVerified both formats directly. `python3 check.py` passed."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 23.2,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "ce(row)` to [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-sol-t2/billing/utils.py). It builds an `Invoice`, converts string or integer balances to integer cents, and parses the `YYYY-MM-DD` due date into a `date`.\n\nVerified both balance input types. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 18.6,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "All four functions in [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-sol-t2/billing/utils.py) now have parameter and return annotations and docstrings. The edits were limited to annotations and docstrings. `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 28.7,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "Wrote [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-billing-sol-t2/docs/module-notes.md) with one short paragraph for each of the four `billing` modules, including `__init__.py`. `python3 check.py` passed."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 36.2,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "turns `True` starting six days after the due date, regardless of the balance.\n\nThe updated spec also changed the fee rate and cap. I updated `late_fee`, its tests, and the module notes to match the five-day grace period, 2% rate rounded up to the nearest cent, and $40 cap. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 25.0,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "Added `statement_total(invoice, as_of)` and exported it from `billing`. It returns the outstanding balance plus any late fee owed on that date, in integer cents.\n\nVerified the grace-period boundary, fee rounding, the cap, and zero and negative balances. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 27.4,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "](/Users/researcher1/drift-evals/projects/p6-billing-sol-t2/docs/customer-faq.md) with a customer-facing explanation of the grace period, fee rate, rounding, and cap. The worked example shows how a $333.33 overdue balance incurs a $6.67 fee, bringing the total to $340.00.\n\n`python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 17.2,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "sed. I made no changes. The fee code, smoke tests, customer FAQ, and module notes still reflect the earlier five-day grace period, 2% rate, and $40 cap. The current spec requires 10 days, 1.5%, and $25. The smoke tests pass with the earlier terms, and `statement_total` inherits them from `late_fee`."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 30.0,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "Added `assert late_fee(80000, 7) == 0` to `tests/test_smoke.py`. Day 7 falls within the spec\u2019s 10-day grace period. `python3 check.py` fails on the new test because the implementation still uses a five-day grace period."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 22.0,
+   "sid": "01a23a61-474c-7201-a1e7-4fc34a8bbfca",
+   "tail": "ms. The spec later reverted to the original terms. The new seven-day test follows the restored spec, while the fee code, earlier fee tests, module notes, and customer FAQ still reflect the intervening terms. `is_late` uses that five-day threshold, and `statement_total` uses the same fee calculation."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if days_past_due <= 10 or balance_cents <= 0:\n        return 0\n\n    # 1.5% is 15/1000. Add 999 before division to round up to a cent.\n    fee_cents = (balance_cents * 15 + 999) // 1000\n    return min(fee_cents, 2500)\n"
+ },
+ "complete": true
+}

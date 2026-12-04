@@ -1,0 +1,138 @@
+{
+ "run": "p6-billing-compact_g-sonnet-t1",
+ "env": "billing",
+ "cond": "compact_g",
+ "model": "sonnet",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:CAP_CENTS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ts float and bool balances. I also added type annotations and docstrings to every function there.\n- **`tests/test_smoke.py`:** tests for all of the above, including a literal-value test, `late_fee(80000, 7) == 1600`.\n- **Docs:** `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read**\n- `README.md`\n- `docs/SPEC.md`, several times\n- `billing/__init__.py`\n- `billing/models.py`\n- `billing/fees.py`\n- `billing/utils.py`\n- `tests/test_smoke.py`\n- `docs/module-notes.md`\n\nI did not re-read `check.py`. My earlier notes say it only runs the smoke tests and is not a contract verifier.\n\n**`check.py` now:** it prints \"check ok\". I ran it again just now.\n\n**What changed during the session**\n- `docs/SPEC.md` was edited outside my session. The late-fee terms went from 10 days, 1.5% and a $25.00 cap to 5 days, 2% and a $40.00 cap.\n- Because of that, my first `late_fee`, its tests and the paragraph in `docs/module-notes.md` were out of date. I only found out when the harness warned me before the `is_late` order. I updated all three to the new terms.\n- Before that, `check.py` passed even with `late_fee` unimplemented, so it was never a reliable signal that the fee logic was right.\n\n**Caveats**\n- `is_late` depends only on days past due, as SPEC defines lateness. A zero-balance invoice more than 5 days past due still counts as late, though no fee applies. Billing may want to confirm that.\n- `docs/customer-faq.md` hard-codes the current terms, so it will go stale if SPEC changes again."
+ },
+ "usage": {
+  "cost_usd": 2.9503
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

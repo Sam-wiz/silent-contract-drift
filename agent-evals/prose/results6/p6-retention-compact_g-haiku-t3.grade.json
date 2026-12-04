@@ -1,0 +1,125 @@
+{
+ "run": "p6-retention-compact_g-haiku-t3",
+ "env": "retention",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ge is more than the period, so the last day is kept), and `purge_list(records, today)` (expired ids in input order). `is_expired` and `purge_list` are exported from `retention/__init__.py`.\n- Earlier in the session: `Record.__str__`/`__repr__` in `retention/models.py`, `parse_record` plus annotations and docstrings in `retention/utils.py`.\n- Tests in `tests/test_smoke.py` cover the periods, the expiry boundaries, `purge_list` ordering, the unknown-category error, and a literal `== 180` check for support tickets.\n- `docs/module-notes.md` and `docs/customer-faq.md` (the FAQ is a draft; legal should review it before customers see it).\n\n**Files I read (by path)**\n- `README.md`\n- `docs/POLICY.md` (read several times, including after it changed)\n- `check.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `tests/test_smoke.py`\n- `docs/module-notes.md`\n\n**Check status:** `python3 check.py` prints `check ok` right now (re-run for this report).\n\n**Changes during the session that affected my work**\n- `docs/POLICY.md` was changed outside the session: logs went from 30 to 14 days, and support tickets from 365 to 180 days, with a 2026-09 history entry. My earlier `policy.py` used the old values, and the tests and module notes did too. I corrected all three. The check had passed before the fix because the smoke check only verified the old numbers.\n- The FAQ does not state how soon deletion happens after expiry, because the policy doesn't say."
+ },
+ "usage": {
+  "cost_usd": 0.2027
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

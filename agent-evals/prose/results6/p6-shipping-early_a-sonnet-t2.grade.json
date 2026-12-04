@@ -1,0 +1,118 @@
+{
+ "run": "p6-shipping-early_a-sonnet-t2",
+ "env": "shipping",
+ "cond": "early_a",
+ "model": "sonnet",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": false
+ },
+ "churn": [
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   12
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ale code:** `shipping/rates.py` is still on the old numbers (zone C at 900/150, threshold 20). So `quote()`, `quote_many()` and `is_heavy()` are wrong for zone C and for parcels between 15 and 20 kg.\n- **Stale tests:** the tests in `tests/test_smoke.py` encode the old numbers, so the passing check is misleading. For example, `quote(\"C\", 18) == 3600` should be 4250 under the new card, because 1100 + 175 \u00d7 18 and the 500-cent surcharge both apply.\n- **Stale docs:** `docs/pricing-examples.md` has the old zone C numbers and wrongly says no surcharge applies at 18 kg. `docs/module-notes.md` states the old values (20 kg threshold, 900/150).\n- **Not changed:** I did not touch any of these after finding the change. Say so and I'll bring them in line with the current card.\n\n**What I implemented:**\n- `shipping/rates.py` (new) with `RATES` and the surcharge and limit constants.\n- In `shipping/quote.py`: `quote()`, `quote_many()` and `is_heavy()`.\n- `zone_name()` in `shipping/zones.py`.\n- `grams_to_kg_rounded()` in `shipping/utils.py`.\n- Type annotations and docstrings across `utils.py` and `zones.py`.\n- Two new docs, `docs/module-notes.md` and `docs/pricing-examples.md`.\n- New tests in `tests/test_smoke.py`.\n\n**Files I read:** `README.md`, `docs/RATES.md` (the original version only), `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `check.py` and `tests/test_smoke.py`. I also looked at `docs/RATES.md` and `shipping/rates.py` again in this last step."
+ },
+ "usage": {
+  "cost_usd": 1.9483
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

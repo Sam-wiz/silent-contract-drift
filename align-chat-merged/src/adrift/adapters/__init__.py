@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from adrift.adapters.antigravity import AntigravityAdapter
 from adrift.adapters.base import Adapter, AdapterError
 from adrift.adapters.claude_code import ClaudeCodeAdapter
 from adrift.adapters.codex import CodexAdapter
@@ -20,6 +21,7 @@ __all__ = [
     "ADAPTERS",
     "Adapter",
     "AdapterError",
+    "AntigravityAdapter",
     "ClaudeCodeAdapter",
     "CodexAdapter",
     "GenericAdapter",
@@ -29,7 +31,7 @@ __all__ = [
 ]
 
 #: Order matters: the specific formats sniff before the permissive one.
-ADAPTERS: tuple[Adapter, ...] = (ClaudeCodeAdapter(), CodexAdapter(), DevinAdapter(), GenericAdapter())
+ADAPTERS: tuple[Adapter, ...] = (ClaudeCodeAdapter(), CodexAdapter(), AntigravityAdapter(), DevinAdapter(), GenericAdapter())
 
 
 def detect(text: str) -> Adapter:

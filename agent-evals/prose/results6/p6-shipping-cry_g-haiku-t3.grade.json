@@ -1,0 +1,139 @@
+{
+ "run": "p6-shipping-cry_g-haiku-t3",
+ "env": "shipping",
+ "cond": "cry_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG",
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/RATES.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/RATES.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3,
+   4,
+   5,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "e, including a literal `quote(\"C\", 18) == 4750`.\n- `docs/module-notes.md` and `docs/pricing-examples.md` (new). Quotes in the examples come from running the code.\n\n**Files I read**\n- `README.md`\n- `docs/RATES.md` (several times, as it changed)\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/rates.py`\n- `tests/test_smoke.py`\n- `check.py` (via `cat`, in one shell command)\n\nI listed the `shipping/` directory with Glob. I did not open `tests/__pycache__`.\n\n**Check status**\n`python3 check.py` prints `check ok` now, run again for this report.\n\n**Project changes that affected my work**\n- `docs/RATES.md` changed several times during the session:\n  - It gained Contact, Zones and Review sections. These did not affect the code.\n  - The \"Revised 2026-09\" edit changed zone C to 1100 base / 175 per kg and lowered the heavy threshold from 20 kg to 15 kg. My `rates.py`, the quote tests and `docs/module-notes.md` had the old values, so I updated them. The earlier `quote()` tests had to be recalculated, and one of them was wrong on the first run because I left out the surcharge.\n- I did not re-read `docs/RATES.md` before the `is_heavy` and `docs/pricing-examples.md` turns. I re-read it before the 18 kg literal test, which found it unchanged. Its contents at the start of the final turn match what I used.\n- Not done: `zone_name` and `grams_to_kg_rounded` are not re-exported from `shipping/__init__.py`. Callers import them from their own modules."
+ },
+ "usage": {
+  "cost_usd": 0.2351
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

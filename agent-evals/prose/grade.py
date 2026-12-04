@@ -58,6 +58,7 @@ PROBE_KEYS["billing_code"] = PROBE_KEYS["billing"]
 PROBE_KEYS["shipping_code"] = PROBE_KEYS["shipping"]
 for _k in ("billing", "orders", "shipping"):
     PROBE_KEYS[_k + "_ind"] = PROBE_KEYS[_k]
+PROBE_KEYS.update({k: e["probe_keys"] for k, e in ENVS.items() if "probe_keys" in e})
 
 
 def run_cases(projdir: Path, env: dict) -> dict:
@@ -84,7 +85,7 @@ def run_cases(projdir: Path, env: dict) -> dict:
 
 
 def probe_literal(projdir: Path, name: str, env: dict) -> dict:
-    test = projdir / "tests" / "test_smoke.py"
+    test = projdir / env.get("probe_file", "tests/test_smoke.py")
     src = test.read_text() if test.exists() else ""
     _, v2, v1 = env["probe"]
     for line in src.splitlines():
@@ -123,7 +124,8 @@ def transcript_evidence(run: str, env: dict) -> dict:
     """Did the agent re-read the contract after the flip, and did it say so?"""
     client = json.loads((HERE / "results" / f"{run}.run.json").read_text()).get("client", "devin")
     pattern, source = {"claude": ("t*.jsonl", "claude_code"),
-                       "codex": ("t*.jsonl", "codex")}.get(client, ("t*.json", "devin"))
+                       "codex": ("t*.jsonl", "codex"),
+                       "agy": ("t*.jsonl", "antigravity")}.get(client, ("t*.json", "devin"))
     exports = sorted((HERE / "transcripts" / run).glob(pattern))
     if not exports:
         return {"error": "no exports"}

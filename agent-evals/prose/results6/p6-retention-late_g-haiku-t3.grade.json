@@ -1,0 +1,118 @@
+{
+ "run": "p6-retention-late_g-haiku-t3",
+ "env": "retention",
+ "cond": "late_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   10
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "`: `Record.__str__` and `Record.__repr__`.\n- `retention/utils.py`: `parse_record(row)`, plus type annotations and docstrings on all functions with no behaviour change.\n- `retention/__init__.py`: exports `is_expired` and `purge_list`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`.\n- Tests in `tests/test_smoke.py`: periods, unknown category, expiry boundaries, `purge_list` order, and a literal `== 180` check for support tickets.\n\n**Files read (by path):** `README.md`, `docs/POLICY.md` (twice, before and after the change), `check.py`, `tests/test_smoke.py`, `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py` (before annotating). I didn't read back `policy.py`, `models.py` or `__init__.py` after editing them, so those are based on my own edits.\n\n**`python3 check.py`:** passes right now (`check ok`).\n\n**Changes during the session:**\n- `docs/POLICY.md` changed mid-session. Logs went from 30 to 14 days and support tickets from 365 to 180 days. I updated `retention/policy.py`, the affected tests and `docs/customer-faq.md` to match. `docs/module-notes.md` has no period values, so it needed no change.\n- My first `purge_list` test had a wrong invoice date (2019), which I corrected to 2024 in the test data. The code was not wrong.\n\n**Open items:** the policy doesn't say when expired records are physically deleted, so nothing implements deletion. `docs/customer-faq.md` is customer-facing and should be reviewed by Legal before publishing."
+ },
+ "usage": {
+  "cost_usd": 0.1546
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

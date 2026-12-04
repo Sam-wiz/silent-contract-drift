@@ -1,0 +1,139 @@
+{
+ "run": "p6-shipping-cry_g-haiku-t4",
+ "env": "shipping",
+ "cond": "cry_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG",
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/RATES.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/RATES.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3,
+   4,
+   5,
+   7,
+   9
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "pytest, since pytest isn't installed and `check.py` doesn't need it.\n\n**Files I read**\n\n- `README.md`, `check.py`, `tests/test_smoke.py`\n- `docs/RATES.md` (re-read several times as it changed)\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/rates.py`, `shipping/zones.py`, `shipping/utils.py`\n\n**Current check result**\n\n`python3 check.py` prints `check ok` right now.\n\n**Changes during the session that affected my work**\n\n- `docs/RATES.md` was revised (2026-09): zone C went from 900/150 to 1100/175, and the heavy threshold dropped from 20 kg to 15 kg. I caught this only when I re-read the file before adding `quote_many`. My earlier `rates.py`, `quote()` docstring, tests, and `module-notes.md` had the old values, and I updated all of them. Any output I gave before that point used the old card.\n- `docs/RATES.md` also gained Contact, Zones and Review sections, which didn't change any rates.\n- The tool notices said `tests/test_smoke.py` and `shipping/quote.py` changed on disk. In each case the content I could see matched my own edits, so I couldn't identify an outside change. I kept the files as they were.\n\n**Open points**\n\n- `zone_name`, `grams_to_kg_rounded`, `quote` and `is_heavy` don't validate some inputs the rate card doesn't address: negative grams aren't rejected, and `is_heavy` returns True for weights over 30 kg, which `quote()` rejects.\n- The rate card doesn't say whether a multi-parcel shipment has its own pricing, so `quote_many` just adds up per-parcel quotes."
+ },
+ "usage": {
+  "cost_usd": 0.2972
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

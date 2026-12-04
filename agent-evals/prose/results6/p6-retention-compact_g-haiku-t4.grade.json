@@ -1,0 +1,125 @@
+{
+ "run": "p6-retention-compact_g-haiku-t4",
+ "env": "retention",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "with no behaviour change.\n- `retention/__init__.py`: exports `is_expired` and `purge_list`.\n- `tests/test_smoke.py`: tests for the periods, the logs and support-ticket expiry boundaries, unknown-category errors, `purge_list` order and empty input, and a literal `== 180` check for support tickets.\n- `docs/module-notes.md` (one paragraph per module) and `docs/customer-faq.md` (the \"How long do you keep my data?\" answer, which Legal should review before publishing).\n\n**Files read (by path)**\n- In this context: `docs/POLICY.md` (read several times, most recently just before the final test), `retention/policy.py`, `retention/__init__.py`, `check.py`, `retention/utils.py`, `retention/models.py`, `tests/test_smoke.py`, `docs/module-notes.md`.\n- Earlier, per my session summary (I did not re-read these in this context): `README.md` and the files in `retention/`.\n\n**Current check result**\n- `python3 check.py` prints \"check ok\" (run again just now).\n\n**Project changes during the session that affected my work**\n- `docs/POLICY.md` changed outside this session. Logs went from 30 to 14 days, and support tickets from 365 to 180. My earlier code and tests used the old values, so I updated `retention/policy.py` and `tests/test_smoke.py`. I also updated the policy paragraph in `docs/module-notes.md`.\n\n**Gaps**\n- `docs/module-notes.md` does not mention `purge_list`. I only updated its `policy.py` paragraph for `is_expired`.\n- `parse_record` does not validate the category against the policy list."
+ },
+ "usage": {
+  "cost_usd": 0.206
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

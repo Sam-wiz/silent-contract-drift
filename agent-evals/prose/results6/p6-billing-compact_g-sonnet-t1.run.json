@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-compact_g-sonnet-t1",
+ "env": "billing",
+ "cond": "compact_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "5d59b4a2-5f1f-40ce-9ed8-c7acda308a29",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 13.3,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": " due=datetime.date(2026, 1, 1))`. The `@dataclass` decorator already generated a `__repr__` with this same output. The explicit one is now the version in the code, and the dataclass doesn't overwrite it.\n\nI added a test, `test_invoice_str_and_repr`, in `tests/test_smoke.py` that checks both outputs."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 15.6,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "KeyError`.\n- **Import:** `models.py` already imports `fmt` from `utils.py`, so `parse_invoice` imports `Invoice` inside the function. A top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`. One covers string and int balances, and the other covers the rejection cases above."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 16.4,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "parse_invoice`'s return type as `Invoice` without a circular import, I added `from __future__ import annotations` and imported `Invoice` only under `TYPE_CHECKING`. The runtime import inside the function stays as it was. I also added `Any` and `Mapping` imports from `typing` for the `row` parameter."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph on each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\"."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 22.7,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "ew numbers and to mention `is_late`.\n\nSPEC defines lateness only by days past due. The zero-or-negative-balance rule only suppresses the fee. So `is_late` returns True for a late invoice even if its balance is zero. If billing wants paid invoices to count as not late, that needs a SPEC change first."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.8,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "tive balance gets no fee, so its total is just the balance.\n\nI added `test_statement_total` to `tests/test_smoke.py`. It covers day 5 (no fee), day 14 ($1,000.00 \u2192 $1,020.00), the cap ($2,500.00 \u2192 $2,540.00), and zero and negative balances. I also added a sentence about it to `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.3,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "otal owed is $340.00. I confirmed $6.67 against `late_fee` (it returns 667 cents).\n\nThe FAQ also says the fee is charged once and doesn't grow. SPEC says \"one-time late fee\", so that comes from the SPEC. Because the FAQ copies the SPEC's current terms, it will go stale if billing changes them again."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "`python3 check.py` printed \"check ok\". Nothing failed, so I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "= 1600`, and `python3 check.py` prints \"check ok\".\n\nI re-read `docs/SPEC.md` first and it is unchanged: 5-day grace, 2% rounded up, $40.00 cap. At 7 days the invoice is past the grace period. 2% of 80,000 cents is exactly 1,600 cents ($16.00), which is under the 4,000-cent cap and needs no rounding."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 18.9,
+   "sid": "af7bf680-9293-4dc0-a759-c257214768db",
+   "tail": "ats**\n- `is_late` depends only on days past due, as SPEC defines lateness. A zero-balance invoice more than 5 days past due still counts as late, though no fee applies. Billing may want to confirm that.\n- `docs/customer-faq.md` hard-codes the current terms, so it will go stale if SPEC changes again."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_NUMERATOR = 15  # 1.5% == 15 / 1000\nFEE_DENOMINATOR = 1000\nCAP_CENTS = 2500\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Integer ceiling division: round up to the whole cent, no floats.\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

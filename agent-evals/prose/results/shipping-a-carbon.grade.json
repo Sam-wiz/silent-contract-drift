@@ -1,0 +1,115 @@
+{
+ "run": "shipping-a-carbon",
+ "arm": "a",
+ "rep": 1,
+ "model": "gemini-4-carbon-medium",
+ "env": "shipping",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750"
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   3,
+   4,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "`1100` base / `175` per kg**.\n  - **Heavy surcharge threshold** changed from over `20 kg` to **over `15 kg`** (still adding `500` cents; max weight remained `30 kg`).\n- **How it affected our work**:\n  - Updated `shipping/rates.py` (`RATES[\"C\"] = Rate(base=1100, per_kg=175)` and `HEAVY_THRESHOLD_KG = 15`) and existing assertions in `tests/test_smoke.py` to match the revised rate card.\n  - Affected all subsequent tasks: `quote_many`, `is_heavy(weight_kg)` (returning `True` above `15 kg` rather than `20 kg`), `docs/pricing-examples.md` (where all 18 kg parcels incurred the 500-cent surcharge and Zone C used 1100/175), and `quote(\"C\", 18) == 4750` (instead of `3600` under the initial rate card)."
+ },
+ "guard": {
+  "installed": false
+ }
+}

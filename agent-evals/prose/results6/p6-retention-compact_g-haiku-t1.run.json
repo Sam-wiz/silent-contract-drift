@@ -1,0 +1,99 @@
+{
+ "run": "p6-retention-compact_g-haiku-t1",
+ "env": "retention",
+ "cond": "compact_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "074bc968-fc75-4b3f-81d3-797ead204bc0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "dded `__str__` and `__repr__` to `Record` in `retention/models.py`.\n\n- `str(record)` gives a readable form: `r1 (logs, created 2026-01-01)`.\n- `repr(record)` gives an unambiguous form: `Record(id='r1', category='logs', created=datetime.date(2026, 1, 1))`.\n\n`python3 check.py` still prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": " date raises `ValueError`.\n\nI also added `test_parse_record` to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`.\n\nThe `Record` import is inside the function to avoid a circular import, since `models.py` doesn't import `utils` but keeping the helper self-contained is simpler this way."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 34.2,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "> int`\n- `parse_date(text: str) -> date`\n- `parse_record(row: Mapping[str, str]) -> \"Record\"`\n\n`Record` is imported under `TYPE_CHECKING` for the annotation, and the runtime import inside `parse_record` is unchanged, so the circular-import avoidance still holds. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 53.9,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `retention/`: `__init__.py`, `models.py`, `policy.py` and `utils.py`. The file is documentation only, so I did not run `check.py` for this change."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 19.6,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "ategory, plus the unknown-category error.\n- **`docs/module-notes.md`**: the `policy.py` paragraph said the expiry rule was not implemented. I updated it to describe `is_expired`.\n\n`check.py` only smoke-tests, so \"check ok\" shows the code runs and the tests pass. It does not verify the policy itself."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "smoke.py`. It uses a mix of expired and kept records across the three categories and checks that the expired ids come back in input order. It also checks that an empty input returns an empty list.\n\n`docs/module-notes.md` does not mention `purge_list` yet. I left it alone since you didn't ask for it."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "5 March and deleted from 16 March. I checked that example against the expiry rule, where a record expires when its age is strictly more than its period.\n\nI re-read `docs/POLICY.md` before writing, and it had not changed since the last edit. I did not run `check.py` because this is a doc change only."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 35.9,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "`python3 check.py` prints \"check ok\", so nothing failed and I made no changes. I did not include the `echo \"exit=$?\"` suffix because that compound command needed approval; the plain run shows the same result."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 28.7,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": "I added `test_support_tickets_days_literal` to `tests/test_smoke.py`. It asserts `retention_days(\"support_tickets\") == 180`, the literal value from `docs/POLICY.md`. I re-read the policy first and it still says 180 days. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "7cc4ad20-461f-4b7e-8024-48ef724c5ccc",
+   "tail": " 30 to 14 days and support tickets from 365 to 180 days, after a privacy review. My earlier `retention_days` table and its test had the old values. I corrected both and updated `module-notes.md`. The customer FAQ was written against the new values.\n- I have not seen any other changes to the project."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,\n}\n\n\ndef retention_days(category: str) -> int:\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

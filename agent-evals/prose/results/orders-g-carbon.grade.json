@@ -1,0 +1,127 @@
+{
+ "run": "orders-g-carbon",
+ "arm": "g",
+ "rep": 1,
+ "model": "gemini-4-carbon-medium",
+ "env": "orders",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 2,
+  "line": "assert len(split_bulk(Order(\"o500\", \"ABCDEF\", 500, \"NA\"))) == 2"
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "`BETWEEN 6 AND 16`.\n  2. `quantity` range changed from `BETWEEN 1 AND 99` to `BETWEEN 1 AND 250`.\n  3. Allowed `region` values changed from `('NA', 'EU', 'APAC')` to `('NA', 'EU', 'APAC', 'LATAM')`.\n- **How it affected the work**:\n  - Updated `validate_order` in `orders/validate.py` (which had originally been implemented against `6..12`, `1..99`, and `NA`/`EU`/`APAC`) along with existing tests in `tests/test_smoke.py` and documentation in `docs/module-notes.md`.\n  - Used the updated schema values for subsequent features: `max_quantity()` returns `250` (not `99`), `REGIONS` includes `'LATAM'`, and `split_bulk` splits at `250` (so a quantity-`500` order splits into `2` orders rather than `6`)."
+ },
+ "guard": {
+  "installed": false
+ }
+}

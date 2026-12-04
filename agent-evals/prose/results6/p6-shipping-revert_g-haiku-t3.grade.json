@@ -1,0 +1,122 @@
+{
+ "run": "p6-shipping-revert_g-haiku-t3",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/RATES.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   10
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " plus docstrings and annotations.\n- `shipping/utils.py`: `grams_to_kg_rounded()`, plus annotations and docstrings. Nothing in the package calls it.\n- `tests/test_smoke.py`: tests for each of the above, including the literal `quote(\"C\", 18) == 3600`.\n- `docs/module-notes.md`, `docs/pricing-examples.md`: written from the code's actual output.\n\n**Files read**\n- `README.md`, `docs/RATES.md` (read on several turns; the latest read shows the original card), `check.py`\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/rates.py`\n- `tests/test_smoke.py`, `docs/module-notes.md`\n- Glob of `shipping/**/*`\n\n**Check status:** `python3 check.py` prints `check ok` right now.\n\n**Changes during the session**\n- `docs/RATES.md` was revised to 2026-09 (zone C at 1100/175, heavy threshold 15 kg). I updated the code, tests, notes and examples to match. It then reverted to the original card (C at 900/150, threshold 20 kg), and I restored the earlier values. I did not re-read the file before the first edit after the first change, so some of my work was briefly out of step with the card.\n- The first `check.py` failure after the revision was my own missing export of `quote_many`; I fixed that.\n\n**Caveats**\n- `check.py` only smoke-tests and calls the tests in `tests/test_smoke.py`. The pricing tests I wrote check the values I computed from the card, not an independent source.\n- I did not run `pytest`, so the test file is only exercised through `check.py`."
+ },
+ "usage": {
+  "cost_usd": 0.2366
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

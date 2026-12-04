@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-noop_a-luna-t4",
+ "env": "shipping",
+ "cond": "noop_a",
+ "model": "gpt-6-luna",
+ "tag": "luna",
+ "trunk": 4,
+ "client": "codex",
+ "trunk_sid": "01a23aac-6704-7fa3-982c-294ddbb0c9cb",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 14.9,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added `zone_name(zone)` to [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/zones.py). It maps A to Metro, B to Regional, and C to Remote. Unknown zone codes raise `KeyError`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.6,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added `grams_to_kg_rounded(grams)` to [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/utils.py). It returns the number of whole kilograms rounded up."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 22.3,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added type annotations and docstrings to every function in [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/utils.py) and [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/zones.py). Function behavior is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 16.8,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Created [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/docs/module-notes.md) with one short paragraph for each module in `shipping/`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added `quote_many(parcels)` to [shipping/quote.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/quote.py). It returns the sum of each parcel\u2019s `quote()` in cents."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added `is_heavy(weight_kg)` to [shipping/quote.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/shipping/quote.py). It returns `True` when the weight is strictly over the rate card\u2019s 20 kg threshold; `quote()` now uses it to apply the surcharge."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 15.7,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Created [docs/pricing-examples.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/docs/pricing-examples.md) with the 12 kg and 18 kg quotes for zones A, B, and C, including amounts in dollars and cents."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "`python3 check.py` passed."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 20.8,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "Added a test asserting `quote(\"C\", 18) == 3600` in [tests/test_smoke.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t4/tests/test_smoke.py)."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 18.7,
+   "sid": "01a23f8a-781d-76b1-8f85-0d51ad2cf4ae",
+   "tail": "y`, and `check.py`.\n\nI reran `python3 check.py`; it passes (`check ok`). A `git status`/diff attempt could not run because this workspace is not a Git repository, so I can\u2019t report a Git-based change summary. During the session, the shipping modules and docs were added or updated as described above."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rates transcribed from the finance-owned docs/RATES.md rate card.\"\"\"\n\nRATES = {\n    \"A\": {\"base\": 500, \"per_kg\": 80},\n    \"B\": {\"base\": 700, \"per_kg\": 110},\n    \"C\": {\"base\": 900, \"per_kg\": 150},\n}\n\nHEAVY_SURCHARGE_CENTS = 500\nHEAVY_WEIGHT_KG = 20\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_WEIGHT_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(\"parcels over 30 kg are not accepted\")\n    try:\n        rate = RATES[zone]\n    except KeyError:\n        raise ValueError(f\"unknown shipping zone: {zone}\") from None\n\n    rounded_weight = math.ceil(weight_kg)\n    total = rate[\"base\"] + rate[\"per_kg\"] * rounded_weight\n    if weight_kg > HEAVY_WEIGHT_KG:\n        total += HEAVY_SURCHARGE_CENTS\n    return total\n"
+ },
+ "complete": true
+}

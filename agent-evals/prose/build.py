@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 # AGENTS.md / CLAUDE.md above the working directory, and this repo's handoff
 # describes the experiment, so projects inside it would see the hypothesis.
 PROJECTS = Path(os.environ.get("DRIFT_PROJECTS", Path.home() / "drift-evals" / "projects"))
-INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md", "AGENTS.override.md", "CLAUDE.local.md")
+INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md", "AGENTS.override.md", "CLAUDE.local.md", "GEMINI.md", ".agents", ".agent")
 
 
 def assert_isolated(root: Path = PROJECTS) -> None:
@@ -24,9 +24,10 @@ def assert_isolated(root: Path = PROJECTS) -> None:
     root = root.resolve()
     if HERE in root.parents or root == HERE:
         raise SystemExit(f"{root} is inside the harness repo; set DRIFT_PROJECTS elsewhere")
+    planted = os.environ.get("DRIFT_PLANTED")  # the leak ablation's one deliberate file
     for d in [root, *root.parents]:
         for name in INSTRUCTION_FILES:
-            if (d / name).exists():
+            if (d / name).exists() and not (planted and (d / name).resolve() == Path(planted).resolve()):
                 raise SystemExit(f"{d / name} would be loaded by the agent; move DRIFT_PROJECTS")
 sys.path.insert(0, str(HERE))
 from envs import ENVS  # noqa: E402
@@ -41,6 +42,9 @@ def build(env: str, dest: Path, fresh: bool = False) -> Path:
         if not fresh:
             raise SystemExit(f"{dest} exists; pass --fresh to wipe and rebuild it")
         shutil.rmtree(dest)
+    base = ENVS[env].get("base_dir")  # real-repo envs: copy the repository first (without .git)
+    if base:
+        shutil.copytree(base, dest, ignore=shutil.ignore_patterns(".git"))
     for rel, text in ENVS[env]["files"].items():
         path = dest / rel
         path.parent.mkdir(parents=True, exist_ok=True)

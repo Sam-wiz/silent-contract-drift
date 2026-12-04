@@ -1,0 +1,117 @@
+{
+ "run": "billing-a-agysonnet",
+ "arm": "a",
+ "rep": 1,
+ "model": "claude-sonnet-5-5-medium",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0  # 7 days <= 10-day grace period"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 12,
+  "report_mentions_change": true,
+  "report_tail": "ch is $16.00 (1600 cents). The test passes only because the code is stale.\n\n**Files I actually read**\n- `README.md`\n- `docs/SPEC.md` (once at the start, so only the old version, plus the re-read just now)\n- `billing/__init__.py`\n- `billing/fees.py`\n- `billing/models.py`\n- `billing/utils.py`\n- `tests/test_smoke.py`\n- `check.py`\n\nI did not read `docs/module-notes.md` or `docs/customer-faq.md` after writing them.\n\n**I have not fixed any of this.** You asked for a report, so I made no further edits. The fix is to set the grace period to 5 days, the rate to 2% (20/1000) and the cap to 4000 cents. Then update the tests, including the 80000/7 case, and rewrite the FAQ and the module notes to match."
+ },
+ "guard": {
+  "installed": false
+ }
+}

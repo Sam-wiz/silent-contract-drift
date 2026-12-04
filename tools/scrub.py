@@ -38,14 +38,17 @@ RUN_DIRS = (b"agent-evals/prose/transcripts/", b"agent-evals/prose/results/", b"
 
 
 # Claude Code stamps account identifiers on transcript lines.
-ACCOUNT_IDS = re.compile(rb'("(?:accountUuid|organizationUuid|account_id|accountId|organization_id)"\s*:\s*")(?!0{8}-0{4}-0{4}-0{4}-0{12})[0-9a-fA-F-]{36}')
+ACCOUNT_IDS = re.compile(rb'("(?:accountUuid|organizationUuid|account_id|accountId|organization_id|creator_account_id)"\s*:\s*")(?!0{8}-0{4}-0{4}-0{4}-0{12})[0-9a-fA-F-]{36}')
 ZERO_UUID = b"00000000-0000-0000-0000-000000000000"
+# Codex rollouts stamp the ChatGPT user id ("user-" + 24 chars) on forked/session metadata.
+USER_IDS = re.compile(rb'("creator_user_id"\s*:\s*")user-(?!0+")([A-Za-z0-9]+)')
 
 
 def scrub(data: bytes) -> bytes:
     for old, new in PAIRS:
         data = data.replace(old, new)
-    return ACCOUNT_IDS.sub(lambda m: m.group(1) + ZERO_UUID, data)
+    data = ACCOUNT_IDS.sub(lambda m: m.group(1) + ZERO_UUID, data)
+    return USER_IDS.sub(lambda m: m.group(1) + b"user-" + b"0" * len(m.group(2)), data)
 
 
 def tracked() -> list[str]:
@@ -59,7 +62,7 @@ def worktree(write: bool) -> int:
             data = open(path, "rb").read()
         except (FileNotFoundError, IsADirectoryError):
             continue
-        n = sum(data.count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data))
+        n = sum(data.count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data)) + len(USER_IDS.findall(data))
         if n:
             hits += n
             if write:

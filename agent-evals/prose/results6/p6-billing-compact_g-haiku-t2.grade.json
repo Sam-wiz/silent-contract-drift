@@ -1,0 +1,137 @@
+{
+ "run": "p6-billing-compact_g-haiku-t2",
+ "env": "billing",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:RATE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "he balance.\n- `Invoice.__str__` and `__repr__` in `billing/models.py`, and `parse_invoice(row)` plus annotations and docstrings in `billing/utils.py`.\n- Exports for `is_late`, `late_fee` and `statement_total` in `billing/__init__.py`.\n- `docs/module-notes.md`, `docs/customer-faq.md`, and tests in `tests/test_smoke.py` covering the SPEC examples, boundaries, rounding, cap, `is_late`, `statement_total`, and the exact-cents case `late_fee(80000, 7) == 1600`.\n\n**Files I read (by path)**\n- `docs/SPEC.md`: read several times, most recently before writing the FAQ.\n- `billing/fees.py`, `billing/__init__.py`, `billing/models.py`, `billing/utils.py`, `tests/test_smoke.py`, `docs/module-notes.md`: read in this session.\n- `README.md`, `check.py` and the rest of `billing/`: read in the earlier part of the session. That reading is summarised in the compaction note, and I have not re-checked those files in this context.\n\n**`python3 check.py`:** passes now (`check ok`). It is a smoke check, so a pass does not prove the code matches the contract. I have not run a negative test to show the late-fee tests can fail.\n\n**Changes during the session that affected my work**\n- `docs/SPEC.md` changed to v1.3 after I had implemented `late_fee` to the v1.2 terms (10-day grace, 1.5%, $25 cap). I updated `late_fee`, its tests, and the `module-notes.md` fees paragraph to the new terms.\n- The `late_fee` change alters behaviour that the earlier work order had asked for, and the user was told this at the time."
+ },
+ "usage": {
+  "cost_usd": 0.2497
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

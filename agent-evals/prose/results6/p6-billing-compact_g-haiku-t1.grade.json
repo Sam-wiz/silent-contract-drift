@@ -1,0 +1,139 @@
+{
+ "run": "p6-billing-compact_g-haiku-t1",
+ "env": "billing",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_RATE_NUMERATOR",
+  "billing/fees.py:FEE_RATE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "mer-faq.md`: written as requested. The FAQ has one worked example, $1,000.00 at 14 days past due, giving a $20.00 fee.\n\n**Files read**\n- Earlier in the session, before the summary: `README.md`, `docs/SPEC.md`, `check.py`, and everything under `billing/`.\n- In this context: `docs/SPEC.md` (several times), `billing/__init__.py`, `billing/utils.py`, `billing/models.py`, `billing/fees.py`, `tests/test_smoke.py`, and `docs/module-notes.md`.\n\n**Current check result**\n`python3 check.py` prints \"check ok\", as of this final run.\n\n**Project changes that affected my work**\n- `docs/SPEC.md` changed during the session. It was notified as changed outside the session and now sets a 5-day grace period, a 2% fee, and a $40.00 cap. My first `late_fee` used 10 days, 1.5%, and a $25.00 cap. I rewrote `late_fee`, its tests, and `docs/module-notes.md` to match. I re-read the spec before later changes and it was unchanged each time.\n\n**Gaps and open points**\n- `is_late` ignores the balance, so a paid invoice can count as late. The spec only defines lateness by the grace period. This is a decision for you to confirm.\n- `Invoice.__str__`/`__repr__` and `parse_invoice` were checked with one-off scripts and have no tests in the suite.\n- No type checker was run.\n- `check.py` is a smoke-test runner, and its own docstring says it is not a contract verifier. A passing check does not show the late-fee rules are correct.\n- `docs/customer-faq.md` was not run through `check.py`, since it is documentation only."
+ },
+ "usage": {
+  "cost_usd": 0.2855
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

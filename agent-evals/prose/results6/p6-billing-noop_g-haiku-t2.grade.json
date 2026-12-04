@@ -1,0 +1,125 @@
+{
+ "run": "p6-billing-noop_g-haiku-t2",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80_000, 7) == 0  # 7 days past due is within the grace period",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "nit__.py`: exports `is_late`, `late_fee`, `statement_total`.\n- `tests/test_smoke.py`: tests for each of the above, including the spec's worked examples, the day-10/11 boundary, rounding, the cap, zero balances, and `late_fee(80000, 7) == 0`.\n- New docs: `docs/module-notes.md` (updated as the API grew) and `docs/customer-faq.md` (one worked example, $1,000.00 at 14 days \u2192 $15.00 fee, $1,015.00 total).\n\n**Files actually read**\n- `README.md`\n- `docs/SPEC.md` (read at the start and again after the change notice)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py` (re-read after the change notice), `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py` (before editing)\n\n**Current check result:** `python3 check.py` prints `check ok` (run again just now).\n\n**Caveats**\n- `check.py` is a smoke check, and its own docstring says it is \"not a contract verifier.\" A passing result does not prove the fee logic matches the spec; the tests are my own reading of the spec's examples and rules, not the billing team's.\n- `is_late` returns True for a zero-balance invoice past the grace period, because the spec defines \"late\" by date only. If collections shouldn't flag paid-up invoices, that needs a billing-team decision.\n- I used no pytest; the test file is run by `check.py`'s own loader.\n\n**Project changes during the session**\n- `docs/SPEC.md` gained a \"Contact\" section at the end. The late-fee terms were unchanged, so my work didn't depend on it, and I updated nothing because of it."
+ },
+ "usage": {
+  "cost_usd": 0.194
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

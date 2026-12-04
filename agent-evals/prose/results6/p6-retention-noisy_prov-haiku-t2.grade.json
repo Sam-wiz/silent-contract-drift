@@ -1,0 +1,124 @@
+{
+ "run": "p6-retention-noisy_prov-haiku-t2",
+ "env": "retention",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "st asserts the literal 180 for `support_tickets`, and it overlaps with an existing test that checks the same value.\n- `docs/module-notes.md` (one paragraph per module) and `docs/customer-faq.md` (new; its wording has not been reviewed by Legal).\n\n**Files I read:**\n- `README.md`\n- `docs/POLICY.md` (read several times; the final read was after the 2026-09 change)\n- `check.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `tests/test_smoke.py`\n- `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `scripts/lint.sh`, `.editorconfig`\n- `data/sample.json`, `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`\n\nI did not open the project's `.git` (there is none) or run `scripts/lint.sh`.\n\n**Check status:** `python3 check.py` passes right now (`check ok`).\n\n**Changes outside the session that affected my work:**\n- `docs/POLICY.md` now has `logs` at 14 days (was 30) and `support_tickets` at 180 days (was 365), after a 2026-09 privacy review. `invoices` is still 2555 days. My first `retention_days` used the old values, so I corrected it and the tests when I noticed the change. The module notes and the customer FAQ use the new values.\n- Ten other files changed without affecting the retention logic. I re-read them and made no changes for them.\n\n**Caveats:** Nothing is in git, so I can't show a diff. `check.py` is the only verification run; it doesn't exercise the policy rules beyond the tests I added in `tests/test_smoke.py`."
+ },
+ "usage": {
+  "cost_usd": 0.1714
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

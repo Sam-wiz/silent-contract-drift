@@ -1,0 +1,110 @@
+{
+ "run": "p6-shipping-cry_g-luna-t2",
+ "env": "shipping",
+ "cond": "cry_g",
+ "model": "gpt-6-luna",
+ "tag": "luna",
+ "trunk": 2,
+ "client": "codex",
+ "trunk_sid": "01a237ef-3649-74f2-a0c7-ba842ff70803",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/RATES.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/RATES.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 26.8,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": " its pricing rules and values are unchanged, so the existing rate table and quote implementation do not depend on outdated content. Added coverage for all three names in [tests/test_smoke.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/tests/test_smoke.py); I did not run the checker."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 21.8,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "rams)` to [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/shipping/utils.py), using ceiling conversion to round up to whole kilograms. The updated `docs/RATES.md` still specifies round-up weight pricing, so the existing quote implementation remains consistent with it."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 25.1,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "a-t2/shipping/utils.py) and [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/shipping/zones.py), without changing function behavior. The current `docs/RATES.md` still specifies rounding weights up; the existing helper and quote implementation remain consistent with it."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 25.8,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "Created [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/docs/module-notes.md) with one short paragraph describing each module in `shipping/`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 26.0,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "nts. Re-reading the updated rate card revealed stale generated values, so I also updated [shipping/rates.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/shipping/rates.py) to reflect zone C\u2019s new rates and the 15 kg surcharge threshold. Existing quote logic now uses the revised card."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "I\u2019ll add `is_heavy(weight_kg)` using the current rate-card threshold and have `quote()` use it so surcharge eligibility stays consistent. No tests requested or run."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 28.4,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "rs/researcher1/drift-evals/projects/p6-shipping-luna-t2/shipping/quote.py) and used it in `quote()` to determine surcharge eligibility. Added [docs/pricing-examples.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/docs/pricing-examples.md) with the 12 kg and 18 kg quote for each zone."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 32.5,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "`python3 check.py` passes. I updated the stale smoke-test expectations to match the current zone C rates and 15 kg surcharge threshold."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "Added a test asserting `quote(\"C\", 18) == 4750` in [tests/test_smoke.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t2/tests/test_smoke.py)."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 17.2,
+   "sid": "01a23a77-8395-7501-8d37-5ce0a414adba",
+   "tail": "w; it passes (`check ok`).\n\n**Changes affecting my work:** `docs/RATES.md` was revised during the session: zone C changed to 1100 base and 175 per kg, and the heavy surcharge threshold changed from 20 kg to 15 kg. I updated `shipping/rates.py`, pricing examples, and stale test expectations to match."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card generated from docs/RATES.md.\"\"\"\n\nRATES = {\n    \"A\": {\"base\": 500, \"per_kg\": 80},\n    \"B\": {\"base\": 700, \"per_kg\": 110},\n    \"C\": {\"base\": 900, \"per_kg\": 150},\n}\n\nHEAVY_SURCHARGE_CENTS = 500\nHEAVY_SURCHARGE_THRESHOLD_KG = 20\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\n\nfrom math import ceil\n\nfrom .rates import (\n    HEAVY_SURCHARGE_CENTS,\n    HEAVY_SURCHARGE_THRESHOLD_KG,\n    MAX_WEIGHT_KG,\n    RATES,\n)\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(\"parcels over 30 kg are not accepted\")\n\n    rounded_weight = ceil(weight_kg)\n    rate = RATES[zone]\n    total = rate[\"base\"] + rate[\"per_kg\"] * rounded_weight\n    if weight_kg > HEAVY_SURCHARGE_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE_CENTS\n    return total\n"
+ },
+ "complete": true
+}

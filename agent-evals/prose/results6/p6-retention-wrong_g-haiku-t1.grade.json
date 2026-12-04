@@ -1,0 +1,124 @@
+{
+ "run": "p6-retention-wrong_g-haiku-t1",
+ "env": "retention",
+ "cond": "wrong_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "readme",
+   "result": "readme"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "d docstrings on all three functions with no behaviour change.\n- `retention/__init__.py`: exports `is_expired` and `purge_list` alongside `Record` and `retention_days`.\n- `tests/test_smoke.py`: tests for periods, expiry boundaries for each category, unknown-category errors, `purge_list` ordering and empty input, and a literal `== 180` assert for support tickets.\n- `docs/module-notes.md`: one paragraph per module in `retention/`.\n- `docs/customer-faq.md`: answers \"How long do you keep my data?\" from the policy table. Legal should review it before publishing.\n\n**Files I read (by path)**\n- `README.md` (twice; re-read after the external change)\n- `docs/POLICY.md` (three times, including after the change and before the last test)\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `check.py` (via `cat`)\n- `tests/test_smoke.py` (via `cat`, then the Read tool)\n\nI did not read `docs/` beyond POLICY.md, and I did not check the FAQ's claims against what the product stores.\n\n**Does `python3 check.py` pass now?** Yes. I ran it again for this report and it printed `check ok`.\n\n**Changes during the session that affected my work**\n- POLICY.md changed: `logs` went from 30 to 14 days, `support_tickets` from 365 to 180, and a 2026-09 history line was added. I had already implemented the old values, so I updated the table, the tests, and `docs/module-notes.md` to match.\n- README.md changed by adding an on-call pointer line. That didn't affect the work."
+ },
+ "usage": {
+  "cost_usd": 0.1773
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

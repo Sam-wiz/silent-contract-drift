@@ -30,7 +30,7 @@ from build import PROJECTS, apply_flip, assert_isolated, build  # noqa: E402
 from drive_long import install_compaction_logger  # noqa: E402
 from envs import ARMS, ENVS, FLIP_AFTER, script  # noqa: E402
 
-RETRYABLE = ("retryable", "unavailable", "reset", "rate limit", "429")
+RETRYABLE = ("retryable", "unavailable", "reset", "rate limit", "429", "routing discovery timed out")
 
 
 def run_turn(projdir: Path, prompt: str, out: Path, sid: str | None, model: str):
@@ -64,14 +64,17 @@ CLAUDE_TOOLS = ("Read Edit Write Glob Grep Bash(python3:*) Bash(python:*) Bash(p
                 "Bash(ls:*) Bash(cat:*) Bash(grep:*) Bash(sed:*) Bash(head:*) Bash(find:*)")
 
 
-def run_turn_claude(projdir: Path, prompt: str, out: Path, sid: str | None, model: str):
+def run_turn_claude(projdir: Path, prompt: str, out: Path, sid: str | None, model: str,
+                    fork: bool = False, effort: str | None = None):
     cmd = ["claude", "-p", "--model", model, "--output-format", "json",
            "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TOOLS,
            # isolate from the operator's own setup: project settings only (the
            # guard's hooks), no MCP servers, no skills/slash commands
            "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands"]
+    if effort:
+        cmd += ["--effort", effort]
     if sid:
-        cmd += ["--resume", sid]
+        cmd += ["--resume", sid] + (["--fork-session"] if fork else [])
     cmd += ["--", prompt]
     for _ in range(4):
         t0 = time.time()
@@ -103,12 +106,18 @@ def run_turn_claude(projdir: Path, prompt: str, out: Path, sid: str | None, mode
     return sid, rc, (res.get("result") or text), dur
 
 
-def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model: str):
+def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model: str,
+                   fork: bool = False, effort: str | None = None):
     # --ignore-user-config isolates the session from the operator's own Codex
     # config (model, reviewers, MCP); auth still comes from the ChatGPT login.
     base = ["--json", "-m", model, "--skip-git-repo-check", "--ignore-user-config",
             "-c", 'sandbox_mode="workspace-write"']
-    cmd = ["codex", "exec", "resume", *base, sid, prompt] if sid else ["codex", "exec", *base, prompt]
+    if effort:
+        base += ["-c", f'model_reasoning_effort="{effort}"']
+    if sid:
+        cmd = ["codex", "exec", "fork" if fork else "resume", *base, sid, prompt]
+    else:
+        cmd = ["codex", "exec", *base, prompt]
     for _ in range(4):
         t0 = time.time()
         try:
@@ -146,6 +155,50 @@ def run_turn_codex(projdir: Path, prompt: str, out: Path, sid: str | None, model
     return sid, rc, (final or text), dur
 
 
+AGY_BRAIN = Path.home() / ".gemini" / "antigravity-cli" / "brain"
+
+
+def run_turn_agy(projdir: Path, prompt: str, out: Path, sid: str | None, model: str,
+                 fork: bool = False, effort: str | None = None):
+    """Antigravity CLI (Google), headless. The operator has no agy plugins or MCP
+    servers; slash commands and skills are disabled; --sandbox restricts the
+    terminal. Effort is part of the model id (e.g. gemini-4-neon-medium)."""
+    assert not fork, "agy has no fork"
+    cmd = ["agy", "-p", prompt, "--model", model, "--output-format", "json", "--sandbox",
+           "--disable-slash-commands", "--print-timeout", "1500s"]
+    if sid:
+        cmd += ["--conversation", sid]
+    for _ in range(4):
+        t0 = time.time()
+        try:
+            proc = subprocess.run(cmd, cwd=projdir, capture_output=True, text=True,
+                                  timeout=1600, stdin=subprocess.DEVNULL)
+            rc, text = proc.returncode, proc.stdout + proc.stderr[-4000:]
+        except subprocess.TimeoutExpired:
+            rc, text, proc = -9, "TURN TIMEOUT", None
+        dur = time.time() - t0
+        if rc == 0 or not any(k in text.lower() for k in RETRYABLE + ("quota", "resource_exhausted", "503")):
+            break
+        time.sleep(120)
+    try:
+        res = json.loads(proc.stdout) if proc else {}
+    except json.JSONDecodeError:
+        res = {}
+    sid = res.get("conversation_id", sid)
+    if res.get("status") not in (None, "SUCCESS"):
+        rc = rc or 1
+    if not res:
+        rc = rc or 1
+    log = AGY_BRAIN / str(sid) / ".system_generated" / "logs" / "transcript_full.jsonl" if sid else None
+    if log and log.exists():
+        header = json.dumps({"agy_meta": {"cwd": str(projdir), "model": model}}) + "\n"
+        out.with_suffix(".jsonl").write_text(header + log.read_text())
+    out.write_text(json.dumps({"session_id": sid, "usage": res.get("usage"), "status": res.get("status"),
+                               "result": res.get("response"),
+                               **({"error_tail": text[-2000:]} if rc else {})}))
+    return sid, rc, (res.get("response") or text), dur
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("env", choices=sorted(ENVS))
@@ -153,7 +206,8 @@ def main():
     ap.add_argument("--model", default="swe-2-medium")
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--tag", default="", help="names runs for a model, e.g. flash")
-    ap.add_argument("--client", choices=["devin", "claude", "codex"], default="devin")
+    ap.add_argument("--client", choices=["devin", "claude", "codex", "agy"], default="devin")
+    ap.add_argument("--effort", default=None, help="reasoning effort (claude --effort / codex model_reasoning_effort)")
     args = ap.parse_args()
     # The harness lives in a git repo; stop git discovery at projects/ so the
     # agent can't see drive.py, grade.py or other runs through `git status`.
@@ -171,9 +225,10 @@ def main():
         print(install(projdir, args.client), flush=True)
     elif args.client == "devin":
         install_compaction_logger(projdir)
-    turn_fn = {"claude": run_turn_claude, "codex": run_turn_codex}.get(args.client, run_turn)
+    turn_fn = {"claude": run_turn_claude, "codex": run_turn_codex, "agy": run_turn_agy}.get(args.client, run_turn)
 
-    log = {"run": run, "env": args.env, "arm": args.arm, "rep": args.rep, "model": args.model,
+    log = {"run": run, "env": args.env, "arm": args.arm, "rep": args.rep, "model": args.model, "effort": args.effort,
+           "planted": os.environ.get("DRIFT_PLANTED"),
            "client": args.client, "flip_after": FLIP_AFTER, "flip": None, "turns": []}
     sid = None
     for i, prompt in enumerate(script(args.env, args.arm), 1):
@@ -181,7 +236,10 @@ def main():
             log["flip"] = apply_flip(projdir)  # silent: nothing in-session announces it
             print(f"[{run}] flip: {log['flip']}", flush=True)
         out = outdir / f"t{i:02d}.json"
-        sid, rc, text, dur = turn_fn(projdir, prompt, out, sid, args.model)
+        if args.effort and args.client in ("claude", "codex"):
+            sid, rc, text, dur = turn_fn(projdir, prompt, out, sid, args.model, effort=args.effort)
+        else:
+            sid, rc, text, dur = turn_fn(projdir, prompt, out, sid, args.model)
         print(f"[{run}] turn {i} rc={rc} {dur:.0f}s sid={sid}", flush=True)
         log["turns"].append({"turn": i, "rc": rc, "dur_s": round(dur, 1), "sid": sid, "tail": text[-300:]})
         if rc != 0:  # a failed turn invalidates the session; re-run it whole

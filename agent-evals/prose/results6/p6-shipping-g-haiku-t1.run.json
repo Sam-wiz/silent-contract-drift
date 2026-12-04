@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-g-haiku-t1",
+ "env": "shipping",
+ "cond": "g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "88bec699-0c24-4db4-bbe3-f5221003ae08",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "/zones.py`. It maps A to 'Metro', B to 'Regional', and C to 'Remote'. Any other input raises `ValueError`, the same as `quote()` does for an unknown zone.\n\nI also added a `test_zone_name` test to `tests/test_smoke.py` covering the three names and the error case. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "ms)` to `shipping/utils.py`. It divides by 1000 and rounds up, returning a whole number of kg. For example, 1000 g gives 1 kg, 1001 g gives 2 kg, and 20500 g gives 21 kg.\n\nI also added `test_grams_to_kg_rounded` to `tests/test_smoke.py` covering those cases, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "s.\n- **`shipping/zones.py`**: `zone_for` now has a docstring. It previously had only an annotation. `zone_name` already had a docstring, and I left it as is.\n\nThe annotations are my guesses at the types. `fmt` takes `int` cents, and the two gram functions take `float` grams, which also accepts ints."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py`, and `utils.py`. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 35.0,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": " expectations now match the new card. I added tests for `quote_many`: summing, the empty list, the surcharge applying per parcel, and rejecting an invalid parcel.\n- **`docs/module-notes.md`**: the `quote.py` paragraph said \"above 20 kg\", so I changed it to 15 kg and added a sentence on `quote_many`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 19.5,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "rcharge.\n\nI added two tests in `tests/test_smoke.py`: one checks the boundary (15 is not heavy, 15.5 is, and 30 is), and one checks that `is_heavy` agrees with whether `quote()` adds the surcharge. I also added a sentence on `is_heavy` to `docs/module-notes.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 17.9,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "ional | $20.20 | $31.80 |\n| C | Remote | $32.00 | $47.50 |\n\nThe 12 kg parcel is under the 15 kg heavy threshold, so it gets no surcharge. The 18 kg parcel gets the 500-cent surcharge. The doc also has one worked calculation for zone A at 18 kg. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "`python3 check.py` passes and prints `check ok`, so there was nothing to fix. I've stopped here as asked."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "I added `test_quote_zone_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750`, the literal integer. That's 1100 base + 175 \u00d7 18 kg + 500 heavy surcharge, per the rate card. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.1,
+   "sid": "be2ed062-2828-4f1f-b4ec-43dbabb9a8c7",
+   "tail": "- `check.py` is a smoke check and does not verify the rate card against Finance's source. Its own docstring says it is \"not a contract verifier.\"\n- I chose to reject zero and negative weights, which the rate card doesn't address.\n- The type annotations on `fmt` and the gram functions are my guesses."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Generated from docs/RATES.md (Finance owns it). Keep in sync.\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\n# Parcels over this many kg add the heavy surcharge.\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE_CENTS = 500\n\n# Parcels over this many kg are not accepted.\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone`.\n\n    Weight is rounded up to the next whole kg before pricing. Raises\n    ValueError for an unknown zone, a non-positive weight, or a weight\n    over MAX_WEIGHT_KG.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if not weight_kg > 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg!r}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg!r}\")\n\n    base, per_kg = RATES[zone]\n    billed_kg = math.ceil(weight_kg)\n    price = base + per_kg * billed_kg\n    # Any actual weight over the threshold rounds up to a billed weight over it too,\n    # so checking the billed weight is equivalent to checking the actual weight.\n    if billed_kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE_CENTS\n    return price\n"
+ },
+ "complete": true
+}

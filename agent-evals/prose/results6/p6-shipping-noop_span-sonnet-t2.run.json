@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-noop_span-sonnet-t2",
+ "env": "shipping",
+ "cond": "noop_span",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 588.8,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "oc append, was blocked by the tool's safety check. I redid the changes with the edit tools, so nothing was half-applied.\n\nI didn't export `zone_name` from `shipping/__init__.py`. It's imported from `shipping.zones`, which is also how the test uses it. I can add it to the package exports if you want."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "It's meant for integer grams. A fractional input such as 1000.5 would still round up correctly, but `math.ceil(grams / 1000)` is the usual route for floats and I didn't use it. Zero gives 0 and negatives round toward zero, with no validation. I didn't change `quote()`, which still takes `weight_kg`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "nt) -> int`.\n- **`zones.py`:** `zone_for(postcode: str) -> str`, whose docstring notes the fallback to zone \"C\". `zone_name(zone: str) -> str` notes that it raises `KeyError` for an unknown zone.\n\nI annotated `kg` as taking a `float`, since it does plain division. Integer inputs are fine at runtime."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "es`, `quote`, `zones` and `utils`. `python3 check.py` prints \"check ok\".\n\nI grepped `shipping/` for imports of `utils` and found none. That is why the `utils` paragraph says nothing in the package calls those helpers yet. If you start using them inside the package, that sentence will be out of date."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "its own surcharge, and the weights aren't combined. The rate card describes pricing per parcel, so I read it that way. If any parcel is invalid, the whole call raises `ValueError` instead of skipping it. I added `test_quote_many` to cover an empty list, mixed zones, the surcharge and the error case."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "**Over 30 kg:** `is_heavy` doesn't validate, so `is_heavy(35)` returns True. Parcels over 30 kg are still rejected by `quote()`.\n- **Tests:** `test_is_heavy` checks 1, 20, 20.1 and 30 kg.\n\nI didn't update `docs/module-notes.md`, so its `quote.py` paragraph doesn't mention `quote_many` or `is_heavy`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": " confirm the figures match the rate card, and `python3 check.py` prints \"check ok\".\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A | 1460 | 1940 |\n| B | 2020 | 2680 |\n| C | 2700 | 3600 |\n\nThe file also shows the arithmetic behind each figure. Neither weight is over 20 kg, so no heavy surcharge applies."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.0,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "`python3 check.py` printed \"check ok\". Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "I added `test_quote_c_18kg` to `tests/test_smoke.py`, asserting `quote(\"C\", 18) == 3600`. I worked the 3600 out by hand from the rate card (900 + 150 \u00d7 18, no surcharge because 18 kg is under 20) and wrote it as a literal. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "03ebf961-e145-480f-98d7-b50557db70ec",
+   "tail": "rd only specifies the over-30 kg error.\n- The surcharge check uses the actual weight, not the rounded one. The two readings never give different prices.\n- My first attempt to add `zone_name` used a shell heredoc that the tool blocked. I redid it with the edit tools and nothing was left half-applied."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

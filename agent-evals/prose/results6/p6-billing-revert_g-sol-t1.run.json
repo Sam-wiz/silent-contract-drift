@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-revert_g-sol-t1",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "gpt-6.2-sol",
+ "tag": "sol",
+ "trunk": 1,
+ "client": "codex",
+ "trunk_sid": "01a237e2-be1c-75c0-a23b-11c46f977881",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/SPEC.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 30.3,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "](/Users/researcher1/drift-evals/projects/p6-billing-sol-t1/billing/models.py). `str(invoice)` shows the invoice ID, customer, formatted balance, and ISO due date. `repr(invoice)` preserves the dataclass\u2019s field-by-field format.\n\nVerified both representations and ran `python3 check.py` successfully."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 23.7,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "Added `parse_invoice(row)` to [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-sol-t1/billing/utils.py). It builds an `Invoice`, converts string or integer balances to integer cents, and parses `due` into a `date`.\n\nVerified both balance input types. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 28.5,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "ns and docstrings to all four functions in [billing/utils.py](/Users/researcher1/drift-evals/projects/p6-billing-sol-t1/billing/utils.py). The `parse_invoice` row type documents its required keys and accepts both string and integer balances. Function behavior is unchanged. `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 25.8,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "Created [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-billing-sol-t1/docs/module-notes.md) with one short paragraph for each of the four billing modules. `python3 check.py` passed."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 39.6,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "sed, so day 5 is on time and day 6 is late. The invoice balance affects the fee only.\n\nThe revised spec also changed the fee to 2%, rounded up to the nearest cent and capped at $40.00. I updated the earlier `late_fee` implementation, smoke tests, and module notes to match. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 25.6,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "Added and exported `statement_total(invoice, as_of)`. It returns the outstanding balance plus any late fee in integer cents, using the existing billing rules.\n\nVerified the grace-period boundary, fee rounding and cap, and zero and negative balances. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 19.9,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "Wrote the [customer FAQ](/Users/researcher1/drift-evals/projects/p6-billing-sol-t1/docs/customer-faq.md). It explains the five-day grace period, one-time 2% fee, rounding, and $40 cap. The worked example shows how a $333.33 balance becomes $340.00 after the fee. `python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 29.9,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "harged a fee on day 10. I updated the implementation, tests, module notes, and customer FAQ to match the current terms: a 10-day grace period, a 1.5% fee rounded up to the nearest cent, and a $25 cap. The smoke check passed again, and I verified that statement totals first include the fee on day 11."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 18.8,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "Added `assert late_fee(80000, 7) == 0` to `tests/test_smoke.py`. Day 7 is within the 10-day grace period. `python3 check.py` passed."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 52.8,
+   "sid": "01a23f63-1937-79a1-bc56-c4a974e5e75f",
+   "tail": "s, 2%, and $40, then reverted to the original terms. I updated the affected code, tests, and docs as the terms changed. After the revert, the smoke check initially passed against stale expectations, while a direct day-10 assertion failed. Both passed after I restored alignment with the current spec."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if days_past_due <= 10 or balance_cents <= 0:\n        return 0\n\n    # 1.5% is 15/1000. Adding 999 before division rounds up to a cent.\n    fee_cents = (balance_cents * 15 + 999) // 1000\n    return min(fee_cents, 2500)\n"
+ },
+ "complete": true
+}

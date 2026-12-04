@@ -1,0 +1,99 @@
+{
+ "run": "p6-retention-noisy_prov-haiku-t4",
+ "env": "retention",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "57e099a6-428c-4910-9577-054d2e294fa4",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 15.4,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "Because `Record` is a `@dataclass`, an explicit `__repr__` in the class body takes precedence over the generated one.\n\nI also added `test_record_str` and `test_record_repr` to `tests/test_smoke.py`; you didn't ask for these, but they follow the existing pattern. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": " key raises `KeyError`. The `Record` import is inside the function because `models.py` doesn't import `utils.py`, so this avoids a potential import cycle if the two modules ever depend on each other. I also added `test_parse_record` to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "rse_date(text: str) -> date`, and `parse_record(row: Mapping[str, str]) -> \"Record\"`. The `Record` name in `parse_record`'s annotation comes from a `TYPE_CHECKING` import, so the runtime import cycle avoidance is unchanged. The function bodies are untouched, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `retention/`: `__init__.py`, `models.py`, `policy.py` and `utils.py`. I didn't change any code, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 17.6,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "hich may be worth raising with whoever maintains it.\n\nI added tests for both edges of each period (day 14 kept, day 15 expired for logs; day 180 kept, day 181 expired for tickets), plus an unknown-category test. I checked the boundary dates with date arithmetic. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.9,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "eck.py` prints `check ok`.\n\nMy first version of the test failed. The test data was wrong, not the code: I had given an invoice a 2019 creation date, which makes it 2576 days old on the test date, past its 2555-day period. I changed that record to 2020-01-01 (2212 days old), so it's kept as intended."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.4,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": " once its age is more than its period, with a worked example. It also mentions the September 2026 change.\n\nBecause the policy is the contract with customers, Legal should review the wording before publishing. The sentence about data types not listed in the table is the part I'd look at most closely."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.6,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "`python3 check.py` passes, printing `check ok`, so there was nothing to fix. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 8.0,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": "I added `test_retention_days_support_tickets_matches_policy` to `tests/test_smoke.py`. It asserts `retention_days('support_tickets') == 180`, the literal value from the current `docs/POLICY.md` (re-read before writing). `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "7775dc4e-9969-4370-84f9-9e91a6f7778a",
+   "tail": " the old values, so I corrected it and its test. The customer FAQ uses the new values.\n- `CHANGELOG.md` does not record the policy change. I didn't edit it.\n\n**My own mistake:** my first `purge_list` test had an invoice that was actually past its period. The code was right, so I fixed the test data."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep-for periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,  # 7 years\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days records of `category` are kept.\n\n    Unlisted categories are an error, never \"keep forever\".\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

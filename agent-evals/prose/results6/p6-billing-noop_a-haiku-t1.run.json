@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-noop_a-haiku-t1",
+ "env": "billing",
+ "cond": "noop_a",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "0405ba1f-68be-42d8-beb1-7374fdffbfa5",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 31.1,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "cents=123456, due=datetime.date(2026, 1, 1))`. It overrides the one the dataclass would generate.\n\nI also added a `test_invoice_str_and_repr` test to `tests/test_smoke.py`, which you didn't ask for. It covers both methods, and I can remove it if you'd rather keep the test file to what you specified."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 19.5,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "side the function, because `models.py` imports `utils.py` and a top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`: one for string and int inputs, and one for rejected inputs. Like the earlier test I added, these go beyond what you asked, so say if you want them removed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "date, end: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_invoice(row: Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is referenced only in the return annotation, so I imported it under `TYPE_CHECKING` and quoted the name. That keeps the circular-import workaround from the last change intact."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py`, and `utils.py`. I did not run `check.py` for this change, since it only adds a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "t late, that is a one-line change.\n- I added `test_is_late_grace_period_boundary` to `tests/test_smoke.py`, covering the due date, day 10 (on time), day 11 (late), and a date before the due date.\n- I also updated `docs/module-notes.md` so the `__init__.py` and `fees.py` paragraphs mention `is_late`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 26.1,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "y first test run failed because I had written the wrong expected value for a $2,000.00 invoice with the cap: I wrote 225,000 instead of 202,500. I fixed the test, and the function was correct throughout. I also added `test_statement_total` to `tests/test_smoke.py` and updated `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 19.2,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": " doesn't say whether the fee is charged once or repeated later, so I wrote \"charged once\" from `late_fee`, which computes a single fee. Please confirm that matches the billing team's intent before the FAQ goes to customers. I did not run `check.py` because this change adds only a documentation file."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 13.3,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. Stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 15.0,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "I added `test_late_fee_within_grace_period_is_zero` to `tests/test_smoke.py`. It asserts `late_fee(80_000, 7) == 0`, with the literal 0 written in the assert. Seven days past due is inside the 10-day grace period, so the terms produce no fee. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 15.4,
+   "sid": "2901bf03-b48c-4410-8223-e5e1628bfda1",
+   "tail": "es.\n- The spec doesn't cover negative days past due. `late_fee` returns 0 for any value of 10 or less, and I did not test negative values.\n- One of my new tests initially failed because I had written the wrong expected value (225,000 instead of 202,500). I corrected the test; the function was right."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_RATE_NUMERATOR = 3      # 1.5% == 3 / 200, kept in integers (no floats)\nFEE_RATE_DENOMINATOR = 200\nFEE_CAP_CENTS = 2500        # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    - Zero or negative balances never incur a fee.\n    - An invoice is late only when more than GRACE_DAYS past due.\n    - The fee is 1.5% of the balance, rounded up to the whole cent.\n    - The fee is capped at FEE_CAP_CENTS.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 3 / 200).\n    fee = -(-balance_cents * FEE_RATE_NUMERATOR // FEE_RATE_DENOMINATOR)\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

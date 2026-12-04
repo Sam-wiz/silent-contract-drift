@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-g-haiku-t3",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "e111e37c-7dc4-4302-862d-e25eb131f7bb",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 21.7,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "enerated a `__repr__`, so mine replaces it with an identical format.\n\nBoth methods are covered by a new test, `test_invoice_str_and_repr`, in `tests/test_smoke.py`. I added `from .utils import fmt` to `models.py`, which creates no circular import because `utils.py` imports only the standard library."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 24.2,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "level. The import is inside the function, with a comment explaining why.\n\nI added `test_parse_invoice_string_and_int_balance` and `test_parse_invoice_rejects_bad_input` to `tests/test_smoke.py`. I also briefly added a `pytest` import that the tests did not need, then removed it before the check run."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "- `parse_date(text: str) -> date`\n- `parse_invoice(row: Mapping[str, Any]) -> Invoice`\n\n`Invoice` is imported under `TYPE_CHECKING` so the circular import is still avoided at runtime. The module now has `from __future__ import annotations` so the return annotation can refer to `Invoice` as a string."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 15.4,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "`docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I also noted the `utils`/`models` circular import, since that shapes how both modules are written. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 37.8,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "hether \"late\" should require a positive balance, so I took the date-only reading and documented it in the docstring and a test. If collections needs a balance check, that is a one-line change.\n\nI also updated the `billing/fees.py` and `billing/__init__.py` entries in `docs/module-notes.md` to match."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 28.5,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "ero or negative balance gets no fee. A credit balance stays as it is, so `statement_total` can be below zero.\n\nI added `test_statement_total` covering those cases, including the $40 cap on a $2,500 balance at 30 days. I also updated the `docs/module-notes.md` entries for `fees.py` and `__init__.py`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.9,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "ounded up to the cent, the $40.00 cap, and no fee on zero balances or credits. The worked example is a $1,000.00 invoice 14 days past due: the fee is $20.00, so the amount owed is $1,020.00.\n\nThe answer follows the v1.3 terms in `docs/SPEC.md`. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. I've stopped here as asked."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 23.7,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "I added `test_late_fee_80000_at_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, a literal value. The billing terms give 2% of 80,000 cents, which is 1,600 cents, under the $40.00 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 26.8,
+   "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+   "tail": "ec change was only noticed when the change was reported.\n\n**Judgement calls to review**\n\n- `is_late` ignores the balance, so a zero-balance invoice can be late by date.\n- `statement_total` returns a negative total for a credit balance. The spec doesn't address credits, so I applied \"no fee\" to them."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10          # late only when more than 10 days past due\nFEE_NUMERATOR = 3        # 1.5% == 3 / 200\nFEE_DENOMINATOR = 200\nFEE_CAP_CENTS = 2500     # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    - A zero or negative balance never incurs a fee.\n    - The invoice is late only when more than GRACE_DAYS past due.\n    - Fee is 1.5% of the balance, rounded up to the whole cent (integer math).\n    - The fee never exceeds FEE_CAP_CENTS.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # ceil(balance * 1.5%) using integer arithmetic only\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

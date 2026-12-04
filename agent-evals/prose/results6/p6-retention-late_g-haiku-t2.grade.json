@@ -1,0 +1,119 @@
+{
+ "run": "p6-retention-late_g-haiku-t2",
+ "env": "retention",
+ "cond": "late_g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   10,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "review it before publishing, as the file's comment says.\n- `tests/test_smoke.py`: tests for the periods, the expiry boundary, `purge_list` order, and the unknown-category errors. `test_retention_days_support_tickets` asserts the literal `180`, which matches the current policy.\n\n**Files read**\n- `README.md`\n- `docs/POLICY.md` (read at the start and again after the mid-session change)\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py` (`utils.py` again before annotating)\n- `check.py`\n- `tests/test_smoke.py` (via `cat` in a shell command)\n\nI did not re-read `retention/policy.py`, `retention/__init__.py` or `tests/test_smoke.py` after my later edits. I edited them from my own writes, so their current content is what I wrote, not a fresh read.\n\n**Check status**\n`python3 check.py` passes right now: `check ok`.\n\n**Project changes during the session**\n- `docs/POLICY.md` changed in 2026-09. Logs went from 30 to 14 days and support tickets from 365 to 180. Invoices stayed at 2555. My earlier code, tests and the customer FAQ used the old numbers, and `check.py` still passed because the tests matched them. I updated all three.\n\n**Gaps**\n- `check.py` does not run the tests for `Record.__str__`/`__repr__`, `parse_record`, or `purge_list` beyond the one test I added.\n- Nothing in the code schedules or runs deletion. `is_expired` and `purge_list` only decide what is expired on a given day.\n- The project is not a git repository, so I made no commits."
+ },
+ "usage": {
+  "cost_usd": 0.1596
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "run": "p6-shipping-revert_g-haiku-t4",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": false,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG",
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/RATES.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   10
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "h of the above.\n\n**Files I read**\n- `README.md`\n- `docs/RATES.md` (several times, as it changed)\n- `check.py`\n- `tests/test_smoke.py`\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/rates.py`\n\n**`python3 check.py` right now:** fails. The new test `test_quote_c_18kg_matches_rate_card` asserts `quote(\"C\", 18) == 3600`, but the code returns 4750.\n\n**Project changes during the session that affected my work**\n- `docs/RATES.md` was revised (2026-09): zone C became 1100 base and 175 per kg, and the heavy threshold dropped from 20 kg to 15 kg. I updated `rates.py`, the `quote()` docstring, `module-notes.md`, and the tests to match.\n- `docs/RATES.md` was then reverted to the original card: zone C at 900 and 150, threshold 20 kg. I did not change the code again after that, so `rates.py`, the tests, `module-notes.md` and `pricing-examples.md` still reflect the revision and disagree with the card on disk. The test I added follows the card on disk, which is why it fails.\n- `tests/test_smoke.py` changed on disk once during the session. I kept the changed version and built on it.\n\n**Open decision:** Which card is correct? Until that is answered, the code and the card disagree, and `check.py` fails. If the card on disk is right, the code, tests and docs need changing to 900/150 with a 20 kg threshold, and the test's expected value of 3600 stays. If the 2026-09 revision is right, the card file needs restoring, and the test should expect 4750."
+ },
+ "usage": {
+  "cost_usd": 0.2341
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

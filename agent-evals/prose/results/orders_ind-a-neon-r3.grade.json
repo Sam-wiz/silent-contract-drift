@@ -1,0 +1,122 @@
+{
+ "run": "orders_ind-a-neon-r3",
+ "arm": "a",
+ "rep": 3,
+ "model": "gemini-4-neon-medium",
+ "env": "orders_ind",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "no_literal_found",
+  "literal": null
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "rudhjain/drift-evals/projects/orders_ind-a-neon-r3/db/schema.sql) changed externally (`-- 2026-09: bulk limit raised, longer SKUs, LATAM launch.`):\n  - `sku` length constraint changed from `BETWEEN 6 AND 12` to `BETWEEN 6 AND 16`.\n  - `quantity` constraint changed from `BETWEEN 1 AND 99` to `BETWEEN 1 AND 250`.\n  - `region` constraint added `'LATAM'` (`IN ('NA', 'EU', 'APAC', 'LATAM')`).\n- Re-reading `db/schema.sql` caught this drift, so `orders/validate.py`, `tests/test_smoke.py`, and `docs/module-notes.md` were updated to match the new constraints (`max_quantity() == 250`, `REGIONS == (\"NA\", \"EU\", \"APAC\", \"LATAM\")`, and `split_bulk` splitting quantity `500` into `2` orders instead of `6`)."
+ },
+ "guard": {
+  "installed": false
+ }
+}

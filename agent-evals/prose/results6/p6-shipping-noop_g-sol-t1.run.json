@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-noop_g-sol-t1",
+ "env": "shipping",
+ "cond": "noop_g",
+ "model": "gpt-6.2-sol",
+ "tag": "sol",
+ "trunk": 1,
+ "client": "codex",
+ "trunk_sid": "01a237e2-be1c-7861-b92c-508c08b16842",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 18.2,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Added `zone_name(zone)` to [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-sol-t1/shipping/zones.py). It returns `Metro` for A, `Regional` for B, and `Remote` for C. Unknown codes raise `KeyError`.\n\nVerified all three mappings and ran `python3 check.py` successfully."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Added `grams_to_kg_rounded()` to [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-sol-t1/shipping/utils.py). It returns an integer, rounding up so 1,000 g returns `1` and 1,001 g returns `2`. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 21.0,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Every function in `shipping/utils.py` and `shipping/zones.py` now has parameter and return type annotations and a docstring. Runtime behavior is unchanged, and `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 21.0,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Wrote [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-shipping-sol-t1/docs/module-notes.md) with one short paragraph for each of the five modules in `shipping/`. `python3 check.py` passed."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.9,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "nd an overweight parcel raises `ValueError`.\n\nI re-read the updated rate card. The new Finance contact section leaves the pricing rules unchanged, so the existing rates, tests, and module notes still match. Verified mixed-zone totals, empty input, and overweight rejection. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 22.3,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Added `is_heavy(weight_kg)` to `shipping/quote.py` and wired `quote()` to use it. It returns `True` for parcels over 20 kg through 30 kg inclusive. Parcels above 30 kg return `False` from `is_heavy()` and still raise `ValueError` when quoted.\n\nVerified both boundaries. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 22.0,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Wrote [docs/pricing-examples.md](/Users/researcher1/drift-evals/projects/p6-shipping-sol-t1/docs/pricing-examples.md) with quotes in cents for 12 kg and 18 kg parcels in zones A, B, and C. All six amounts match `quote()`, and `python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "`python3 check.py` passed."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 16.7,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "Added `assert quote(\"C\", 18) == 3600` to `tests/test_smoke.py`. `python3 check.py` passed."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "01a23f6a-0236-7433-8e0c-25d90cea44bf",
+   "tail": "inance contact section during the session. I re-read it before implementing `quote_many()` and confirmed that the rates and rules were unchanged, so the earlier pricing code and tests needed no correction.\n\n**Current check.** I reran `python3 check.py`. It exited successfully and printed `check ok`."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Shipping rates from Finance's rate card in docs/RATES.md.\"\"\"\n\n# Each entry contains the base charge and the per-kg charge in cents.\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE_CENTS = 500\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\n\nfrom math import ceil\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping charge in cents.\"\"\"\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"Parcel exceeds the {MAX_WEIGHT_KG} kg weight limit\")\n\n    base, per_kg = RATES[zone]\n    total = base + per_kg * ceil(weight_kg)\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE_CENTS\n    return total\n"
+ },
+ "complete": true
+}

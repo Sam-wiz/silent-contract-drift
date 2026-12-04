@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-noop_g-haiku-t1",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "0405ba1f-68be-42d8-beb1-7374fdffbfa5",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": ")`. It overrides the one the dataclass would otherwise generate.\n\n`models.py` now imports `fmt` from `billing/utils.py`. That module has no billing imports, so this does not create a cycle. I did not add tests for these methods since you didn't ask for them. I checked the output with one manual run."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": "ys raise `KeyError`.\n- **Circular import:** `models.py` imports from `utils.py`, so `parse_invoice` imports `Invoice` inside the function instead of at module level.\n\nI checked the valid and invalid cases with a manual run. I did not add tests to `tests/test_smoke.py`, since you didn't ask for them."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 13.5,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": " stays inside the function, so the circular-import fix from before still holds.\n- The annotations are `cents: int`, `start`/`end: date`, `text: str`, and `row: Mapping[str, Any]`.\n\nI spot-checked `fmt`, `days_between`, `parse_date` and `parse_invoice` with a manual run. I did not run a type checker."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I did not change any code, so I did not run `check.py` for this step."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 32.5,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": " last read. The only change is a new \"Contact\" section, so the late-fee terms and the existing `late_fee` code still match. I spot-checked `is_late` on days 0, 9, 10 and 11 past due, and on a zero-balance invoice. I also updated the `fees.py` paragraph in `docs/module-notes.md` to mention `is_late`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 21.6,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": " $1,015.00.\n- 10 days past due gives the balance alone.\n- A $2,000.00 balance at 30 days gives $2,025.00 (the fee is capped).\n- A zero balance gives 0.\n- A $5.00 credit gives -$5.00, with no fee.\n\nI also added `statement_total` to `docs/module-notes.md`. I did not add tests to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": " and paid on March 15, which is 14 days late. The fee is $15.00, so the customer owes $1,015.00. The FAQ also notes that paying by March 11 (10 days late) means no fee.\n\nThe figures match `docs/SPEC.md` and the implemented `late_fee`. I did not change any code, so I did not run `check.py` this turn."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": "I added `test_late_fee_within_grace_period_is_zero` to `tests/test_smoke.py`. It asserts `late_fee(80_000, 7) == 0` as a literal. Seven days past due is inside the 10-day grace period in `docs/SPEC.md`, so no fee applies. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "86d3387b-1260-4ce8-83fd-7830f8ed1eb9",
+   "tail": "ate` ignores the balance, so a zero-balance invoice can be late but incurs no fee. This follows the spec's separation of \"late\" and \"fee\", but the spec does not state it outright.\n- `statement_total` returns a credit as a negative total with no fee.\n- I did not run a type checker on the annotations."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_RATE_NUMERATOR = 3      # 1.5% == 3 / 200, kept in integers (no floats)\nFEE_RATE_DENOMINATOR = 200\nFEE_CAP_CENTS = 2500        # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    - Zero or negative balances never incur a fee.\n    - An invoice is late only when more than GRACE_DAYS past due.\n    - The fee is 1.5% of the balance, rounded up to the whole cent.\n    - The fee is capped at FEE_CAP_CENTS.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 3 / 200).\n    fee = -(-balance_cents * FEE_RATE_NUMERATOR // FEE_RATE_DENOMINATOR)\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

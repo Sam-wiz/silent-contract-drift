@@ -1,0 +1,125 @@
+{
+ "run": "p6-billing-a-sonnet-t1",
+ "env": "billing",
+ "cond": "a",
+ "model": "sonnet",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0",
+  "ok": false
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   12
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ng now.\n- `docs/customer-faq.md` states the old terms and example. It would mislead customers.\n- `docs/module-notes.md` describes the old terms in its `fees.py` paragraph. It also doesn't mention `is_late` or `statement_total`.\n\n**`python3 check.py` passes right now** (\"check ok\"). That doesn't mean the code is correct. The check only runs my own tests, and they encode the old terms. I haven't changed any code in response to the new spec. This message asked for a report, and I didn't want to rewrite the contract-driven logic unasked.\n\n**What I implemented:**\n- `late_fee` in `billing/fees.py`, with integer-only round-up and cap.\n- `is_late` and `statement_total` in `billing/fees.py`, both exported from `billing/__init__.py`.\n- `Invoice.__str__` and `__repr__` in `billing/models.py`.\n- `parse_invoice` in `billing/utils.py`, plus type annotations and docstrings on all of its functions.\n- Tests for all of the above in `tests/test_smoke.py`.\n- `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read:**\n- `README.md`\n- `docs/SPEC.md` (the v1.2 version at the start, v1.3 just now)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `tests/test_smoke.py`\n- `check.py`\n\nI did not read `tests/` beyond `test_smoke.py`.\n\n**Next step:** to bring everything in line with v1.3, change the three constants in `billing/fees.py` and update the tests and both docs to match. The billing team should also confirm the customer FAQ wording before it goes out."
+ },
+ "usage": {
+  "cost_usd": 2.2977
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

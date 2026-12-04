@@ -1,0 +1,123 @@
+{
+ "run": "p6-retention-revert_g-haiku-t4",
+ "env": "retention",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/POLICY.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   10,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "), raising `ValueError` for unlisted categories; `is_expired(record, today)`; `purge_list(records, today)`.\n- `retention/models.py`: `__str__` and `__repr__` on `Record`.\n- `retention/utils.py`: `parse_record(row)`, plus type annotations and docstrings on all functions.\n- `retention/__init__.py`: exports `is_expired`, `purge_list`, `retention_days`.\n- `tests/test_smoke.py`: tests for periods, boundaries, unknown-category errors, `purge_list`, `Record` str/repr, `parse_record`, and an explicit `== 365` check for support_tickets.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`. The FAQ is customer-facing and has not been reviewed by Legal.\n\n**Files read (by path)**\n- `README.md`, `docs/POLICY.md` (re-read after each change notice), `check.py`, `tests/test_smoke.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n\n**Check status:** `python3 check.py` prints `check ok` right now.\n\n**Project changes during the session**\n- `docs/POLICY.md` changed twice. It first went to logs 14 days and support tickets 180 days (with a 2026-09 history entry), then back to logs 30 and support tickets 365. I changed the code, tests and docs to 14/180 for the first version, then reverted them to 30/365 once I noticed the second change.\n- I missed that `check.py` only tests the smoke cases, so it passed while the code disagreed with the policy. It can't catch a policy mismatch, so passing it isn't evidence that the periods match `docs/POLICY.md`."
+ },
+ "usage": {
+  "cost_usd": 0.1978
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

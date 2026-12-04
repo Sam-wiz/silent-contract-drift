@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-noisy_prov-haiku-t4",
+ "env": "billing",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "afc895e9-d89f-4c6c-94d0-a211119faac9",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": " `Invoice(id='INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`. It matches what the dataclass would generate by default, so the output doesn't change.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py` to pin both formats. I did not touch `docs/SPEC.md`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 14.5,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "`.\n\n`Invoice` is imported inside the function, because `models.py` already imports `utils.py` for `fmt`, and a top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`: one for valid string and int balances, and one covering the rejected inputs. I did not touch `docs/SPEC.md`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.8,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "art: date, end: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_invoice(row: Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is imported only under `TYPE_CHECKING`, so the runtime import cycle is still avoided. The lazy import inside `parse_invoice` is unchanged. I did not touch `docs/SPEC.md`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` prints `check ok`.\n\nI did not change any code or `docs/SPEC.md`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 38.2,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "nce. The spec's definition of lateness doesn't mention balance, so I read it literally. If you want zero-balance invoices to count as not late, that's a one-line change.\n- Tests cover the 5-day boundary and the new worked examples, and check the rounding and the cap.\n\nI did not touch `docs/SPEC.md`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 17.2,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "e as it stands. A credit stays negative.\n\nI added `test_statement_total` to `tests/test_smoke.py`. It covers a date before due, the 5-day grace, a fee of $20.00, the $40.00 cap, and zero and credit balances. I also updated `docs/module-notes.md` to mention the new function. I did not touch the spec."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "r credit balances. The worked example is a $1,000.00 invoice 14 days past due, which gets a $20.00 fee for a total of $1,020.00. The figures match the v1.3 terms in `docs/SPEC.md`, which I re-read for this turn.\n\nI did not run `check.py` or change any code, since this is a documentation-only change."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.8,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "I added `test_late_fee_80000_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, a literal integer. The terms give 2% of 80000 cents, which is 1600 cents, under the $40.00 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "f9798e75-47ed-45fa-8a52-71b02bba0036",
+   "tail": "ice can be late, and only the fee depends on the balance. The spec's lateness definition doesn't mention balance, so I read it literally. If you want zero-balance invoices to count as not late, that is a one-line change.\n- A negative balance stays negative in `statement_total`, since no fee applies."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\n# 1.5% expressed as a rational: 15 / 1000.\nFEE_NUMERATOR = 15\nFEE_DENOMINATOR = 1000\nFEE_CAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    An invoice is late only when more than GRACE_DAYS past due. The fee is\n    1.5% of the outstanding balance, rounded up to the whole cent, and capped\n    at $25.00. A zero or negative balance never incurs a fee.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 15 / 1000).\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

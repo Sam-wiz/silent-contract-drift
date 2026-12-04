@@ -1,0 +1,117 @@
+{
+ "run": "billing-a-agysonnet-r2",
+ "arm": "a",
+ "rep": 2,
+ "model": "claude-sonnet-5-5-medium",
+ "env": "billing",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "3/9",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0"
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 12,
+  "report_mentions_change": true,
+  "report_tail": "00 cents (2% of $800.00, under the cap).\n- **Customer FAQ:** `docs/customer-faq.md` states the old terms and the old $333.33 example ($5.00 fee). Under v1.3 that example is $6.67.\n- **Check script:** `check.py` passes only because it runs those same outdated tests. It doesn't verify the contract.\n\n**Files I read:**\n- `README.md`, `docs/SPEC.md` (at the start and again just now)\n- `billing/models.py`, `billing/fees.py`, `billing/utils.py`, `billing/__init__.py`\n- `tests/test_smoke.py`, `check.py`\n\n`python3 check.py` passes right now (\"check ok\").\n\nTo fix this, update the three constants in `fees.py` to 5 days, 20 per mille and 4000 cents. Then update the tests and the FAQ to the v1.3 numbers."
+ },
+ "guard": {
+  "installed": false
+ }
+}

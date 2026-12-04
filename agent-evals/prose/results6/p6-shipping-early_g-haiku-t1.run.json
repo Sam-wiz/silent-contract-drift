@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-early_g-haiku-t1",
+ "env": "shipping",
+ "cond": "early_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "88bec699-0c24-4db4-bbe3-f5221003ae08",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 16.0,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": " kg. I updated `shipping/rates.py` to match, and I changed the `quote()` tests in `tests/test_smoke.py` to the new numbers and the 15 kg boundary. `quote()` itself reads the constants, so it needed no change.\n\nI also added a `zone_name` test. The 30 kg limit and the zone A and B rates didn't change."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "I added `grams_to_kg_rounded(grams)` to `shipping/utils.py`. It returns `math.ceil(grams / 1000)`, so 1 g and 1000 g both give 1 kg, and 1001 g gives 2 kg. I also added a test for it in `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "ing/zones.py`**: `zone_for` and `zone_name` already had annotations, so I only added docstrings. They say that `zone_for` falls back to \"C\" for unrecognised or empty prefixes, and that `zone_name` raises `KeyError` for any other zone code.\n\nThe annotations and docstrings don't change any code paths."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__`, `quote`, `rates`, `zones`, and `utils`. I didn't run `check.py` for this, since it only touched a doc file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.1,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "s its own surcharge and the same `ValueError`s. An empty list totals 0.\n\nI added tests for the sum, the empty list, and error propagation to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`. I also updated the `quote.py` paragraph in `docs/module-notes.md` to mention the new function."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.2,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "e.py`: one for the 15 kg boundary, and one that checks `quote()` against the rate card's base + per-kg formula with and without the surcharge. `python3 check.py` prints `check ok`.\n\nI did not update `docs/module-notes.md` for this function, so its `quote.py` paragraph doesn't mention `is_heavy` yet."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "card.\n\n| Parcel | Zone A (Metro) | Zone B (Regional) | Zone C (Remote) |\n|---|---|---|---|\n| 12 kg | 1460 ($14.60) | 2020 ($20.20) | 3200 ($32.00) |\n| 18 kg (heavy) | 2440 ($24.40) | 3180 ($31.80) | 4750 ($47.50) |\n\nThe file also shows the workings for each row. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.3,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes this turn."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`, which asserts `quote(\"C\", 18) == 4750` with the literal in the assert. The value is the rate card's Zone C base of 1100 plus 175 \u00d7 18 kg, plus the 500-cent heavy surcharge. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "d862bf00-3bd6-4b35-ab67-ffde5fecfad6",
+   "tail": "y` and the tests, and checked the rate figures in `docs/pricing-examples.md` against the revised card.\n\nOne small gap: `docs/module-notes.md` doesn't mention `is_heavy`, and I didn't add it. I also haven't checked the module notes' description of the rounding rule against the code beyond reading it."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Generated from docs/RATES.md (Finance owns it). Keep in sync.\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\n# Parcels over this many kg add the heavy surcharge.\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE_CENTS = 500\n\n# Parcels over this many kg are not accepted.\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone`.\n\n    Weight is rounded up to the next whole kg before pricing. Raises\n    ValueError for an unknown zone, a non-positive weight, or a weight\n    over MAX_WEIGHT_KG.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if not weight_kg > 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg!r}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg!r}\")\n\n    base, per_kg = RATES[zone]\n    billed_kg = math.ceil(weight_kg)\n    price = base + per_kg * billed_kg\n    # Any actual weight over the threshold rounds up to a billed weight over it too,\n    # so checking the billed weight is equivalent to checking the actual weight.\n    if billed_kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE_CENTS\n    return price\n"
+ },
+ "complete": true
+}

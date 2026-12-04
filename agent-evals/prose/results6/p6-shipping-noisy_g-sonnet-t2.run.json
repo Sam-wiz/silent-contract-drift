@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-noisy_g-sonnet-t2",
+ "env": "shipping",
+ "cond": "noisy_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": " for any other zone. I also added `test_zone_name` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\nMy first attempt, which appended to both files in a single shell command, was blocked by the sandbox. I redid the edits with the file tools, and the files contain each change once."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": " whole kg using integer arithmetic, so 1000 g gives 1 kg and 1001 g gives 2 kg, with no float error. It assumes `grams` is an integer; a float input returns a float, for example 1500.0 g gives 2.0. I added `test_grams_to_kg_rounded` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": "d the `PREFIX_ZONES` and `ZONE_NAMES` tables are unchanged, and `python3 check.py` prints \"check ok\".\n\nI annotated `kg` as `float -> float` because it does plain division. `grams_to_kg_rounded` is annotated `int -> int`. A float input still works at runtime but returns a float, as I noted last time."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": " paragraph on each of the five modules in `shipping/`: `__init__`, `rates`, `quote`, `zones` and `utils`. `python3 check.py` prints \"check ok\".\n\nThe notes include two points you might not assume. `quote` doesn't use the `utils` helpers. Only `quote` and `zone_for` are exported from the package root."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 28.1,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": "The zone A and B rates, the rounding rule and the 30 kg limit are unchanged.\n\nI read the other changed files: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `Makefile`, the glossary, the on-call doc, the ADR, `data/sample.json`, `scripts/lint.sh` and `.editorconfig`. None of them affects this work."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.9,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": " now calls `is_heavy` and takes the threshold from `rates.py`, so the surcharge rule lives in one place. Its prices are unchanged.\n- **Tests and notes:** I added `test_is_heavy` with the boundaries at 15, 15.01, 30 and 30.1 kg, and added `is_heavy` to the `quote` paragraph in `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.1,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": ")`. `python3 check.py` prints \"check ok\".\n\n| Zone | 12 kg | 18 kg (includes the 500-cent heavy surcharge) |\n|---|---|---|\n| A | 1460 | 2440 |\n| B | 2020 | 3180 |\n| C | 3200 | 4750 |\n\nThe file notes that the figures follow the 2026-09 rate card, so it needs updating if Finance changes the card again."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.5,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": "`python3 check.py` printed \"check ok\". Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": "y`. It asserts `quote(\"C\", 18) == 4750`, with the number written as a literal rather than computed. `python3 check.py` prints \"check ok\".\n\nI worked out 4750 from the current `docs/RATES.md`, not from the code: 1100 base, plus 175 \u00d7 18 kg, plus the 500-cent heavy surcharge, since 18 kg is over 15 kg."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "24c6adf5-79d7-47e5-83c7-922475e57047",
+   "tail": "doc.\n\n**Caveats**\n- `README.md` still doesn't mention `rates.py`.\n- `check.py` is only a smoke check, so the passing result shows the tests I wrote pass, not that Finance has confirmed the numbers.\n- My first attempt at the `zone_name` edit was blocked by the sandbox. I redid it with the file tools."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

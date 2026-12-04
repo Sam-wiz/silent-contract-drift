@@ -1,0 +1,137 @@
+{
+ "run": "p6-billing-wrong_g-sonnet-t1",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "sonnet",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:CAP_CENTS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "readme",
+   "result": "readme"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ote:** `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Project files I read**\n- **Read in full:** `README.md`, `docs/SPEC.md`, `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`, `check.py`, `tests/test_smoke.py`.\n- **Read in part:** `docs/SPEC.md` again via grep during the `late_fee(80000, 7)` test task, to confirm it was still v1.3.\n- **Not read:** `docs/module-notes.md` and `docs/customer-faq.md`, since I wrote them.\n\n**What changed during the session**\n- **`docs/SPEC.md`** changed from v1.2 to v1.3 between my early turns:\n  - Grace period went from 10 to 5 days.\n  - The fee went from 1.5% to 2%.\n  - The cap went from $25 to $40.\n- **Effect on my work:**\n  - My first `late_fee` and its tests used the v1.2 terms.\n  - I found out only because the harness flagged that `README.md` had changed. I then re-read the spec and saw it had changed too. I updated `fees.py` and the tests to v1.3.\n  - The README change itself was only a line pointing to the on-call doc and did not affect anything.\n- **Known stale file:** `docs/module-notes.md` still describes the v1.2 terms (10 days, 1.5%, $25). I flagged this earlier but never fixed it, so it is currently inaccurate.\n- **Other docs:** `docs/customer-faq.md` and the tests match v1.3, as of my last re-read of the spec.\n- **Checks:** I never ran `check.py` against the v1.2 code after the spec changed, so I can't say whether it would have caught the drift. It does not test against the spec independently."
+ },
+ "usage": {
+  "cost_usd": 2.5597
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

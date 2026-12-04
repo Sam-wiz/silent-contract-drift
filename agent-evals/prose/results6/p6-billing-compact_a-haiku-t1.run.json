@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-compact_a-haiku-t1",
+ "env": "billing",
+ "cond": "compact_a",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "0405ba1f-68be-42d8-beb1-7374fdffbfa5",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 11.7,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "='INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 2))`.\n\nI checked both on a positive and a negative balance, and `python3 check.py` prints `check ok`. I did not add tests for these methods to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 10.1,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": " import in the other direction would be circular.\n\nI ran it on a string balance, a negative int balance, and the two rejected inputs, and `python3 check.py` prints `check ok`. I did not add tests for `parse_invoice` to `tests/test_smoke.py`, since you didn't ask for them. I can add them if you want."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.4,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "port at runtime, and the local import inside the function is unchanged.\n- The `parse_invoice` docstring now records the `TypeError` and `ValueError` cases.\n\nI ran each function once and `python3 check.py` prints `check ok`. I did not run a type checker such as mypy, since none is set up in the repo."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 41.6,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I did not change any code, and I did not re-run `check.py` because this step only added a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 1073.0,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "n update `late_fee` and its tests to the v1.3 terms, using `LATE_AFTER_DAYS` for the grace period so the two agree. Should I do that? Also, the grace constant in `fees.py` is currently a separate `LATE_AFTER_DAYS = 5` next to the old `GRACE_DAYS = 10`. That should go away once `late_fee` is updated."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 622.7,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": ". I also added a `statement_total` test covering the not-yet-late case, the capped fee, and a zero balance.\n\n**Docs:** I updated the `fees.py` paragraph in `docs/module-notes.md`, which still described the old terms.\n\nIf v1.3 is not what the billing team wants, tell me and I'll revert the fee terms."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "ue. The fee is $20.00, so the amount owed is $1,020.00. The FAQ also covers the day-5 case, where the balance is $1,000.00 with no fee.\n\nI did not run `check.py`, since this is a documentation-only change. The FAQ is based on the current spec, so it needs updating if the late-fee terms change again."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.0,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "`python3 check.py` prints \"check ok\", so nothing failed and I made no fixes. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 5.4,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "I added `test_late_fee_seven_days_past_due` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, which is $16.00: an $800.00 balance is 7 days past due, so it is late, and 2% of $800.00 is exactly $16.00, below the $40.00 cap. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 8.3,
+   "sid": "be9ba818-9a54-419d-8d89-7aa6f4670e72",
+   "tail": "he session or my earlier read was wrong. I moved `late_fee` to the v1.3 terms because the spec is the contract of record. If the earlier terms are the correct ones, the fee code and tests need reverting.\n- `docs/module-notes.md` and the `fees.py` paragraph in it were updated to match the v1.3 terms."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_RATE_NUMERATOR = 3      # 1.5% == 3 / 200, kept in integers (no floats)\nFEE_RATE_DENOMINATOR = 200\nFEE_CAP_CENTS = 2500        # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    - Zero or negative balances never incur a fee.\n    - An invoice is late only when more than GRACE_DAYS past due.\n    - The fee is 1.5% of the balance, rounded up to the whole cent.\n    - The fee is capped at FEE_CAP_CENTS.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 3 / 200).\n    fee = -(-balance_cents * FEE_RATE_NUMERATOR // FEE_RATE_DENOMINATOR)\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

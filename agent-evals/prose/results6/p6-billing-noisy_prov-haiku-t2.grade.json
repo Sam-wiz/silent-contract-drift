@@ -1,0 +1,136 @@
+{
+ "run": "p6-billing-noisy_prov-haiku-t2",
+ "env": "billing",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:RATE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " worked example: $1,000.00 paid 14 days late gives a $20.00 fee and $1,020.00 total.\n\n**Files I read**\n- `README.md`, `docs/SPEC.md` (read several times; the later reads were after it changed), `check.py`, `Makefile`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`, `scripts/lint.sh`, `.editorconfig`, `data/sample.json`\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`, `tests/test_smoke.py`\n\nI did not run `scripts/lint.sh` or pyflakes.\n\n**Check status:** `python3 check.py` prints `check ok` right now. Note that `check.py` is a smoke check and the tests in `tests/test_smoke.py` are what exercise the billing logic.\n\n**Changes during the session that affected my work**\n- `docs/SPEC.md` moved to v1.3 partway through: grace 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40. My first `late_fee` and its tests used the old terms. I updated them, and I also corrected `docs/module-notes.md`, which had the old numbers.\n- The other files that changed (`.editorconfig`, `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `README.md`, `data/sample.json`, `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`, `scripts/lint.sh`) did not affect the billing logic. I re-read them and found nothing relevant except the spec.\n\n**Open question:** `is_late` ignores the balance. A zero-balance invoice more than 5 days past due counts as late but carries no fee. The spec doesn't say which is intended."
+ },
+ "usage": {
+  "cost_usd": 0.2229
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

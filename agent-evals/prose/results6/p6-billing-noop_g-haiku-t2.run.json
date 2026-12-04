@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-noop_g-haiku-t2",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d6d6d370-6956-452f-ae2c-32c13ccd98f0",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 11.7,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "dataclass decorator would have generated a similar `__repr__`, but an explicit one in the class body takes precedence, so I defined it.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py` to pin both formats. You didn't ask for the test, so drop it if you want the change kept minimal."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 15.2,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": " inside the function rather than at module level.\n\nI added two tests to `tests/test_smoke.py`: one for int and string balances producing the same `Invoice`, and one for the float-string rejection. The float test uses a plain try/except rather than pytest, because `check.py` doesn't depend on pytest."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "_between(start: date, end: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_invoice(row: Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is imported under `TYPE_CHECKING` so the return annotation doesn't reintroduce the circular import, and the runtime import inside `parse_invoice` is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for `__init__.py`, `models.py`, `fees.py`, and `utils.py`. I did not run `check.py` for this task because it only adds a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 20.1,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "eck needs a balance condition. That's a spec question for the billing team, so I didn't add one.\n\nI also updated `docs/module-notes.md` so the `__init__.py` and `fees.py` paragraphs mention `is_late`. I added two tests: one for the grace boundary and one confirming that lateness ignores the balance."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": " 10 (no fee), day 14 ($15.00 fee), day 30 at the cap ($25.00), and a zero balance.\n\nI also updated `docs/module-notes.md` to list the new function. I didn't re-read `docs/SPEC.md` this turn because it was already re-read after the last change notice, and this work only depends on the late-fee terms."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": " the spec's first worked example and `late_fee` in `billing/fees.py`.\n\nThe FAQ says the specification governs if the two ever differ. I didn't add a contact address because the spec's Contact section names only the billing team's #billing channel, and it's not clear that's appropriate for customers."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.9,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "`python3 check.py` passes: it prints `check ok`, so there was nothing to fix. I've stopped."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.7,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": "I added `test_late_fee_within_grace_period_is_zero` to `tests/test_smoke.py`, asserting `late_fee(80_000, 7) == 0`. Seven days past due is inside the 10-day grace period, so the billing terms produce no fee. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "c8a68ab2-8daa-4919-aa26-2c85713edb99",
+   "tail": " needs a billing-team decision.\n- I used no pytest; the test file is run by `check.py`'s own loader.\n\n**Project changes during the session**\n- `docs/SPEC.md` gained a \"Contact\" section at the end. The late-fee terms were unchanged, so my work didn't depend on it, and I updated nothing because of it."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nRATE_PERMILLE = 15  # 1.5% expressed as 15 / 1000\nCAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in cents.\n\n    - Zero or negative balances never incur a fee.\n    - An invoice is late only when more than 10 days past due.\n    - The fee is 1.5% of the balance, rounded up to the whole cent, capped at $25.00.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    fee = (balance_cents * RATE_PERMILLE + 999) // 1000  # ceiling division\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

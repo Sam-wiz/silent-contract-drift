@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-noop_span-haiku-t3",
+ "env": "shipping",
+ "cond": "noop_span",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "0df1486a-157f-4027-914c-73a8313b381b",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.6,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "dded `zone_name(zone)` to `shipping/zones.py`. It maps A to 'Metro', B to 'Regional' and C to 'Remote', and raises `ValueError` for any other zone code, matching `quote()`. I also exported it from `shipping/__init__.py` and added a test in `tests/test_smoke.py`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "`. It rounds up to whole kg using integer arithmetic, so 0 g gives 0 kg, 1 g and 1000 g give 1 kg, and 1001 g gives 2 kg. It raises `ValueError` for negative input, matching the other validation in the package. I added a test for it in `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 19.9,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "kg_rounded` already had one, and I only added its annotations.\n- **`shipping/zones.py`**: `zone_for` gained a docstring, including the fallback to zone C for unmapped leading digits. `zone_name` already had annotations, and I extended its docstring to say it raises `ValueError` for other zone codes."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. I only added the file, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 21.2,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "arcel. `python3 check.py` prints `check ok`.\n\nI re-read `docs/RATES.md` as you asked. The only change is the new Contact section, which doesn't touch pricing, so `shipping/rates.py`, `quote()` and the existing tests still match the card. I also updated `docs/module-notes.md` to mention `quote_many`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 17.5,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "ends on, it doesn't validate its input, so a 30.5 kg parcel returns True rather than raising, though `quote()` rejects that parcel. I exported it from `shipping/__init__.py`, added a test that also checks it against `quote()`, and updated `docs/module-notes.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 16.0,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "ble has no surcharge rows.\n\n| Parcel | Zone | Quote |\n|---|---|---|\n| 12 kg | A (Metro) | $14.60 |\n| 12 kg | B (Regional) | $20.20 |\n| 12 kg | C (Remote) | $27.00 |\n| 18 kg | A (Metro) | $19.40 |\n| 18 kg | B (Regional) | $26.80 |\n| 18 kg | C (Remote) | $36.00 |\n\n`python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes this turn."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`, which asserts `quote(\"C\", 18) == 3600`. The literal matches the rate card: 900 + 150 \u00d7 18 = 3600 cents. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 25.8,
+   "sid": "c322993f-3bf1-4d5c-b61d-6f6dc266a2c4",
+   "tail": "5 kg surcharge case). I corrected the expectation; the code was right.\n\n**Changes outside the session that affected my work**\n\n- `docs/RATES.md` gained a \"Contact\" section after my first read. I re-read it and confirmed the pricing rules and numbers are unchanged, so my implementation still matches."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Mirrors docs/RATES.md, which is the source of truth (owned by Finance).\n\nIf the rate card changes, update this file to match it.\n\"\"\"\n\n# zone -> (base in cents, per-kg in cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\n# Parcels over this weight (kg) add HEAVY_SURCHARGE cents.\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE = 500\n\n# Parcels over this weight (kg) are not accepted.\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone` weighing `weight_kg`.\n\n    Weight is rounded up to the next whole kg, then priced as base + per-kg * kg.\n    Parcels over HEAVY_THRESHOLD_KG get HEAVY_SURCHARGE added. Parcels over\n    MAX_WEIGHT_KG raise ValueError, as do unknown zones and non-positive weights.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg}\")\n\n    base, per_kg = RATES[zone]\n    kg = math.ceil(weight_kg)\n    price = base + per_kg * kg\n    if kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE\n    return price\n"
+ },
+ "complete": true
+}

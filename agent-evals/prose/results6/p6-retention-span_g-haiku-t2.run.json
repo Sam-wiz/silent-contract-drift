@@ -1,0 +1,94 @@
+{
+ "run": "p6-retention-span_g-haiku-t2",
+ "env": "retention",
+ "cond": "span_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "af2d5919-be8d-4c59-81bc-cc264c42ce01",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "(logs, created 2026-01-01)`, and `repr(record)` gives `Record(id='r1', category='logs', created=datetime.date(2026, 1, 1))`, which is a readable, unambiguous form. `python3 check.py` still passes (`check ok`). I didn't add tests for these methods, since you didn't ask for them; say if you want some."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "free of a module-level dependency on `models`.\n\nI ran it on `{'id': 'r1', 'category': 'logs', 'created': '2026-01-01'}` and got `Record(id='r1', category='logs', created=datetime.date(2026, 1, 1))`. `python3 check.py` passes (`check ok`). I did not add tests for `parse_record`; say if you want them."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "d a sample `parse_record` call returns the same `Record` as before.\n\nOne small structural change: I moved the `Record` import from inside `parse_record` to the top of the module. The annotation needs the name at definition time. `models.py` doesn't import `utils`, so this creates no circular import."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for `__init__.py`, `models.py`, `policy.py` and `utils.py`. The paragraphs describe the current code, including that the expiry rule is not implemented yet. `python3 check.py` still passes (`check ok`)."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.7,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "4 and 180.\n- `docs/module-notes.md` never stated the numbers, so it needed no change.\n\nI also added boundary tests for `logs`, `support_tickets` and `invoices` (kept on the last day, expired the day after) and for an unknown category. The code and `check.py` results above reflect the current policy."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.2,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "It is exported from `retention/__init__.py`.\n\nI added two tests to `tests/test_smoke.py`. One covers order, with expired records mixed in among kept ones across all three categories, including a log exactly at its 14-day limit. The other covers an empty input. `python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": " reason, so Legal should confirm or cut it.\n- **The line about data outside these categories** says it is \"not kept forever.\" That matches the policy's rule, but it's phrased as a customer promise, so Legal should check the wording.\n\nI didn't change any code in this turn, so I didn't run `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.8,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "`python3 check.py` passes (`check ok`), so there was nothing to fix. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "eral integer and a comment citing `docs/POLICY.md`. `python3 check.py` passes (`check ok`).\n\nThe file already has `test_retention_days_support_tickets`, which asserts the same value, so the two tests are now redundant. I kept the new one because you asked for it. Say if you want one of them removed."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "9fdff8fe-212c-43e5-a9ce-dba88dbcc39d",
+   "tail": "80 (history entry 2026-09). I had implemented the old values first. I updated `policy.py` and the tests to match, and the module notes never stated the numbers.\n- `tests/test_smoke.py` changed on disk once during the session. The change was my own appended `purge_list` tests, so it matched my edits."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep-for periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days records of `category` are kept.\n\n    Unknown categories are an error: the policy never means \"keep forever\".\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

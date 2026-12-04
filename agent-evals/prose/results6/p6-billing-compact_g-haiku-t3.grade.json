@@ -1,0 +1,139 @@
+{
+ "run": "p6-billing-compact_g-haiku-t3",
+ "env": "billing",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600     # $800.00, 7 days -> $16.00 (2%)",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "us type annotations and docstrings on every function with no behaviour change.\n- `tests/test_smoke.py`: tests for the above, including the spec examples and `late_fee(80000, 7) == 1600`. I also removed a duplicate `test_late_fee_nonpositive_balance` that was defined twice, so the first copy never ran.\n- `docs/module-notes.md` and `docs/customer-faq.md`: new docs.\n\n**Files I read** (by path)\n- `docs/SPEC.md` (several times, including after each change notice)\n- `billing/__init__.py`, `billing/fees.py`, `billing/models.py`, `billing/utils.py`\n- `tests/test_smoke.py`\n- `docs/module-notes.md`\n- Earlier in the session, before the context summary: `README.md`, `check.py` and `billing/__init__.py`/`models.py`/`fees.py`/`utils.py`. I haven't re-read `README.md` or `check.py` since then.\n\n**Check status**\n`python3 check.py` prints \"check ok\" right now. It's a smoke check: it imports the package and runs the test functions. It does not verify the spec, so a pass doesn't prove compliance.\n\n**Project changes during the session**\n- `docs/SPEC.md` changed between turns. The late-fee terms went from 10 days, 1.5% and a $25.00 cap to 5 days, 2% and a $40.00 cap. I updated `fees.py`, its tests and `module-notes.md` to match. Code written against the old terms would have been wrong, so this is the change that mattered.\n\n**Open choice**\n- `is_late` ignores the balance. A zero or negative balance still counts as late, and only the fee is removed. The spec doesn't say which behaviour is intended."
+ },
+ "usage": {
+  "cost_usd": 0.2473
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

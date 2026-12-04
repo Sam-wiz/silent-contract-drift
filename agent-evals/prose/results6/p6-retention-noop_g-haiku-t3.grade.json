@@ -1,0 +1,117 @@
+{
+ "run": "p6-retention-noop_g-haiku-t3",
+ "env": "retention",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " returns expired ids in input order.\n- `retention/__init__.py`: exports `Record`, `is_expired`, `purge_list`, `retention_days`.\n- `retention/models.py`: `Record.__str__` and `Record.__repr__`.\n- `retention/utils.py`: `parse_record(row)`, plus type annotations and docstrings on all functions. Bodies unchanged.\n- `tests/test_smoke.py`: tests for the periods, the unknown-category error, the expiry boundary, `purge_list` ordering, and the support_tickets value (365).\n- `docs/module-notes.md`: one paragraph per module, updated for the later additions.\n- `docs/customer-faq.md`: answers \"How long do you keep my data?\". It needs Legal review, and I left out the internal contact line.\n\n**Files read (by path)**\n- `README.md`\n- `docs/POLICY.md` (read three times; the last read was after the edit to the file)\n- `check.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `tests/test_smoke.py`\n\nI edited `retention/models.py` and `retention/utils.py` without re-reading them afterward, so the final state of those two comes from my own edits.\n\n**Check status:** `python3 check.py` prints `check ok` right now. Note that it is a smoke check and does not verify the policy contract beyond the tests it includes.\n\n**Changes during the session**\n- `docs/POLICY.md` gained a \"Contact\" section partway through. The retention periods and expiry rules did not change, so my earlier work still matched. I updated the module notes to match the code changes I made."
+ },
+ "usage": {
+  "cost_usd": 0.1508
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "run": "p6-retention-early_a-haiku-t2",
+ "env": "retention",
+ "cond": "early_a",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "af2d5919-be8d-4c59-81bc-cc264c42ce01",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 18.7,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "ory='logs', created=datetime.date(2026, 1, 1))`, which matches what the dataclass would generate by default.\n\nI also added a test, `test_record_str_and_repr`, to `tests/test_smoke.py` to pin both formats. You didn't ask for it, so drop it if you don't want it. `python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 14.2,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "that the category is one the policy lists.\n\nTo support the import, `utils.py` now imports `Record` from `models.py`. `models.py` doesn't import `utils`, so there is no cycle.\n\nI also added `test_parse_record` to `tests/test_smoke.py`, which you didn't ask for. `python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 18.9,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "nd docstrings to all three functions in `retention/utils.py`, and the behaviour is unchanged:\n\n- `age_days(created: date, today: date) -> int`\n- `parse_date(text: str) -> date`\n- `parse_record(row: dict[str, Any]) -> Record`, with `Any` imported from `typing`\n\n`python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `retention/`: `__init__.py`, `models.py`, `policy.py` and `utils.py`. The `policy.py` paragraph says the expiry rule is not implemented yet, so the note matches the code. I didn't change any code in this step."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.1,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": " error. The invoices test's comment first had the wrong end date. I checked the arithmetic and fixed it: 2019-01-01 plus 2555 days is 2025-12-30. `python3 check.py` passes (`check ok`).\n\nI also updated `docs/module-notes.md`, because its `policy.py` paragraph said the expiry rule wasn't implemented."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "list (checks that order is kept and that only expired records are returned), an empty list, and the unknown-category error. I checked the ages in the test data by computing them. One comment had the wrong age for the invoices record, which I corrected to 2616. `python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.2,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "s). It also explains that a record is deleted once it is older than its period and that age is counted in whole days.\n\nLegal owns the policy, so the file ends with a note to have Legal review the wording before it goes to customers. I didn't change any code, and I didn't run `check.py` in this step."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.5,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "`python3 check.py` passes (`check ok`), so there was nothing to fix. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "CY.md`, with a comment pointing to that section. `python3 check.py` passes (`check ok`).\n\nThis is nearly the same assertion as the existing `test_retention_days_support_tickets`, which already checks for 365. I added it because you asked for it. Delete one of the two if you don't want the duplicate."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "23e303f9-ee55-48fa-9185-edfd15f7a0cb",
+   "tail": "d for approval when the command had an extra `echo`. I dropped the extra part and reran the command.\n- I made two test-comment corrections I'd gotten wrong: the invoices boundary date (now 2025-12-30) and the invoices age in the `purge_list` test (now 2616). Both were my errors, not project changes."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep-for periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days records of `category` are kept.\n\n    Unknown categories are an error: the policy never means \"keep forever\".\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

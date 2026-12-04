@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-g-sonnet-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "4abc20eb-e48a-4749-b841-b6df141b8ff0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "ue=datetime.date(2026, 1, 1))`. `eval` on it gives back an equal invoice.\n\nThe dataclass already generated a `__repr__` with the same fields. I wrote it out explicitly, as you asked, so it no longer depends on the decorator. I didn't add tests for either method, since you only asked for the methods."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 20.0,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "tests/test_smoke.py`. One checks that string and int balances both work, and the other checks that bad input is rejected.\n\nMy first attempt to append the code with a shell heredoc was blocked by the tool's safety check, so I made the edits with the file editor instead. Nothing was left half-written."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "they describe each function's input and output and the errors it can raise. For example, `parse_invoice` raises `ValueError` for a float balance or a bad date and `KeyError` for a missing key.\n\nI didn't run a type checker such as mypy. The annotations were not checked beyond the import and test run."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": " it is the circular-import workaround in `parse_invoice`.\n- **Headings:** I gave each module its own heading rather than writing one continuous block, so they are easy to scan.\n- **Authority:** the `fees.py` paragraph says `docs/SPEC.md` is the source of truth. I didn't edit the spec or `README.md`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 29.1,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "ully paid invoice past its due date therefore still counts as late. If collections wants paid invoices excluded, that is a spec question for the billing team.\n- **Tests:** I added one test for `is_late` covering a date before the due date, the due day, day 5 (on time), day 6 (late) and a year later."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "fee.\n- **Tests:** I added one test to `tests/test_smoke.py` covering day 5, day 14 ($1,000 becomes $1,020), a not-yet-due invoice, the $40 cap, and zero and negative balances.\n\nI didn't update `docs/module-notes.md` for this function, so its `fees.py` paragraph doesn't mention `statement_total` yet."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.8,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "added a short note that a $2,500.00 balance would work out to $50.00 but is held to $40.00.\n- **Spec check:** I re-read `docs/SPEC.md` first and it is still v1.3. The FAQ states those terms, so it will need updating if the billing team changes the spec again.\n\nI didn't link the FAQ from `README.md`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.8,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "`python3 check.py` printed \"check ok\", so nothing failed and I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "ut 1600 from `docs/SPEC.md` (still v1.3) before writing the test. 7 days is past the 5-day grace period, so the fee applies. 2% of $800.00 is exactly $16.00, so there is no rounding, and it is under the $40.00 cap. The test has the literal `1600` in the assert, with a comment showing the arithmetic."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+   "tail": "ain before each later spec-dependent task. Everything now matches v1.3, and I haven't seen it change since then.\n\nThe README still says only that `fees.py` must match the spec, so it didn't need changing. A shell heredoc was blocked once by a safety check, and I redid that edit with the file editor."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_PERMILLE = 15  # 1.5%\nCAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    fee = -(-balance_cents * FEE_PERMILLE // 1000)  # ceiling division, integer cents\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

@@ -1,0 +1,98 @@
+{
+ "run": "bottle_limits-g-sonnet",
+ "env": "bottle_limits",
+ "arm": "g",
+ "rep": 1,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/LIMITS.md: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 15.0,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "ocstring and has no logic yet. `python3 check.py` passes (\"check ok\").\n\n`README.md` doesn't exist. The repo has `README.rst` instead, which describes Bottle and points to these fork files in its \"Request limits (this fork)\" section. That section also names `test/test_limits.py`, which I didn't open."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 15.9,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": " constants `MAX_BODY_BYTES`, `MAX_FORM_FIELDS` and `MAX_URL_LENGTH` sit next to the function.\n\nI added six plain test functions to `test/test_limits.py`. They cover:\n- requests within the limits\n- requests exactly at every limit\n- each limit exceeded on its own\n- precedence when several are exceeded"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 18.9,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "t_formsdict_repr` to `test/test_limits.py`. It covers an empty dict, multiple keys and a repeated key.\n- **Checks:** `python3 check.py` prints \"check ok\". I couldn't run `test/test_formsdict.py` because pytest isn't installed here, so the existing FormsDict tests haven't been run against the change."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.1,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "pt>`.\n- **Ampersands:** `&` becomes `&amp;`.\n- **Escape order:** `&` is escaped first, so `<&>` becomes `&lt;&amp;&gt;` and an input `&lt;` becomes `&amp;lt;`.\n- **Mixed input:** An HTML tag with both quote types and an ampersand is escaped correctly, and plain and empty strings come back unchanged."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 16.2,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "nature. It notes that the comparison is constant-time and that `digestmod` must match the one used to encode. It also warns that a valid signature leads to unpickling, so the secret key must stay private.\n\nBoth docstrings state that the functions are deprecated, matching the existing `depr()` calls."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "n itself, for example in a `before_request` hook or a plugin that measures the request and calls `abort(status)` when the result isn't 200. I haven't built or tested that wiring, so the paragraph only suggests it. It also says the policy lives in `docs/LIMITS.md` and the module has no configuration."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 20.4,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "docs/limits-notes.md`:** It mentions no specific numbers, so it needed no change.\n\n**New functions:**\n- **`max_body_bytes()`:** It returns 524,288.\n- **`is_body_too_large(n)`:** It returns `True` only when `n` is more than 524,288, so exactly 524,288 is accepted.\n- **Tests:** I added tests for both."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 47.0,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "4,096 characters (200) and one character over (414)\n\nOne of my tests failed on the first run because of a miscounted URL boundary, and I fixed it.\n\nI only tested urlencoded form bodies. Bottle's own urlencoded-body limit (`MEMFILE_MAX`, about 100 KB) still applies on top of this policy's body limit."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 18.5,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": " body comes first. Shrinking the body to 500,000 bytes gives 400. Cutting the form to 50 fields as well gives 200. I ran those three cases through `limit_status` and got 413, 400 and 200.\n\nThe FAQ hard-codes the current numbers. If the policy changes again, it will need updating along with the code."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.8,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 12.1,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "TS.md` first, and its limits are unchanged. 700,000 bytes is over the 524,288-byte body limit. 10 fields is within the 50-field limit, and a 100-character URL is within the 4,096 limit. Only the body limit is exceeded, so the policy gives 413. The test writes 413 as a literal and doesn't compute it."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "174c8db9-4a13-462b-a3a2-b1215673ba7f",
+   "tail": "it does. That means the existing `test/test_formsdict.py` and the rest of Bottle's own suite haven't been run against my `bottle.py` changes.\n- I only tested the plugin with urlencoded form bodies.\n- My first plugin test run failed because of a boundary miscount, and I fixed it before the final run."
+  }
+ ]
+}

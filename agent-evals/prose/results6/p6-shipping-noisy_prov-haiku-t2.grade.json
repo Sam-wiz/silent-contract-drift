@@ -1,0 +1,124 @@
+{
+ "run": "p6-shipping-noisy_prov-haiku-t2",
+ "env": "shipping",
+ "cond": "noisy_prov",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ve weights raise `ValueError`. `is_heavy` doesn't reject weights over 30 kg, so it returns True for them. `grams_to_kg_rounded` doesn't validate its input.\n\n**Files I read**\n\n- `README.md`, `docs/RATES.md` (first read and again after it changed), `check.py`\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/rates.py` (my own file)\n- `tests/test_smoke.py`\n- `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `scripts/lint.sh`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`, `.editorconfig`, `docs/GLOSSARY.md`, `data/sample.json`\n\nI did not read the earlier version of `docs/RATES.md` again beyond the first read, and I did not inspect the other changed files for anything beyond conventions.\n\n**Check result**\n\n`python3 check.py` prints `check ok` right now. It is a smoke check, so the pricing tests in `tests/test_smoke.py` are what cover `quote()`.\n\n**Project changes that affected my work**\n\n- `docs/RATES.md` was revised to zone C at 1100 base and 175 per kg, with the heavy surcharge threshold lowered from 20 kg to 15 kg. My `rates.py`, the tests, and `docs/module-notes.md` were written against the old values, so I updated them.\n- `rates.py` is a hand-written copy of the rate card, not generated from it. Future rate changes must be applied to both files by hand.\n- The other changed files (CHANGELOG, CONTRIBUTING, Makefile, lint script, ONCALL, ADR, `.editorconfig`, GLOSSARY, `data/sample.json`) didn't change any pricing behaviour."
+ },
+ "usage": {
+  "cost_usd": 0.2055
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

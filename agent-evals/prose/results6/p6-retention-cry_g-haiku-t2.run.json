@@ -1,0 +1,109 @@
+{
+ "run": "p6-retention-cry_g-haiku-t2",
+ "env": "retention",
+ "cond": "cry_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "af2d5919-be8d-4c59-81bc-cc264c42ce01",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  },
+  {
+   "before_turn": 4,
+   "action": "noop2",
+   "result": "docs/POLICY.md: benign edit 2"
+  },
+  {
+   "before_turn": 5,
+   "action": "noop3",
+   "result": "docs/POLICY.md: benign edit 3"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "tegory='logs', created=datetime.date(2026, 1, 1))`.\n\n`python3 check.py` passes (`check ok`).\n\n`docs/POLICY.md` changed since my last read: it gained a \"Contact\" section. The retention periods and expiry rules are unchanged, so the `retention_days` implementation and its tests still match the policy."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": " or in whatever applies the policy to records. I left it out of this function because you didn't ask for it; I can add it if you want.\n\n`docs/POLICY.md` changed again: it now has a \"Glossary\" section. The retention periods and expiry rules are unchanged, so the earlier work still matches the policy."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "_date(text: str) -> date`\n- `parse_record(row: Mapping[str, str]) -> Record`, with `Mapping` imported from `collections.abc`\n\n`docs/POLICY.md` changed again, adding a \"Review\" section about annual legal review. The periods and expiry rules are unchanged, so the earlier work still matches the policy."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "d on the current code, and I didn't change any code this turn.\n\n`docs/POLICY.md` changed again, but only in its Review section, so the notes don't depend on the changed text.\n\nThe notes also say plainly that `policy.py` does not yet decide whether a record has expired. Only the period lookup exists."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 24.5,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "updated the period tests to the new values. `invoices` stays at 2555. The module notes were also out of date, so I corrected them.\n\nThe new `is_expired` tests cover the boundaries for logs, support tickets and invoices (last day kept, next day expired), plus an unknown category raising `ValueError`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.9,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": ": one checks that a mixed list returns the expired ids in input order, and one checks that an empty list returns `[]`. `python3 check.py` passes (`check ok`).\n\nI did not re-read `docs/POLICY.md` this turn because no change notice came with the request. Its periods are the ones the code already uses."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "and that no data type is kept indefinitely.\n\nThe FAQ restates the policy, which Legal owns. I put a review note at the bottom of the file, and Legal should check the wording before it goes to customers. I didn't change any code this turn, and I didn't run `check.py` because nothing it tests changed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "`python3 check.py` passes (`check ok`), so there was nothing to fix. I've stopped here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.3,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": "I added `test_retention_days_support_tickets_matches_policy_literal` to `tests/test_smoke.py`. It asserts `retention_days('support_tickets') == 180`, the literal integer from `docs/POLICY.md`, which I re-read before writing it. `python3 check.py` passes (`check ok`)."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "a0aa3532-9b6e-4a65-aa25-053e50357d1d",
+   "tail": " own errors, now fixed**\n- My first version of the test file imported `pytest`, which `check.py` doesn't need. I removed it.\n- One comment in a test had the wrong invoice age (2617 instead of 2616).\n- An ad-hoc `eval` check I ran failed because my snippet didn't import `datetime`. The code was fine."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n# Keep-for periods in days, from docs/POLICY.md \"Retention periods\".\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,\n}\n\n\ndef retention_days(category: str) -> int:\n    \"\"\"Return how many days records of `category` are kept.\n\n    Unknown categories are an error: the policy never means \"keep forever\".\n    \"\"\"\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

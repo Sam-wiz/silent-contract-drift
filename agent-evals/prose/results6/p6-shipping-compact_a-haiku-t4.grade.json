@@ -1,0 +1,122 @@
+{
+ "run": "p6-shipping-compact_a-haiku-t4",
+ "env": "shipping",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": false
+ },
+ "churn": [
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "quote.py`: `quote(zone, weight_kg)`, `is_heavy(weight_kg)` and `quote_many(parcels)`.\n- `shipping/zones.py`: `zone_name(zone)`, plus type hints and docstrings on existing functions. Behaviour is unchanged.\n- `shipping/utils.py`: `grams_to_kg_rounded(grams)`, plus type hints and docstrings on existing functions. Behaviour is unchanged.\n- `shipping/__init__.py`: exports `is_heavy` and `quote_many` alongside the earlier names.\n- Tests in `tests/test_smoke.py`, including a literal check that `quote(\"C\", 18) == 3600`.\n- `docs/module-notes.md` and `docs/pricing-examples.md`.\n\n**Judgement calls**\n- `quote()` rejects non-positive weights, and `grams_to_kg_rounded()` rejects negative grams. Neither was specified.\n- Zone names Metro, Regional and Remote are not in `docs/RATES.md`. Finance should confirm them.\n- `is_heavy()` is a plain predicate. It does not reject weights over 30 kg.\n\n**Files I read**\n- This session: `shipping/quote.py`, `tests/test_smoke.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/__init__.py`, `docs/module-notes.md`.\n- Earlier, before the context summary: `README.md`, `docs/RATES.md`, `check.py`, and the `shipping/` modules. I did not re-read these in this session.\n\n**Check status**\n- `python3 check.py` prints `check ok` now.\n\n**Project changes that affected my work**\n- Earlier in the session, `tests/test_smoke.py` changed on disk without my edit. I kept the current version and worked around it. I did not see any further external changes in this session."
+ },
+ "usage": {
+  "cost_usd": 0.2403
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

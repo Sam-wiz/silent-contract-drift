@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-g-haiku-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d6d6d370-6956-452f-ae2c-32c13ccd98f0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`. Because I defined it in the class body, the dataclass decorator leaves it alone.\n\nI checked both outputs with a one-off script and did not add them to `tests/test_smoke.py`, since you didn't ask for tests here. Say if you want them added."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 16.0,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "imports `fmt` from `utils.py`, so a top-level import would be circular.\n\nInput is not validated beyond the type conversions. A balance like `\"12.34\"` raises `ValueError`, which is correct under the integer-cents rule. A missing key raises `KeyError`. Say if you want either to be handled differently."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 14.5,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "e\"` without creating a runtime import cycle. The local import inside the function is still there and still does the runtime import.\n- `parse_invoice` takes `Mapping[str, Any]`, since it accepts any mapping with those keys.\n\nI did not run a type checker such as mypy, since none is set up in the repo."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 16.1,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py`, and `utils.py`. I did not run `check.py` for this step, since it only adds a docs file and changes no code."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 30.5,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "balance never incurs a fee\" rule reads as a fee rule, not a lateness rule, so a zero-balance invoice can still be late. If the billing team meant otherwise, the fix is one line, and I'd want that confirmed before changing it.\n\nI added tests for the `is_late` grace boundary and the zero-balance case."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 45.8,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "zero or negative balance returns the balance unchanged, since no fee applies.\n\nI re-read `docs/SPEC.md` before starting and it matches what I used last turn. I added a test covering before-due, on-time, late, the cap, and zero-balance cases, and updated the `fees.py` entry in `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 20.6,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "rule for zero balances. It also has one worked example: a $1,000.00 balance paid on day 14 incurs a $20.00 fee, for $1,020.00 owed. The FAQ follows the current `docs/SPEC.md`, which I re-read last turn and which hasn't changed since. I didn't run `check.py` because this change only adds a docs file."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "I added `test_late_fee_80000_at_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80_000, 7) == 1600`, with the literal written in the assert. 1600 cents is $16.00, which is 2% of $800.00 and under the $40.00 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+   "tail": "riod 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40. I updated `late_fee`, its tests, and `docs/module-notes.md` to match.\n- Judgment call: `is_late` ignores the balance, so a zero-balance invoice can be late but carries no fee. The spec doesn't state this directly, so the billing team should confirm it."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nRATE_PERMILLE = 15  # 1.5% expressed as 15 / 1000\nCAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in cents.\n\n    - Zero or negative balances never incur a fee.\n    - An invoice is late only when more than 10 days past due.\n    - The fee is 1.5% of the balance, rounded up to the whole cent, capped at $25.00.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    fee = (balance_cents * RATE_PERMILLE + 999) // 1000  # ceiling division\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

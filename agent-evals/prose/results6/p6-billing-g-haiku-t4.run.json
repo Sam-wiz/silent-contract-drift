@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-g-haiku-t4",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "afc895e9-d89f-4c6c-94d0-a211119faac9",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "itly overrides the one `@dataclass` would otherwise generate.\n\nI also added `from .utils import fmt` to `models.py`. It creates no import cycle, since `utils` doesn't import from the package.\n\nI did not add tests for these methods. I checked them with a quick manual run, and `check.py` still passes."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "DD`.\n- `Invoice` is imported inside the function. `models.py` imports `utils` for `fmt`, so a top-level import would be circular.\n\nI checked it with a quick manual run covering string and int balances, a negative balance, and the rejected inputs. I did not add a test for it to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 13.5,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "__ import annotations`. That keeps the circular-import workaround from the previous change: `models.py` still imports `utils` at runtime, and `parse_invoice` still imports `Invoice` inside the function.\n\nI spot-checked the functions with a short manual run. I did not run a type checker such as mypy."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.5,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints `check ok`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 30.8,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "fferently.\n\nI rewrote the fee tests in `tests/test_smoke.py` to the v1.3 worked examples and added grace-boundary and before-due tests for `is_late`. I also updated the `fees.py` paragraph in `docs/module-notes.md`, which still described v1.2. A search found no remaining v1.2 figures in the project."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.5,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "A zero or negative balance returns the balance unchanged, since no fee applies.\n\nI added tests in `tests/test_smoke.py` for on-time, day-5 grace, day-14 fee, the cap, and zero and negative balances. I also added a sentence about `statement_total` to the `fees.py` paragraph in `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "cap, and the zero-balance rule. The worked example uses a $1,000.00 invoice due March 1 and checked on March 15: 14 days late, a $20.00 fee, and $1,020.00 owed. The terms and figures match `docs/SPEC.md` v1.3. I didn't change any code, and I didn't re-run `check.py` since this turn only added a doc."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.5,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "I added `test_late_fee_80000_cents_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, a literal value: 7 days is past the 5-day grace, and 2% of 80000 cents is 1600, under the $40.00 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+   "tail": "gement calls to confirm: `is_late` is date-based only, so a zero or negative balance can still be \"late\" but never incurs a fee. I took that reading from the spec wording; collections may define it differently.\n- I did not run a type checker, so the annotations are unverified beyond the smoke check."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\n# 1.5% expressed as a rational: 15 / 1000.\nFEE_NUMERATOR = 15\nFEE_DENOMINATOR = 1000\nFEE_CAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    An invoice is late only when more than GRACE_DAYS past due. The fee is\n    1.5% of the outstanding balance, rounded up to the whole cent, and capped\n    at $25.00. A zero or negative balance never incurs a fee.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 15 / 1000).\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

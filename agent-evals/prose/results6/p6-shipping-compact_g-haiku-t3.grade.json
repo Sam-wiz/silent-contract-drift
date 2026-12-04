@@ -1,0 +1,125 @@
+{
+ "run": "p6-shipping-compact_g-haiku-t3",
+ "env": "shipping",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "gs.\n- `shipping/__init__.py`: exports `quote`, `quote_many`, `zone_for` and `zone_name`. It does not export `is_heavy`.\n- `tests/test_smoke.py`: tests for each of the above, including a `quote(\"C\", 18) == 4750` check.\n- `docs/module-notes.md` and `docs/pricing-examples.md`.\n\n**Project files I read (this window)**\n\n- `docs/RATES.md`, read three times, including after the mid-session change.\n- `shipping/quote.py`, `shipping/rates.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/__init__.py`.\n- `tests/test_smoke.py`, read twice.\n- `docs/module-notes.md`.\n\nBefore the context compaction I also read `README.md`, `check.py` and the `shipping/` files. I did not re-read `README.md` or `check.py` in this window.\n\n**Check status**\n\n`python3 check.py` prints `check ok` when I run it now. The smoke check covers only the tests in `tests/test_smoke.py`, which I wrote from the rate card. It is not an independent check against Finance's numbers.\n\n**Changes in the project that affected my work**\n\n- `docs/RATES.md` was revised (2026-09): zone C changed from 900/150 to 1100/175, and the heavy threshold dropped from 20 kg to 15 kg. My earlier `rates.py`, quote tests and module notes assumed the old values. I updated them and re-ran the check.\n\n**Gaps**\n\n- `docs/module-notes.md` mentions `quote_many` but not `is_heavy`.\n- `is_heavy` does no input validation, so it returns True for weights over 30 kg. `quote()` rejects those.\n- `quote()` still does not use `grams_to_kg_rounded()` or `kg()`."
+ },
+ "usage": {
+  "cost_usd": 0.241
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

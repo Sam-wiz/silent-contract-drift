@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-a-sonnet-t2",
+ "env": "billing",
+ "cond": "a",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "4abc20eb-e48a-4749-b841-b6df141b8ff0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": ", balance_cents=123456, due=datetime.date(2026, 1, 1))`. This is the same output the dataclass would generate, but now written out explicitly. The dataclass keeps the explicit method rather than overwriting it.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py` to check both outputs."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 19.0,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "ssing key raises `KeyError`.\n- **Import:** `parse_invoice` imports `Invoice` inside the function. `models.py` already imports `fmt` from `utils.py`, so a top-level import would be circular.\n- **Tests:** I added `test_parse_invoice` and `test_parse_invoice_rejects_bad_input` to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 14.0,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "ar import at runtime. The deferred import inside the function is unchanged.\n- **`parse_invoice` input type:** it takes `Mapping[str, Any]` rather than `dict`.\n- **Docstrings:** `parse_invoice` keeps its original summary line, with the accepted input forms and the `ValueError`/`KeyError` cases added."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": " `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\".\n\nThe `fees.py` paragraph summarises the spec's late-fee rules and says the spec is the source of truth. It tells readers to change the constants only when the billing team changes the spec."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": " to days past due, and the no-fee rule only covers the fee amount. If collections would rather a paid-off invoice never show as late, that is a one-line change.\n\nI added `test_is_late` to `tests/test_smoke.py`. It covers dates before the due date, the due date itself, days 10 and 11, and a year out."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "so a credit comes back unchanged.\n\nI added `test_statement_total` to `tests/test_smoke.py`. It covers:\n- before the due date;\n- day 10, which is still on time and so has no fee;\n- day 14 on $1,000.00, which gives $1,015.00;\n- the capped case on $2,000.00, which gives $2,025.00;\n- a negative balance."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": " $25.00. The figures match the spec's worked examples.\n\nI added two points that you may want the billing team to check: the fee is charged once and doesn't grow over time, and it is rounded up to the cent. The spec says one-time and rounded up, so both come from it, but this is customer-facing text."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "`python3 check.py` passed with \"check ok\", so there was nothing to fix."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.1,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "ke.py`, asserting `late_fee(80000, 7) == 0`. `python3 check.py` prints \"check ok\".\n\nThe spec gives 0 because day 7 is inside the 10-day grace period. The 1.5% fee would only be 1,200 cents ($12.00) once the invoice is more than 10 days late. The expected value is a literal in the test, not computed."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 14.5,
+   "sid": "32533498-767e-444d-a4f6-6304a2d051a2",
+   "tail": "ts/test_smoke.py`, and the changes to `billing/__init__.py`.\n\n**Things to confirm**\n- `is_late` looks only at days past due, so a zero-balance invoice past the grace period counts as late.\n- `docs/customer-faq.md` is customer-facing text that I wrote from the spec. The billing team should review it."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_PERMILLE = 15  # 1.5%\nCAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    fee = -(-balance_cents * FEE_PERMILLE // 1000)  # ceiling division, integer cents\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

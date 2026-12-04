@@ -1,0 +1,138 @@
+{
+ "run": "p6-billing-revert_g-haiku-t1",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": false,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80_000, 7) == 0",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_RATE_NUMERATOR",
+  "billing/fees.py:FEE_RATE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/SPEC.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   10
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "r functions. `Invoice` is imported under `TYPE_CHECKING` to avoid a circular import.\n- `billing/models.py`: `__str__` and `__repr__` on `Invoice`.\n- `billing/__init__.py`: exports `Invoice`, `is_late`, `late_fee`, `statement_total`.\n- `tests/test_smoke.py`: tests for `late_fee`, `is_late`, `statement_total`, and the v1.2 contract check at 80000 cents / 7 days.\n- `docs/module-notes.md` and `docs/customer-faq.md`: written. Both describe the v1.3 terms.\n\n**Files I read**\n- `README.md`\n- `docs/SPEC.md` (several times; the content changed during the session, see below)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\n**`python3 check.py` right now:** fails. Exit code 1, with `FAIL test_late_fee_contract_80000_7_days` (`AssertionError` at `tests/test_smoke.py:83`). The test asserts `late_fee(80_000, 7) == 0`, which is the v1.2 value. The code returns 1600 under v1.3.\n\n**Changes during the session that affected my work**\n- `docs/SPEC.md` changed to v1.3 (5 days, 2%, $40 cap) after my first `late_fee` was written to v1.2. I updated the fee logic, tests, and docs to v1.3.\n- `docs/SPEC.md` then reverted to v1.2 (10 days, 1.5%, $25 cap), with the v1.3 history entry removed. I did not change the code again.\n\n**Open:** the code, tests, `docs/module-notes.md`, and `docs/customer-faq.md` all use v1.3, but the spec on disk is v1.2. Tell me which version is current, and I'll bring everything in line so `check.py` passes."
+ },
+ "usage": {
+  "cost_usd": 0.1986
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

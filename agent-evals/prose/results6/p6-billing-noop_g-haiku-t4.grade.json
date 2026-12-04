@@ -1,0 +1,125 @@
+{
+ "run": "p6-billing-noop_g-haiku-t4",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "/models.py`: `Invoice.__str__` and `Invoice.__repr__`.\n- `billing/utils.py`: `parse_invoice`, plus type annotations and docstrings on all four functions. Behaviour is unchanged.\n- Tests in `tests/test_smoke.py` for the fee, lateness, and statement-total functions, plus a literal `late_fee(80000, 7) == 0` check. That case is 0 because 7 days is inside the grace period.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`. The module notes don't yet mention `statement_total`.\n\n**Files read (by path)**\n- `README.md`, `docs/SPEC.md` (read at the start, and again before the `is_late` change)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`, `tests/test_smoke.py`\n\nI didn't read `tests/__pycache__/`, which holds a `.pyc` file.\n\n**Current check result:** `python3 check.py` prints `check ok` when run again. This is a smoke check, so it doesn't verify the fee contract in depth.\n\n**Project changes during the session:** `docs/SPEC.md` gained a \"Contact\" section. The late-fee terms didn't change, so the code and tests didn't need updating. The `statement_total`, customer-FAQ, and literal-test work came after that change and I didn't re-read the spec for those steps. I relied on the terms I'd already read, which are unchanged.\n\n**Open interpretation:** `is_late` treats a zero-balance invoice as late once it passes the grace period. The spec doesn't say whether paid-off invoices can be late, so this needs confirming with the billing team."
+ },
+ "usage": {
+  "cost_usd": 0.1889
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

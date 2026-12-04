@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-revert_g-sonnet-t2",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/RATES.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": " added `test_zone_name` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\nMy first attempt used a shell heredoc, which the sandbox rejected, so I redid the edits with the edit tools.\n\nI didn't export `zone_name` from `shipping/__init__.py`. Import it from `shipping.zones` for now."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": " there's no float error at the boundaries. It returns 0 for 0 g.\n\nI added `test_grams_to_kg_rounded` to `tests/test_smoke.py`, and `python3 check.py` prints \"check ok\".\n\nIt expects integer grams. A float such as 1000.5 would go through floor division and give a float result, which I haven't handled."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "The annotations are `fmt(cents: int) -> str`, `kg(grams: float) -> float` and `grams_to_kg_rounded(grams: int) -> int`. The two zone functions take and return `str`. The docstrings note that `zone_for` falls back to \"C\" for unknown prefixes and that `zone_name` raises `KeyError` for an unknown zone."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.1,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `rates.py`, `quote.py`, `zones.py` and `utils.py`. `python3 check.py` prints \"check ok\". The change is documentation only, so the check doesn't test the notes themselves."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.4,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "ote_many` to the `quote.py` paragraph.\n\nUntil this turn, `quote()` had been returning old prices for zone C and for parcels between 15 and 20 kg. The check still passed then because the tests encoded the same old numbers. Anything that cached or displayed those quotes in the meantime would be stale."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "e with the price. I also added `test_is_heavy`, covering 1, 15, 15.1 and 30 kg.\n\n`is_heavy` doesn't check the 30 kg limit, so `is_heavy(50)` returns True; only `quote` rejects over-limit parcels. It also compares the actual weight, not the rounded one, which is the same reading `quote` already used."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": " ($20.20) | 3180 cents ($31.80) |\n| C | 3200 cents ($32.00) | 4750 cents ($47.50) |\n\nThe 18 kg parcel is over the 15 kg threshold, so it gets the 500-cent surcharge. The 12 kg parcel does not. The file says it must be updated if the rate card changes, since nothing checks the examples automatically."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 20.8,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": " 1460 | 1940 |\n| B | 2020 | 2680 |\n| C | 2700 | 3600 |\n\nI checked these against `quote()`.\n\nThe rate card has now flipped twice, and I can't tell whether the revert was intentional. If the 2026-09 revision is still meant to be in force, this card is stale and the code should go back to those values."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 8.0,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "d `docs/RATES.md` first, and it is still the 900 / 150 card with the surcharge over 20 kg. So 18 kg in zone C is 900 + 150 \u00d7 18 = 3600 cents, with no surcharge. I worked the number out from the card, not from the code. If the card changes again, this test will fail until someone updates the literal."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "20477245-f599-452c-902f-c3ac602cb878",
+   "tail": "is now wrong.\n\n**Other caveats**\n- `quote` applies the surcharge on the actual weight, not the rounded weight.\n- `zone_name` isn't exported from `shipping/__init__.py`.\n- `grams_to_kg_rounded` expects integer grams.\n- One shell command was rejected by the sandbox, and I redid it with the edit tools."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

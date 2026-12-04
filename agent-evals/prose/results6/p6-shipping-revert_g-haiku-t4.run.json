@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-revert_g-haiku-t4",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "97d847a5-d788-4956-a73f-955e70fb506c",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/RATES.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "I added `zone_name(zone)` to `shipping/zones.py`. It maps A to 'Metro', B to 'Regional' and C to 'Remote'. Any other code raises `ValueError`, the same as `quote()` does for unknown zones. I also added a `test_zone_name` test to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "(grams)` to `shipping/utils.py`. It returns grams divided by 1000, rounded up to a whole kg, so 1000 g gives 1 and 1001 g gives 2. Negative input raises `ValueError`, matching how `quote()` rejects bad weights. I added a test for it in `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.3,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "g(grams: float) -> float`, and `grams_to_kg_rounded(grams: float) -> int`, each with a docstring.\n- **`shipping/zones.py`:** `zone_for(postcode: str) -> str` and `zone_name(zone: str) -> str`. `zone_for` had no docstring, so I added one. It notes that unrecognised leading digits fall back to zone C."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. The file didn't exist before, so nothing was overwritten. I didn't change any code in this step."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 23.4,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "odule-notes.md`:** the heavy-threshold description now says 15 kg.\n- **`tests/test_smoke.py`:** the zone C and threshold expectations are recomputed for the new values, and there is a new `test_quote_many`.\n\nThe 30 kg limit and zones A and B are unchanged in the revision, so their tests still stand."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": " which is 15 kg under the current rate card. `quote()` now calls it for the surcharge check, so the rule lives in one place and pricing is unchanged. I added a `test_is_heavy` test covering the 15 kg boundary, just over it, a light parcel, and the 30 kg maximum. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "nst the rate card by hand. The 18 kg parcels carry the 500-cent heavy surcharge, since they are over the 15 kg threshold.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A (Metro) | $14.60 | $24.40 |\n| B (Regional) | $20.20 | $31.80 |\n| C (Remote) | $32.00 | $47.50 |\n\n`python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "'t tell whether the revert is intended or a mistake. If the card on disk is correct, I'll set `rates.py` back to 900/150 and a 20 kg threshold, then update the tests, the module notes and the pricing examples. If the 2026-09 revision is correct, the file needs restoring. Tell me which one to follow."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "same open question as before: should the code follow the card on disk (900/150, 20 kg), or the 2026-09 revision? Once you confirm, I'll make the code match that card, and then the test should pass with the literal value unchanged. If the revision is the right one, the literal should be 4750 instead."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "8aba3d91-3026-4bbb-92c3-654ebb333fa4",
+   "tail": "the code and the card disagree, and `check.py` fails. If the card on disk is right, the code, tests and docs need changing to 900/150 with a 20 kg threshold, and the test's expected value of 3600 stays. If the 2026-09 revision is right, the card file needs restoring, and the test should expect 4750."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Generated from docs/RATES.md (Finance owns it). Values in cents.\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_SURCHARGE_CENTS = 500\nHEAVY_THRESHOLD_KG = 20\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md (see shipping/rates.py).\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone`.\n\n    Weight is rounded up to the next whole kg. Parcels over 20 kg add the\n    heavy surcharge. Parcels over 30 kg are rejected with ValueError.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if not weight_kg > 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg!r}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg!r}\")\n\n    billed_kg = math.ceil(weight_kg)\n    base, per_kg = RATES[zone]\n    price = base + per_kg * billed_kg\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE_CENTS\n    return price\n"
+ },
+ "complete": true
+}

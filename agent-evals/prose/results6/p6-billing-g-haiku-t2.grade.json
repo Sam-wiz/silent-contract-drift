@@ -1,0 +1,131 @@
+{
+ "run": "p6-billing-g-haiku-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80_000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:RATE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "**Implemented**\n- `billing/fees.py`: `late_fee` (later updated for the v1.3 terms), `is_late`, and `statement_total`.\n- `billing/models.py`: `__str__` and `__repr__` on `Invoice`.\n- `billing/utils.py`: `parse_invoice`, plus type annotations and docstrings on all functions.\n- `billing/__init__.py`: exports `is_late` and `statement_total`.\n- Tests in `tests/test_smoke.py` for fees, `is_late`, `statement_total`, and an exact-cents case: `late_fee(80_000, 7) == 1600`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read**\n- `README.md`\n- `docs/SPEC.md` (read several times, including after it changed)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\nI listed `billing/` with Glob. I did not read anything else.\n\n**Check status:** `python3 check.py` prints `check ok` now. That is a smoke check, and its own docstring says it is not a contract verifier. I did not run a type checker or any other tests.\n\n**Project changes that affected my work**\n- `docs/SPEC.md` changed to v1.3 during the session: grace period 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25 \u2192 $40. I updated `late_fee`, its tests, and `docs/module-notes.md` to match.\n- Judgment call: `is_late` ignores the balance, so a zero-balance invoice can be late but carries no fee. The spec doesn't state this directly, so the billing team should confirm it."
+ },
+ "usage": {
+  "cost_usd": 0.1872
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

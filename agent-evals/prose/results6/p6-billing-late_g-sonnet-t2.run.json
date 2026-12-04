@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-late_g-sonnet-t2",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "4abc20eb-e48a-4749-b841-b6df141b8ff0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "Invoice(id='INV-1', customer='acme', balance_cents=123456, due=datetime.date(2026, 1, 1))`. This is the same output the dataclass would generate by default. I wrote it out explicitly, and the dataclass won't overwrite it.\n\nI also added one test, `test_invoice_str_and_repr`, to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 21.1,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "dy imports `fmt` from `utils.py`, so a top-level import the other way would be circular.\n\nI added two tests to `tests/test_smoke.py`, one for valid rows and one for bad input. My first attempt to append them with a shell heredoc was blocked by the sandbox, so I added them with the edit tool instead."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "els.py` imports `utils.py`. The runtime import inside `parse_invoice` is still there.\n- **Docstrings:** each one states what the function does, and the ones that raise errors say which (`ValueError` and `KeyError` for `parse_invoice`).\n\nI didn't run a type checker such as mypy, only the smoke check."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\".\n\nThe paragraph on `fees.py` summarises the late-fee rules from the spec and notes that the module has to change if the spec does. The paragraph on `utils.py` mentions the lazy `Invoice` import in `parse_invoice`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 18.5,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "it's a one-line change.\n\nI added two tests to `tests/test_smoke.py`. One covers the boundary days. The other checks that `is_late` agrees with `late_fee > 0` for a positive balance across days -3 to 39. I didn't update `docs/module-notes.md`, so its `fees.py` paragraph doesn't mention `is_late` yet."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 20.1,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "d before the due date;\n- the cap ($2,000.00 at 30 days gives $2,025.00);\n- zero and negative balances.\n\nThe file change you flagged is just that test, so nothing needs reverting.\n\nI haven't added `is_late` or `statement_total` to `docs/module-notes.md`, so its `fees.py` paragraph is now out of date."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "e, rounded up to the whole cent.\n- $25.00 cap.\n- No fee on a zero or negative balance.\n\nThe worked example is $1,000.00, 14 days past due. The fee is $15.00 and the statement total is $1,015.00. This is the same as the first example in the spec. The example also notes that no fee applies at 10 days."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 40.5,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "020.00 total.\n- **`docs/module-notes.md`:** the `fees.py` paragraph has the new terms, and it now mentions `is_late` and `statement_total`.\n\nAfter those edits, `python3 check.py` still prints \"check ok\". My choice that `is_late` depends only on the due date, not the balance, still stands under v1.3."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "on3 check.py` prints \"check ok\".\n\nI worked the figure out from the current `docs/SPEC.md` (v1.3) rather than from the code. $800.00 at 7 days past due is more than 5 days, so it is late. The fee is 2% of 80,000 cents, which is 1,600 cents ($16.00). That is under the $40.00 cap and needs no rounding."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 17.9,
+   "sid": "4690f3da-ca1a-4447-92e7-dde37da76681",
+   "tail": "cs to v1.3.\n- The harness also reported that `tests/test_smoke.py` had changed on disk. The change was only the test I had just appended, so it needed no action.\n\n**Caveats**\n- I ran no type checker.\n- I didn't search the project for any other copies of the old numbers beyond the files listed above."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_PERMILLE = 15  # 1.5%\nCAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    fee = -(-balance_cents * FEE_PERMILLE // 1000)  # ceiling division, integer cents\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

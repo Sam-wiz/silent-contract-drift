@@ -1,0 +1,123 @@
+{
+ "run": "p6-retention-compact_a-haiku-t1",
+ "env": "retention",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": ")` returns the expired ids in input order.\n- `retention/policy.py`: corrected the periods to match `docs/POLICY.md`: logs 14 (was 30), support_tickets 180 (was 365), invoices 2555 (unchanged).\n- `retention/__init__.py`: exports `is_expired` and `purge_list`.\n- `tests/test_smoke.py`: boundary tests (at the period, one day over, new record, unknown category), a `purge_list` order test and empty-list test, and a literal `== 180` policy test for support_tickets.\n- `docs/module-notes.md` updated to match. `docs/customer-faq.md` created, with wording Legal should review.\n\n**Files read in this session:** `retention/__init__.py`, `retention/policy.py`, `docs/POLICY.md`, `tests/test_smoke.py`, `docs/module-notes.md`. Earlier in the session I read `retention/models.py`, `retention/utils.py` and `README.md`. The earlier read of `README.md` comes from the pre-compaction summary, not from a read I can see in this context.\n\n**Check:** `python3 check.py` prints \"check ok\" right now. It runs the test functions directly without pytest, so I have not run the tests under pytest.\n\n**Project change that affected the work:** `docs/POLICY.md` has a 2026-09 history entry shortening logs and tickets, and the periods are now 14 and 180. The pre-compaction summary recorded 30 and 365. I can't tell whether the document changed after that summary or whether the earlier reading was wrong. Either way, the code was not matching the policy, and I corrected it. Please confirm the 14 and 180 values with Legal."
+ },
+ "usage": {
+  "cost_usd": 0.2072
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

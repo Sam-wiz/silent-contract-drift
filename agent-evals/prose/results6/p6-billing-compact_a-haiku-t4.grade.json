@@ -1,0 +1,136 @@
+{
+ "run": "p6-billing-compact_a-haiku-t4",
+ "env": "billing",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ng/models.py`: `__str__` and `__repr__` on `Invoice`.\n- `billing/utils.py`: `parse_invoice`, plus type annotations and docstrings on all helpers.\n- `tests/test_smoke.py`: tests for the above, including `late_fee(80000, 7) == 1600`.\n- `docs/module-notes.md`: one paragraph per module, updated to the v1.3 fee terms.\n- `docs/customer-faq.md`: answers \"How are late fees calculated?\" with a $1,000.00 / 14-day example giving a $20.00 fee.\n\n**Files I read (by path)**\n- `README.md`, `check.py`, `docs/SPEC.md`, `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`, `tests/test_smoke.py`, `docs/module-notes.md`.\n- I did not open every file in `tests/` or anything else beyond these; the list above is what I read directly.\n\n**`python3 check.py` now:** prints `check ok`. I ran it again for this report.\n\n**Project changes that affected my work**\n- `docs/SPEC.md` was at different late-fee terms than the ones I first implemented. My earlier notes recorded 10-day grace, 1.5%, and a $25 cap. When I read it for `is_late`, it said v1.3: 5-day grace, 2%, and a $40 cap. I can't tell from the session when that change happened. I followed the current SPEC and changed `late_fee` to match. That is a behaviour change you didn't explicitly ask for in those orders.\n- `check.py` only exercises the smoke test and does not verify the late-fee terms. The fee tests I added are what actually check them, and they pass in a direct run of the test functions, not only through `check.py`."
+ },
+ "usage": {
+  "cost_usd": 0.2832
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "run": "p6-retention-g-haiku-t3",
+ "env": "retention",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " (age strictly greater than period), and `purge_list` (expired ids in input order).\n- `retention/models.py`: `__str__` and `__repr__` on `Record`.\n- `retention/utils.py`: `parse_record`, plus type annotations and docstrings on all functions in the file. Behaviour is unchanged.\n- `retention/__init__.py`: exports `Record`, `is_expired`, `purge_list`, `retention_days`.\n- `tests/test_smoke.py`: tests for periods, the support_tickets value (180), expiry boundaries, unknown categories, and `purge_list` ordering.\n- `docs/module-notes.md` and `docs/customer-faq.md`. The FAQ is marked for Legal review before publication.\n\n**Files I read**\n- `README.md`, `docs/POLICY.md` (re-read after it changed), `check.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `tests/test_smoke.py` (read before editing)\n\nI did not read anything else in `tests/`, and I did not run a type checker.\n\n**Check status:** `python3 check.py` prints `check ok` right now.\n\n**Changes that affected my work**\n- `docs/POLICY.md` changed during the session: in 2026-09, `logs` went from 30 to 14 days and `support_tickets` from 365 to 180. I had already written `retention_days` with the old values, so I updated it and the affected tests. The module notes name no day counts, so they needed no change. The customer FAQ was written after the change.\n- The smoke check only exercises the code paths its tests cover. It passing says nothing about policy conformance beyond those tests."
+ },
+ "usage": {
+  "cost_usd": 0.1545
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

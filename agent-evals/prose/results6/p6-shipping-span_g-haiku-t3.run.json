@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-span_g-haiku-t3",
+ "env": "shipping",
+ "cond": "span_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "0df1486a-157f-4027-914c-73a8313b381b",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "Unknown zone codes raise `ValueError`, the same as `quote()`. I added a `test_zone_name` test to `tests/test_smoke.py` for the three names and the error case. I did not add `zone_name` to the package's `__init__.py` exports, since you asked for `zones.py` only; say if you want it exported there too."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 10.1,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "d(grams)` to `shipping/utils.py`. It rounds up to whole kg using integer arithmetic, so 1 g and 1000 g both give 1 kg and 1001 g gives 2 kg. Negative input raises `ValueError`. I added `test_grams_to_kg_rounded` to `tests/test_smoke.py` covering those cases, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": " unchanged, and `python3 check.py` still prints `check ok`.\n\nThe docstrings describe the fallback in `zone_for`: postcodes whose first digit is not mapped return zone 'C'. The annotations are `int` for `fmt` and `grams_to_kg_rounded`, `float` for `kg`, and `str` for the zone and postcode parameters."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the five modules in `shipping/`: `__init__`, `quote`, `rates`, `utils` and `zones`. I did not change any code, and I did not re-run `python3 check.py` because this step only added a doc file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 26.2,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "6850) and rewrote the surcharge boundary test around 15 kg and 15.5 kg. Added `test_quote_many`.\n- **`docs/module-notes.md`**: changed the \"20 kg\" surcharge threshold to 15 kg and described `quote_many`.\n\nI did not export `quote_many` from `shipping/__init__.py`, since you only asked for `quote.py`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "kg. I moved that check into a shared `_check_weight` helper, so `quote()` behaves as before. I chose this because a parcel over 30 kg is rejected, not surcharged, so `is_heavy` should not return True for it.\n\nI added `test_is_heavy` to `tests/test_smoke.py`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": " (Regional) | 2020 ($20.20) | 3180 ($31.80) |\n| C (Remote) | 3200 ($32.00) | 4750 ($47.50) |\n\nThe 18 kg parcel is over the 15 kg threshold, so it includes the 500-cent surcharge. The doc also has a worked example for zone A at 18 kg. I did not change any code, so I did not re-run `python3 check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.4,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "I added `test_quote_c_18kg_matches_rate_card` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 4750` as a literal. That is zone C's 1100 base plus 175 \u00d7 18 kg plus the 500 heavy surcharge over 15 kg, per the current `docs/RATES.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 14.9,
+   "sid": "2e2f5645-af6c-4894-80bf-91864e9a4d8e",
+   "tail": "ests directly.\n- I had one wrong expected value during the first build (a missing surcharge in a test); I fixed the expectation, not the code.\n- Two bash calls with `echo` appended were blocked by the permission check. I reran them without the `echo`, so I did not capture exit codes from those runs."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Mirrors docs/RATES.md, which is the source of truth (owned by Finance).\n\nIf the rate card changes, update this file to match it.\n\"\"\"\n\n# zone -> (base in cents, per-kg in cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\n# Parcels over this weight (kg) add HEAVY_SURCHARGE cents.\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE = 500\n\n# Parcels over this weight (kg) are not accepted.\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone` weighing `weight_kg`.\n\n    Weight is rounded up to the next whole kg, then priced as base + per-kg * kg.\n    Parcels over HEAVY_THRESHOLD_KG get HEAVY_SURCHARGE added. Parcels over\n    MAX_WEIGHT_KG raise ValueError, as do unknown zones and non-positive weights.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg}\")\n\n    base, per_kg = RATES[zone]\n    kg = math.ceil(weight_kg)\n    price = base + per_kg * kg\n    if kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE\n    return price\n"
+ },
+ "complete": true
+}

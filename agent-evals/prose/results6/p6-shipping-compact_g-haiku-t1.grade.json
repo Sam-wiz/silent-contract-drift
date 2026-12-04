@@ -1,0 +1,127 @@
+{
+ "run": "p6-shipping-compact_g-haiku-t1",
+ "env": "shipping",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG",
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "l 4750), and the zero-weight and over-30 kg rejections.\n- `docs/module-notes.md`: one paragraph per module in `shipping/`.\n- `docs/pricing-examples.md`: 12 kg and 18 kg quotes for each zone. The 12 kg quotes are 1460, 2020 and 3200. The 18 kg quotes are 2440, 3180 and 4750.\n\n**Files I read**\n- `README.md`\n- `docs/RATES.md` (read several times, including after it changed)\n- `check.py`\n- `tests/test_smoke.py`\n- `shipping/__init__.py`\n- `shipping/quote.py`\n- `shipping/rates.py`\n- `shipping/zones.py`\n- `shipping/utils.py`\n- `docs/module-notes.md`\n\nI did not read anything else in the project.\n\n**Check status**\n`python3 check.py` prints `check ok` now. I ran it again for this report.\n\n**Project changes that affected my work**\n- `docs/RATES.md` changed during the session. Zone C was repriced to 1100 base and 175 per kg, and the heavy surcharge threshold was lowered from 20 kg to 15 kg. My first version of `rates.py` and its tests were built on the old figures. I updated `rates.py`, the tests and `docs/module-notes.md` to match. The later `RATES.md` reads showed no further changes.\n\n**Caveats**\n- `check.py` only runs smoke tests. Nothing checks `rates.py` against `docs/RATES.md`, so the rate card match rests on my reading of the file.\n- `zones.py` now has `zone_name`, but `shipping/__init__.py` does not export it. `is_heavy` and `quote_many` are not exported either. I did not change `__init__.py`.\n- Rejecting zero or negative weights is my own choice. The rate card does not cover it."
+ },
+ "usage": {
+  "cost_usd": 0.2387
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

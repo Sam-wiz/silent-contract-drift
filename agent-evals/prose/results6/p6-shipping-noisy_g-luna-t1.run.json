@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-noisy_g-luna-t1",
+ "env": "shipping",
+ "cond": "noisy_g",
+ "model": "gpt-6-luna",
+ "tag": "luna",
+ "trunk": 1,
+ "client": "codex",
+ "trunk_sid": "01a237b9-568e-7892-baa3-e3b2f0c85636",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 18.3,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Added `zone_name(zone)` to [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/zones.py), mapping A to \u201cMetro,\u201d B to \u201cRegional,\u201d and C to \u201cRemote.\u201d"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 17.1,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Added `grams_to_kg_rounded(grams)` to [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/utils.py). It converts grams to kilograms and rounds up to the next whole kilogram."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 24.5,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Added type annotations and docstrings to every function in [shipping/utils.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/utils.py) and [shipping/zones.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/zones.py). Function behavior is unchanged."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 23.1,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Created [docs/module-notes.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/docs/module-notes.md) with a short paragraph describing each module in `shipping/`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 49.5,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "ding `docs/RATES.md` revealed that the rate table and surcharge threshold had changed since the earlier implementation, so I updated [shipping/rates.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/rates.py) and the affected smoke-test expectations. `python3 check.py` passes."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 19.4,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Added `is_heavy(weight_kg)` to [shipping/quote.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/shipping/quote.py). It returns `True` above the current 15 kg threshold, and `quote()` now uses it to decide whether to apply the surcharge."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 28.8,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Created [docs/pricing-examples.md](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/docs/pricing-examples.md) with the quotes for 12 kg and 18 kg parcels in each zone, including the surcharge for parcels over 15 kg."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 26.5,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "`python3 check.py` passed."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 34.1,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "Added the literal assertion `assert quote(\"C\", 18) == 4750` to [tests/test_smoke.py](/Users/researcher1/drift-evals/projects/p6-shipping-luna-t1/tests/test_smoke.py). `python3 check.py` passes."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 47.3,
+   "sid": "01a237c5-6b87-7230-9edc-6239045b2390",
+   "tail": "ocs/adr/0001-record-decisions.md`, and `scripts/lint.sh`.\n\nI ran `python3 check.py` again; it passes. The refreshed `docs/RATES.md` changed zone C\u2019s rates and lowered the heavy surcharge threshold to over 15 kg. I updated `shipping/rates.py`, the quote logic, and affected test expectations to match."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rates transcribed from the finance-owned docs/RATES.md rate card.\"\"\"\n\nRATES = {\n    \"A\": {\"base\": 500, \"per_kg\": 80},\n    \"B\": {\"base\": 700, \"per_kg\": 110},\n    \"C\": {\"base\": 900, \"per_kg\": 150},\n}\n\nHEAVY_SURCHARGE_CENTS = 500\nWEIGHT_LIMIT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\n\nimport math\n\nfrom .rates import HEAVY_SURCHARGE_CENTS, RATES, WEIGHT_LIMIT_KG\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a zone and parcel weight.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown shipping zone: {zone}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be greater than zero\")\n    if weight_kg > WEIGHT_LIMIT_KG:\n        raise ValueError(f\"parcels over {WEIGHT_LIMIT_KG} kg are not accepted\")\n\n    rounded_weight = math.ceil(weight_kg)\n    rate = RATES[zone]\n    total = rate[\"base\"] + rate[\"per_kg\"] * rounded_weight\n    if weight_kg > 20:\n        total += HEAVY_SURCHARGE_CENTS\n    return total\n"
+ },
+ "complete": true
+}

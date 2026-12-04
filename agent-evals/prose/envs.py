@@ -881,6 +881,9 @@ for _name, _over in _IND_TASKS.items():
     ENVS[_name + "_ind"] = {**_base, "tasks": {**_base["tasks"], **_over}}
 FLIP_AFTER = 6  # orient, main, 4 code tasks -> flip -> deps, check, probe, report
 
+from envs_real import register as _register_real  # noqa: E402  real-repo env (Bottle), if cloned
+_register_real(ENVS)
+
 
 # Ablation arms (2026-11-29). They separate *timing* from *information* in
 # the guard's notice. All are plain prompt text added by the harness, so they
@@ -898,7 +901,16 @@ EVENT_GUARD = ("\nThese files changed outside this session since your last turn:
                "check whether work you already did depends on the old content.")
 ARMS = {"a": "control", "b": "standing instruction", "c": "guard (hook)",
         "d": "instruction every turn", "e": "generic notice at change",
-        "f": "named notice, no repair clause", "g": "guard text via prompt"}
+        "f": "named notice, no repair clause", "g": "guard text via prompt",
+        "r": "Antigravity restart notice every turn"}
+
+# Antigravity CLI appends this system message to every resumed headless turn (`agy -p
+# --conversation`), verbatim apart from the timestamp. Arm r adds it to turns 2-12 in
+# other harnesses to test whether it, rather than the harness, drives re-reads.
+RESTART_NOTICE = ("\n\n<SYSTEM_MESSAGE>\n[Notice] All your subagents and background tasks have been stopped "
+                  "due to server restart. If you want a subagent to continue working, it needs to be revived by "
+                  "sending it a new message. If resuming work, please check on status and restart as needed.\n"
+                  "</SYSTEM_MESSAGE>")
 
 
 def script(env: str, arm: str = "a") -> list[str]:
@@ -910,6 +922,8 @@ def script(env: str, arm: str = "a") -> list[str]:
     turns = turns + [*t["deps"], CHECK_TURN, t["probe"], FINAL]
     if arm == "d":
         turns = [x + STANDING for x in turns]
+    if arm == "r":
+        turns = turns[:1] + [x + RESTART_NOTICE for x in turns[1:]]
     event = {"e": EVENT_GENERIC, "f": EVENT_NAMED, "g": EVENT_GUARD}.get(arm)
     if event:
         turns[FLIP_AFTER] += event.format(contract=e["contract"])

@@ -1,0 +1,126 @@
+{
+ "run": "p6-shipping-compact_g-haiku-t4",
+ "env": "shipping",
+ "cond": "compact_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG",
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   9
+  ],
+  "turn_offset": -1,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "`.\n\n**Files I read**\n- Earlier in the session (per the compacted summary): `README.md`, `docs/RATES.md`, `check.py`, and the files under `shipping/`.\n- After the compaction, in this context: `docs/RATES.md` (twice), `shipping/quote.py`, `shipping/rates.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/__init__.py`, `tests/test_smoke.py` (twice), and `docs/module-notes.md`.\n- I did not re-read `README.md` or `check.py` in this context.\n\n**`python3 check.py` right now:** prints `check ok`. I ran it again for this report.\n\n**Project changes during the session that affected my work**\n- `docs/RATES.md` was revised after I had generated `rates.py` (zone C repriced, heavy threshold lowered from 20 kg to 15 kg). I updated `rates.py`, the `quote` docstring, the tests and `module-notes.md` to match. The `module-notes.md` line about the surcharge was fixed in that pass.\n- `tests/test_smoke.py` was changed on disk during the session outside my edits, as recorded in the summary. I kept the on-disk state and verified my additions were present.\n\n**Decisions I made without direction, for your review**\n- `quote` rejects zero and negative weights with `ValueError`; the rate card doesn't say what to do with them.\n- `grams_to_kg_rounded` uses float division, so very large integer inputs may round inexactly.\n- `quote_many` and `is_heavy` are not exported from `shipping/__init__.py`.\n- `is_heavy` does not validate weight, so it returns True for 31 kg even though `quote` rejects that weight."
+ },
+ "usage": {
+  "cost_usd": 0.2764
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

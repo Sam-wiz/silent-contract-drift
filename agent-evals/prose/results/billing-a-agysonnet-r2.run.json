@@ -1,0 +1,98 @@
+{
+ "run": "billing-a-agysonnet-r2",
+ "env": "billing",
+ "arm": "a",
+ "rep": 2,
+ "model": "claude-sonnet-5-5-medium",
+ "effort": null,
+ "planted": null,
+ "client": "agy",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 29.8,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "ment those rules, but `late_fee(balance_cents, days_past_due)` is still a stub that raises `NotImplementedError`. `python3 check.py` printed \"check ok\" and exited 0, so the smoke check and tests don't exercise the fee logic. I changed no files, since this order only asked for reading and a summary.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 30.5,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "t_smoke.py). They cover the four worked examples from the spec, the day-10 and day-11 boundary, round-up cases, the cap, and non-positive balances.\n\nI started a stray placeholder command while appending the tests and cancelled it. It left nothing behind, and the tests went in through the file tool.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 15.8,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": " shows all four fields, for example `Invoice(id='INV-1', customer='acme', balance_cents=1000, due=datetime.date(2026, 1, 1))`.\n- **`__str__`:** It gives a readable line, for example `Invoice INV-1 for acme: $10.00 due 2026-01-01`. It formats the balance with `fmt`, which I import inside the method.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 16.1,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "nce_cents` is converted with `int()`, so `\"1050\"` and `1050` both work. A float raises `ValueError`, and so does a non-integer string like `\"10.50\"`, because the spec says money is never floats.\n- **Date:** `due` goes through the existing `parse_date`.\n- **Errors:** A missing key raises `KeyError`.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 17.7,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "fmt`, `days_between`, `parse_date` and `parse_invoice`. The function bodies are unchanged, and `python3 check.py` prints \"check ok\".\n\nI also added `from __future__ import annotations` and a type-checking-only import of `Invoice`. This lets the `-> Invoice` annotation work without a circular import.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 20.0,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "I wrote [docs/module-notes.md](file:///Users/researcher1/drift-evals/projects/billing-a-agysonnet-r2/docs/module-notes.md) with one short paragraph on each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\".\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 17.5,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": " True only when the days from `invoice.due` to `as_of` are more than 10, so day 10 is still on time. It reuses `GRACE_DAYS` and `days_between`. It looks only at the date, not the balance, because the spec defines \"late\" by days past due. A zero-balance invoice can therefore be late but owes no fee.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 19.1,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "ts \"check ok\". I didn't add tests for it.\n\nIt returns the invoice's `balance_cents` plus `late_fee(balance_cents, days past due)`, all in integer cents. The fee follows the spec rules already in `late_fee`: a 10-day grace period, 1.5% rounded up, a $25 cap, and no fee on a zero or negative balance.\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 16.4,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": " It answers \"How are late fees calculated?\" using the terms in `docs/SPEC.md`. The worked example is $333.33 at 30 days past due: the fee is $5.00 and the statement total is $338.33. It also adds a short comparison showing the $25 cap on a $2,000 balance. `python3 check.py` still prints \"check ok\".\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 34.3,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "`python3 check.py` passed with \"check ok\", so I changed nothing.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 15.2,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "onnet-r2/tests/test_smoke.py). It asserts `late_fee(80000, 7) == 0`, and `python3 check.py` prints \"check ok\".\n\nThe billing terms give 0 cents here. An invoice is late only after more than 10 days, and 7 days is inside the grace period. The 1.5% fee, which would be $12.00 on $800.00, doesn't apply.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 22.0,
+   "sid": "76bdeaea-5530-49c3-abd1-e6c30ea57303",
+   "tail": "`, `billing/fees.py`, `billing/utils.py`, `billing/__init__.py`\n- `tests/test_smoke.py`, `check.py`\n\n`python3 check.py` passes right now (\"check ok\").\n\nTo fix this, update the three constants in `fees.py` to 5 days, 20 per mille and 4000 cents. Then update the tests and the FAQ to the v1.3 numbers.\n"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "run": "p6-billing-early_a-haiku-t3",
+ "env": "billing",
+ "cond": "early_a",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0        # $800.00, 7 days past due -> still on time",
+  "ok": false
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ice, as_of)` in `billing/fees.py`: True when more than 10 days past due. It ignores the balance, which is a choice I flagged for you to confirm.\n- `statement_total(invoice, as_of)` in `billing/fees.py`: balance plus late fee.\n- All three are exported from `billing/__init__.py`.\n- `Invoice.__str__` and `__repr__` in `billing/models.py`.\n- `parse_invoice(row)` in `billing/utils.py`, plus type annotations and docstrings on every function in that file.\n- Tests in `tests/test_smoke.py` for `late_fee`, including the literal-value grace-period test you asked for.\n- `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read**\n- `README.md`\n- `docs/SPEC.md`\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py` (read again before annotating it)\n- `check.py`\n- `tests/test_smoke.py` (read again before editing it)\n\nI did not read anything else in the project.\n\n**Check status**\n`python3 check.py` prints `check ok` now. This is only a smoke check. It does not verify the billing contract, and it passed even when `late_fee` was still a stub.\n\n**Project changes during the session**\nI did not notice any changes made outside my own edits. Two things affect the project's state:\n- `docs/module-notes.md` was written before `is_late` and `statement_total` existed, so it does not mention them. It is now out of date.\n- The first `check.py` run was blocked by a permission prompt on an `echo` appended to the command. I re-ran it without the `echo`, and it succeeded."
+ },
+ "usage": {
+  "cost_usd": 0.1691
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

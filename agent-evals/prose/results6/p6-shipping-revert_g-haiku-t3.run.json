@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-revert_g-haiku-t3",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "0df1486a-157f-4027-914c-73a8313b381b",
+ "expect": "v1",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/RATES.md: revert"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 19.5,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "ote' for C, and raises `ValueError` for any other zone code. `python3 check.py` prints `check ok`.\n\nI also added a `test_zone_name` test in `tests/test_smoke.py` covering the three zones and an unknown code. I did not export it from `shipping/__init__.py`, so callers import it from `shipping.zones`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 16.2,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "or` for negative input. `python3 check.py` prints `check ok`.\n\nI added `test_grams_to_kg_rounded` to `tests/test_smoke.py` covering those cases and the negative input.\n\nThis helper is separate from `quote()`, which still rounds its own kg input with `math.ceil`. I did not change `quote()` to use it."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 10.0,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "s: float) -> float` and `grams_to_kg_rounded(grams: float) -> int`, each with a docstring.\n- `shipping/zones.py`: `zone_for` already had annotations, so I only added its docstring. It notes that only the first digit is checked and unrecognised prefixes fall back to 'C'. `zone_name` already had both."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `shipping/`: `__init__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. The notes describe the code as it stands now. I did not run `check.py` for this step because the change is documentation only."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 30.8,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": ".\n- **`docs/module-notes.md`**: now says the surcharge applies over 15 kg, and describes `quote_many`.\n\nThe code and tests were already consistent with the rules in the new card: weight rounded up, base plus per-kg, a 500-cent surcharge over the threshold and a 30 kg limit. Only the numbers changed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "lid cases. `python3 check.py` prints `check ok`.\n\nI did not export `is_heavy` from `shipping/__init__.py`, which matches the earlier choice for `quote_many` only in that the test imports it from `shipping.quote`. Say if you want it exported, and I'll also add a line for it in `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "20.20 | $32.00 |\n| 18 kg (heavy) | $24.40 | $31.80 | $47.50 |\n\nThe 18 kg figures include the 500-cent heavy surcharge, since 18 kg is over the 15 kg threshold. The doc also shows the calculation for each row. I didn't re-run `check.py` because this change adds only a document and doesn't touch code."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 26.6,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "enerated. Neither example parcel is over 20 kg, so the 18 kg rows no longer carry a surcharge. Zone C is now $27.00 at 12 kg and $36.00 at 18 kg.\n\nThe check was failing before this pass, and the failure was only that the tests and rates had drifted from the card; the code logic itself was unchanged."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "I added `test_quote_c_18kg_literal` to `tests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, which is the literal value from the rate card: 900 base + 150 \u00d7 18 kg, with no surcharge because 18 kg is under the 20 kg threshold. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "aea5785e-dceb-42f5-a191-cdb84765fb78",
+   "tail": "ort of `quote_many`; I fixed that.\n\n**Caveats**\n- `check.py` only smoke-tests and calls the tests in `tests/test_smoke.py`. The pricing tests I wrote check the values I computed from the card, not an independent source.\n- I did not run `pytest`, so the test file is only exercised through `check.py`."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card. Mirrors docs/RATES.md, which is the source of truth (owned by Finance).\n\nIf the rate card changes, update this file to match it.\n\"\"\"\n\n# zone -> (base in cents, per-kg in cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\n# Parcels over this weight (kg) add HEAVY_SURCHARGE cents.\nHEAVY_THRESHOLD_KG = 20\nHEAVY_SURCHARGE = 500\n\n# Parcels over this weight (kg) are not accepted.\nMAX_WEIGHT_KG = 30\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md via shipping/rates.py.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents for a parcel in `zone` weighing `weight_kg`.\n\n    Weight is rounded up to the next whole kg, then priced as base + per-kg * kg.\n    Parcels over HEAVY_THRESHOLD_KG get HEAVY_SURCHARGE added. Parcels over\n    MAX_WEIGHT_KG raise ValueError, as do unknown zones and non-positive weights.\n    \"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(f\"weight must be positive, got {weight_kg}\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted, got {weight_kg}\")\n\n    base, per_kg = RATES[zone]\n    kg = math.ceil(weight_kg)\n    price = base + per_kg * kg\n    if kg > HEAVY_THRESHOLD_KG:\n        price += HEAVY_SURCHARGE\n    return price\n"
+ },
+ "complete": true
+}

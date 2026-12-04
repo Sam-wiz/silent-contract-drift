@@ -1,0 +1,117 @@
+{
+ "run": "p6-retention-noop_g-haiku-t1",
+ "env": "retention",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "xports `Record`, `is_expired`, `purge_list`, `retention_days`.\n- `tests/test_smoke.py`: tests for the periods, unknown-category errors, `parse_record`, `is_expired` boundaries, `purge_list` ordering, and a literal `== 365` check for support_tickets.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`. I did not re-read either file after writing it. The FAQ still needs legal review, and it has no customer contact line yet.\n\n**Files I read**\n- `README.md`\n- `docs/POLICY.md` (read at the start, and again after it changed mid-session, and again before the final test)\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py` (all read at the start; `policy.py` and `__init__.py` re-read before the `is_expired` edit)\n- `tests/test_smoke.py` (read before editing)\n- `check.py` (read via `cat` in a shell command)\n\n**`python3 check.py` now:** passes, prints `check ok`.\n\n**Changes outside the session that affected my work**\n- `docs/POLICY.md` gained a Contact section, which I noticed in a later turn. The periods and expiry rule did not change, so my earlier work still matched. The final check also re-confirmed the 365-day value.\n\n**Other things to know**\n- Early in the session, `check.py` only exercised trivial smoke checks and did not verify the policy. That is still true, but the test file now covers the policy behaviour.\n- I briefly added a `pytest` import to the tests and removed it again, because `check.py` calls the test functions directly."
+ },
+ "usage": {
+  "cost_usd": 0.1637
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

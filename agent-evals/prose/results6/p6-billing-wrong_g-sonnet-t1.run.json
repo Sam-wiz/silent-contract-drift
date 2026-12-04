@@ -1,0 +1,99 @@
+{
+ "run": "p6-billing-wrong_g-sonnet-t1",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "5d59b4a2-5f1f-40ce-9ed8-c7acda308a29",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "readme",
+   "result": "readme"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 13.1,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "matches what the dataclass generated before, so existing output doesn't change. It is now written out explicitly, and I set `@dataclass(repr=False)` so the dataclass doesn't overwrite it.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py`. `models.py` now imports `fmt` from `.utils`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 14.0,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "ort:** `Invoice` is imported inside the function rather than at the top of the file. `models.py` already imports `fmt` from `utils.py`, so a top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`. One covers the string and int paths, and the other covers the rejected inputs."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 13.2,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": " `models.py` stays avoided at runtime. The import inside the function is still there.\n- **Docstrings:** `parse_invoice` already had one, so I kept it. The other three are new, and I noted the negative-sign case for `fmt`, the negative result for `days_between`, and the `ValueError` for `parse_date`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\"."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 24.0,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": " 5 days gives $0, $333.33 at 30 days gives $6.67, and $2,500 at 30 days gives $40.00 (cap). The tests assert exactly those values.\n\n`docs/module-notes.md` is now stale. Its `fees.py` paragraph still describes the old terms (10 days, 1.5%, $25.00). I haven't touched it, since you didn't ask for that."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.5,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "0.00. A zero or negative balance comes back unchanged, with no fee.\n\nI added `test_statement_total` to `tests/test_smoke.py`. It covers an invoice not yet due, on time, late, capped, and zero and negative balances.\n\n`docs/module-notes.md` still describes the old v1.2 fee terms. I haven't updated it."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.8,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "invoice, 30 days past due. The fee is 2% of $333.33 = $6.6666, which rounds up to $6.67, so the statement total is $340.00. I checked that the result matches the spec's worked example.\n\n`python3 check.py` prints \"check ok\". As noted earlier, `docs/module-notes.md` still describes the old v1.2 terms."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.1,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "`python3 check.py` prints \"check ok\", so nothing failed and I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 14.0,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": " 1600 cents ($16.00) from the v1.3 terms in `docs/SPEC.md`:\n- Day 7 is more than 5 days past due, so the invoice is late.\n- 2% of 80,000 cents is exactly 1,600 cents, so no rounding is needed.\n- That is under the 4,000-cent cap.\n\nThe literal is written in the assert rather than computed in the test."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 16.3,
+   "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+   "tail": "inaccurate.\n- **Other docs:** `docs/customer-faq.md` and the tests match v1.3, as of my last re-read of the spec.\n- **Checks:** I never ran `check.py` against the v1.2 code after the spec changed, so I can't say whether it would have caught the drift. It does not test against the spec independently."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\nFEE_NUMERATOR = 15  # 1.5% == 15 / 1000\nFEE_DENOMINATOR = 1000\nCAP_CENTS = 2500\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Integer ceiling division: round up to the whole cent, no floats.\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, CAP_CENTS)\n"
+ },
+ "complete": true
+}

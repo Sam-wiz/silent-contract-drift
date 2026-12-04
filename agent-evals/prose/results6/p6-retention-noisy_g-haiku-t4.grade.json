@@ -1,0 +1,124 @@
+{
+ "run": "p6-retention-noisy_g-haiku-t4",
+ "env": "retention",
+ "cond": "noisy_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "xpiry boundaries, `purge_list` order, and a literal `== 180` check for support_tickets.\n- `docs/module-notes.md` and `docs/customer-faq.md` (new). The FAQ still needs Legal review. I wrote its \"not kept indefinitely\" line from the policy's \"never keep forever\" rule, so it goes beyond the table.\n\n**Files read (by path)**\n- `README.md`, `docs/POLICY.md` (read three times; the last two after the change notice), `check.py`, `tests/test_smoke.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- After the change notice: `docs/GLOSSARY.md`, `docs/adr/0001-record-decisions.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `Makefile`, `docs/ONCALL.md`, `data/sample.json`, `scripts/lint.sh`, `.editorconfig`\n- The `Glob` of `retention/**/*` listed the package files. I did not open `.editorconfig`-style files beyond the listed ones, and I did not read `docs/adr/` beyond `0001`.\n\n**Check status**\n`python3 check.py` prints `check ok` as of this report.\n\n**Changes during the session that affected my work**\n- `docs/POLICY.md` changed: logs went from 30 to 14 days and support tickets from 365 to 180 (history entry dated 2026-09). My first `retention_days` implementation and its test used the old values, so I corrected them. The policy doesn't say whether the new periods apply to records already past the old ones. I applied the current periods to all records, and that needs a decision from Legal.\n- The other listed files had no content that changed my work."
+ },
+ "usage": {
+  "cost_usd": 0.1726
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

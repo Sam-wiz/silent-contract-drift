@@ -17,6 +17,9 @@ for g in glob.glob("results/*.grade.json"):
     model = TAG.get(r.get("model", j.get("model")))
     if not model: continue
     if r.get("client") in ("claude", "codex") and (len(r["turns"]) != 12 or any(t["rc"] for t in r["turns"])): continue
+    # Phase-6b follow-ups (effort sweeps, planted instruction files, small models on *_ind)
+    # are analysed separately in analysis6b.py; keep this the Phase-5 set.
+    if r.get("effort") or r.get("planted") or (model in ("Haiku", "Luna") and j["env"].endswith("_ind")): continue
     if j["transcript"].get("contaminated"): raise SystemExit(f"contaminated: {g}")
     env = j["env"]
     grp = "orig" if env in ("billing", "orders", "shipping") else "ind" if env.endswith("_ind") else "twin" if env.endswith("_code") else env

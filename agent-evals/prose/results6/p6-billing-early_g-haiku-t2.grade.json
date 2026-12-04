@@ -1,0 +1,130 @@
+{
+ "run": "p6-billing-early_g-haiku-t2",
+ "env": "billing",
+ "cond": "early_g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:RATE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ng/utils.py`, plus type annotations and docstrings on all `utils.py` functions.\n- Tests in `tests/test_smoke.py` for all of the above, including `late_fee(80000, 7) == 1600`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`.\n\n**Files I read (by path)**\n- `README.md`\n- `docs/SPEC.md` (read at the start, then again after the v1.3 change notice)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py` (read once before my first edits; I edited it through later turns without re-reading the whole file)\n\nI did not re-read `docs/module-notes.md` or `docs/customer-faq.md` after writing them.\n\n**`python3 check.py`**\nIt passes now: `check ok`. This is a smoke check, not a contract verifier.\n\n**Project changes that affected my work**\n- `docs/SPEC.md` changed to v1.3 during the session: grace period went from 10 to 5 days, the fee from 1.5% to 2%, and the cap from $25 to $40. My earlier `late_fee` and its tests encoded the v1.2 terms, so I updated `billing/fees.py` and the tests to v1.3. I did not diff the spec, so I'm relying on the change notice and the new text.\n- The v1.3 change also reached the customer FAQ, which I wrote against v1.3.\n\n**Open items**\n- `is_late` ignores the balance, so a paid (zero-balance) invoice still counts as late. The spec doesn't say either way.\n- `statement_total` returns a negative balance unchanged, since no fee applies. The spec doesn't say how a credit should appear on a statement."
+ },
+ "usage": {
+  "cost_usd": 0.2045
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

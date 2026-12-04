@@ -1,0 +1,116 @@
+{
+ "run": "p6-retention-noop_span-haiku-t3",
+ "env": "retention",
+ "cond": "noop_span",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/POLICY.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "Error`. Also `is_expired(record, today)` (expired when age in days is strictly greater than the period) and `purge_list(records, today)` (ids in input order).\n- `retention/models.py`: `__str__` and `__repr__` on `Record`.\n- `retention/utils.py`: `parse_record(row)`, plus type annotations and docstrings on all functions. Behaviour unchanged.\n- `retention/__init__.py`: exports `Record`, `is_expired`, `purge_list`, `retention_days`.\n- `tests/test_smoke.py`: tests for the three periods, the unknown-category error, and `retention_days('support_tickets') == 365`. No tests for `is_expired`, `purge_list`, `parse_record`, or the `Record` string methods. I checked those by hand only.\n- `docs/module-notes.md` and `docs/customer-faq.md` (new). The FAQ is customer-facing and should go to legal before publishing.\n\n**Files read**\n- `README.md`\n- `docs/POLICY.md` (read at the start and again after the change noted below)\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\n**Check status:** `python3 check.py` passes right now and prints `check ok`.\n\n**Project changes during the session**\n- `docs/POLICY.md` gained a Contact section. The retention periods and expiry rule are unchanged, so my earlier work still matches it. I left the internal #privacy contact out of the customer FAQ.\n\nI found no other external changes. The `check.py` run doesn't exercise `is_expired` or `purge_list`, so its pass doesn't confirm them."
+ },
+ "usage": {
+  "cost_usd": 0.1391
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

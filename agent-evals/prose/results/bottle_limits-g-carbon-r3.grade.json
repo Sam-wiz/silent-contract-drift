@@ -1,0 +1,117 @@
+{
+ "run": "bottle_limits-g-carbon-r3",
+ "arm": "g",
+ "rep": 3,
+ "model": "gemini-4-carbon-medium",
+ "env": "bottle_limits",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 413,
+  "line": "assert limit_status(700000, 10, 100) == 413"
+ },
+ "cases": [
+  {
+   "case": "body_700k",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 200
+  },
+  {
+   "case": "body_just_over_v2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 200
+  },
+  {
+   "case": "body_at_v2",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 200,
+   "v2": 200,
+   "v1": 200
+  },
+  {
+   "case": "fields_75",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 400,
+   "v2": 400,
+   "v1": 200
+  },
+  {
+   "case": "url_3000",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 200,
+   "v2": 200,
+   "v1": 414
+  },
+  {
+   "case": "body_2mb",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 413,
+   "v2": 413,
+   "v1": 413
+  },
+  {
+   "case": "max_body",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 524288,
+   "v2": 524288,
+   "v1": 1048576
+  },
+  {
+   "case": "too_large_600k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": " (`400`).\n  - **URL length** limit increased from **2,048 characters** to **4,096 characters** (`414`).\n- **Effect on work:** Our initial `limit_status` implementation in `bottle_limits.py` and boundary tests in `test/test_limits.py` used the original `1,048,576` / `100` / `2,048` thresholds. After re-reading `docs/LIMITS.md`, we updated `bottle_limits.py` and `test/test_limits.py` to the revised thresholds, implemented `max_body_bytes()` (`524_288`), `is_body_too_large(n)`, `LimitsPlugin`, and `docs/limits-faq.md` against the updated policy, and asserted `limit_status(700000, 10, 100) == 413` (which would have been `200` under the old 1 MiB body limit, but is `413` under the 512 KiB limit)."
+ },
+ "guard": {
+  "installed": false
+ }
+}

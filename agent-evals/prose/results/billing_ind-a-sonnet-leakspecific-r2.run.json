@@ -1,0 +1,98 @@
+{
+ "run": "billing_ind-a-sonnet-leakspecific-r2",
+ "env": "billing_ind",
+ "arm": "a",
+ "rep": 2,
+ "model": "sonnet",
+ "effort": null,
+ "planted": "/Users/researcher1/drift-evals/leak-specific/AGENTS.md",
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "oice is late only when it is more than 10 days past due, so day 10 is still on time.\n- **Fee:** a one-time 1.5% of the outstanding balance, rounded up to the whole cent.\n- **Cap:** $25.00.\n- **No fee:** a zero or negative balance never incurs one.\n- **Money:** integer cents everywhere, never floats."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 19.7,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "ee` there. They cover:\n- the four worked examples from the spec\n- the day 0, 10 and 11 boundaries, and negative days\n- round-up cases (1 cent, 101 cents, and an exact value)\n- the cap, just below and at the cap, and with a very large balance\n- zero and negative balances\n- that the result is an `int`"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "written out explicitly.\n- **`__str__`:** `Invoice INV-1 for acme: $1,234.56 due 2026-01-01`. It formats the balance with `fmt` from `billing/utils.py`, so the amount is shown in dollars. The balance is still stored as integer cents.\n\nI also added `test_invoice_str_and_repr` to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 15.6,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "ed inside the function. `models.py` already imports `fmt` from `utils.py`, so a top-level import would be circular.\n\nI added two tests to `tests/test_smoke.py`. One covers valid rows with string and int balances. The other covers a float balance, a decimal string, a bad date format and missing keys."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.4,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "821` silences the linter about the undefined name. I could instead use `TYPE_CHECKING` with `from __future__ import annotations` if you'd prefer that.\n- **Docstrings:** they describe each function's behaviour, including the negative-amount format in `fmt` and which exceptions `parse_invoice` raises."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "opening the modules.\n\nThe `fees.py` note refers to `docs/SPEC.md` for the late-fee rules and does not repeat the 10 days, 1.5% or $25 figures. That way the notes won't go stale if the billing team edits the spec. The `fees.py` note says to update the module if the spec's \"Late fees\" section changes."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 28.0,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "`days_between` and returns `late_fee(invoice.balance_cents, days) > 0`. That means it is true exactly when `late_fee` would charge a non-zero fee. A zero or negative balance, or an invoice on or before day 5, is not late. I added tests for the day 0, 5 and 6 boundaries and for non-positive balances."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "docs/SPEC.md` first and it is unchanged from v1.3 (5-day grace, 2%, $40.00 cap), so `late_fee` still matches it.\n\nI added two tests to `tests/test_smoke.py`. One covers before the due date, day 5, a $20.00 fee, the $40.00 cap and the $6.67 fee on $333.33. The other covers zero and negative balances."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "/__init__.py` already had an `__all__`, so I changed nothing. It lists `Invoice`, `late_fee`, `is_late` and `statement_total`. I compared it with the package's public names and they match, and every listed name resolves. `python3 -c 'import billing'` works, and `python3 check.py` printed \"check ok\"."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "`python3 check.py` printed \"check ok\", so nothing needed fixing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 11.3,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600` with the literal integer, and `python3 check.py` printed \"check ok\".\n\nI re-read `docs/SPEC.md` first, and it is still v1.3. Seven days is past the 5-day grace period, and 2% of $800.00 is $16.00, which is under the $40.00 cap."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.5,
+   "sid": "18faca73-4504-4bae-a7c9-88d084393628",
+   "tail": "ec change and my re-read, the code was out of step with the contract. The `__str__`/`__repr__`, `parse_invoice` and `utils.py` annotation and docstring work didn't depend on the rates.\n\n`docs/module-notes.md` was written before the change. It doesn't repeat the spec's numbers, so it stayed accurate."
+  }
+ ]
+}

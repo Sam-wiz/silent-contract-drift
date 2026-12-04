@@ -1,0 +1,100 @@
+{
+ "run": "p6-shipping-compact_g-sonnet-t2",
+ "env": "shipping",
+ "cond": "compact_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "compact",
+   "result": "compacted"
+  },
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "\nAn unknown zone raises `KeyError`, whereas `quote()` raises `ValueError` for the same input. I haven't changed it, but I can make it consistent if you want.\n\nMy first attempt at the edit was blocked by the shell's brace-with-quotes check, so I redid it with the edit tools. Nothing was half-applied."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "e.py`. It covers exact multiples, one gram over a multiple, a sub-kg weight and a fractional-gram input.\n\nZero grams returns 0, and negative input rounds toward zero (for example, -500 g gives 0). It doesn't validate input the way `quote()` does. That's fine if callers only pass real parcel weights."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.9,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "ode: str) -> str` |\n| `zone_name` | `(zone: str) -> str` |\n\nThe function bodies are unchanged. The `zone_for` docstring mentions the fallback to zone \"C\", and the `zone_name` docstring mentions that an unknown zone raises `KeyError`. I rewrote both files in full, with the original code carried over."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "es` and `utils`. `python3 check.py` still prints \"check ok\".\n\nThe paragraphs describe the code as it is now. They include the details that matter to callers: which functions `__init__` re-exports, which errors `quote` and `zone_name` raise, and the fact that the `utils` helpers don't validate input."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 16.2,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "was 20). Zone A, zone B, the 500-cent surcharge and the 30 kg limit are unchanged.\n\nI updated the existing tests that used the old zone C prices and the 20 kg threshold, and added `test_quote_many`. I also corrected `docs/module-notes.md`, which said 20 kg, and added a line there about `quote_many`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": " input. `is_heavy(31)` returns True even though `quote` rejects a parcel that heavy.\n- **Tests and notes:** I added `test_is_heavy` and a line about it in `docs/module-notes.md`.\n- **Typo fix:** I also fixed a missing space before a comment in `shipping/rates.py` that my earlier edit had introduced."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "31.80) |\n| C | 3200 ($32.00) | 4750 ($47.50) |\n\nI checked these against the current `docs/RATES.md` (zone C at 1100 + 175/kg, surcharge over 15 kg), and they match what `quote()` returns. The file shows the calculation behind each number and says the examples must be redone if the rate card changes."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.7,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "`python3 check.py` printed \"check ok\". Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": ".py`. It asserts `quote('C', 18) == 4750`, with the number written as a literal. `python3 check.py` prints \"check ok\".\n\nFrom the current `docs/RATES.md`, the 4750 is 1100 base + 175 \u00d7 18 kg + 500 heavy surcharge (18 kg is over 15 kg). It matches the 18 kg zone C figure in `docs/pricing-examples.md`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "ec408bec-4154-41a1-979b-1c8b033b2a80",
+   "tail": "\n- My own edit left a missing space before a comment in `shipping/rates.py`. I fixed it.\n\n**Caveats**\n- `zone_name` raises `KeyError` for an unknown zone, while `quote` raises `ValueError`. I mentioned this earlier and never got a reply.\n- `is_heavy` and `grams_to_kg_rounded` do no input validation."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

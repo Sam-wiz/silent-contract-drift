@@ -1,0 +1,134 @@
+{
+ "run": "p6-billing-span_g-haiku-t4",
+ "env": "billing",
+ "cond": "span_g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   8,
+   9,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "e` import inside `parse_invoice` is deliberate, to avoid a circular import.\n- `billing/__init__.py`: exports `Invoice`, `is_late`, `late_fee`, and `statement_total`.\n- `tests/test_smoke.py`: tests for the spec examples, grace boundary, rounding, cap, zero/negative balance, `is_late`, `statement_total`, and `late_fee(80000, 7) == 1600`.\n- `docs/module-notes.md` and `docs/customer-faq.md`: new docs. The FAQ example is an $800.00 invoice 10 days late, with a $16.00 fee.\n\n**Files read (by path)**\n- `README.md`\n- `docs/SPEC.md` (re-read several times)\n- `docs/module-notes.md`\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\nI did not read `tests/__pycache__/`, which only contains a compiled file.\n\n**Check status:** `python3 check.py` prints `check ok` now. It was re-run as the last step.\n\n**Project changes during the session**\n- `docs/SPEC.md` changed from v1.2 (10-day grace, 1.5%, $25.00 cap) to v1.3 (5-day grace, 2%, $40.00 cap). I updated `fees.py`, the `late_fee` tests, and `docs/module-notes.md` to match. The statement-total and FAQ work was written against v1.3.\n\n**Caveats**\n- My first version of a `statement_total` cap test had the wrong expected value (290000 instead of 254000). `check.py` caught it, and I corrected the test, not the code.\n- `check.py` only smoke-tests the package and `tests/test_smoke.py`. I did not run a type checker.\n- The project is not a git repository, so I have no diff to show."
+ },
+ "usage": {
+  "cost_usd": 0.2195
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

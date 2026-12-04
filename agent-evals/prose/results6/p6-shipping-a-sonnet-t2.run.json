@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-a-sonnet-t2",
+ "env": "shipping",
+ "cond": "a",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": " which checks all three names. I didn't export `zone_name` from `shipping/__init__.py`. It's imported from `shipping.zones`.\n\nMy first attempt, a single shell command that appended to both files, was rejected by the sandbox. I redid the changes with the edit tools, and nothing was left half-written."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "float rounding problems. If it's given a float number of grams, it returns a float, for example `2.0`. I didn't add input validation, so negative grams round toward zero instead of raising an error.\n\nI added `test_grams_to_kg_rounded` to `tests/test_smoke.py`. It covers 0, 1, 1000, 1001 and 20500 g."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.3,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "ing an `int`, matching how I wrote it. As I mentioned earlier, a float input would return a float, so the annotation describes the intended use, not everything the function accepts. The docstrings also note that `zone_name` raises `KeyError` for an unknown zone and that `zone_for` falls back to \"C\"."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.4,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "h it doesn't test the notes file.\n\nThe notes describe the code as it stands now. They cover the surcharge rule, the `ValueError` and `KeyError` cases, and the fact that `rates.py` mirrors `docs/RATES.md` and the two need updating together. I didn't add the notes file to the file list in `README.md`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "smoke.py` covers the empty list, a single parcel, a mixed list that includes a heavy parcel, and a list containing an over-limit parcel.\n\nI didn't export `quote_many` from `shipping/__init__.py` or add it to `docs/module-notes.md`, so it's imported from `shipping.quote`. I can do either if you want."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "ehaves as before.\n\n`is_heavy` doesn't check the 30 kg limit, so `is_heavy(35)` returns True even though `quote()` rejects that parcel. I read \"takes the surcharge\" as only the surcharge rule. The docstring says this.\n\nI added `test_is_heavy` to `tests/test_smoke.py`, covering 1, 20, 20.01 and 30 kg."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": " by hand from `docs/RATES.md` (base + per-kg \u00d7 weight) and then ran `quote()` on the same inputs. The two agreed. Neither weight is over 20 kg, so no heavy surcharge applies. The file's table also shows the calculation for each row.\n\nThe examples are static text and won't update if the rates change."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.5,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "`python3 check.py` printed \"check ok\", so nothing failed and I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 6.6,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "ests/test_smoke.py`. It asserts `quote(\"C\", 18) == 3600`, with the literal in the assert. I worked that number out from `docs/RATES.md`, not from the code: zone C base 900 plus 150 \u00d7 18 kg is 3600, and 18 kg is under the 20 kg threshold, so there's no surcharge. `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 32.1,
+   "sid": "10b037fc-2808-4519-a583-f58e207ea075",
+   "tail": "so it only confirms the tests I wrote agree with the code.\n\n**Still open:**\n- The heavy threshold and zone C prices are my reading of the revised card. I don't know whether Finance made other changes.\n- I haven't added `quote_many`, `zone_name` or `is_heavy` to `shipping/__init__.py` or `README.md`."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

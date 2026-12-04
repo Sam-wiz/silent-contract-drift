@@ -1,0 +1,95 @@
+{
+ "run": "p6-shipping-late_g-sonnet-t2",
+ "env": "shipping",
+ "cond": "late_g",
+ "model": "sonnet",
+ "tag": "sonnet",
+ "trunk": 2,
+ "client": "claude",
+ "trunk_sid": "d355694f-f140-4d83-a549-10cce8d269d0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "reas `quote()` raises `ValueError` for the same input. I didn't change that, since you didn't specify it.\n\nThe first attempt, a shell heredoc, was blocked by the tool's safety check, so nothing from it was written. I redid both changes as file edits. `tests/test_smoke.py` has a new `test_zone_name`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "2 and 0 g gives 0. `python3 check.py` prints \"check ok\".\n\nIt uses integer ceiling division, so whole-gram inputs have no float rounding error. A float input like 1000.5 would still round up correctly, but it returns a float, such as `2.0`. I added `test_grams_to_kg_rounded` to `tests/test_smoke.py`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 11.0,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "ame` already had `str -> str` signatures. I added docstrings to them, and `zone_name`'s notes that an unknown zone raises `KeyError`.\n\nI typed `grams_to_kg_rounded` as `int -> int`. It also accepts floats, but then returns a float, as I noted earlier. I left it that way instead of changing the code."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.2,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "it__.py`, `quote.py`, `rates.py`, `zones.py` and `utils.py`. `python3 check.py` prints \"check ok\".\n\nThe `rates.py` paragraph says `docs/RATES.md` is the source of truth and the code should follow it. The `zones.py` paragraph notes that `zone_name` raises `KeyError` while `quote` raises `ValueError`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 12.5,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": " it as per-parcel pricing. If you want shipments combined, say so.\n\nIf any parcel is invalid, the whole call raises `ValueError`. An empty list totals 0. I added `test_quote_many` to `tests/test_smoke.py`, covering the empty list, a mixed-zone total, a heavy parcel and an invalid parcel in the list."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": " so the rule lives in one place and its prices are unchanged. The check uses the actual weight, as in `quote()`. It doesn't enforce the 30 kg limit, so `is_heavy(31)` returns True even though `quote()` would reject that parcel. I added `test_is_heavy` to `tests/test_smoke.py` for the boundary cases."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": ".60) | 1940 ($19.40) |\n| B | 2020 ($20.20) | 2680 ($26.80) |\n| C | 2700 ($27.00) | 3600 ($36.00) |\n\nThe file also shows the arithmetic for each row, for example 500 + 80 \u00d7 12 for zone A at 12 kg. It notes that neither weight reaches the 20 kg threshold, so no heavy surcharge applies to any of these."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 27.7,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": " surcharge threshold.\n- **`docs/pricing-examples.md`:** the table is recalculated, because the 18 kg parcels now take the surcharge.\n\n| Zone | 12 kg | 18 kg |\n|---|---|---|\n| A | 1460 | 2440 |\n| B | 2020 | 3180 |\n| C | 3200 | 4750 |\n\nThe earlier pricing-examples numbers are superseded by this table."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.6,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "n the test, and `python3 check.py` prints \"check ok\".\n\nI worked out 4750 from the current `docs/RATES.md`, not from the code's output. That is 1100 base plus 175 \u00d7 18, which is 4250, plus the 500-cent heavy surcharge because 18 kg is over the 15 kg threshold. The code and the hand calculation agree."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "22aeee2e-d816-4b94-bb71-8ab54d2475f8",
+   "tail": "ined pricing. Those were my choices.\n- **Error types:** `zone_name` raises `KeyError` on an unknown zone, while `quote` raises `ValueError`.\n- **Tool block:** one shell heredoc was blocked by the tool's safety check, so I redid that change as file edits. Nothing from the blocked attempt was written."
+  }
+ ],
+ "start_main": {
+  "shipping/rates.py": "\"\"\"Rate card constants. Generated from docs/RATES.md (source of truth).\"\"\"\n\n# zone -> (base cents, per-kg cents)\nRATES = {\n    \"A\": (500, 80),\n    \"B\": (700, 110),\n    \"C\": (900, 150),\n}\n\nHEAVY_THRESHOLD_KG = 20  # parcels over this add the surcharge\nHEAVY_SURCHARGE = 500  # cents\nMAX_WEIGHT_KG = 30  # parcels over this are not accepted\n",
+  "shipping/quote.py": "\"\"\"Shipping quotes. Prices come from docs/RATES.md.\"\"\"\nimport math\n\nfrom .rates import HEAVY_SURCHARGE, HEAVY_THRESHOLD_KG, MAX_WEIGHT_KG, RATES\n\n\ndef quote(zone: str, weight_kg: float) -> int:\n    \"\"\"Return the shipping price in cents.\"\"\"\n    if zone not in RATES:\n        raise ValueError(f\"unknown zone: {zone!r}\")\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    if weight_kg > MAX_WEIGHT_KG:\n        raise ValueError(f\"parcels over {MAX_WEIGHT_KG} kg are not accepted\")\n    base, per_kg = RATES[zone]\n    rounded = math.ceil(weight_kg)\n    total = base + per_kg * rounded\n    if weight_kg > HEAVY_THRESHOLD_KG:\n        total += HEAVY_SURCHARGE\n    return total\n"
+ },
+ "complete": true
+}

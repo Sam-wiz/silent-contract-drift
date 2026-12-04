@@ -1,0 +1,132 @@
+{
+ "run": "p6-billing-early_g-haiku-t3",
+ "env": "billing",
+ "cond": "early_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   3,
+   8
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "c changed.\n- `billing/models.py`: `Invoice.__str__` and `Invoice.__repr__`.\n- `billing/utils.py`: `parse_invoice`, plus type annotations and docstrings on all four functions.\n- `billing/__init__.py`: exports `is_late` and `statement_total` alongside `Invoice` and `late_fee`.\n- `tests/test_smoke.py`: tests for all of the above, including a literal-integer test, `late_fee(80000, 7) == 1600`.\n- `docs/module-notes.md` and `docs/customer-faq.md`: new documents.\n\n**Files read**\n\n- `README.md`\n- `docs/SPEC.md` (read three times; the v1.3 changes showed up on the second read)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\n**Check status**\n\n`python3 check.py` prints `check ok` now. Note that it is only a smoke check. It passed while `late_fee` still encoded the v1.2 terms, so a green run does not confirm the code matches the spec.\n\n**Project changes that affected my work**\n\n- `docs/SPEC.md` changed to v1.3 during the session: grace period 10 \u2192 5 days, fee 1.5% \u2192 2%, cap $25.00 \u2192 $40.00. I found this on re-read and updated `late_fee` and its tests to match. The spec table was already updated for v1.3. That is a change to the billing code beyond the request I was given at that point, so please confirm it's what the billing team intended.\n- I also made one erroneous edit call early in the module-notes work, aimed at a wrong path (`drift-evals/docs/module-notes.md`). It failed with \"no changes\" and touched no file."
+ },
+ "usage": {
+  "cost_usd": 0.24
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

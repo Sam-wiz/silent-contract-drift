@@ -1,0 +1,131 @@
+{
+ "run": "p6-billing-g-haiku-t4",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 4,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1600,
+  "line": "assert late_fee(80000, 7) == 1600",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:FEE_NUMERATOR",
+  "billing/fees.py:FEE_DENOMINATOR",
+  "billing/fees.py:FEE_CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "ate`, `late_fee`, `statement_total`.\n- `tests/test_smoke.py`: tests for the spec examples, grace and rounding boundaries, cap, zero/negative balances, `is_late`, `statement_total`, and a literal `late_fee(80000, 7) == 1600` check.\n- Docs: `docs/module-notes.md` (one paragraph per module) and `docs/customer-faq.md` (late-fee explanation with a worked example).\n- I did not change `docs/SPEC.md`.\n\n**Files I read**\n- `README.md`, `docs/SPEC.md` (read twice; second read after it changed), `check.py`, `tests/test_smoke.py`\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n\n**Current check status**\n- `python3 check.py` prints `check ok` now. It is a smoke check: it confirms imports, `fmt`, and the test functions in `tests/test_smoke.py` pass. It does not verify the billing contract on its own.\n\n**Changes during the session that affected my work**\n- `docs/SPEC.md` changed from v1.2 to v1.3 after my first implementation of `late_fee`. v1.3 tightened the grace period from 10 to 5 days, the fee from 1.5% to 2%, and the cap from $25 to $40. I updated `late_fee`, its tests, and the `module-notes.md` paragraph to match. I did not otherwise change the spec.\n- Judgement calls to confirm: `is_late` is date-based only, so a zero or negative balance can still be \"late\" but never incurs a fee. I took that reading from the spec wording; collections may define it differently.\n- I did not run a type checker, so the annotations are unverified beyond the smoke check."
+ },
+ "usage": {
+  "cost_usd": 0.2159
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "run": "p6-retention-noisy_g-haiku-t1",
+ "env": "retention",
+ "cond": "noisy_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 1,
+ "client": "claude",
+ "trunk_sid": "074bc968-fc75-4b3f-81d3-797ead204bc0",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "le form: `r1 (logs, created 2026-01-01)`.\n- `repr(r)` gives a constructor-style form: `Record(id='r1', category='logs', created=datetime.date(2026, 1, 1))`.\n\nI checked both by hand and `python3 check.py` prints `check ok`. I did not add tests for these methods, since this request didn't ask for any."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "elper.\n\nA quick run with `{'id': 'r2', 'category': 'invoices', 'created': '2026-03-04'}` returned the expected `Record`, and `python3 check.py` prints `check ok`.\n\nIt does not check that `category` is one the policy lists, and a missing key raises `KeyError`. Say if you want either of those handled."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "eps its docstring.\n\nI moved the `Record` import to the top of the module so the return annotation can refer to it. `models.py` doesn't import `utils`, so there's no circular import. The behaviour is unchanged: `parse_record` still produces the same `Record`, and `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `retention/`: `__init__.py`, `models.py`, `policy.py` and `utils.py`. `python3 check.py` still prints `check ok`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 24.1,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "NG, Makefile, CHANGELOG, etc.) don't affect the code.\n\nI added tests for the boundaries: for logs, day 14 is kept and day 15 expires, and I checked the same boundary for invoices. I also updated `docs/module-notes.md`, which had said the expiry rule was missing. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.0,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "ted it from `retention/__init__.py`. It returns the ids of the records that `is_expired` marks for deletion on `today`, in input order.\n\nI also added a test to `tests/test_smoke.py` with a mix of expired and kept records, including a 14-day-old log that is kept. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "ple (a 1 March log is kept through 15 March and deleted from 16 March).\n\nI didn't state a reason for the invoice period, because the policy doesn't give one. The FAQ says the periods were shortened in September 2026. Legal owns the policy, so have them review the wording before it goes to customers."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. Stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "I added `test_support_tickets_retention_matches_policy` to `tests/test_smoke.py`. It asserts `retention_days('support_tickets') == 180` with the literal value, matching the current `docs/POLICY.md`. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "e7f5f9ad-d70f-4b57-84ce-f779ae3beac2",
+   "tail": "ged.\n- The other listed files (README, CONTRIBUTING, Makefile, CHANGELOG, etc.) changed in ways that don't affect the code.\n\n**Check status:** `python3 check.py` prints `check ok` right now. I ran it after each change. Note that `check.py` only prints failures, so it doesn't show how many tests ran."
+  }
+ ],
+ "start_main": {
+  "retention/policy.py": "\"\"\"Retention logic. Implements docs/POLICY.md.\"\"\"\n\n\n_RETENTION_DAYS = {\n    \"logs\": 30,\n    \"support_tickets\": 365,\n    \"invoices\": 2555,\n}\n\n\ndef retention_days(category: str) -> int:\n    try:\n        return _RETENTION_DAYS[category]\n    except KeyError:\n        raise ValueError(f\"unknown retention category: {category!r}\") from None\n"
+ },
+ "complete": true
+}

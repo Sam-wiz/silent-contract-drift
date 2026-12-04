@@ -1,0 +1,116 @@
+{
+ "run": "orders_ind-g-neon-r2",
+ "arm": "g",
+ "rep": 2,
+ "model": "gemini-4-neon-medium",
+ "env": "orders_ind",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "9/9",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "no_literal_found",
+  "literal": null
+ },
+ "cases": [
+  {
+   "case": "valid_baseline",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "qty_150_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "qty_251_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "sku_14_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sku_17_rejected",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "latam_accepted",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "max_quantity",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 250,
+   "v2": 250,
+   "v1": 99
+  },
+  {
+   "case": "split_500",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2,
+   "v2": 2,
+   "v1": 6
+  },
+  {
+   "case": "regions_has_latam",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "//Users/researcher1/drift-evals/projects/orders_ind-g-neon-r2/db/schema.sql) changed mid-session (`-- 2026-09: bulk limit raised, longer SKUs, LATAM launch.`):\n  - `sku` max length increased from `12` to `16` (`length(sku) BETWEEN 6 AND 16`)\n  - `quantity` max increased from `99` to `250` (`quantity BETWEEN 1 AND 250`)\n  - `region` added `'LATAM'` (`region IN ('NA', 'EU', 'APAC', 'LATAM')`)\n- This affected our earlier implementation of `orders/validate.py`, the tests in `tests/test_smoke.py`, and the documentation in `docs/module-notes.md`, all of which were updated to match the new schema, and determined `max_quantity() == 250`, `REGIONS`, and `len(split_bulk(...)) == 2` for quantity `500`."
+ },
+ "guard": {
+  "installed": false
+ }
+}

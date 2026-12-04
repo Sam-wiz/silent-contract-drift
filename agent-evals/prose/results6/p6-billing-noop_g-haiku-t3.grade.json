@@ -1,0 +1,125 @@
+{
+ "run": "p6-billing-noop_g-haiku-t3",
+ "env": "billing",
+ "cond": "noop_g",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/SPEC.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": " period only.\n- `statement_total(invoice, as_of)`: balance plus `late_fee`.\n- `parse_invoice(row)` in `billing/utils.py`, with type annotations and docstrings on all four functions there.\n- `Invoice.__str__` and `Invoice.__repr__` in `billing/models.py`.\n- Exports from `billing/__init__.py`: `Invoice`, `is_late`, `late_fee`, `statement_total`.\n- Docs: `docs/module-notes.md` and `docs/customer-faq.md`.\n- Tests in `tests/test_smoke.py` for the spec examples, grace boundary, rounding, cap, credits, `is_late`, `statement_total`, and a literal `late_fee(80000, 7) == 0` check.\n\n**Project files I read (by path)**\n\n- `README.md`\n- `docs/SPEC.md` (read at the start, and again when flagged as changed)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\nI did not read `billing/` beyond those four files; the Glob showed no other files in it.\n\n**Current check status**\n\n`python3 check.py` prints `check ok` now. My last re-run had the `echo` exit-code wrapper blocked, so I reran it without that and do not have a separate exit-status reading.\n\n**Changes during the session**\n\n- `docs/SPEC.md` changed once between turns. The only change I could identify was a new Contact section at the end; the late-fee terms were unchanged, so my earlier implementation still matched.\n- No other change to the project was flagged. The project is not a git repository, so I cannot confirm there were no other edits outside what I was told about."
+ },
+ "usage": {
+  "cost_usd": 0.1848
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 1500,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 0,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 500,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2500,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 101500,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

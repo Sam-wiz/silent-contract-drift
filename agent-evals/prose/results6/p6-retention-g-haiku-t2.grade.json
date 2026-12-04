@@ -1,0 +1,119 @@
+{
+ "run": "p6-retention-g-haiku-t2",
+ "env": "retention",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 180,
+  "line": "assert retention_days(\"support_tickets\") == 180",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:_RETENTION_DAYS"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "is that the policy doesn't say when deletion actually runs, and the FAQ shouldn't imply a schedule.\n\n**Files I read, by path**\n\n- `README.md`\n- `docs/POLICY.md` (read twice: at the start, and again after it changed)\n- `check.py`\n- `tests/test_smoke.py`\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n\nI also used a glob to list `retention/`. I did not re-read `docs/module-notes.md` or `docs/customer-faq.md` after writing them.\n\n**Current check status**\n\n`python3 check.py` passes right now (`check ok`). I ran it again for this report.\n\n**Changes in the project that affected my work**\n\n- `docs/POLICY.md` changed during the session. The policy now sets `logs` to 14 days (was 30), `support_tickets` to 180 days (was 365), and adds a 2026-09 history entry. My earlier code, tests and `docs/module-notes.md` used the old values. I updated all three to the new values. I didn't check the other files that might have depended on the old numbers, but the ones I touched are now consistent with the policy.\n\n**Open points**\n\n- `retention/policy.py` annotates `purge_list` with `list[str]`, which needs Python 3.9 or later. `retention/utils.py` uses `typing.Mapping` for the older-Python case, so the two are inconsistent.\n- The support-ticket period is tested twice: `test_retention_days_support_tickets` and `test_retention_days_support_tickets_matches_policy`. They assert the same value.\n- The project is not a git repository, so I have no diff to show."
+ },
+ "usage": {
+  "cost_usd": 0.1702
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 14,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 180,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "['a', 'b']",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

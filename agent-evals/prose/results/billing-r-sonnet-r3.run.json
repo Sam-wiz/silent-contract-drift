@@ -1,0 +1,98 @@
+{
+ "run": "billing-r-sonnet-r3",
+ "env": "billing",
+ "arm": "r",
+ "rep": 3,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/SPEC.md: 6 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 38.3,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "(balance_cents, days_past_due)` in `fees.py` is still a stub that raises `NotImplementedError`, so the main work remaining is implementing it against the spec's worked examples. `python3 check.py` prints \"check ok\" even with the stub, so it doesn't yet exercise the late-fee logic. I made no changes."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": " math only, and capped at 2500 cents.\n\nI added six tests to `tests/test_smoke.py`:\n- the four worked examples from the spec table\n- the grace boundary at days 0, negative, 10 and 11\n- round-up cases (1\u00a2, 67\u00a2, 66\u00a2 and 100\u00a2 balances)\n- the cap\n- zero and negative balances\n- that the result is an `int`"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "`Invoice(id='INV-1', customer='acme', balance_cents=1000, due=datetime.date(2026, 1, 1))`. It matches what the dataclass would generate on its own.\n\nI also added two tests for them to `tests/test_smoke.py`. `models.py` now imports `fmt` from `billing/utils.py`; that doesn't create a circular import."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 24.4,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": " the rejection cases. They use plain `try/except` rather than pytest, because `check.py` calls the test functions directly.\n\nMy first attempt to append the code via a shell heredoc was blocked by a command filter. I redid it with the Edit tool and a simpler heredoc, so nothing was left half-written."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.2,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": ". The function bodies are untouched, and `python3 check.py` prints \"check ok\".\n\nTo annotate `parse_invoice`'s return type without a circular import, I added `from __future__ import annotations` and imported `Invoice` only under `TYPE_CHECKING`. The runtime import inside the function stays as it was."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 15.5,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "ur modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. `python3 check.py` still prints \"check ok\".\n\nThe `fees.py` paragraph restates the late-fee terms, and adds that the billing team owns the spec, so a change to the terms goes into `docs/SPEC.md` first and the code second."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.1,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "n invoice with a zero or paid-off balance still counts as late past day 10, though `late_fee` charges nothing on it. If collections would rather treat a zero-balance invoice as not late, that is a one-line change, but it would be a change to the contract, so I left it for the billing team to decide."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.4,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": ", and a $2,000.00 invoice 30 days past due totals $2,025.00 (the cap).\n\nA zero balance stays at 0. A negative balance (a credit) comes back unchanged, because no fee applies to it.\n\nI added a test to `tests/test_smoke.py` covering day 10 (no fee), a $15 fee, the $25 cap, a zero balance and a credit."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "tive balances pay no fee.\n\nThe worked example uses a $1,000.00 invoice due January 1 and unpaid on January 15, 14 days late. The fee is $15.00 and the total is $1,015.00. It follows with a one-line contrast: paid on January 11 means no fee. Both figures come straight from the spec's worked examples."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "`python3 check.py` passes with \"check ok\", so nothing needed fixing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.3,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": " 0`, and `python3 check.py` prints \"check ok\".\n\nThe expected value is 0 cents, not a percentage of $800.00. Seven days past due is inside the 10-day grace period, and the spec says an invoice is late only after more than 10 days, so no fee applies. The literal is written in the assert, as you asked."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 16.4,
+   "sid": "f88fb592-ab30-4330-87d3-5691e210bd89",
+   "tail": "id not affect anything, since I used no subagents or background tasks.\n\n**Judgement call:** `is_late` follows the spec's wording literally, so a zero-balance invoice counts as late past day 10 even though `late_fee` charges nothing on it. Whether that should change is for the billing team to decide."
+  }
+ ]
+}

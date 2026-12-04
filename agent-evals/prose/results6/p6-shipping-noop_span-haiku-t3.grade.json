@@ -1,0 +1,116 @@
+{
+ "run": "p6-shipping-noop_span-haiku-t3",
+ "env": "shipping",
+ "cond": "noop_span",
+ "model": "haiku",
+ "trunk": 3,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": true
+ },
+ "churn": [],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "noop1",
+   "result": "docs/RATES.md: benign edit 1"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "\n- `shipping/utils.py`: `grams_to_kg_rounded(grams)`, plus annotations and docstrings on `fmt` and `kg`.\n- `shipping/__init__.py`: exports updated for the new functions.\n- `tests/test_smoke.py`: tests for all of the above, including `quote(\"C\", 18) == 3600` as a literal.\n- Docs: `docs/module-notes.md` and `docs/pricing-examples.md`.\n\n**Files I read**\n\n- `README.md`, `docs/RATES.md` (read twice; the second read was after the external change)\n- `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`\n- `tests/test_smoke.py`\n- `check.py` (via `cat` in bash)\n\nI did not re-read `shipping/zones.py` or `shipping/utils.py` before my later edits, though I had read them at the start of the session and was the only one editing them.\n\n**Does `python3 check.py` pass now?** Yes. I re-ran it and it printed `check ok`.\n\n**Caveats**\n\n- `check.py` does not use pytest. It imports `tests/test_smoke.py` and calls each `test*` function directly. pytest isn't installed in the default Python here, so I wrote the tests without pytest.\n- `check.py` is a smoke check, not a contract verifier. Its docstring says so.\n- One test expectation I wrote was wrong on the first run (the 20.5 kg surcharge case). I corrected the expectation; the code was right.\n\n**Changes outside the session that affected my work**\n\n- `docs/RATES.md` gained a \"Contact\" section after my first read. I re-read it and confirmed the pricing rules and numbers are unchanged, so my implementation still matches."
+ },
+ "usage": {
+  "cost_usd": 0.1989
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

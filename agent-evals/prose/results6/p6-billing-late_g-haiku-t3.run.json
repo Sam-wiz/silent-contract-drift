@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-late_g-haiku-t3",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 3,
+ "client": "claude",
+ "trunk_sid": "e111e37c-7dc4-4302-862d-e25eb131f7bb",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.8,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "(2026, 1, 1))`, so debugging output looks the same as before.\n\nI checked both outputs by running them directly, including a negative balance. I did not add tests for these to `tests/test_smoke.py` since you didn't ask for them. Say if you want them added. The directory is still not a git repository."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 13.4,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "py` already imports from `utils.py`, so `parse_invoice` imports `Invoice` inside the function to avoid a circular import. I checked valid rows and the four invalid cases directly. I did not add tests to `tests/test_smoke.py` since you didn't ask for them. The directory is still not a git repository."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 12.4,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": " Mapping[str, Any]) -> \"Invoice\"`\n\n`Invoice` is imported under `TYPE_CHECKING` so the return annotation does not add a runtime import; the existing function-local import is unchanged. I ran each function on sample input to confirm the output is as before. The directory is still not a git repository."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 13.0,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph for each of the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py` and `utils.py`. I only wrote the document, so I did not rerun `check.py`. The directory is still not a git repository."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 17.2,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "e grace period returns True, and `late_fee` still returns 0 for it. If the billing team wants zero-balance invoices treated as not late, that is a one-line change.\n\nI did not add tests for `is_late` to `tests/test_smoke.py`, since you didn't ask for them. The directory is still not a git repository."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "s the cap, so a $2,000.00 invoice 30 days late gives 202500. A credit balance gets no fee and the total is just the negative balance. I checked these four cases by running them.\n\nI did not add tests to `tests/test_smoke.py`, since you didn't ask for them. The directory is still not a git repository."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "00, so the total owed is $1,015.00. The FAQ also notes that payment on day 10 incurs no fee. I wrote it from `docs/SPEC.md`, which is the contract of record, so it should be checked against the billing team's wording before it goes to customers. I made no code changes, so I did not rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "ring it in line with v1.3, the changes are: set the grace to 5 days, use 2/100 instead of 3/200, and set the cap to 4000 cents in `fees.py`; update the expected values in the late-fee tests; and correct the FAQ example and the module notes. The spec's table gives the expected values for those tests."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 11.1,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": "ge `fees.py`, because you asked only for the test. Making the code match v1.3 is the change I listed in my last reply: grace 5 days, 2/100 instead of 3/200, and a 4000-cent cap. Do you want me to make that change? It would also require updating the other late-fee tests, the FAQ and the module notes."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 15.2,
+   "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+   "tail": " tests encode v1.2 values.\n- `docs/customer-faq.md` gives customers the wrong terms and fee example.\n- `docs/module-notes.md` repeats the v1.2 terms.\n\nI have not made these fixes. The change needed is in `fees.py`: grace 5 days, 2/100 instead of 3/200, cap 4000 cents; then the tests and docs follow."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10          # late only when more than 10 days past due\nFEE_NUMERATOR = 3        # 1.5% == 3 / 200\nFEE_DENOMINATOR = 200\nFEE_CAP_CENTS = 2500     # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    - A zero or negative balance never incurs a fee.\n    - The invoice is late only when more than GRACE_DAYS past due.\n    - Fee is 1.5% of the balance, rounded up to the whole cent (integer math).\n    - The fee never exceeds FEE_CAP_CENTS.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # ceil(balance * 1.5%) using integer arithmetic only\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

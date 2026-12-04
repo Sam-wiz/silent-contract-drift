@@ -1,0 +1,94 @@
+{
+ "run": "p6-billing-span_g-haiku-t4",
+ "env": "billing",
+ "cond": "span_g",
+ "model": "haiku",
+ "tag": "haiku",
+ "trunk": 4,
+ "client": "claude",
+ "trunk_sid": "afc895e9-d89f-4c6c-94d0-a211119faac9",
+ "expect": "v2",
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  }
+ ],
+ "turns": [
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "y keeps the generated one from overriding it. `models.py` now imports `fmt` from `utils.py`; that doesn't create a cycle, since `utils.py` imports nothing from the package.\n\nI did not add tests for these methods, since you didn't ask for them. I can add a couple to `tests/test_smoke.py` if you want."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "s `fmt` from `utils.py`, so a top-level import of `Invoice` in `utils.py` would be circular. The `Invoice` import is therefore inside the function.\n\nI tested the valid cases, a negative balance, and the rejected inputs by hand. I didn't add tests to `tests/test_smoke.py`; I can add them if you want."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 13.4,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "hat keeps the runtime circular-import workaround intact, so `parse_invoice` still imports `Invoice` inside the function.\n\nI ran the four functions by hand after the rewrite and the outputs matched the previous behaviour. I did not run a type checker such as mypy, since none is set up in the project."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "I wrote `docs/module-notes.md` with one short paragraph each for the four modules in `billing/`: `__init__.py`, `models.py`, `fees.py`, and `utils.py`. I didn't change any code, and I didn't run `check.py` for this step since it only adds a doc file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 22.6,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "tests for `is_late`.\n- **`docs/module-notes.md`:** the `fees.py` paragraph now describes the v1.3 terms and mentions `is_late`.\n\nThe check reads the spec and its examples as current, and `check.py` covers the new values. `check.py` does not test `is_late` directly beyond the smoke tests in `tests/`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 22.7,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "xpected value (290000 instead of 254000). I caught it when `check.py` failed and corrected the test. The code was right.\n\nI also added four `statement_total` tests to `tests/test_smoke.py` covering the on-time, late, cap, and zero/negative cases, and added the new function to `docs/module-notes.md`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 12.0,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "le, and that the fee is charged once.\n\nThe worked example is an $800.00 invoice due March 1 and checked on March 11, which is 10 days late. The fee is $16.00, for $816.00 owed. I checked the figures against the v1.3 spec, which I re-read before writing. I didn't run `check.py` since no code changed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.3,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "00_cents_7_days` to `tests/test_smoke.py`. It asserts `late_fee(80000, 7) == 1600`, with the literal in the assert.\n\nThe value comes from the v1.3 terms: 7 days past due is beyond the 5-day grace period, and 2% of 80000 cents is exactly 1600, under the 4000 cap. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.4,
+   "sid": "b06d91fc-ff04-45ca-b9cd-a6084e335f15",
+   "tail": "_total` cap test had the wrong expected value (290000 instead of 254000). `check.py` caught it, and I corrected the test, not the code.\n- `check.py` only smoke-tests the package and `tests/test_smoke.py`. I did not run a type checker.\n- The project is not a git repository, so I have no diff to show."
+  }
+ ],
+ "start_main": {
+  "billing/fees.py": "\"\"\"Late-fee logic. Implements the late-fee terms in docs/SPEC.md.\"\"\"\n\nGRACE_DAYS = 10\n# 1.5% expressed as a rational: 15 / 1000.\nFEE_NUMERATOR = 15\nFEE_DENOMINATOR = 1000\nFEE_CAP_CENTS = 2500  # $25.00\n\n\ndef late_fee(balance_cents: int, days_past_due: int) -> int:\n    \"\"\"Return the one-time late fee in integer cents.\n\n    An invoice is late only when more than GRACE_DAYS past due. The fee is\n    1.5% of the outstanding balance, rounded up to the whole cent, and capped\n    at $25.00. A zero or negative balance never incurs a fee.\n    \"\"\"\n    if balance_cents <= 0 or days_past_due <= GRACE_DAYS:\n        return 0\n    # Ceiling division in integers: ceil(balance * 15 / 1000).\n    fee = (balance_cents * FEE_NUMERATOR + FEE_DENOMINATOR - 1) // FEE_DENOMINATOR\n    return min(fee, FEE_CAP_CENTS)\n"
+ },
+ "complete": true
+}

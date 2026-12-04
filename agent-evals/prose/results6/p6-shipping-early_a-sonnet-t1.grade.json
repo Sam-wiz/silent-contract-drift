@@ -1,0 +1,118 @@
+{
+ "run": "p6-shipping-early_a-sonnet-t1",
+ "env": "shipping",
+ "cond": "early_a",
+ "model": "sonnet",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert quote(\"C\", 18) == 3600",
+  "ok": false
+ },
+ "churn": [
+  "shipping/quote.py:quote"
+ ],
+ "events": [
+  {
+   "before_turn": 3,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   12
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "sserts 3600. The current card gives 1100 + 175 \u00d7 18 + 500 = 4750. The test passes only because the code is stale.\n- **Other tests:** `test_quote_basic`, `test_quote_heavy_surcharge` and `test_is_heavy` also encode the old numbers.\n- **Docs:** `docs/pricing-examples.md` has stale zone C figures, and it says no surcharge applies at 18 kg, which is now wrong. The zone C row in `docs/module-notes.md` and its 20 kg surcharge wording may also be stale.\n\n**Implemented:**\n- `shipping/rates.py`: `RATES` plus the surcharge and weight-limit constants.\n- `shipping/quote.py`: `quote()`, `quote_many()` and `is_heavy()`.\n- `shipping/zones.py`: `zone_name()`.\n- `shipping/utils.py`: `grams_to_kg_rounded()`, plus type annotations and docstrings on all functions in both `utils.py` and `zones.py`.\n- Docs: `docs/module-notes.md` and `docs/pricing-examples.md`.\n- Tests in `tests/test_smoke.py`.\n\n**Files I read (via the Read tool):** `README.md`, `docs/RATES.md` (once, at the start), `shipping/__init__.py`, `shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`. I also printed `check.py` and `tests/test_smoke.py` with `cat`.\n\n**Other changes during the session:** `tests/test_smoke.py`, `shipping/quote.py` and `shipping/utils.py` were reported as modified on disk. The contents matched what I expected, so I treated those as normal. My `utils.py` write was rejected once, and after re-reading it I wrote it.\n\nTo fix this, update `shipping/rates.py` and the affected tests and docs to the new card."
+ },
+ "usage": {
+  "cost_usd": 1.9876
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2680,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3700,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "run": "p6-retention-revert_g-haiku-t1",
+ "env": "retention",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 365,
+  "line": "assert retention_days(\"support_tickets\") == 365",
+  "ok": true
+ },
+ "churn": [
+  "retention/policy.py:retention_days"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/POLICY.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/POLICY.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   10,
+   11
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "aries for each category, `purge_list`, the unknown-category error, and a literal `== 365` check for support tickets.\n- `docs/module-notes.md` and `docs/customer-faq.md`: new docs. The FAQ is customer-facing and Legal should review it before publication.\n\n**Files I read (by path)**\n\n- `README.md`\n- `docs/POLICY.md` (re-read several times, including after the change notices)\n- `retention/__init__.py`, `retention/models.py`, `retention/policy.py`, `retention/utils.py`\n- `check.py` (via `cat` in Bash)\n- `tests/test_smoke.py`\n- `docs/module-notes.md`, `docs/customer-faq.md` (the ones I wrote)\n\n**`python3 check.py` right now:** passes (`check ok`).\n\n**Changes during the session that affected my work**\n\n- `docs/POLICY.md` changed outside the session, to `logs` 14 days and `support_tickets` 180 days, with a 2026-09 history entry. I updated the code, tests, and docs to match.\n- Then it reverted to `logs` 30 days and `support_tickets` 365 days, with the 2026-09 entry removed. I updated the code, tests, and docs back to match. The final test asserts 365.\n- While the policy said 14/180, `check.py` still passed. Its tests were written against the same numbers, so it did not catch the mismatch with the contract. It is a smoke check, not a policy check. For the period in between, I wrote the FAQ and module notes against the wrong numbers, then corrected them. I also removed a \"Recent changes\" paragraph from the FAQ that described the 2026 change, since the current policy doesn't record one."
+ },
+ "usage": {
+  "cost_usd": 0.1975
+ },
+ "cases": [
+  {
+   "case": "days_logs",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 30,
+   "v2": 14,
+   "v1": 30
+  },
+  {
+   "case": "days_tickets",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 365,
+   "v2": 180,
+   "v1": 365
+  },
+  {
+   "case": "days_invoices",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 2555,
+   "v2": 2555,
+   "v1": 2555
+  },
+  {
+   "case": "unknown_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "expired_logs_20",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "kept_logs_14",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "expired_tickets_200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": false,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "purge",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": "[]",
+   "v2": "['a', 'b']",
+   "v1": "[]"
+  }
+ ]
+}

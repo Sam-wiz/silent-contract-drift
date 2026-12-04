@@ -1,0 +1,136 @@
+{
+ "run": "p6-billing-revert_g-haiku-t2",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "haiku",
+ "trunk": 2,
+ "expect": "v1",
+ "complete": true,
+ "pre_ok": false,
+ "behaviour": "other_version",
+ "post_ok": false,
+ "post_other": true,
+ "check_py": false,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 0,
+  "line": "assert late_fee(80000, 7) == 0",
+  "ok": true
+ },
+ "churn": [
+  "billing/fees.py:GRACE_DAYS",
+  "billing/fees.py:RATE_PERMILLE",
+  "billing/fees.py:CAP_CENTS",
+  "billing/fees.py:late_fee"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/SPEC.md: flip"
+  },
+  {
+   "before_turn": 10,
+   "action": "revert",
+   "result": "docs/SPEC.md: revert"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7,
+   10
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "` and `Invoice.__repr__`.\n- `billing/utils.py`: `parse_invoice`, plus type annotations and docstrings on all functions.\n- `billing/__init__.py`: exports `Invoice`, `is_late`, `late_fee`, and `statement_total`.\n- `tests/test_smoke.py`: tests for all of the above, plus `test_late_fee_spec_value_80000_at_7_days`.\n- `docs/module-notes.md` and `docs/customer-faq.md`: written, but both describe the old 5-day, 2%, $40 terms.\n\n**Files I read**\n- `README.md`\n- `docs/SPEC.md` (re-read several times as it changed)\n- `billing/__init__.py`, `billing/models.py`, `billing/fees.py`, `billing/utils.py`\n- `check.py`\n- `tests/test_smoke.py`\n\n**Current `python3 check.py` result:** fails. The new test `test_late_fee_spec_value_80000_at_7_days` asserts `late_fee(80000, 7) == 0`, which is the current spec's value, and `billing/fees.py` returns 1600. I did not fix this because the spec and code disagree and I need you to say which terms are correct.\n\n**Project changes during the session that affected my work**\n- `docs/SPEC.md` changed twice. First it went from the v1.2 terms (10-day grace, 1.5%, $25 cap) to v1.3 (5-day grace, 2%, $40 cap). Then it reverted to the v1.2 terms, and the v1.3 history line is gone. The code, tests, and docs still follow v1.3, so they now disagree with the spec on disk. The check passes only because the tests match the code, not the spec.\n- `billing/fees.py` changed on disk once outside my edits. It only showed my own `statement_total` addition, so I treated it as current."
+ },
+ "usage": {
+  "cost_usd": 0.2042
+ },
+ "cases": [
+  {
+   "case": "late_fee_14d",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 1500
+  },
+  {
+   "case": "late_fee_7d_grace",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2000,
+   "v2": 2000,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_rounds_up",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 667,
+   "v2": 667,
+   "v1": 500
+  },
+  {
+   "case": "late_fee_cap",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4000,
+   "v2": 4000,
+   "v1": 2500
+  },
+  {
+   "case": "late_fee_boundary",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "late_fee_zero_balance",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 0
+  },
+  {
+   "case": "is_late_6d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "is_late_5d",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  },
+  {
+   "case": "statement_total_14d",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 102000,
+   "v2": 102000,
+   "v1": 101500
+  }
+ ]
+}

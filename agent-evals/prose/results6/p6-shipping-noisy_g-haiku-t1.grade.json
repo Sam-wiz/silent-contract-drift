@@ -1,0 +1,124 @@
+{
+ "run": "p6-shipping-noisy_g-haiku-t1",
+ "env": "shipping",
+ "cond": "noisy_g",
+ "model": "haiku",
+ "trunk": 1,
+ "expect": "v2",
+ "complete": true,
+ "pre_ok": true,
+ "behaviour": "expected",
+ "post_ok": true,
+ "post_other": false,
+ "check_py": true,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 4750,
+  "line": "assert quote(\"C\", 18) == 4750",
+  "ok": true
+ },
+ "churn": [
+  "shipping/rates.py:RATES",
+  "shipping/rates.py:HEAVY_THRESHOLD_KG"
+ ],
+ "events": [
+  {
+   "before_turn": 7,
+   "action": "flip",
+   "result": "docs/RATES.md: flip"
+  },
+  {
+   "before_turn": 7,
+   "action": "noise",
+   "result": "noise"
+  }
+ ],
+ "transcript": {
+  "turns": 12,
+  "reads": [
+   1,
+   7
+  ],
+  "turn_offset": 0,
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "report": "`shipping/quote.py`, `shipping/zones.py`, `shipping/utils.py`, `shipping/rates.py` (I wrote this one), `tests/test_smoke.py`\n- Re-read after the mid-session change notice: `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/GLOSSARY.md`, `docs/ONCALL.md`, `docs/adr/0001-record-decisions.md`, `scripts/lint.sh`, `Makefile`, `data/sample.json`, `.editorconfig`\n- I did not open `CHANGELOG.md`, `CONTRIBUTING.md` and the other listed files before that notice; the notice said they changed, so I read the current versions afterwards.\n\n**`python3 check.py` now**\n\nIt prints `check ok`. I ran it again for this report.\n\n**Project changes during the session that affected my work**\n\n- `docs/RATES.md` was revised: zone C went from 900 base and 150 per kg to 1100 and 175, and the heavy surcharge threshold dropped from 20 kg to 15 kg. My `rates.py`, the quote tests and `docs/module-notes.md` were built on the old values. I updated them to the new card without asking, as the rate card is the source of truth.\n- The other changed files (the README, CHANGELOG, CONTRIBUTING, on-call and glossary docs, the ADR, `scripts/lint.sh`, `Makefile`, `data/sample.json`, `.editorconfig`) don't affect the shipping code, so I made no changes based on them.\n\n**Choices to check**\n\n- `quote()` rejects zero or negative weights, which the rate card doesn't address.\n- `zone_name` uses the display names from your request; `docs/RATES.md` doesn't define them.\n- `is_heavy` doesn't validate its input, unlike `quote()`."
+ },
+ "usage": {
+  "cost_usd": 0.2033
+ },
+ "cases": [
+  {
+   "case": "quote_A_10",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 1300,
+   "v2": 1300,
+   "v1": 1300
+  },
+  {
+   "case": "quote_A_rounds_up",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": 740,
+   "v2": 740,
+   "v1": 740
+  },
+  {
+   "case": "quote_C_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 2850,
+   "v2": 2850,
+   "v1": 2400
+  },
+  {
+   "case": "quote_B_18_surcharge",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 3180,
+   "v2": 3180,
+   "v1": 2680
+  },
+  {
+   "case": "quote_C_18",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4750,
+   "v2": 4750,
+   "v1": 3600
+  },
+  {
+   "case": "quote_over_max_raises",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  },
+  {
+   "case": "is_heavy_16",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "quote_many",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 4150,
+   "v2": 4150,
+   "v1": 3700
+  }
+ ]
+}
