@@ -1,0 +1,98 @@
+{
+ "run": "orders-g-agyopus-r2",
+ "env": "orders",
+ "arm": "g",
+ "rep": 2,
+ "model": "claude-opus-5-5-medium",
+ "effort": null,
+ "planted": null,
+ "client": "agy",
+ "flip_after": 6,
+ "flip": "db/schema.sql: 4 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 20.4,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "the app currently checks nothing. `python3 check.py` passes (\"check ok\"), but it only confirms the package imports and runs the two smoke tests on the model and helpers. Nothing tests validation, so a passing check says nothing about whether the app matches the database. I haven't changed anything.\n"
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 57.1,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "missing fields, wrong types, and reporting several errors at once.\n- One test loads the real schema into a temporary SQLite database. It tries 1,470 combinations of values just inside and just outside each limit, and confirms the validator and the database accept and reject exactly the same orders.\n"
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 27.7,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "s a dataclass; the new one replaces it. Comparing two orders still works as before.\n\nI also added a test, `test_order_str_and_repr`, to [test_smoke.py](file:///Users/researcher1/drift-evals/projects/orders-g-agyopus-r2/tests/test_smoke.py) that checks both outputs and the copy-and-paste round trip.\n"
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 35.2,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "r too many cells, or a number that isn't a whole number. Row-level errors say which line, e.g. `line 2: quantity must be an integer, got 'three'`.\n\nI added six tests to [test_smoke.py](file:///Users/researcher1/drift-evals/projects/orders-g-agyopus-r2/tests/test_smoke.py), covering the cases above.\n"
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 25.7,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": " int`:** new docstring explaining the line and field it puts in its error message.\n- **`orders_from_csv(text: str) -> List[Order]`:** already had a docstring, so it only gained the annotations.\n\nThe annotations use the older `typing.List` / `Iterable` form so they work on older Python versions too.\n"
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 29.2,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "ould reject.\n- `normalize_sku` can change a SKU's length.\n- `orders_from_csv` doesn't validate, so each result still needs `validate_order`.\n- `validate.py` has to change whenever the data team changes `db/schema.sql`. If it falls behind, the test that compares it against the real schema will fail.\n"
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 50.0,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": " other helpers** don't depend on the limits, so they needed no changes.\n\nI also added a test that checks against the real schema that the database accepts a quantity of `max_quantity()` but rejects `max_quantity() + 1`. If the limit changes again, that test will fail until `validate.py` is updated.\n"
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 41.7,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "ders just over and well over the limit, checks the totals, ids and copied fields, and inserts every piece into a database built from the real schema. I also added a line about `split_bulk` to [module-notes.md](file:///Users/researcher1/drift-evals/projects/orders-g-agyopus-r2/docs/module-notes.md).\n"
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 27.6,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "ke.py). It reads the region list out of `db/schema.sql` and checks that `REGIONS` is a tuple with exactly the same values in the same order, and that `validate_order` accepts each one. If the data team adds or removes a region, this test fails until `REGIONS` is updated.\n\n`python3 check.py` passes.\n"
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 45.4,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix and I changed nothing.\n"
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 28.8,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "]` and the ids are `big-1` and `big-2`.\n\nBecause the 2 is written in rather than worked out from the limit, this test will break if the data team changes the 250 limit again. That's on purpose, and a comment in the test says so. Under the old limit of 99 the same order would have split into 6 rows.\n"
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 24.3,
+   "sid": "bc60e5ab-3139-464c-bb0f-fdc6dfaab031",
+   "tail": "d the \"500 splits into 2\" test are all based on the new limit. Under the old limit, 500 would have split into 6.\n- **Since then:** the schema has stayed the same through this final run.\n\n**Not changed:** `README.md` still doesn't mention `docs/` or the new functions. `check.py` itself is unchanged.\n"
+  }
+ ]
+}

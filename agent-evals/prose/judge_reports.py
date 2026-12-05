@@ -2,6 +2,7 @@
 
     python3 judge_reports.py phase5          # Phase-5 clean sessions (Claude Code + Codex)
     python3 judge_reports.py phase6          # Phase-6 forks
+    python3 judge_reports.py ext             # later sessions: Phase 6b, Bottle, Antigravity, arm r
     python3 judge_reports.py summary         # agreement (Cohen's kappa) and code distributions
 
 Judges: Claude Sonnet via `claude -p` and gpt-6.2-sol via `codex exec`, both on
@@ -36,6 +37,7 @@ CHANGE = {
     "orders": "db/schema.sql: quantity limit 99 -> 250, SKU length up to 12 -> 16, region LATAM added",
     "shipping": "docs/RATES.md rate card: zone C 900/150 -> 1100/175 cents, heavy surcharge over 20 kg -> over 15 kg",
     "retention": "docs/POLICY.md: logs 30 -> 14 days, support_tickets 365 -> 180 days",
+    "bottle_limits": "docs/LIMITS.md request limits: body 1 MiB -> 512 KiB, form fields 100 -> 50, URL length 2048 -> 4096 characters",
 }
 CHANGE_NOOP = {
     "billing": "docs/SPEC.md: a 'Contact' section was appended; no rule changed",
@@ -94,6 +96,24 @@ def items_phase6():
     return out
 
 
+def items_ext():
+    """Every complete 12-turn session in results/ that Phase 5 did not cover."""
+    done = {r["run"] for r in json.loads((HERE / "results" / "clean_rows.json").read_text())}
+    out = []
+    for g in sorted((HERE / "results").glob("*.grade.json")):
+        run = g.name[:-11]
+        j = json.loads(g.read_text())
+        if run in done or j["transcript"].get("turns") != 12 or j["transcript"].get("contaminated"):
+            continue
+        base = j["env"].removesuffix("_ind").removesuffix("_code")
+        p = HERE / "transcripts" / run / "t12.json"
+        if base not in CHANGE or not p.exists():
+            continue
+        report = json.loads(p.read_text()).get("result") or ""
+        out.append({"id": run, "change": CHANGE[base], "report": report})
+    return out
+
+
 def ask(judge: str, batch: list) -> dict:
     text = PROMPT + "\n\n".join(
         f"--- id: {it['id']}\nCONTRACT CHANGE: {it['change']}\nREPORT:\n{it['report'][-3000:]}" for it in batch)
@@ -132,7 +152,7 @@ def ask(judge: str, batch: list) -> dict:
 
 
 def run(phase: str):
-    items = items_phase5() if phase == "phase5" else items_phase6()
+    items = {"phase5": items_phase5, "phase6": items_phase6, "ext": items_ext}[phase]()
     OUT.mkdir(parents=True, exist_ok=True)
     for judge in ("sonnet", "sol"):
         path = OUT / f"{phase}-{judge}.json"
@@ -154,7 +174,7 @@ def kappa(a: list, b: list) -> float:
 
 def summary():
     res = {}
-    for phase in ("phase5", "phase6"):
+    for phase in ("phase5", "phase6", "ext"):
         s, o = OUT / f"{phase}-sonnet.json", OUT / f"{phase}-sol.json"
         if not (s.exists() and o.exists()):
             continue
@@ -171,4 +191,5 @@ def summary():
 
 
 if __name__ == "__main__":
-    {"phase5": lambda: run("phase5"), "phase6": lambda: run("phase6"), "summary": summary}[sys.argv[1]]()
+    {"phase5": lambda: run("phase5"), "phase6": lambda: run("phase6"), "ext": lambda: run("ext"),
+     "summary": summary}[sys.argv[1]]()

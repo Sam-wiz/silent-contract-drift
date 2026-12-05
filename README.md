@@ -41,6 +41,27 @@ re-reading the contract.
 
 Full tables: [`agent-evals/REPORT.md` §14](agent-evals/REPORT.md) and the paper.
 
+## Extension results (2026-12-02 to 2026-12-04)
+
+- **Repair requires a re-read.** No Claude Code or Codex session repaired
+  without re-reading the contract after the change (0/26); 163/175 that re-read
+  it did.
+- **The notice is robust.** 448 forked sessions: noisy (32/32), repeated (32/32),
+  late (29/32) and wrong-file (27/32) notices all beat silence (6/32). A notified
+  revert leaves 7/32 unsure which version is current.
+- **Compaction re-grounds.** A forced `/compact` at the change with no notice
+  raised repair from 1/16 to 11/16.
+- **Real repository.** Bottle 0.13.2 with a planted `docs/LIMITS.md`: control
+  5/12, notice 12/12.
+- **Exposure.** 62 of 327 merged agent PRs (19%) saw someone else change a
+  prose, schema, config or README file on the base branch while open.
+- **Fourth stack, Antigravity CLI.** The larger Gemini 4 models repaired 33/33
+  unaided and Opus 12/12; the smallest Gemini 1/12. The same Sonnet model repaired 14/21 in Antigravity
+  vs 6/21 in Claude Code (p = 0.0025). Adding Antigravity's per-turn restart note
+  to Claude Code did not close the gap (7/21). The notice fixed every model.
+
+Details: [`agent-evals/REPORT.md` §15](agent-evals/REPORT.md).
+
 ## Layout
 
 | Path | What it is |
@@ -75,7 +96,7 @@ functions and don't point back at the contract.
 ## Reproduce
 
 Requirements: Python 3.11+, plus the client CLIs you want to test (Claude Code,
-Codex CLI or Devin) already logged in. Runs on Claude Code and Codex use your own
+Codex CLI, Antigravity CLI or Devin) already logged in. Runs on Claude Code and Codex use your own
 subscription or API quota.
 
 ```bash
@@ -91,6 +112,9 @@ ARMS="a g" ./run_close.sh sonnet sonnet claude
 ./rerun_isolated.sh                     # the full 225-session Claude Code + Codex re-run
 
 python3 clean_analysis.py               # tables and Fisher exact tests -> results/clean_rows.json
+./run_agy.sh full neon gemini-4-neon-medium   # Antigravity CLI, arms a/g
+python3 analysis_agy.py                 # Antigravity tables + harness contrast
+python3 analysis6.py                    # Phase 6 forked sessions
 ```
 
 **Isolation matters.** Claude Code and Codex load every `AGENTS.md` /

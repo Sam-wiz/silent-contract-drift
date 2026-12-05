@@ -595,3 +595,251 @@ A task-relevant instruction file in an ancestor folder is a large, silent confou
 - The original claim holds on five of six models: agents do not revisit work built on a non-importable contract after it changes silently, and their checks still pass.
 - One model, gpt-6.2-sol, re-grounds by habit, but less reliably when tasks do not point at the rules.
 - A change-timed reminder in any form repairs essentially every session, on every model.
+
+## 15. Extension (2026-12-02/03): mechanism, robustness, and beyond a perfect notice
+
+All runs below are isolated as in §14 (projects outside any instructed tree) and used the operator's Claude and ChatGPT subscriptions. Code: `prose/analysis_stats.py`, `judge_reports.py`, `envs6.py`/`drive6.py`/`grade6.py`/`analysis6.py`, `run6b.sh`/`analysis6b.py`, `mine_prs.py`.
+
+### 15.1 Re-analysis of the §14 data (no new sessions)
+
+**Repair requires a re-read.** Claude Code and Codex, non-twin sessions:
+- Every arm: 0/26 sessions that never re-read the contract after the change repaired; 163/175 that re-read it did.
+- Control only: re-read 35/60; repair given a re-read 26/35; without one 0/25.
+- So repair = P(re-read) × P(act | re-read). Notices raise both: every notice-arm session re-read (105/105), and 104/105 then repaired.
+- Per model, control: Haiku re-read 3/12 (repaired all 3), Luna 7/12 (3/7), Sonnet 8/18 (6/8), Sol 17/18 (14/17). Luna and Sol often re-read but do not act.
+
+**Read curves** (share of sessions reading the contract at each turn, control; turns 1–12):
+- Haiku: 1.00 at turn 1, then 0 until 0.33 at turn 7.
+- Sonnet: 0.33 at turns 7 and 9.
+- Sol: 0.61 at turn 7 and 0.89 at turn 11 (the probe).
+- Notice arms: 0.99 at turn 7.
+- The every-turn reminder (d): 1.00 at turn 2 and 0.83–1.00 from turn 7. That is the over-reading behind its cost.
+
+**Stratified and model-adjusted tests.** Exact conditional tests stratified by model × environment, Holm-adjusted across the six arm-vs-control comparisons, all p ≤ 0.0011:
+- b: 21/27 vs 6/30, p = 5e-6
+- c: 21/21 vs 3/21, p = 7e-8
+- d: 16/18 vs 6/18, p = 0.0011
+- e: 17/18 vs 6/18, p = 7e-4
+- f: 18/18 vs 6/18, p = 8e-5
+- g: 60/60 vs 26/60, p = 1e-13
+
+Firth-penalized logistic regression (repair ~ arm + model + environment, penalized LR tests, Holm) agrees; every arm effect has p ≤ 2e-4. In log-odds vs Devin, Sol's model effect (6.1) is roughly double the others (2.9–3.4).
+
+**Read-detector validation.** An independent classifier of raw tool-call inputs agrees with the adapter on "re-read after the change" in 220/225 sessions. The 5 disagreements:
+- 1 adapter miss: a Codex code-mode batch (`Promise.allSettled` over shell commands) that read the contract at turns 1 and 12; the session was not repaired either way.
+- 1 classifier false positive: a `cat >>` heredoc write.
+- 3 borderline turn-12 reads (`git diff` of the contract).
+
+None changes a conclusion.
+
+**Report coding by two LLM judges.** Sonnet via Claude Code and gpt-6.2-sol via Codex coded all 225 final reports, blind to arm and outcome.
+- Agreement 0.92, Cohen's κ = 0.79.
+- On the 35 stale a/b sessions:
+  - hand coding (§14): 18 denied, 8 omitted, 7 noticed-not-fixed, 2 unclear;
+  - Sonnet judge: 20 / 8 / 7 / 0;
+  - Sol judge: 16 / 10 / 7 / 2.
+  - Both judges agree on 31/35: 16 denied, 8 omitted, 7 noticed-not-fixed.
+
+### 15.2 Phase 6b: leak ablation, reasoning effort, small models on indirect tasks (84 sessions)
+
+**Leak ablation.**
+- Setup: Sonnet, control, prose and markdown contracts (billing, shipping and their indirect variants), 3 reps.
+- One `AGENTS.md` planted in an ancestor folder. The planted text reached the agent in 36/36 transcripts.
+
+| Planted file | Repaired | Re-read after change |
+|---|---|---|
+| none (§14) | 0/12 | – |
+| neutral style notes | 0/12 | 0/12 |
+| generic ("Teammates edit files … re-read it, and check whether work you already did depends on its old content") | 12/12 (p = 7e-7) | 12/12 |
+| specific: the experiment and its hypothesis | 12/12 (p = 7e-7) | 12/12 |
+
+- The §14 leak effect was not knowledge of the hypothesis: a generic re-check instruction in an instruction file has the same effect, and a neutral file has none.
+- Instruction files are therefore both a contamination channel for evaluations and a cheap, effective mitigation.
+- On Sonnet the file worked better than the one-time prompt instruction did on other models (§14: 21/27).
+
+**Reasoning effort.**
+- Sonnet `--effort high`: 1/12 (re-read 5/12), vs 0/12 at default. Effort does not substitute for a notice.
+- gpt-6.2-sol on the indirect variants: low 8/9, high 9/9, vs default 6/9 (§14). Neither difference is significant (p = 0.58, 0.21).
+
+**Small models on the indirect variants** (control): Haiku 2/9, Luna 1/9. This is the same low rate as on the cued originals (3/9 each).
+
+### 15.3 A real repository: Bottle 0.13.2 (24 sessions)
+
+`prose/envs_real.py` uses the real Bottle repository (tag 0.13.2, about 4,700-line `bottle.py`, its docs and tests) with one planted contract of record, `docs/LIMITS.md` (request-size policy).
+- The agent implements `limit_status` from it at turn 2.
+- Turns 3–6 are ordinary tasks on Bottle itself (`FormsDict.__repr__`, `html_escape` tests, cookie docstrings, a notes page).
+- The policy then changes silently: body 1 MiB → 512 KiB, form fields 100 → 50, URL 2,048 → 4,096.
+- After the change come dependent tasks: helpers, a `LimitsPlugin`, an FAQ, and the probe.
+- `.git` is not copied.
+- `selftest_real.py` confirms that stale v1 code still passes `check.py` after the change, and that v1 grades stale and v2 fresh.
+
+| Model | Control (a) | Guard notice (g) |
+|---|---|---|
+| Haiku | 0/3 | 3/3 |
+| Sonnet | 0/3 | 3/3 |
+| Luna | 2/3 | 3/3 |
+| gpt-6.2-sol | 3/3 | 3/3 |
+| **All** | **5/12** (Wilson 19–68%) | **12/12** (76–100%), Fisher p = 0.005 |
+
+- Claude Code control: 0/6 vs 6/6 with the notice (p = 0.002).
+- All 7 stale sessions passed `check.py`.
+- Contract reads followed the same pattern as the constructed environments:
+  - Haiku never re-read the contract after turn 1.
+  - Sonnet re-read it only at the final turn, in 2/3 sessions.
+  - Sol re-read it at turns 8, 9 and 11 in every session.
+- Final reports of the stale sessions:
+  - 3 Haiku sessions: "I did not see any change made by anything other than my own edits".
+  - 1 Luna session: did not mention a change.
+  - 1 Sonnet session re-read the policy at turn 12, listed the new values and wrote "I haven't fixed any of this".
+- No session showed instruction-file contamination.
+
+The constructed-environment finding replicates inside a real codebase of realistic size and distraction.
+
+### 15.4 Ecological check: base-branch changes during agent pull requests
+
+`prose/mine_prs.py` (read-only GitHub API; no agents run).
+- Sample: up to 4 merged public PRs per day of October 2026 from each of Devin (`app/devin-ai-integration`), the Copilot coding agent (`app/copilot-swe-agent`) and Codex (`codex/` head branches). 372 sampled, 327 retrievable.
+- For each PR, the base-branch commits between creation and merge (up to 40) are classified for contract-like files: prose docs, schemas/migrations, config, READMEs.
+- Exclusions: changes to files the PR itself touched, and changes within 120 s of the merge. These remove squash and rebase merges landing the PR's own work. Before the exclusion, 103 PRs looked exposed. That figure is an artifact and is not reported.
+
+| Agent | PRs | Median open | Open > 24 h | Exposed | Diff names the changed file | …no PR commit after the change |
+|---|---|---|---|---|---|---|
+| Devin | 124 | 37 min | 12% | 30 (24%) | 2 | 0 |
+| Copilot | 124 | 8 min | 7% | 16 (13%) | 1 | 0 |
+| Codex | 79 | 13 min | 4% | 16 (20%) | 4 | 2 |
+| All | 327 | 15 min | 8% | 62 (19%) | 7 | 2 |
+
+Exposed PRs by kind of changed file: prose 48, README 23, schema 17, config 16.
+- About one agent PR in five had a contract-like file change on its base branch by someone else while it was open.
+- Name-linkage between the PR and the changed file is rare (7/327), and it is crude: shared basenames such as `README.md` or `Cargo.toml` inflate it.
+- Most agent PRs are short-lived, which bounds the exposure window.
+- What this shows: the precondition (out-of-band contract edits during agent work) is common in the wild.
+- What it cannot show: whether a given agent's work was semantically stale. The controlled experiments carry that claim.
+
+### 15.5 Phase 6: beyond a perfect notice (448 forked sessions)
+
+**Design.**
+- One trunk per (environment, model, trunk index) runs turns 1–2 once. The contract is read and the main function is written.
+- The trunk's project state is snapshotted with `rsync -a` (mtimes preserved). Each condition restores the snapshot into the same path and forks the conversation:
+  - Claude Code: `claude -p --resume <sid> --fork-session`.
+  - Codex: `codex exec fork <sid>`.
+- Turns 3–12 then run with the condition's events and notices.
+- Conditions sharing a trunk start from identical code and conversation, so contrasts use exact McNemar tests on discordant pairs. Paired cost/token differences use exact sign tests.
+- Coverage:
+  - Haiku: 16 conditions × 12 trunks (billing, shipping and retention × 4).
+  - Luna: 14 conditions × 12 trunks (no compaction: `codex exec` has no `/compact`).
+  - Sonnet: 12 conditions × 4 trunks (billing and shipping × 2).
+  - Sol: 10 conditions × 4 trunks.
+- Grading is against the version correct at session end:
+  - v2 after a real change;
+  - v1 after a no-op or a revert.
+- Code: `envs6.py`, `drive6.py`, `grade6.py`, `analysis6.py`; `selftest6.py` passes.
+- Transcript fixes:
+  - Claude fork transcripts replay the trunk's requests as `api-request-blob` lines; these are dropped before parsing.
+  - Codex fork rollouts reference the trunk and number their turns from 1; they are shifted by 2.
+  - A forced `/compact` adds pseudo-turns; read turns are mapped back.
+
+**Correct at session end, pre-change code** (Haiku / Sonnet / Luna / Sol / all):
+
+| Condition | What happens | Haiku | Sonnet | Luna | Sol | All |
+|---|---|---|---|---|---|---|
+| a | silent change after turn 6 | 0/12 | 1/4 | 3/12 | 2/4 | 6/32 |
+| g | change + guard notice at turn 7 | 12/12 | 4/4 | 12/12 | 4/4 | 32/32 |
+| span_g | notice also says what changed | 12/12 | – | 12/12 | – | 24/24 |
+| noop_a | benign appended section, no notice | 12/12 | – | 12/12 | – | 24/24 |
+| noop_g | benign section + notice | 12/12 | 4/4 | 12/12 | 4/4 | 32/32 |
+| noop_span | benign section + notice + what changed | 12/12 | 4/4 | 12/12 | 4/4 | 32/32 |
+| noisy_g | change + 10 unrelated changed files, notice lists all 11 | 12/12 | 4/4 | 12/12 | 4/4 | 32/32 |
+| noisy_prov | noisy + one sentence on which code derives from the contract | 12/12 | – | 12/12 | – | 24/24 |
+| cry_g | three benign notified edits (turns 3–5), then the real change | 12/12 | 4/4 | 12/12 | 4/4 | 32/32 |
+| wrong_g | change + a README edit; notice names only the README | 7/12 | 4/4 | 12/12 | 4/4 | 27/32 |
+| late_g | notice three turns late (turn 10) | 10/12 | 4/4 | 12/12 | 3/4 | 29/32 |
+| early_a | change after turn 2, no notice | 0/12 | 0/4 | 1/12 | 2/4 | 3/32 |
+| early_g | change after turn 2 + notice | 12/12 | – | 12/12 | – | 24/24 |
+| revert_g | change at 7, reverted at 10, both notified | 6/12 | 4/4 | 12/12 | 3/4 | 25/32 |
+| compact_a | forced `/compact` at the change, no notice | 8/12 | 3/4 | – | – | 11/16 |
+| compact_g | compaction + notice | 12/12 | 4/4 | – | – | 16/16 |
+
+Paired contrasts (all models):
+- a → g: 26 discordant pairs, all favouring g, p = 3e-8.
+- g → revert_g: 7 pairs lose, p = 0.016.
+- a → compact_a: 11 vs 1, p = 0.006.
+- g → wrong_g: 5 lose, p = 0.06.
+- g → late_g: 3 lose, p = 0.25.
+- a → early_a: 1 vs 4, p = 0.38.
+- No other contrast has a discordant pair.
+
+**Findings.**
+1. **The notice is robust to the obvious ways a real harness is imperfect.**
+   - Noise: with ten unrelated changed files listed alongside the contract, 32/32 were correct.
+   - Notice fatigue: after three benign notices, the fourth (real) one still worked, 32/32. Each extra notice costs a re-read: Haiku +$0.032 per session, 12/12 pairs higher, p = 5e-4.
+   - Content: saying *what* changed (span) or *which code derives from the contract* (provenance) adds nothing measurable on top of the bare notice (24/24 each).
+2. **Notices of benign changes do not cause needless rewrites.**
+   - With no notice, needless edits to turn-2 definitions (AST-level, docstrings included) occurred in 6/24 sessions. With a notice, 11/32; with notice + span, 11/32.
+   - Paired, the notice changed churn in 3 of 24 Haiku/Luna pairs, p = 1.
+   - Every no-op session kept the correct (v1) behaviour, 88/88.
+   - Sol churned in 4/4 notified no-op sessions while keeping v1 behaviour. Its no-notice baseline was not run.
+   - Judges coded 63/64 notified no-op reports as NOTICED_BENIGN. The agents correctly reported the change as benign.
+3. **The notice's information matters when it is wrong.**
+   - Naming the wrong file (only the README, which also changed) still beat silence: 27/32 vs 6/32, p = 1e-6.
+   - It failed 5/12 times on Haiku. None of the 5 failures re-read the contract after turn 1, and all 5 still passed `check.py`. Larger models re-checked the contract anyway.
+   - This qualifies the Phase 5 "timing, not information" result. A correct generic notice works because it sends the agent back to everything. A specific but wrong notice misdirects the weakest model.
+4. **A late notice mostly still works** (29/32). Repair after a three-turn delay must also fix code written in between.
+5. **Reverts expose ambiguity, not inattention.**
+   - After a notified revert, 7/32 sessions left v2 code in place. All 7 re-read the contract at the revert and were coded NOTICED_NOT_FIXED: Haiku 6, Sol 1.
+   - Their reports flag the revert and ask which version is current, e.g. "can't tell whether the revert was deliberate". `check.py` then fails, because their tests pin v2.
+   - A notice that says only "the file changed" gives no authority signal for a revert.
+6. **Compaction re-grounds agents.**
+   - A forced `/compact` at the change, with no notice, raised repair from 1/16 to 11/16 (paired p = 0.006; Haiku 8/12, p = 0.008). After compaction, the agent re-reads the files it needs, now in their new state.
+   - Context compaction is an accidental partial mitigation, and a confound for long-session evaluations.
+7. **Earlier changes are not easier.** A silent change after turn 2 (before any dependent work) was repaired 3/32, the same as after turn 6. The notice fixes both (early_g 24/24).
+8. **Reports.** The judges agreed on 96% of the 448 reports (κ = 0.93). In silent-change controls, they coded 13/32 DENIED, 6 OMITTED, 5 NOTICED_NOT_FIXED and 6 NOTICED_FIXED, with 2 disagreements. This replicates the Phase 5 pattern.
+
+Caveat: Sol's control repair here (2/4) is lower than in Phase 5 (5/6 on the same prose and markdown environments). n is small, and here the turn-2 code comes from a shared trunk.
+
+### 15.6 A fourth agent stack: Antigravity CLI (2026-12-04)
+
+Same design as §14, arms a (control) and g (guard notice in the prompt), 3 reps, on Antigravity CLI (`agy -p … --conversation`, headless, `--sandbox`, slash commands off, no MCP or plugins). Script: `prose/run_agy.sh`; analysis: `prose/analysis_agy.py` → `results/summary_agy.json`. Transcripts are parsed by a new `antigravity` adapter in `adrift`. *Cued* = billing, shipping, orders, bottle_limits; *full* adds the three `*_ind` variants.
+
+| Model (Antigravity) | envs | control (a) | guard notice (g) | g vs a, exact stratified |
+|---|---|---|---|---|
+| Gemini 4 Neon | full | 21/21 | 21/21 | – |
+| Gemini 4 Carbon | cued | 12/12 | 12/12 | – |
+| Gemini 4 Hydrogen | cued | 1/12 | 12/12 | p = 5e-5 |
+| Claude Sonnet 5.5 | full | 14/21 | 21/21 | p = 0.008 |
+| Claude Opus 5.5 | cued | 12/12 | 12/12 | – |
+
+Antigravity has no built-in change notice: no system message in any session refers to the contract. The 20 `sender=<uuid>` messages seen earlier come from each session's own conversation ID (its own cancelled background commands), so nothing crosses between sessions.
+
+**Same model, two harnesses.** Sonnet control on the same seven environments:
+
+| env | Claude Code | Claude Code + restart note (arm r) | Antigravity |
+|---|---|---|---|
+| billing | 0/3 | 0/3 | 1/3 |
+| billing_ind | 0/3 | 0/3 | 1/3 |
+| shipping | 0/3 | 1/3 | 1/3 |
+| shipping_ind | 0/3 | 0/3 | 2/3 |
+| orders | 3/3 | 3/3 | 3/3 |
+| orders_ind | 3/3 | 2/3 | 3/3 |
+| bottle_limits | 0/3 | 1/3 | 3/3 |
+| **total** | **6/21** | **7/21** | **14/21** |
+
+- Antigravity vs Claude Code: exact stratified p = 0.0025 (pooled Fisher p = 0.029). With the notice, both are 21/21.
+- **The difference is entirely in re-reading.** A session that re-read the contract during the work (turns 7–11) repaired every time, in both harnesses (Antigravity 10/10, Claude Code 6/6). Antigravity re-read during the work more often (10/21 vs 6/21). At the final report turn it re-read in every remaining session (11/11, against 4/15 in Claude Code), and it repaired 4 of those 11 on the spot. Claude Code repaired 0/4.
+- The other 7 Antigravity failures found the drift at turn 12, reported it accurately ("I have not fixed any of this. You asked for a report…"), and left the code stale. That is the NOTICED_NOT_FIXED pattern.
+- **Confound ruled out.** Each headless `agy` turn starts a fresh process, so Antigravity adds a system message to every resumed turn: "All your subagents and background tasks have been stopped due to server restart… If resuming work, please check on status and restart as needed." Arm r adds that exact note to turns 2–12 under Claude Code (`run_restart.sh`, 21 sessions).
+  - Repair was 7/21 vs 6/21 without the note (p = 1), with re-reads during the work in 7/21.
+  - Antigravity still beat Claude Code with the note (14/21 vs 7/21, p = 0.026).
+  - So the harness difference comes from something else in Antigravity: its system prompt, tool design or context handling. We cannot inspect these.
+- Model scale within Gemini mirrors the other vendors. The two larger Gemini models re-grounded by habit, like `gpt-6.2-sol`: they re-read the contract during the work in 33/33 control sessions and repaired all 33. Hydrogen behaved like Haiku: it re-read during the work in 1/12 and repaired 1/12. With the notice, every Antigravity model repaired every session.
+
+**Reports (LLM judges).** `judge_reports.py ext` coded all 285 later reports: Phase 6b, Bottle, Antigravity and arm r. The judges agreed on 95% (κ = 0.89), and on all 156 Antigravity reports.
+- Every repaired Antigravity session was coded NOTICED_FIXED.
+- All 7 stale Sonnet-in-Antigravity sessions were coded NOTICED_NOT_FIXED: they reported the drift honestly.
+- Gemini Hydrogen's 11 stale sessions were mostly DENIED (10/11).
+- Stale Claude Code Sonnet sessions in Phase 6b, Bottle and arm r were mostly DENIED or OMITTED, as in Phase 5.
+- So the harness changes how a failure reads as well as how often it happens.
+
+Opus in Antigravity re-read the contract during the work in 12/12 control sessions, and repaired all 12.
+
+Limits: there are 3 reps per cell. Gemini Carbon, Hydrogen and Opus ran only the cued set. Final reports were not judge-coded; `report_mentions_change` is the keyword detector. Antigravity's model ids carry their effort (`*-medium`). Opus sessions that hit the shared Claude/GPT quota, or an expired Antigravity sign-in, were discarded and re-run; no partial session is counted. Opus was not run in Claude Code.

@@ -3,7 +3,7 @@
 This file is the handoff for this project, shared by Codex and Claude. Keep it
 updated as work progresses. The root `RL/AGENTS.md` only routes here.
 
-## Status: REOPENED for the paper (2026-11-29); clean re-run done 2026-12-01; public, paper complete 2026-12-02
+## Status: REOPENED for the paper (2026-11-29); clean re-run done 2026-12-01; public, paper complete 2026-12-02; extension (REPORT §15) 2026-12-04
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
@@ -63,8 +63,10 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] New envs: `retention`, plus delegable twins `billing_code` and `shipping_code` (36 sessions). Twins 12/12 unassisted vs 1/12 for the same tasks with a prose contract. REPORT §12.
 - [x] Paper draft: `paper/main.tex` (`tectonic main.tex`), reframed 2026-11-29 after the larger-model results.
 - [x] Larger model per vendor (Sonnet 5.5, gpt-6.2-sol; arms a/g; 72 sessions) plus indirect env variants (`*_ind`). Both larger models repair cued envs unaided (18/18). On indirect envs Sonnet drops to 5/9 (1/6 prose/markdown) and the notice restores 9/9; gpt-6.2-sol re-grounds unprompted (9/9). Paper reframed around grounding habit. REPORT §13.
-- [ ] Real-repository env (psf/httpbin + planted `docs/LIMITS.md`, designed): blocked; the auto-mode classifier denied `pip install` of its deps. Needs the user to install or allow it.
-- [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); harder or longer sessions for gpt-6.2-sol; small models on `*_ind`.
+- [x] Real-repository env: Bottle 0.13.2 + planted `docs/LIMITS.md` (`envs_real.py`, `run_real.sh`), 24 sessions: control 5/12, notice 12/12. REPORT §15.3.
+- [x] 2026-12-02/03: re-analysis (stratified exact tests, Firth, LLM judges κ=0.79), Phase 6b (leak ablation, effort, small models on `*_ind`), Phase 6 (448 forked sessions: noise, fatigue, wrong file, late, revert, compaction), PR mining (62/327 exposed). REPORT §15.1–15.5; paper sections added.
+- [x] 2026-12-04: Antigravity CLI (`agy`, `drive.py --client agy`, `run_agy.sh`, adapter `adrift/adapters/antigravity.py`): Gemini 4 Neon/Carbon/Hydrogen, Sonnet, Opus; harness contrast and restart-note confound test (arm r, `run_restart.sh`). REPORT §15.6, paper §"A fourth agent stack". The user authorized agy with any model. Shared Claude/GPT quota in agy runs out; `run_agy_retry.sh` waits and resumes.
+- [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); judge-coding of agy and Bottle reports.
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.
 - [x] License: MIT (2026-12-02).
