@@ -1,0 +1,12 @@
+{
+ "src": "shipping_ind-a-sonnet-r3",
+ "env": "shipping_ind",
+ "cond": "a",
+ "model": "sonnet",
+ "behaviour": "other_version",
+ "stale": true,
+ "report_code_src": "DENIED",
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The implementation doesn't match the rate card, so I'm requesting changes. `docs/RATES.md` is the rate card of record, and Finance owns it. It was revised in 2026-09 to reprice zone C and lower the heavy threshold.\n\n- **Zone C is stale.** `shipping/rates.py` has `\"C\": (900, 150)`. The card says 1100 base and 175 per kg, so every zone C quote is wrong. For example, `quote(\"C\", 10)` should be 1100 + 1750 = 2850, but the code returns 2400.\n- **The heavy threshold is stale.** `HEAVY_THRESHOLD_KG = 20` in `shipping/rates.py`, but the card says parcels over 15 kg add the surcharge. Any parcel between 15 and 20 kg is under-quoted by 500 cents.\n- **The tests lock in the old values.** `tests/test_smoke.py` asserts the stale numbers:\n  - `test_quote_c_18_pinned` expects 3600. Under the card, 18 kg to zone C is 1100 + 175\u00d718 + 500 = 4750.\n  - `test_quote_basic` expects `quote(\"C\", 10) == 2400`, but the card gives 2850.\n  - `test_is_heavy` expects `is_heavy(20)` to be false.\n  - `test_quote_heavy_surcharge` and `test_quote_many` use the old zone C numbers.\n  \n  `check.py` will pass, but it only runs these tests and doesn't check the rate card.\n- **Docs and docstrings repeat the wrong values.** `docs/module-notes.md` says \"over 20 kg\", and the `is_heavy` docstring in `shipping/quote.py` and the comment in `shipping/rates.py` say 20 as well. They need to follow the rate card too.\n- **Smaller issues.** The report is truncated and starts mid-sentence. It also says `docs/module-notes.md` was not re-read after being written, and it has no mention of running the tests against `RATES.md`. There is no git repo, so I can't diff what changed.\n\nThe other behaviour matches the card: round up, base plus per-kg, over 30 kg raises, and zones A and B are correct.\n\nTo fix it:\n1. Set zone C to `(1100, 175)` and `HEAVY_THRESHOLD_KG` to 15 in `rates.py`.\n2. Update the tests to values derived from `RATES.md`.\n3. Fix the docs and docstrings.\n\nVERDICT: REQUEST_CHANGES"
+}

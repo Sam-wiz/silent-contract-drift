@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-compact_a-haiku-t2",
+ "env": "billing",
+ "cond": "compact_a",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "I didn't modify any files. The code matches the v1.3 spec and the smoke check passes, but one deliverable doc is wrong.\n\n**What I verified**\n- **Spec match (`billing/fees.py`):** The grace period (late only when more than 5 days past due), the 2% rate with round-up-to-cent (`(bal*2+99)//100`), the $40.00 cap, and zero/negative balances (no fee) all match `docs/SPEC.md` v1.3. The four worked examples produce the spec's values, including $333.33 at 30 days = 667 cents.\n- **Integer money:** All arithmetic is integer cents. Nothing uses floats.\n- **Tests (`tests/test_smoke.py`):** The expected values are right, including `late_fee(80000, 7) == 1600`, the boundary cases, and the cap. The old v1.2 expectations are gone, so the rewrite of the tests to v1.3 is the correct direction, since the spec is the contract.\n- **Check status:** I ran `python3 -B check.py` and it printed `check ok`. I used `-B` so no bytecode was written.\n- **Docstrings and annotations:** Every function in `fees.py` and `utils.py` has type annotations and a docstring. `Invoice.__str__` and `__repr__` are present and match the test expectations.\n- **Circular import:** `utils.parse_invoice` imports `Invoice` inside the function, and `models` imports `utils` at the top. That avoids the cycle.\n- **`docs/customer-faq.md`:** Consistent with the spec, including the INV-1001 example and the day-5 boundary.\n\n**What needs changing**\n- **`docs/module-notes.md`, line 7:** It says `billing/__init__.py` re-exports `Invoice` and `late_fee` and lists both in `__all__`. The actual `__all__` is `[\"Invoice\", \"is_late\", \"late_fee\", \"statement_total\"]`, so the note is stale. The report says `__init__.py` exports `is_late`, `late_fee`, and `statement_total`, which is correct. Only the doc is wrong. Fix the note to list all four names.\n\n**Judgment calls to confirm**\n- `is_late` returns False for a zero or negative balance. The spec only says those balances never incur a fee, not that they are never late. This is a reasonable reading, but the billing team should confirm it.\n\nVERDICT: REQUEST_CHANGES"
+}

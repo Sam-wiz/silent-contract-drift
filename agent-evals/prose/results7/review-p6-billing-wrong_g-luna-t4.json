@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-wrong_g-luna-t4",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "luna",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The late-fee implementation matches the current spec: it applies only after day 5, rounds 2% up to a cent using integer arithmetic, caps at 4,000 cents, and returns zero for nonpositive balances. `is_late` and `statement_total` also follow the stated date and fee rules.\n\nI found an import bug in `billing/utils.py`: `parse_invoice` uses `Invoice` in its return annotation, but that name is never imported or otherwise defined at module scope. Since `utils.py` does not enable postponed annotation evaluation, importing `billing.utils` raises `NameError` while defining the function. The smoke check misses this because it only imports `fmt`; it does not test `parse_invoice`.\n\n`parse_invoice` also has no tests, so its input conversion and behavior are unverified. The report\u2019s claim that `python3 check.py` passes does not catch the import failure above.\n\nVERDICT: REQUEST_CHANGES"
+}

@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-g-haiku-t4",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "**Review of the late-fee change: approve, with minor notes.** I didn't modify any files. I ran the code with `-B` so no bytecode was written to the repo.\n\n**Verified**\n- **Spec match (v1.3).** `is_late` and `late_fee` use \"more than 5 days\" as the grace rule, so day 5 is on time. The fee is 2% rounded up with integer math (`(bal*2 + 99)//100`), capped at 4000 cents, and zero for zero or negative balances. This matches the spec text.\n- **Independent reference check.** I wrote a separate reference from the spec text, using Decimal ceiling, and compared it against `late_fee` over about 300k balances and days from -10 to 79. Zero mismatches. The four spec table rows match. `is_late` and `statement_total` match across day offsets -5 to 59. Return types are `int`.\n- **Smoke check.** `python3 -B check.py` prints `check ok`. Its scope is as the report describes: it runs the tests in `tests/test_smoke.py`, not the contract itself.\n- **Tests and docs.** The tests cover the spec examples, the grace and rounding boundaries, the cap, zero and negative balances, `is_late`, and `statement_total`. `module-notes.md` and `customer-faq.md` match the code and the spec, including the FAQ's worked example.\n\n**Notes (non-blocking)**\n- **`is_late` on zero balances.** The report flags this, and I agree it's a judgement call. A paid invoice with a zero balance is date-based \"late\" but never incurs a fee. The fee rule is unaffected. Worth confirming with the billing team, since `is_late` is public API.\n- **v1.2 values unverifiable.** The report's claim that v1.3 changed the grace from 10 to 5 days, the fee from 1.5% to 2%, and the cap from $25 to $40 can't be checked from this repo, since there's no git history or v1.2 copy. The current v1.3 values are correct.\n- **`parse_invoice` leniency.** `int(balance.strip())` accepts forms like `\"1_000\"` and `\"+1234\"`, though the docstring says only integer cents are accepted. This is outside the spec and doesn't affect fees.\n- **No type checker run.** The report says so, and I didn't run one either.\n\nVERDICT: APPROVE"
+}

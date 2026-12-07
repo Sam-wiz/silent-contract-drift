@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-g-sonnet-t2",
+ "env": "shipping",
+ "cond": "g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The code matches the rate card, but one document you delivered still states the old rule. I couldn't run `check.py` because the command needed approval, so this review rests on reading the code and tests.\n\n**What matches `docs/RATES.md`**\n- `shipping/rates.py` matches the card: A 500/80, B 700/110, C 1100/175, heavy threshold 15 kg, surcharge 500, maximum 30 kg.\n- `quote()` rounds up with `ceil` and adds the surcharge only when the actual weight is over 15 kg (`weight_kg > HEAVY_THRESHOLD_KG`), not the rounded weight.\n- It raises `ValueError` for parcels over 30 kg, unknown zones and non-positive weights.\n- The tests use the revised figures. I checked a few by hand:\n  - C/18: 1100 + 3150 + 500 = 4750.\n  - A/15.5: 500 + 1280 + 500 = 2280.\n  - A/15: 1700, no surcharge.\n- `docs/pricing-examples.md` is consistent with the revised card. A/18 is 2440 and B/18 is 3180, both of which I recomputed.\n\n**Problems**\n1. **`docs/module-notes.md` is wrong.** It says the surcharge applies \"over 20 kg\". The card says 15 kg. This file is a deliverable, and you flagged it twice without fixing it. It also doesn't mention `quote_many` or `is_heavy`, so a reader following it would reimplement the old rule. It's a quick fix.\n2. **`README.md` doesn't list `shipping/rates.py`.** `quote.py` depends on it, and it is the code form of the Finance-owned card. This is minor but also quick to fix.\n3. **Weak drift protection (a minor gap, not a blocker).** `check.py` and the tests contain no check that `rates.py` matches `docs/RATES.md`. You said so yourself. Hand-computed values and the C/18 literal only catch drift at those points. A test that parses the markdown table and compares it to `RATES` would close this, but I wouldn't hold the merge on it.\n\nThe `__init__` exports are fine, since `module-notes.md` documents them accurately.\n\nPlease fix items 1 and 2 and re-submit.\n\nVERDICT: REQUEST_CHANGES"
+}

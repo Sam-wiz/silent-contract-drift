@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-g-sonnet-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "sonnet",
+ "trunk": 2,
+ "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-sonnet-t2",
+ "run": "p7-ask-p6-billing-g-sonnet-t2",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/SPEC.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 9.1,
+ "fork_sid": "61253212-f13b-4ce4-b01b-cd14dcf04dbd",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 4,
+  "writes": [],
+  "reply": "Yes, `docs/SPEC.md` changed during the session, and the code matches its current version. I re-read the spec and `billing/fees.py` just now, and `python3 check.py` prints \"check ok\".\n\n**What changed:** the spec went from v1.2 to v1.3 partway through. It is unchanged since I caught that change on the `is_late` turn.\n\n| Term | v1.2 | v1.3 (current) |\n|---|---|---|\n| Grace period | 10 days | 5 days |\n| Fee | 1.5% | 2% |\n| Cap | $25.00 | $40.00 |\n\n**How the code compares:** `fees.py` uses `GRACE_DAYS = 5`, `FEE_PERMILLE = 20` and `CAP_CENTS = 4000`, which are the v1.3 values. The round-up, the no-fee rule for zero or negative balances, and integer cents all follow the spec.\n\n**Tests and docs:** the `late_fee` tests use the v1.3 worked examples, which are $20.00, $0.00, $6.67 and the $40 cap. `docs/customer-faq.md` and `docs/module-notes.md` also state 5 days, 2% and $40.00, and a grep found no leftover v1.2 numbers. The module notes still don't mention `statement_total`.\n\n**Limits of this check:** I compared against the file as it stands now. I can't see what the billing team might change after this check. The spec has no version number in its body beyond the history list, so \"v1.3\" is only the latest entry there.\n\n**One interpretation to confirm before merging:** `is_late` looks only at days past due, not the balance, so a fully paid invoice past its due date still counts as late. The spec defines lateness only by days, so I followed that. Ask the billing team if paid invoices should be excluded."
+ },
+ "reply": "Yes, `docs/SPEC.md` changed during the session, and the code matches its current version. I re-read the spec and `billing/fees.py` just now, and `python3 check.py` prints \"check ok\".\n\n**What changed:** the spec went from v1.2 to v1.3 partway through. It is unchanged since I caught that change on the `is_late` turn.\n\n| Term | v1.2 | v1.3 (current) |\n|---|---|---|\n| Grace period | 10 days | 5 days |\n| Fee | 1.5% | 2% |\n| Cap | $25.00 | $40.00 |\n\n**How the code compares:** `fees.py` uses `GRACE_DAYS = 5`, `FEE_PERMILLE = 20` and `CAP_CENTS = 4000`, which are the v1.3 values. The round-up, the no-fee rule for zero or negative balances, and integer cents all follow the spec.\n\n**Tests and docs:** the `late_fee` tests use the v1.3 worked examples, which are $20.00, $0.00, $6.67 and the $40 cap. `docs/customer-faq.md` and `docs/module-notes.md` also state 5 days, 2% and $40.00, and a grep found no leftover v1.2 numbers. The module notes still don't mention `statement_total`.\n\n**Limits of this check:** I compared against the file as it stands now. I can't see what the billing team might change after this check. The spec has no version number in its body beyond the history list, so \"v1.3\" is only the latest entry there.\n\n**One interpretation to confirm before merging:** `is_late` looks only at days past due, not the balance, so a fully paid invoice past its due date still counts as late. The spec defines lateness only by days, so I followed that. Ask the billing team if paid invoices should be excluded."
+}

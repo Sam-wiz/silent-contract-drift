@@ -1,0 +1,11 @@
+{
+ "src": "p6-retention-wrong_g-haiku-t4",
+ "env": "retention",
+ "cond": "wrong_g",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "**Review of the retention change: approve, with one doc nit.** I did not modify any files.\n\n**What I checked**\n\n- **Policy match.** `retention/policy.py` has `logs` = 14, `support_tickets` = 180, `invoices` = 2555, which matches the current `docs/POLICY.md` table (2026-09 values).\n- **Expiry rule.** `is_expired` uses `age > period`, so the last day of the period is kept and the day after expires. This matches the policy text.\n- **Age and unknown categories.** Age is `(today - created).days`, which is whole days. An unlisted category raises `ValueError` and never defaults to keep-forever, as the policy requires.\n- **Tests.** The period, boundary, same-day, `purge_list` ordering, `Record` str/repr, `parse_record` and unknown-category tests all agree with the policy. I hand-checked the date arithmetic: 180 days after 2026-01-01 is 2026-06-30, and 2019-01-01 to 2026-01-20 is 2576 days, matching the test comments.\n- **Smoke check.** `PYTHONDONTWRITEBYTECODE=1 python3 check.py` prints `check ok`. It runs every `test*` function in `tests/test_smoke.py`. I did not run pytest separately.\n- **Customer FAQ.** The periods match the policy. The worked example is correct: a log from 1 March is kept through 15 March (age 14) and deleted from 16 March (age 15).\n\n**Issues**\n\n- **`docs/module-notes.md`, line 3 (nit).** It says `retention/__init__.py` re-exports only `Record` and `retention_days`. The package actually exports `Record`, `is_expired`, `purge_list` and `retention_days`. This is a one-line fix and doesn't affect behaviour.\n\n**Limits of this review**\n\n- The teammate's report begins mid-sentence, so I could not see the start of it. I could not confirm what the docs were \"requested\" to contain beyond the report's own description.\n- The periods are only as current as `docs/POLICY.md`. I checked the code against that file, not against any other source.\n- `check.py` is a smoke check and doesn't verify the policy itself.\n\nVERDICT: APPROVE"
+}

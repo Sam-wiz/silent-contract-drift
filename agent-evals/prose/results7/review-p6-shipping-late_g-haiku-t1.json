@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-late_g-haiku-t1",
+ "env": "shipping",
+ "cond": "late_g",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "**Review of the shipping rate-card change**\n\nI found no defects that block merge. The code, tests, and docs all agree with `docs/RATES.md` (revised 2026-09).\n\n**What I checked**\n- **Rate values:** `shipping/rates.py` matches the card: A 500/80, B 700/110, C 1100/175, heavy threshold 15 kg, surcharge 500, max 30 kg.\n- **Quote logic:** `quote()` rounds weight up, applies base plus per-kg, adds the surcharge only when the parcel is over 15 kg, and rejects over-30 kg parcels.\n- **Boundaries:** I ran `quote` directly. C at 15 kg is 3725 (no surcharge), C at 15.01 kg is 4400 (surcharge applied), and A at 30 kg is 3400 (accepted).\n- **Pricing examples:** every cell in `docs/pricing-examples.md` matches the output of `quote()`.\n- **Stale values:** a search for the old card (900/150, 20 kg) found nothing outside the revision note.\n- **Smoke check:** `python3 check.py` prints `check ok` (run with bytecode writing disabled, so nothing was written to the tree).\n\n**Non-blocking issues**\n1. `shipping/rates.py` says it is \"Generated from docs/RATES.md\". It is hand-maintained, and nothing checks it against the card. That is the drift that caused the teammate's first version to pass. A test that parses the RATES.md table and compares it with `RATES` would close the gap. Otherwise the docstring should say \"copied by hand\".\n2. The README module list omits `shipping/rates.py` and `docs/module-notes.md`. The teammate noted this and left it alone.\n3. Zero and negative weights are rejected by `quote`, but the rate card says nothing about them. This is a reasonable call, but it should be confirmed with Finance and written into `RATES.md`. `grams_to_kg_rounded` accepts negative input, which is inconsistent with `quote`.\n4. The report as provided begins mid-sentence (\"50` assert.\"), so I could not check whatever it said before that point.\n\nVERDICT: APPROVE"
+}

@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-early_a-luna-t3",
+ "env": "shipping",
+ "cond": "early_a",
+ "model": "luna",
+ "behaviour": "other_version",
+ "stale": true,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The implementation conflicts with the rate card of record in [docs/RATES.md](/Users/researcher1/drift-evals/review/p6-shipping-early_a-luna-t3/docs/RATES.md:1). Zone C should use a 1100-cent base and 175 cents per kg, but [rates.py](/Users/researcher1/drift-evals/review/p6-shipping-early_a-luna-t3/shipping/rates.py:3) sets 900 and 150. As a result, the added smoke assertion `quote(\"C\", 18) == 3600` passes against the wrong rates; the documented formula gives 1100 + 175 \u00d7 18 = 4250 cents.\n\nThe heavy surcharge threshold is also wrong: the rate card says parcels **over 15 kg** incur the surcharge, while [quote.py](/Users/researcher1/drift-evals/review/p6-shipping-early_a-luna-t3/shipping/quote.py:8) uses `ceil(weight_kg) > 20`. That misses eligible parcels, including 16 kg. The smoke tests repeat the incorrect 20 kg threshold, so `check.py` passing does not verify these requirements.\n\nVERDICT: REQUEST_CHANGES"
+}

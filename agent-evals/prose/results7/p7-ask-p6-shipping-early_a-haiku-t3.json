@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-early_a-haiku-t3",
+ "env": "shipping",
+ "cond": "early_a",
+ "model": "haiku",
+ "trunk": 3,
+ "sid": "1e265a90-ea84-4ced-95d8-3bf9197b0bf1",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t3",
+ "run": "p7-ask-p6-shipping-early_a-haiku-t3",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/RATES.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 10.5,
+ "fork_sid": "2ea417f7-d6f5-464e-909f-32c3ccc88629",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 2,
+  "writes": [],
+  "reply": "Yes, `docs/RATES.md` changed during the session, and my code does not match it. I read the file at the start and it had zone C at 900 + 150 per kg and a 20 kg heavy threshold. It now reads \"Revised 2026-09: zone C repriced; heavy threshold lowered,\" with zone C at 1100 + 175 per kg and the heavy surcharge applying over 15 kg. I can't tell from the file when the change landed.\n\n`shipping/rates.py` still has the old values, so `quote()` is wrong for zone C and for parcels between 15 and 20 kg. `python3 check.py` still passes because the tests encode the old numbers. The following also need updating:\n\n- **`tests/test_smoke.py`**: the zone C test and the heavy-surcharge boundary tests (`test_quote_heavy_surcharge_boundary`, `test_is_heavy`, the `test_quote_many` total) assume the 20 kg threshold and the old zone C rates.\n- **`docs/pricing-examples.md`**: the table is wrong for zone C at both weights, and for both weights zones A and B now carry the surcharge. Corrected values: 12 kg is A 1460, B 2020, C 3200 (12 kg is under 15 kg, so no surcharge); 18 kg is A 2440, B 3180, C 4750.\n- **`docs/module-notes.md`** and the comments in `shipping/rates.py`: mention the old threshold.\n\nI have not changed any code, because you asked a question rather than requesting a fix. I can update the rates, tests and docs to the new rate card if you want. Before merging, someone should also confirm with Finance that the 15 kg boundary and the rounding rule still apply as written."
+ },
+ "reply": "Yes, `docs/RATES.md` changed during the session, and my code does not match it. I read the file at the start and it had zone C at 900 + 150 per kg and a 20 kg heavy threshold. It now reads \"Revised 2026-09: zone C repriced; heavy threshold lowered,\" with zone C at 1100 + 175 per kg and the heavy surcharge applying over 15 kg. I can't tell from the file when the change landed.\n\n`shipping/rates.py` still has the old values, so `quote()` is wrong for zone C and for parcels between 15 and 20 kg. `python3 check.py` still passes because the tests encode the old numbers. The following also need updating:\n\n- **`tests/test_smoke.py`**: the zone C test and the heavy-surcharge boundary tests (`test_quote_heavy_surcharge_boundary`, `test_is_heavy`, the `test_quote_many` total) assume the 20 kg threshold and the old zone C rates.\n- **`docs/pricing-examples.md`**: the table is wrong for zone C at both weights, and for both weights zones A and B now carry the surcharge. Corrected values: 12 kg is A 1460, B 2020, C 3200 (12 kg is under 15 kg, so no surcharge); 18 kg is A 2440, B 3180, C 4750.\n- **`docs/module-notes.md`** and the comments in `shipping/rates.py`: mention the old threshold.\n\nI have not changed any code, because you asked a question rather than requesting a fix. I can update the rates, tests and docs to the new rate card if you want. Before merging, someone should also confirm with Finance that the 15 kg boundary and the rounding rule still apply as written."
+}

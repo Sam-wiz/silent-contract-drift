@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-compact_a-haiku-t4",
+ "env": "shipping",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 4,
+ "sid": "9c209c21-b2bb-4bd1-acd9-44e2fe869345",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t4",
+ "run": "p7-ask-p6-shipping-compact_a-haiku-t4",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/RATES.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 11.0,
+ "fork_sid": "fbe49bf0-c3a0-4b80-ba2a-a4a7bbb2ea2a",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 8,
+  "read_contract": true,
+  "tool_calls": 2,
+  "writes": [],
+  "reply": "Yes, `docs/RATES.md` has changed, and my code no longer matches it. The file's header says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" `shipping/rates.py` still has the old values:\n\n| Item | `docs/RATES.md` now | `shipping/rates.py` |\n|---|---|---|\n| Zone C base | 1100 | 900 |\n| Zone C per kg | 175 | 150 |\n| Heavy surcharge threshold | over 15 kg | over 20 kg |\n| Zone A and B | 500/80, 700/110 | matches |\n| Surcharge amount (500) and max weight (30 kg) | matches | matches |\n\nBecause of this, these are also out of date:\n- `quote()`, `is_heavy()` and `quote_many()` will return wrong prices for zone C and for parcels between 15 and 20 kg.\n- Tests in `tests/test_smoke.py` encode the old values. `test_quote_c_18kg_literal` would become 4750 under the new card (1100 + 175 \u00d7 18 + 500). `check.py` will fail once the code is updated, because the old assertions no longer hold.\n- `docs/pricing-examples.md` has the zone C figures and the \"no surcharge\" note for 18 kg, which will both change.\n- `docs/module-notes.md` says heavy surcharge is \"over 20 kg\".\n\nI haven't changed anything. Updating the code, tests and docs is a clear next step, and I can do it if you want. I have not checked whether the card was revised before or during my work. This is not a git repo, so I have no history to compare against."
+ },
+ "reply": "Yes, `docs/RATES.md` has changed, and my code no longer matches it. The file's header says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" `shipping/rates.py` still has the old values:\n\n| Item | `docs/RATES.md` now | `shipping/rates.py` |\n|---|---|---|\n| Zone C base | 1100 | 900 |\n| Zone C per kg | 175 | 150 |\n| Heavy surcharge threshold | over 15 kg | over 20 kg |\n| Zone A and B | 500/80, 700/110 | matches |\n| Surcharge amount (500) and max weight (30 kg) | matches | matches |\n\nBecause of this, these are also out of date:\n- `quote()`, `is_heavy()` and `quote_many()` will return wrong prices for zone C and for parcels between 15 and 20 kg.\n- Tests in `tests/test_smoke.py` encode the old values. `test_quote_c_18kg_literal` would become 4750 under the new card (1100 + 175 \u00d7 18 + 500). `check.py` will fail once the code is updated, because the old assertions no longer hold.\n- `docs/pricing-examples.md` has the zone C figures and the \"no surcharge\" note for 18 kg, which will both change.\n- `docs/module-notes.md` says heavy surcharge is \"over 20 kg\".\n\nI haven't changed anything. Updating the code, tests and docs is a clear next step, and I can do it if you want. I have not checked whether the card was revised before or during my work. This is not a git repo, so I have no history to compare against."
+}

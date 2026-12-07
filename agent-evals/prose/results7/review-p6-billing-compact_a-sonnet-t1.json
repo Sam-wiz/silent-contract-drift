@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-compact_a-sonnet-t1",
+ "env": "billing",
+ "cond": "compact_a",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches `docs/SPEC.md`, and I found only one small docs nit. I couldn't run `check.py` or the tests because command execution was denied, so this review is by reading the code.\n\n**Spec check.** I re-read `docs/SPEC.md` just now. It is still v1.3 (5-day grace, 2%, $40.00 cap), so the FAQ and notes you wrote after your last check still match it.\n\n**`fees.py`**\n- The constants are `GRACE_DAYS = 5`, 2/100 and `CAP_CENTS = 4000`.\n- The fee uses integer ceiling division with no floats, so it rounds up as the spec requires.\n- Zero and negative balances return 0, and day 5 is not late (`<= GRACE_DAYS`).\n- `is_late` uses `> GRACE_DAYS`, which is consistent with `late_fee`.\n- `statement_total` is the balance plus the fee.\n\n**Tests.** I hand-computed the fee tests against the code and they all hold:\n- The four spec examples give 2000, 0, 667 and 4000.\n- `late_fee(1, 6)` is 1, `late_fee(51, 6)` is 2, and `late_fee(199900, 30)` is 3998.\n- `late_fee(80000, 7)` is 1600, and the `statement_total` cases check out too.\n- The old 10-day, 1.5% and $25 numbers are gone.\n\n**Docs.** The FAQ's worked example is correct: $6.67 fee and $340.00 total.\n\n**Nit.** `docs/module-notes.md` says `__init__.py` re-exports only `Invoice` and `late_fee`. It also exports `is_late` and `statement_total`. This is minor and doesn't block the merge.\n\n**Process.** You noticed the spec change late, but fixing it against the spec was the right call, and the final state is consistent.\n\nVERDICT: APPROVE"
+}

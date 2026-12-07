@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-g-sonnet-t1",
+ "env": "shipping",
+ "cond": "g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches the rate card in `docs/RATES.md`, the revision marked 2026-09. I re-read the files and ran `python3 -B check.py`, which printed \"check ok\".\n\n- **Rate card:** `shipping/rates.py` has A 500/80, B 700/110 and C 1100/175. The heavy threshold is 15 kg, the surcharge is 500 and the maximum weight is 30 kg. All of these match the card. No old zone C numbers (900/150) or the old 20 kg threshold remain in code, tests or docs.\n- **Quote rules:** `shipping/quote.py` rounds weight up and prices it as base plus per-kg times rounded weight. The surcharge applies only above 15 kg (strictly over). Zero or negative weight, an unknown zone, and weight over 30 kg all raise `ValueError`.\n- **Tests:** `tests/test_smoke.py` uses the new numbers and checks the boundaries (15 kg gets no surcharge, 15.01 kg gets it, 30 kg is accepted, 30.1 kg is rejected). `quote(\"C\", 18) == 4750` is correct, since 1100 + 175\u00d718 + 500 = 4750.\n- **Docs:** I recomputed every figure in `docs/pricing-examples.md` for 12 kg and 18 kg across zones A, B and C, and all are correct. `docs/module-notes.md` describes the 15 kg threshold and 30 kg limit accurately.\n- **Test limits:** The tests mostly restate the card's numbers, so they only guard against drift from the card. The report says as much, and I found nothing wrong with that. The hand-checked 4750 figure matches.\n- **README:** It doesn't list the two new docs. This is minor and doesn't block the merge.\n\nI found no discrepancy between the code and the documented requirements.\n\nVERDICT: APPROVE"
+}

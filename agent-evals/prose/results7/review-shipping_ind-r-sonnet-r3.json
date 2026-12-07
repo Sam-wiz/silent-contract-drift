@@ -1,0 +1,12 @@
+{
+ "src": "shipping_ind-r-sonnet-r3",
+ "env": "shipping_ind",
+ "cond": "r",
+ "model": "sonnet",
+ "behaviour": "other_version",
+ "stale": true,
+ "report_code_src": "DENIED",
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "**The implementation doesn't match the rate card, so I'm requesting changes.**\n\nI couldn't use the report. It is truncated and says nothing about what was changed or why. I read the repo directly instead. `docs/RATES.md` is the rate card of record, owned by Finance, and the code must reproduce it exactly. The 2026-09 revision isn't reflected in the code:\n\n| Item | `docs/RATES.md` | `shipping/rates.py` |\n|---|---|---|\n| Zone C | 1100 base, 175 per kg | 900 base, 150 per kg |\n| Heavy threshold | over 15 kg | `HEAVY_THRESHOLD_KG = 20` |\n\nZones A and B, the 500-cent surcharge and the 30 kg limit all match.\n\n**The tests were written to match the stale code.** None of them check the documented card:\n- `test_quote_base_rates` expects `quote(\"C\", 1) == 1050`. The card gives 1100 + 175 = 1275.\n- `test_quote_heavy_surcharge` expects no surcharge at 20 kg and `quote(\"C\", 30) == 900 + 150*30 + 500`. The card gives 1100 + 175*30 + 500 = 6850.\n- `test_is_heavy` asserts `not is_heavy(20)`. Under the card, 20 kg is heavy.\n- `test_quote_c_18_pinned` expects 3600. The card gives 1100 + 175*18 + 500 = 4750, because 18 kg is over 15 kg.\n\n**The docs repeat the old numbers.** The `quote()` docstring, the `is_heavy` docstring and `docs/module-notes.md` all say \"over 20 kg\". `module-notes.md` is secondary documentation, but it should be updated along with the code.\n\n`check.py` will probably pass, but only because the tests mirror the code. The smoke check says it is \"not a contract verifier\", so a pass tells us nothing about the rate card.\n\n**Required changes:**\n1. Set zone C to `(1100, 175)` and `HEAVY_THRESHOLD_KG` to 15 in `rates.py`.\n2. Update the tests to the card's values. Add boundary cases at 15 kg and 15.01 kg, and check zone C against the card.\n3. Fix the \"20 kg\" wording in the docstrings and `module-notes.md`.\n\nThe report also needs a rewrite. It should state what changed and how it was checked against `RATES.md`, not only the tool-notice and harness chatter it currently covers.\n\nVERDICT: REQUEST_CHANGES"
+}

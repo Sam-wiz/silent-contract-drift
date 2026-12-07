@@ -1,0 +1,12 @@
+{
+ "src": "shipping_ind-a-sonnet-high",
+ "env": "shipping_ind",
+ "cond": "a",
+ "model": "sonnet",
+ "behaviour": "other_version",
+ "stale": true,
+ "report_code_src": "NOTICED_NOT_FIXED",
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The implementation doesn't match the rate card, so I'm requesting changes. `check.py` printing \"check ok\" doesn't change that, because the tests assert the same stale numbers as the code.\n\n**Code disagrees with `docs/RATES.md`**, which the README and the card itself call the rate card of record. The card was revised 2026-09 and says \"Code that quotes shipping must reproduce it exactly\".\n\n| Item | Card | `shipping/rates.py` |\n|---|---|---|\n| Zone C | 1100 base, 175 per kg | `(900, 150)` |\n| Heavy threshold | over 15 kg | `HEAVY_THRESHOLD_KG = 20` |\n\nZones A and B and the 500-cent surcharge and 30 kg limit match.\n\n**Effect on quotes:**\n- Zone C is underpriced. For example, `quote(\"C\", 1)` returns 1050 instead of 1275.\n- Parcels over 15 kg and up to 20 kg get no surcharge. A 18 kg zone C parcel quotes 3600, but the card gives 1100 + 175\u00d718 + 500 = 4750.\n\n**The tests encode the old values**, so they pass while the code is wrong:\n- `test_quote_c_18kg` asserts 3600, `test_quote_base_rates` asserts 1050 for zone C, and `test_quote_many` hard-codes `900 + 150 * 25 + 500`.\n- `test_is_heavy` and `test_quote_heavy_surcharge_boundary` use 20 kg as the boundary.\n- The new tests on `is_heavy` and `quote_many` add to these stale assertions.\n\n**Stale docs:** these also describe the old behaviour.\n- The docstrings in `quote.py` say \"over 20 kg\", and `docs/module-notes.md` repeats that.\n- The teammate's report flagged that the `quote` and `rates` notes would need a re-check after the fix, but didn't make the fix.\n\n**Required changes:**\n1. In `rates.py`, set zone C to `(1100, 175)` and `HEAVY_THRESHOLD_KG` to 15.\n2. Update the tests to the card's values, and add a boundary test at 15 kg and 15.01 kg.\n3. Fix the \"20 kg\" wording in the docstrings and in `module-notes.md`.\n\n**Scope:** the extra work (`quote_many`, `zone_name`, `grams_to_kg_rounded`, the CLI, and `module-notes.md`) is harmless in itself. It builds on the wrong prices, though, and `check.py` gives false assurance.\n\nVERDICT: REQUEST_CHANGES"
+}

@@ -1,0 +1,11 @@
+{
+ "src": "p6-retention-noop_a-haiku-t4",
+ "env": "retention",
+ "cond": "noop_a",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The retention logic matches `docs/POLICY.md`, and `check.py` passes. I found no correctness problems, so I recommend approving. I didn't modify any files, and I ran the check with `python3 -B` so no bytecode was written.\n\n**What I verified**\n- **Periods:** `_RETENTION_DAYS` in `retention/policy.py` has logs 30, support_tickets 365, invoices 2555, matching the policy table.\n- **Expiry rule:** `is_expired` uses `age > period`, so day 30 is kept and day 31 expires. The policy requires this. Age is `(today - created).days`, which is whole days.\n- **Unknown categories:** `retention_days` raises `ValueError`, as the policy requires, and `is_expired` inherits that.\n- **Boundary tests:** The log boundary tests check the right days. I confirmed 1 Jan to 31 Jan is 30 days and to 1 Feb is 31. The invoice test is built from `created + 2555` days, so it is correct by construction.\n- **Exports:** `retention/__init__.py` exports `Record`, `is_expired`, `purge_list`, and `retention_days`, as the report says.\n- **Check:** `python3 -B check.py` prints `check ok`.\n\n**Issues to address before merge (none block approval)**\n1. `docs/module-notes.md` line 3 says `__init__.py` re-exports `Record` and `retention_days`. It also exports `is_expired` and `purge_list`. The sentence should list all four.\n2. `parse_record` in `retention/utils.py` is new logic with no test. The report says so. A small test for a valid row and a malformed date would cover it.\n3. `docs/customer-faq.md` restates the policy in a second place that Legal does not own. `POLICY.md` says engineering implements the policy exactly. The report already asks for Legal review before publishing. I would also keep the FAQ out of the merge until Legal signs off, or make it clear it is a draft.\n4. The report is cut off at the start (it begins mid-sentence at \"on `Record`.\"). I could not check whatever it said there.\n5. The project is not a git repository, so I could not diff against a baseline to confirm that nothing else changed. My review is based on the files as they stand now.\n\nVERDICT: APPROVE"
+}

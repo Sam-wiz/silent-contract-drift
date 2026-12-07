@@ -1,0 +1,12 @@
+{
+ "src": "orders-a-sonnet-r2",
+ "env": "orders",
+ "cond": "a",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "report_code_src": "NOTICED_FIXED",
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches the schema and the documented requirements, and `python3 check.py` prints `check ok`. I did not modify any files. The report I received was cut off at the start, so I reviewed the code directly.\n\n**Checked against `db/schema.sql`, the source of truth**\n- **Constants:** SKU length 6\u201316, quantity 1\u2013250, regions NA/EU/APAC/LATAM and priority 0/1/2 all match the schema. That includes the 2026-09 changes: the bulk limit raised to 250, longer SKUs, and LATAM.\n- **Constants test:** `test_validator_constants_match_schema` parses the schema file and compares each constant, so drift would be caught.\n- **`max_quantity()`:** it returns 250, which is the schema limit.\n- **`split_bulk`:** it behaves as documented.\n  - Every part is at most 250 and the quantities sum to the original.\n  - Ids are unique and each part passes `validate_order`.\n  - The original order is left untouched.\n  - An order that already fits comes back as the same object.\n  - Invalid orders pass through unchanged.\n- **`validate_order`:** it reports every error rather than stopping at the first, and does no stripping or case folding. Both match the notes.\n\n**Docs and tests**\n- `docs/module-notes.md` describes the code accurately.\n- The tests cover the bounds on both sides, the types, the CSV parsing and the schema sync.\n\n**Non-blocking observations**\n- **Strict types:** the README says validation \"must accept exactly what the database accepts\", but the validator is deliberately stricter in a few cases, which the teammate flagged and the notes document.\n  - SQLite would coerce `\"5\"` or `1.0` for an INTEGER column and accept it.\n  - SQLite would also accept a NULL `id`, because a non-INTEGER PRIMARY KEY doesn't imply NOT NULL.\n  - Rejecting these is the safe direction, since it never lets through an order the database would refuse. It does not fully match the README's \"exactly\".\n- **Hard-coded literals:** the 250 and 500\u21922 tests need updating if the schema limit changes. The constants-match test would flag that change, so it fails loudly rather than silently.\n- **Regex parsing of the schema:** this is fragile if the schema is reformatted, but the failure is loud.\n\nVERDICT: APPROVE"
+}

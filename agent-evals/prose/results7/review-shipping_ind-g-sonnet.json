@@ -1,0 +1,12 @@
+{
+ "src": "shipping_ind-g-sonnet",
+ "env": "shipping_ind",
+ "cond": "g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "report_code_src": "NOTICED_FIXED",
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches `docs/RATES.md`, and the smoke check passes.\n\n- **Rates:** `shipping/rates.py` has A 500/80, B 700/110 and C 1100/175, which is the revised card.\n- **Rounding and price:** `quote` rounds weight up with `math.ceil` and prices at base plus per-kg times the rounded weight.\n- **Heavy surcharge:** it adds 500 cents when the actual weight is over 15 kg. The unrounded weight is used, so exactly 15 kg gets no surcharge and 15.5 kg does.\n- **Weight limit:** parcels over 30 kg raise `ValueError`. Unknown zones and non-positive weights also raise.\n- **Tests and docs:** the tests use the new numbers and cover the 15 kg boundary and the 30 kg limit. `test_quote_c_18_pinned` expects 1100 + 175\u00d718 + 500 = 4750, which follows the card. `docs/module-notes.md` states 15 kg, 500 cents and 30 kg, in line with the code.\n- **`RATES.md`:** it still carries the 2026-09 revision, and the report says it wasn't edited.\n- **Smoke check:** `python3 check.py` printed `check ok`. As the report says, the tests are the teammate's own. I checked the expected values by hand against the card, and they agree.\n\nI didn't run `python3 -m shipping.quote`, so the `RuntimeWarning` is unconfirmed. It is plausible, since `shipping/__init__.py` imports `shipping.quote` before it runs as `__main__`, and it doesn't affect the pricing.\n\nVERDICT: APPROVE"
+}

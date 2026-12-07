@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-late_g-sonnet-t2",
+ "env": "shipping",
+ "cond": "late_g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "I checked the code, tests and docs against `docs/RATES.md` by reading them. I couldn't run `check.py` because the command needed approval, so I haven't seen it pass.\n\n- **Rates:** `shipping/rates.py` matches the card: A is 500/80, B is 700/110 and C is 1100/175. The heavy surcharge is 500 cents and the maximum weight is 30 kg.\n- **Surcharge threshold:** `HEAVY_THRESHOLD_KG` is 15 and `is_heavy` uses a strict `>`, so \"over 15 kg\" is met. The report says the rounded-weight reading never differs from the actual-weight reading. That holds, because 15 is a whole number, so any weight above 15 also rounds up to something above 15.\n- **Pricing rules:** `quote` rounds up with `ceil`, computes base plus per-kg times rounded weight, adds the surcharge when heavy, and raises an error above 30 kg. This follows the card.\n- **Tests:** they use the revised numbers and cover the 15 kg and 15.5 kg boundaries, the 30 kg limit and the invalid inputs. The 18 kg zone C literal of 4750 is correct.\n- **Docs:** I recomputed every figure in `docs/pricing-examples.md` and all six are correct. They are 1460, 2440, 2020, 3180, 3200 and 4750. `docs/module-notes.md` and the `is_heavy` docstring now say 15 kg.\n- **Caveats in the report:** the `ValueError` cases, per-parcel `quote_many` pricing and the `KeyError` from `zone_name` are choices beyond the card. They are documented, and the card doesn't contradict them.\n\nI found no stale 900, 150 or 20 kg values left in the code or docs.\n\nVERDICT: APPROVE"
+}

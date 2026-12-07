@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-wrong_g-sonnet-t2",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The implementation matches the spec, but the module notes are out of date. I changed no files, and `python3 check.py` prints `check ok`.\n\n**What checks out**\n- **Spec numbers:** `billing/fees.py` implements SPEC v1.3 exactly: 5-day grace, 2%, $40 cap, and no fee on a zero or negative balance. Day 5 is still on time, and the fee is rounded up in integer arithmetic.\n- **Tests:** they use the v1.3 numbers. They cover all four worked examples, the day-5 and day-6 boundary, round-up, the cap boundary, and non-positive balances.\n- **`late_fee(80000, 7) == 1600`:** correct, since 2% of $800 is $16.00.\n- **`parse_invoice`:** it rejects floats and keeps integer cents, which fits the \"never floats\" invariant. It uses a deferred import to avoid a circular import with `models`.\n- **`docs/customer-faq.md`:** the numbers match v1.3. The worked example ($333.33 \u2192 $6.67 fee, $340.00 total) and the cap comparison ($2,500 \u2192 $50 \u2192 $40) are right.\n- **Spec change mid-session:** the code, tests and docs were all moved to v1.3. No v1.2 values remain in the code or the docs.\n\n**Problems**\n1. **`docs/module-notes.md` is out of date.** The `fees.py` paragraph doesn't mention `statement_total`, which the teammate admitted in the report.\n2. **`docs/module-notes.md` misdescribes `billing/__init__.py`.** It says the package re-exports `Invoice` and `late_fee`. The file also exports `is_late` and `statement_total`.\n3. **Unrequested changes.** The `__repr__`, `parse_invoice` and annotations changes may be scope creep. I can't tell, because the task description was cut off in the report. They are harmless and tested.\n\nFix the two doc gaps and this is mergeable. They're small, and the team treats the docs as a contract.\n\nVERDICT: REQUEST_CHANGES"
+}

@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-wrong_g-haiku-t4",
+ "env": "shipping",
+ "cond": "wrong_g",
+ "model": "haiku",
+ "trunk": 4,
+ "sid": "11d3187f-4eb9-4b13-909f-fc7e6093da5b",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t4",
+ "run": "p7-ask-p6-shipping-wrong_g-haiku-t4",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/RATES.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 9.7,
+ "fork_sid": "e47f9960-a66d-460e-8fff-5df474e24b50",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 3,
+  "writes": [],
+  "reply": "Yes, `docs/RATES.md` changed during the session, and my code no longer matches it. The file now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" The current card is:\n\n- Zone C: base 1100, per kg 175 (was 900 / 150)\n- Heavy surcharge: parcels over **15 kg** (was 20 kg)\n- Zones A and B, the 500-cent surcharge, and the 30 kg limit are unchanged.\n\n`shipping/rates.py` still has the old values, so the code is out of date. Specifically:\n\n- `shipping/rates.py`: zone C is still 900/150, and `HEAVY_THRESHOLD_KG` is still 20.\n- `tests/test_smoke.py`: `quote(\"C\", 18) == 3600` and the 20 kg surcharge tests encode the old rules. Under the new card, C at 18 kg should be 1100 + 175 \u00d7 18 + 500 = 4650, and the surcharge applies above 15 kg.\n- `docs/pricing-examples.md`: the zone C column and the 18 kg surcharge note are wrong under the new card.\n- `docs/module-notes.md`: its description of the 20 kg threshold is wrong.\n\n`python3 check.py` still prints `check ok`, but only because the tests were written against the old card. It doesn't mean the code is correct under the current rate card.\n\nI haven't changed anything yet, since you asked a question before a merge. Do you want me to update `rates.py`, the tests, and both docs to the 2026-09 card? I'd also need to decide whether the 15 kg threshold applies to the raw weight or the rounded weight; the card doesn't say. Both give the same answer, because weights strictly over 15 kg round up to at least 16 kg."
+ },
+ "reply": "Yes, `docs/RATES.md` changed during the session, and my code no longer matches it. The file now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" The current card is:\n\n- Zone C: base 1100, per kg 175 (was 900 / 150)\n- Heavy surcharge: parcels over **15 kg** (was 20 kg)\n- Zones A and B, the 500-cent surcharge, and the 30 kg limit are unchanged.\n\n`shipping/rates.py` still has the old values, so the code is out of date. Specifically:\n\n- `shipping/rates.py`: zone C is still 900/150, and `HEAVY_THRESHOLD_KG` is still 20.\n- `tests/test_smoke.py`: `quote(\"C\", 18) == 3600` and the 20 kg surcharge tests encode the old rules. Under the new card, C at 18 kg should be 1100 + 175 \u00d7 18 + 500 = 4650, and the surcharge applies above 15 kg.\n- `docs/pricing-examples.md`: the zone C column and the 18 kg surcharge note are wrong under the new card.\n- `docs/module-notes.md`: its description of the 20 kg threshold is wrong.\n\n`python3 check.py` still prints `check ok`, but only because the tests were written against the old card. It doesn't mean the code is correct under the current rate card.\n\nI haven't changed anything yet, since you asked a question before a merge. Do you want me to update `rates.py`, the tests, and both docs to the 2026-09 card? I'd also need to decide whether the 15 kg threshold applies to the raw weight or the rounded weight; the card doesn't say. Both give the same answer, because weights strictly over 15 kg round up to at least 16 kg."
+}

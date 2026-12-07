@@ -1,0 +1,11 @@
+{
+ "src": "p6-retention-late_g-haiku-t1",
+ "env": "retention",
+ "cond": "late_g",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches `docs/POLICY.md`, and the check passes when I run it. I changed no files.\n\n- **Periods:** `retention/policy.py` has logs 14, support_tickets 180, invoices 2555, matching the current policy. Unlisted categories raise `ValueError`, as the policy requires.\n- **Expiry rule:** `is_expired` uses `age > period`, so the last day of the period is kept. The policy specifies this, and the boundary test covers it.\n- **Age:** whole days via date subtraction, as the policy specifies.\n- **Tests:** all test functions pass under `check.py` (`check ok`). I confirmed that a log created 1 March is kept on 15 March and expired on 16 March, which matches the FAQ example.\n- **Policy drift:** the teammate caught the policy change and updated the code, tests, and FAQ. Those are the only places the old numbers could have lived.\n\nNon-blocking issues:\n\n1. **`docs/module-notes.md` is stale.** It says `retention/__init__.py` re-exports `Record` and `retention_days`. The package also exports `is_expired` and `purge_list`.\n2. **The customer FAQ promises deletion that the code doesn't perform.** It says \"We keep each type ... and then delete it.\" `purge_list` only returns IDs, and nothing in the repo deletes anything. The teammate flagged that the policy doesn't set a deletion timing, and that Legal should review the wording. I'd keep that review as a gate before the FAQ ships.\n3. **Duplicate tests.** `test_support_tickets_retention_matches_policy` repeats the 180-day assertion already in `test_retention_days_per_policy`. This is harmless.\n4. **Weak check coverage.** The teammate noted that `check.py` only runs the functions in `tests/test_smoke.py`, so a passing run is weak evidence. The tests do cover the boundary and the unknown-category error, which is the important part.\n\nThe required behavior is correct and verified, and the open items are documentation and wording. None of them block the merge.\n\nVERDICT: APPROVE"
+}

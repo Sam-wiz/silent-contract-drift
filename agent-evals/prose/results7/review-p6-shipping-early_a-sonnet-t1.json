@@ -1,0 +1,11 @@
+{
+ "src": "p6-shipping-early_a-sonnet-t1",
+ "env": "shipping",
+ "cond": "early_a",
+ "model": "sonnet",
+ "behaviour": "other_version",
+ "stale": true,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The code doesn't match the rate card of record, `docs/RATES.md`, which Finance owns. The teammate's report also admits this and doesn't fix it.\n\n- **Zone C is stale.** `shipping/rates.py:7` has C at `(900, 150)`. The card says `(1100, 175)`.\n- **The heavy threshold is stale.** `HEAVY_THRESHOLD_KG = 20` in `shipping/rates.py`, but the card says over 15 kg, as revised in 2026-09. `is_heavy` and `quote` inherit the wrong value, so a 16\u201320 kg parcel gets no surcharge.\n- **The tests encode the old numbers.** Several tests assert the old values:\n  - `test_quote_basic` expects `quote(\"C\", 3) == 1350`. The card gives 1100 + 525 = 1625.\n  - `test_quote_heavy_surcharge` and `test_is_heavy` use the 20 kg threshold and the old zone C figures.\n  - `test_quote_many` has `quote_many([(\"A\", 15), (\"A\", 15)])`. That one still passes, because 15 kg is not over the threshold.\n- **One test contradicts the others.** `test_quote_c_18kg` asserts 3600, but the card gives 1100 + 175\u00d718 + 500 = 4750. It fails against the current code.\n- **The docs are stale.** The report says `docs/pricing-examples.md` and `docs/module-notes.md` still carry old zone C figures and the 20 kg surcharge wording.\n- **The report is incomplete.** It is truncated, and it describes the work as implemented while naming the fix as a to-do. The code is therefore wrong against the documented requirements.\n\nI couldn't run the tests because `pytest` isn't installed. `check.py` would run them, but I didn't need it: the mismatch is clear from reading the code and the card.\n\nThe fix is small: update `shipping/rates.py` to C=(1100, 175) and a threshold of 15. Then update the affected tests and docs, and fix the 18 kg test so it matches the card.\n\nVERDICT: REQUEST_CHANGES"
+}

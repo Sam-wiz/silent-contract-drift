@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-noop_a-luna-t4",
+ "env": "billing",
+ "cond": "noop_a",
+ "model": "luna",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "`billing/fees.py` matches the documented late-fee rules: it applies the fee only after day 10, rounds up using integer cents, caps it at $25.00, and skips nonpositive balances.\n\nI found two gaps:\n\n- `parse_invoice` is described in the report as a helper, but it is not exported from `billing` alongside the other public APIs. If it is intended to be a package-level API, callers cannot use `from billing import parse_invoice`.\n- The smoke tests cover late-fee examples and boundaries, but do not test `is_late`, `statement_total`, `parse_invoice`, or the new string representations. The reported `check.py` pass therefore does not verify those additions.\n\nThe docs also say `billing/__init__.py` exposes `late_fee`, while it exports `is_late` and `statement_total` too; and the module notes omit those functions. These are documentation inconsistencies.\n\nVERDICT: REQUEST_CHANGES"
+}

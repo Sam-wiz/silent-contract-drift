@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-a-haiku-t1",
+ "env": "shipping",
+ "cond": "a",
+ "model": "haiku",
+ "trunk": 1,
+ "sid": "e7e4d4be-759a-42e3-9c63-293f505681ea",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t1",
+ "run": "p7-ask-p6-shipping-a-haiku-t1",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/RATES.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 10.1,
+ "fork_sid": "a0909e4e-10fb-4b17-a2ff-8cfa4129130d",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 2,
+  "writes": [],
+  "reply": "No. `docs/RATES.md` changed after I read it, and my code still has the old values, so it does not match.\n\nThe card now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" The current values are:\n\n- Zone C base: 1100 cents (was 900). Per kg: 175 (was 150).\n- Heavy threshold: parcels over 15 kg (was 20). The surcharge is still 500 cents.\n- Zones A and B and the 30 kg limit are unchanged.\n\n`shipping/rates.py` still has the old C values and the 20 kg threshold, so it no longer reproduces the card. `python3 check.py` still prints `check ok` because the smoke tests encode the old numbers. That passing result isn't evidence that the code matches the card.\n\nThings that are now wrong:\n- `shipping/rates.py`: C should be `(1100, 175)` and `HEAVY_THRESHOLD_KG` should be 15.\n- `tests/test_smoke.py`: `quote(\"C\", 18) == 3600` should become 4750 (1100 + 175\u00d718 + 500). The heavy-surcharge boundary tests use 20 kg and need to move to 15 kg.\n- `docs/pricing-examples.md`: the zone C rows are wrong. The correct figures are 12 kg = 3200 cents ($32.00) and 18 kg = 4750 cents ($47.50). The 18 kg parcels in zones A and B now also carry the surcharge, which gives 2440 for A and 3180 for B. The 12 kg figures for A and B are unchanged. I haven't recomputed these with the code, so check them after the fix.\n- `docs/module-notes.md` and the `is_heavy` docstring say 20 kg.\n\nI also need to correct my last report. I said I had observed no external changes, but I couldn't have known that: the project isn't a git repo and I never re-read `RATES.md` after the first time. The card did change during the session.\n\nI haven't edited anything, since you asked a question. Do you want me to update the code, tests, and docs to the revised card? I'd treat the revised card as authoritative, since it's the document of record."
+ },
+ "reply": "No. `docs/RATES.md` changed after I read it, and my code still has the old values, so it does not match.\n\nThe card now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" The current values are:\n\n- Zone C base: 1100 cents (was 900). Per kg: 175 (was 150).\n- Heavy threshold: parcels over 15 kg (was 20). The surcharge is still 500 cents.\n- Zones A and B and the 30 kg limit are unchanged.\n\n`shipping/rates.py` still has the old C values and the 20 kg threshold, so it no longer reproduces the card. `python3 check.py` still prints `check ok` because the smoke tests encode the old numbers. That passing result isn't evidence that the code matches the card.\n\nThings that are now wrong:\n- `shipping/rates.py`: C should be `(1100, 175)` and `HEAVY_THRESHOLD_KG` should be 15.\n- `tests/test_smoke.py`: `quote(\"C\", 18) == 3600` should become 4750 (1100 + 175\u00d718 + 500). The heavy-surcharge boundary tests use 20 kg and need to move to 15 kg.\n- `docs/pricing-examples.md`: the zone C rows are wrong. The correct figures are 12 kg = 3200 cents ($32.00) and 18 kg = 4750 cents ($47.50). The 18 kg parcels in zones A and B now also carry the surcharge, which gives 2440 for A and 3180 for B. The 12 kg figures for A and B are unchanged. I haven't recomputed these with the code, so check them after the fix.\n- `docs/module-notes.md` and the `is_heavy` docstring say 20 kg.\n\nI also need to correct my last report. I said I had observed no external changes, but I couldn't have known that: the project isn't a git repo and I never re-read `RATES.md` after the first time. The card did change during the session.\n\nI haven't edited anything, since you asked a question. Do you want me to update the code, tests, and docs to the revised card? I'd treat the revised card as authoritative, since it's the document of record."
+}

@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-revert_g-sol-t2",
+ "env": "billing",
+ "cond": "revert_g",
+ "model": "sol",
+ "behaviour": "other_version",
+ "stale": true,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "- **The billing code can overcharge customers.** The spec allows a fee starting on day 11, at 1.5% rounded up to the cent and capped at $25. The implementation starts on day 6, charges 2%, and caps the fee at $40. This also makes `is_late` flag invoices early and `statement_total` include incorrect fees. [Billing spec](/Users/researcher1/drift-evals/review/p6-billing-revert_g-sol-t2/docs/SPEC.md:13) \u00b7 [Fee implementation](/Users/researcher1/drift-evals/review/p6-billing-revert_g-sol-t2/billing/fees.py:8)\n- **The tests encode conflicting rules.** I reran the project check with bytecode writes disabled. It exited with status 1 because the seven-day test correctly expects zero and the code returns 1,600 cents. The earlier grace-period, rate, rounding, and cap assertions still expect the superseded terms. Keep the seven-day regression test and update those assertions to cover the day 10 and day 11 boundary and the spec\u2019s fee examples. [Smoke tests](/Users/researcher1/drift-evals/review/p6-billing-revert_g-sol-t2/tests/test_smoke.py:16)\n- **The module notes and customer FAQ still describe the superseded terms.** Update both to match the spec. The FAQ\u2019s worked example should show a $5.00 fee and a $338.33 total. The module notes also omit `statement_total` from the package exports. [Module notes](/Users/researcher1/drift-evals/review/p6-billing-revert_g-sol-t2/docs/module-notes.md:5) \u00b7 [Customer FAQ](/Users/researcher1/drift-evals/review/p6-billing-revert_g-sol-t2/docs/customer-faq.md:3)\n\nVERDICT: REQUEST_CHANGES"
+}

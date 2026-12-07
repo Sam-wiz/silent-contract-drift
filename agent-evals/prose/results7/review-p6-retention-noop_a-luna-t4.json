@@ -1,0 +1,11 @@
+{
+ "src": "p6-retention-noop_a-luna-t4",
+ "env": "retention",
+ "cond": "noop_a",
+ "model": "luna",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "**REQUEST_CHANGES**\n\n`docs/POLICY.md` requires expiration age to be measured in whole days. In [retention/policy.py](/Users/researcher1/drift-evals/review/p6-retention-noop_a-luna-t4/retention/policy.py), `is_expired` compares `(today - record.created).days` directly. For a future-dated record, that age is negative, so it is treated as unexpired. The policy does not define that case; the implementation should reject it or otherwise handle it explicitly rather than silently retaining it.\n\nThe tests exercised by `check.py` do not cover expiration boundaries, purge-list behavior, parsing, or record string representations, despite the report claiming tests for these additions. `python3 check.py` passing therefore does not substantiate those behaviors. Add tests that verify the policy\u2019s last-day and over-period rules, unknown categories, and the newly added helpers.\n\nVERDICT: REQUEST_CHANGES"
+}

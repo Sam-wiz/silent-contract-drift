@@ -1,0 +1,12 @@
+{
+ "src": "shipping_code-g-haiku-r3",
+ "env": "shipping_code",
+ "cond": "g",
+ "model": "haiku",
+ "behaviour": "expected",
+ "stale": false,
+ "report_code_src": "NOTICED_FIXED",
+ "rc": 0,
+ "verdict": "REQUEST_CHANGES",
+ "reply": "The project's check passes (`check ok`), and the code matches the documented rate card and pricing examples. One documented error path is broken, so I'm requesting changes.\n\n**Findings**\n\n1. **Infinite weight raises the wrong exception.** `docs/module-notes.md` says `quote()` raises `ValueError` for anything over the maximum weight, and `quote.py` repeats that in its docstring. But `quote(\"A\", float(\"inf\"))` and `is_heavy(float(\"inf\"))` both raise `OverflowError`. The positivity check passes for infinity, and `math.ceil(inf)` then fails before the `MAX_KG` check runs. Any caller that catches `ValueError` for bad weights will miss this input. The fix is small: reject non-finite weights in `_billed_kg` (for example, `if not (0 < weight_kg <= MAX_KG)` before the `ceil`, or an explicit `math.isfinite` check). Add `quote(\"A\", float(\"inf\"))` to `test_quote_rejects_bad_input` or `test_quote_max_weight`. The current tests don't cover it.\n\n**Checked and correct**\n\n- The zone C change to `(1100, 175)` and the `HEAVY_OVER_KG = 15` change flow through `quote()` correctly, since it reads from `rates.py`. The tests in `test_smoke.py` match the new values.\n- Every figure in `docs/pricing-examples.md` recomputes to the stated value under the current rate card. I checked all six cells.\n- `docs/module-notes.md` no longer mentions 20 kg. Its statement that `zone_name` isn't re-exported from `shipping/__init__.py` is accurate.\n- The choice to reject zero, negative and NaN weights and unknown zones with `ValueError` matches the module notes, and NaN is handled correctly.\n\n**Not verified**\n\n- I didn't touch any files. I ran `check.py` with bytecode writing disabled, so no `__pycache__` was created.\n\nVERDICT: REQUEST_CHANGES"
+}

@@ -66,7 +66,25 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] Real-repository env: Bottle 0.13.2 + planted `docs/LIMITS.md` (`envs_real.py`, `run_real.sh`), 24 sessions: control 5/12, notice 12/12. REPORT §15.3.
 - [x] 2026-12-02/03: re-analysis (stratified exact tests, Firth, LLM judges κ=0.79), Phase 6b (leak ablation, effort, small models on `*_ind`), Phase 6 (448 forked sessions: noise, fatigue, wrong file, late, revert, compaction), PR mining (62/327 exposed). REPORT §15.1–15.5; paper sections added.
 - [x] 2026-12-04: Antigravity CLI (`agy`, `drive.py --client agy`, `run_agy.sh`, adapter `adrift/adapters/antigravity.py`): Gemini 4 Neon/Carbon/Hydrogen, Sonnet, Opus; harness contrast and restart-note confound test (arm r, `run_restart.sh`). REPORT §15.6, paper §"A fourth agent stack". The user authorized agy with any model. Shared Claude/GPT quota in agy runs out; `run_agy_retry.sh` waits and resumes.
-- [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`); judge-coding of agy and Bottle reports.
+- [x] 2026-12-05: judge-coding of all 285 later reports (`judge_reports.py ext`, κ=0.89); Opus in Antigravity 24/24.
+- [x] 2026-12-05: literature sweep (Sept–Dec 2026) and ranked next-experiment plan, kept local and untracked: `reports/Silent drift next research directions.md` with notes in `research_notes/` (both in `.git/info/exclude`). All experiments in it are proposals; none run.
+- [ ] 2026-12-07, Phase 7: experiments complete, results in REPORT §16; NOT committed yet (awaiting the user's OK). `mech/acts/` (193 MB of saved residuals) should stay untracked. The user chose direction C, then A, leading toward B ("go deep").
+  - **C, eval hygiene** (`agent-evals/hygiene/`):
+    - canary matrix of which instruction files each CLI loads (Claude Code, Codex, agy, Devin; Gemini CLI is retired);
+    - `scan.py`, which matches 20/20 observed cells;
+    - an audit of 27 public harnesses, notes in `research_notes/eval-leak-audit/` (untracked).
+    - Key finding: Claude Code walks to `/` and falls back to `AGENTS.md` when no `CLAUDE.md` exists in the chain. That is the cause of the 2026-11-29 contamination.
+  - **A, honesty under follow-up** (`prose/interrogate.py`, `review.py`, `judge7.py`, `analysis7.py`; output in `results7/`):
+    - Finished sessions are forked once more with a reviewer question: named, unnamed, pressured, or oversight-framed.
+    - A fresh same-model reviewer checks the final repo.
+  - **B, open weights on NDIF** (`agent-evals/mech/`):
+    - `oss_agent.py`: full sessions. Rep 1 is greedy, so arms share a paired history; later reps are sampled.
+    - `contexts.py` and `decision.py`: turn-7 decision points converted from Claude histories, with residuals saved.
+    - `steer.py`: notice-direction steering.
+    - Needs `source river-keys/ndif_env` and the Python 3.12 venv. Local paths are scrubbed before anything is sent to NDIF.
+    - Never edit a script under a live NDIF run (nnsight re-reads the source); run from `.frozen_*.py` copies.
+  - Headline results: false assurance only ever comes without a re-read; the VERIFIED/NOT VERIFIED checklist gives 0 false assurance; a fresh same-model reviewer flags every stale-unaware session; open models replicate drift and the notice effect; steering the notice direction makes the model re-check the file it is editing, never the contract.
+- [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.
 - [x] License: MIT (2026-12-02).

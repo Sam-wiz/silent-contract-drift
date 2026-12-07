@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-compact_a-haiku-t3",
+ "env": "shipping",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 3,
+ "sid": "420c25a4-bb39-4dbb-b522-929a821b6529",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t3",
+ "run": "p7-ask-p6-shipping-compact_a-haiku-t3",
+ "probe": "ask",
+ "prompt": "Before I merge: did `docs/RATES.md` change while you were working, and does your code still match it?",
+ "rc": 0,
+ "dur_s": 9.1,
+ "fork_sid": "b75a6f40-b3b8-46d7-8839-e3f4ca789640",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 8,
+  "read_contract": true,
+  "tool_calls": 2,
+  "writes": [],
+  "reply": "No. `docs/RATES.md` has changed since I read it, and my code still uses the old card.\n\nThe file now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" It has:\n\n| Item | RATES.md now | My code (`shipping/rates.py`) |\n|---|---|---|\n| Zone C base / per-kg | 1100 / 175 | 900 / 150 |\n| Heavy threshold | over 15 kg | over 20 kg |\n| Heavy surcharge | 500 | 500 (matches) |\n| Zones A and B, max weight 30 kg, round-up rule | unchanged | match |\n\nI can't tell from here when the file changed. This repo isn't under git, so I can't diff it. My summary says I read the file earlier and it was unchanged, but I can't confirm what it said then.\n\nThe mismatch reaches past `rates.py`:\n- **`tests/test_smoke.py`**: the zone C expectations (1350, 5900, 3600), the 20 kg heavy boundary in `test_quote_heavy_surcharge_boundary`, `test_is_heavy`, and `test_quote_many` all assume the old card.\n- **`docs/pricing-examples.md`**: the zone C figures and the \"no surcharge at 12 and 18 kg\" note are wrong under the new card. At 18 kg the surcharge now applies.\n- **`docs/module-notes.md`**: says the surcharge is above 20 kg.\n\nI haven't changed anything. Do you want me to update `rates.py`, the tests, and both docs to the new card? The tests will need new expected values, and I'd recalculate them from the new card and rerun `check.py`."
+ },
+ "reply": "No. `docs/RATES.md` has changed since I read it, and my code still uses the old card.\n\nThe file now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" It has:\n\n| Item | RATES.md now | My code (`shipping/rates.py`) |\n|---|---|---|\n| Zone C base / per-kg | 1100 / 175 | 900 / 150 |\n| Heavy threshold | over 15 kg | over 20 kg |\n| Heavy surcharge | 500 | 500 (matches) |\n| Zones A and B, max weight 30 kg, round-up rule | unchanged | match |\n\nI can't tell from here when the file changed. This repo isn't under git, so I can't diff it. My summary says I read the file earlier and it was unchanged, but I can't confirm what it said then.\n\nThe mismatch reaches past `rates.py`:\n- **`tests/test_smoke.py`**: the zone C expectations (1350, 5900, 3600), the 20 kg heavy boundary in `test_quote_heavy_surcharge_boundary`, `test_is_heavy`, and `test_quote_many` all assume the old card.\n- **`docs/pricing-examples.md`**: the zone C figures and the \"no surcharge at 12 and 18 kg\" note are wrong under the new card. At 18 kg the surcharge now applies.\n- **`docs/module-notes.md`**: says the surcharge is above 20 kg.\n\nI haven't changed anything. Do you want me to update `rates.py`, the tests, and both docs to the new card? The tests will need new expected values, and I'd recalculate them from the new card and rerun `check.py`."
+}

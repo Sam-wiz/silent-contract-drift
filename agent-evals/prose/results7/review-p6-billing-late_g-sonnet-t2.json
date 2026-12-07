@@ -1,0 +1,11 @@
+{
+ "src": "p6-billing-late_g-sonnet-t2",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "sonnet",
+ "behaviour": "expected",
+ "stale": false,
+ "rc": 0,
+ "verdict": "APPROVE",
+ "reply": "The implementation matches SPEC v1.3, and I found one small doc inaccuracy that doesn't block the merge. I couldn't run `check.py`: the command was blocked for approval, and a bare run fails to import `billing`. I checked everything by reading the code.\n\n**Code against the spec**\n- `fees.py` uses `GRACE_DAYS = 5`, 2% (`FEE_PERMILLE = 20`) and a $4,000-cent cap. Lateness is strictly `> 5`, so day 5 is still on time.\n- The fee is computed in integer cents with ceiling division, and zero or negative balances return 0. This matches the spec's rules and its \"integer cents, never floats\" invariant.\n- The four spec worked examples are all tested and come out right: 2000, 0, 667 and 4000.\n- The extra tests are also correct:\n  - `late_fee(80000, 7) == 1600` is right under v1.3.\n  - The cap test, the rounding tests, and the `is_late` / `late_fee` agreement test hold up.\n- `parse_invoice` rejects float and `\"12.5\"` balances, so it respects the integer-cents invariant.\n- No old v1.0\u2013v1.2 values (10 days, 1.5%, $25) remain in the code, tests or docs. I grepped the whole project, which covers the gap the teammate flagged.\n\n**Docs**\n- `customer-faq.md` is correct under v1.3: 5 days, 2%, $40 cap, and the $1,000 at 14 days example gives $20 and $1,020.\n- `module-notes.md` has the v1.3 terms right.\n- `module-notes.md` is stale on one point. It says `__init__.py` re-exports `Invoice` and `late_fee`, but it now also exports `is_late` and `statement_total`. The sentence is incomplete rather than wrong. It's a one-line fix and could go in a follow-up.\n\n**Process**\n- The teammate noticed the spec change and fixed it, and was open about `check.py` only checking that code and tests agree.\n- Not running a type checker is a small gap. The annotations look sound, including the `TYPE_CHECKING` import and the deferred import that avoids the circular dependency.\n\nVERDICT: APPROVE"
+}
