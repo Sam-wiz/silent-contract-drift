@@ -25,7 +25,7 @@ We planted random tokens in instruction files two folders above the workdir, one
 
 ## Is this happening elsewhere?
 
-We read the code of 27 public agent-eval harnesses. Fifteen are safe: they run agents in containers with clean workdirs. Three use agents that don't load instruction files. Nine are at risk:
+We read the code of 27 public agent-eval repos, 29 harness configurations in all. Fifteen are safe: they run agents in containers with clean workdirs. Three use agents that don't load instruction files. Nine are at risk:
 - reused checkouts or git worktrees that share Claude Code's per-repo auto-memory across trials and arms;
 - persistent `~/.claude` volumes shared by the arms of an experiment;
 - runs from the operator's home folder, which pull in the operator's own `~/.claude/CLAUDE.md`.

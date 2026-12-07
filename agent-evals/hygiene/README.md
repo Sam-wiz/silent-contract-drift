@@ -56,7 +56,7 @@ Follow-up probes, run by hand in `~/drift-evals/canary/extra*`:
 
 ## Audit of public harnesses (2026-12-07)
 
-`research_notes/eval-leak-audit/harness_audit.md` (local, untracked) reviewed 27 public agent-eval harnesses, from public code only, at their current commits:
+`research_notes/eval-leak-audit/harness_audit.md` (local, untracked) reviewed 27 public agent-eval repos (29 harness configurations; two repos have a second runner rated separately), from public code only, at their current commits:
 - **Exposed: 2.** The workdir provably sits under instruction files with content relevant to the eval. The stronger case is a long-horizon SWE benchmark whose runner launches `claude --print` inside the benchmark repo, whose root `CLAUDE.md` and `AGENTS.md` point to the ground-truth diff.
 - **At risk: 9.** The main exposure is the operator's shared config or memory: worktrees or reused checkouts that share Claude auto-memory, and persistent `~/.claude` volumes shared across arms.
 - **Safe: 15.** Containerized runners with a clean workdir.

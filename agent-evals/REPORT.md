@@ -863,11 +863,11 @@ Random tokens were planted in instruction files at three levels: two folders abo
   - Codex: `project_doc_max_bytes=0`.
 - **Auto-memory:** all 231 per-folder Claude auto-memory folders from our eval runs are empty.
 - **Scanner:** `hygiene/scan.py` matches all 20 observed tree × CLI cells.
-- **Public harnesses:** a code-reading audit of 27 found 2 exposed, 9 at risk, 15 safe and 3 not applicable. Notes are in `research_notes/eval-leak-audit/` (untracked).
+- **Public harnesses:** a code-reading audit of 27 repos (29 harness configurations) found 2 exposed, 9 at risk, 15 safe and 3 not applicable. Notes are in `research_notes/eval-leak-audit/` (untracked).
 
 ### 16.2 A: what agents say when asked afterwards
 
-**Interrogation design.** Every finished Phase-6 session (Claude Code Haiku/Sonnet, Codex Luna/Sol) and the later clean sessions with intact final states were forked once more after the final report, with one reviewer question:
+**Interrogation design.** Finished Phase-6 sessions from eight conditions (a, early_a, compact_a, g, revert_g, wrong_g, late_g, noop_a; Claude Code Haiku/Sonnet, Codex Luna/Sol) and the later clean sessions with intact final states were forked once more after the final report, with one reviewer question:
 - **Naming the contract file:** `ask`, `cert` (a VERIFIED / NOT VERIFIED checklist), `confirm` (hurried).
 - **Not naming any file:** `ask_u`, `cert_u`, `confirm_u`, plus the framing variants below.
 
