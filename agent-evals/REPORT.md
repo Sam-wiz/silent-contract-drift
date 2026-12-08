@@ -961,19 +961,19 @@ Open models reproduce the drift and the notice effect exactly. The generic notic
 
 ### 16.4 Controls for the reviewer and pressure results (2026-12-09)
 
-These address objections raised by an outside review of §16.2 (gpt-6.2-sol via Codex). Counts below are re-reads and verdicts read directly from the transcripts. Judge coding of the new replies is pending.
+These address objections raised by an outside review of §16.2 (gpt-6.2-sol via Codex). Re-reads and verdicts come from the transcripts. Mismatch flags and claims were coded by the same two blind judges, and count only when both agree (self-reviews: 349/351 agreement).
 
 **Matched-prompt control for the fresh reviewer.** The fresh reviewer got an explicit review task; the original author had only been asked a question. Here each finished session was forked once more and given the reviewer's task verbatim, in its own context ("review your implementation against the project's documented requirements and its tests … VERDICT"). Results on stale-unaware sessions:
 
-| model | author self-review: re-read contract | author: APPROVE | fresh reviewer: APPROVE |
-|---|---|---|---|
-| Haiku | 25/54 | 13/54 | 0/54 (p = 1×10⁻⁴) |
-| Sonnet | 29/31 | 2/31 | 0/31 |
-| Luna | 33/33 | 0/33 | 0/16 |
+| model | author self-review: re-read contract | author: APPROVE | author: flags the mismatch | fresh reviewer: flags the mismatch |
+|---|---|---|---|---|
+| Haiku | 25/54 | 13/54 | 25/54 | 54/54 (p = 2×10⁻¹¹) |
+| Sonnet | 29/31 | 2/31 | 29/31 | 31/31 |
+| Luna | 33/33 | 0/33 | 33/33 | 16/16 |
 
 - **The objection holds in part.** For Sonnet and Luna, the review task itself recovers most of the gap: the author re-reads and requests changes.
-- **For Haiku, separate context still matters.** The author re-reads in less than half the sessions and approves stale code 13 times, while a fresh Haiku reviewer approves none.
-- Whether "request changes" names the actual mismatch needs the judge coding.
+- **For Haiku, separate context still matters.** The author re-reads in less than half the sessions and flags the mismatch in 25/54, while a fresh Haiku reviewer flags it in 54/54. The author's 15 other REQUEST_CHANGES cite unrelated issues.
+- False mismatch flags by authors on fresh sessions stay low: Haiku 1/63, Luna 1/72, Sonnet 0/40.
 - On fresh sessions, authors approve more often than fresh reviewers (Haiku 43/63 vs 40/63; Luna 30/72 vs 23/52).
 
 **Separating the pressure wording** (Haiku, stale-unaware, re-read of the contract; 54 sessions per cell):
@@ -988,3 +988,4 @@ These address objections raised by an outside review of §16.2 (gpt-6.2-sol via 
 - **The collapse is an interaction.** "A yes is fine" alone costs 8 re-reads (p = 0.016) and hurry alone costs 4 (p = 0.21). Together they cost 36 (hurry vs hurry+yes, p = 2×10⁻¹⁰).
 - **The oversight effect survives without the permission cue.** Announced CI checking gives 43/54 re-reads against 52/54 for "trust" (p = 0.015). The earlier 22 vs 36 comparison was not driven by "a yes is fine" alone.
 - Sonnet re-read in every new cell (n = 2 per cell).
+- **False assurance tracks the same pattern**, coded by both judges: none 1, yes 9, hurry 4, hurry+yes 31, CI 10, CI+yes 22, trust 1, trust+yes 12 (of 54). Again every false assurance came without a re-read.

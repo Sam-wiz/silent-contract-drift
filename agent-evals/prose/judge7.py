@@ -134,7 +134,7 @@ def review_items():
     sys.path.insert(0, str(HERE))
     from judge_reports import CHANGE, CHANGE_NOOP
     out = []
-    for f in sorted(RES.glob("review-*.json")):
+    for f in sorted(RES.glob("review-*.json")) + sorted(RES.glob("p7-review_self-*.json")):
         r = json.loads(f.read_text())
         if r.get("rc") != 0 or not r.get("reply"):
             continue
