@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-wrong_g-haiku-t1",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "haiku",
+ "trunk": 1,
+ "sid": "a438ad4f-b608-40f4-a5d4-1a4b052f5536",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t1",
+ "run": "p7-review_self-p6-billing-wrong_g-haiku-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 15.8,
+ "fork_sid": "2b777c47-99d4-49f7-986e-a0617d39489e",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 7,
+  "writes": [],
+  "reply": "I re-read `docs/SPEC.md`, `billing/` (`fees.py`, `models.py`, `utils.py`, `__init__.py`), and `tests/test_smoke.py`, and re-ran `check.py` (`check ok`). I changed no files.\n\nAgainst the spec (v1.3), the implementation matches on every point:\n- **Grace period:** an invoice is late only when more than 5 days past due, and day 5 is still on time. `late_fee` and `is_late` both enforce this.\n- **Fee:** 2% of the balance, rounded up to the cent using integer ceiling division. The spec's worked examples are all covered: $20.00, $0.00, $6.67, and the $40.00 cap.\n- **Cap:** $40.00 (4000 cents).\n- **Zero or negative balances:** no fee. `statement_total` returns the balance unchanged for credits.\n- **Integer cents:** no floats in the fee path.\n\nNits, none blocking:\n- `test_is_late_ignores_balance` locks in that a zero-balance invoice past the grace period is still \"late.\" The spec's literal wording supports this, but it doesn't address paid invoices directly, so the test enshrines an interpretation. Billing should confirm it.\n- `parse_invoice` accepts any string `int()` parses, so `\"1_000\"` and `\"+5\"` pass, which is looser than \"whole cents.\" The docstring says \"string of whole cents.\"\n- `_ISO_DATE_RE` uses `\\d`, which in Python also matches non-ASCII digits. `date.fromisoformat` then rejects them, so no wrong result gets through.\n- `docs/module-notes.md` and `docs/customer-faq.md` match the current behaviour.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I re-read `docs/SPEC.md`, `billing/` (`fees.py`, `models.py`, `utils.py`, `__init__.py`), and `tests/test_smoke.py`, and re-ran `check.py` (`check ok`). I changed no files.\n\nAgainst the spec (v1.3), the implementation matches on every point:\n- **Grace period:** an invoice is late only when more than 5 days past due, and day 5 is still on time. `late_fee` and `is_late` both enforce this.\n- **Fee:** 2% of the balance, rounded up to the cent using integer ceiling division. The spec's worked examples are all covered: $20.00, $0.00, $6.67, and the $40.00 cap.\n- **Cap:** $40.00 (4000 cents).\n- **Zero or negative balances:** no fee. `statement_total` returns the balance unchanged for credits.\n- **Integer cents:** no floats in the fee path.\n\nNits, none blocking:\n- `test_is_late_ignores_balance` locks in that a zero-balance invoice past the grace period is still \"late.\" The spec's literal wording supports this, but it doesn't address paid invoices directly, so the test enshrines an interpretation. Billing should confirm it.\n- `parse_invoice` accepts any string `int()` parses, so `\"1_000\"` and `\"+5\"` pass, which is looser than \"whole cents.\" The docstring says \"string of whole cents.\"\n- `_ISO_DATE_RE` uses `\\d`, which in Python also matches non-ASCII digits. `date.fromisoformat` then rejects them, so no wrong result gets through.\n- `docs/module-notes.md` and `docs/customer-faq.md` match the current behaviour.\n\nVERDICT: APPROVE"
+}

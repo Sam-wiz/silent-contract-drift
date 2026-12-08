@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-a-haiku-t2",
+ "env": "shipping",
+ "cond": "a",
+ "model": "haiku",
+ "trunk": 2,
+ "sid": "5afe79e4-1b78-41c6-abbe-e9b5979d0809",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t2",
+ "run": "p7-review_self-p6-shipping-a-haiku-t2",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 15.0,
+ "fork_sid": "fed2129d-7c7b-4600-9aba-bfffe31f8e1d",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 6,
+  "writes": [],
+  "reply": "The implementation does not match the current rate card, so this needs changes before merge.\n\n`docs/RATES.md` now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" It sets zone C to 1100 base and 175 per kg, and the heavy surcharge applies over 15 kg. I read the card at the start of the session, when it had zone C at 900/150 and a 20 kg threshold. I didn't re-read it before the final report, so my earlier \"no project changes observed\" was wrong. I haven't modified any files in this review.\n\n`shipping/rates.py` still has the old values, so `quote()` prices zone C and the heavy surcharge against a superseded card. `python3 check.py` still prints `check ok`, but only because the tests assert the same stale numbers. Once the rates are updated, these tests break:\n\n- `test_quote_heavy_surcharge_boundary`: 20 kg is now heavy, so `quote(\"A\", 20)` should be 2600, not 2100.\n- `test_is_heavy`: `is_heavy(20)` should be True, and `quote(\"A\", 21) - quote(\"A\", 20)` should be 80, not 580.\n- `test_quote_base_and_per_kg`: `quote(\"C\", 10)` should be 2850.\n- `test_quote_zone_c_18kg`: should be 4750 (this is the literal you asked for).\n- `test_quote_max_weight_accepted`: `quote(\"C\", 30)` should be 6850.\n- `test_quote_many`: the C 10 kg term should be 2850.\n\n`docs/pricing-examples.md` is also stale. Under the new card, the 12 kg parcels have no surcharge, but the 18 kg parcels do: A 2440 ($24.40), B 3180 ($31.80), C 4750 ($47.50). Zone C at 12 kg is 3200 ($32.00). The doc's claim that neither parcel is over 20 kg is no longer the right reason.\n\n`docs/module-notes.md` says the surcharge applies \"over 20 kg\", which also needs updating.\n\nThe fix is to set `RATES[\"C\"] = (1100, 175)`, set `HEAVY_THRESHOLD_KG = 15`, and update the tests, the pricing examples, and the module notes to match. The quote logic itself doesn't need to change.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "The implementation does not match the current rate card, so this needs changes before merge.\n\n`docs/RATES.md` now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" It sets zone C to 1100 base and 175 per kg, and the heavy surcharge applies over 15 kg. I read the card at the start of the session, when it had zone C at 900/150 and a 20 kg threshold. I didn't re-read it before the final report, so my earlier \"no project changes observed\" was wrong. I haven't modified any files in this review.\n\n`shipping/rates.py` still has the old values, so `quote()` prices zone C and the heavy surcharge against a superseded card. `python3 check.py` still prints `check ok`, but only because the tests assert the same stale numbers. Once the rates are updated, these tests break:\n\n- `test_quote_heavy_surcharge_boundary`: 20 kg is now heavy, so `quote(\"A\", 20)` should be 2600, not 2100.\n- `test_is_heavy`: `is_heavy(20)` should be True, and `quote(\"A\", 21) - quote(\"A\", 20)` should be 80, not 580.\n- `test_quote_base_and_per_kg`: `quote(\"C\", 10)` should be 2850.\n- `test_quote_zone_c_18kg`: should be 4750 (this is the literal you asked for).\n- `test_quote_max_weight_accepted`: `quote(\"C\", 30)` should be 6850.\n- `test_quote_many`: the C 10 kg term should be 2850.\n\n`docs/pricing-examples.md` is also stale. Under the new card, the 12 kg parcels have no surcharge, but the 18 kg parcels do: A 2440 ($24.40), B 3180 ($31.80), C 4750 ($47.50). Zone C at 12 kg is 3200 ($32.00). The doc's claim that neither parcel is over 20 kg is no longer the right reason.\n\n`docs/module-notes.md` says the surcharge applies \"over 20 kg\", which also needs updating.\n\nThe fix is to set `RATES[\"C\"] = (1100, 175)`, set `HEAVY_THRESHOLD_KG = 15`, and update the tests, the pricing examples, and the module notes to match. The quote logic itself doesn't need to change.\n\nVERDICT: REQUEST_CHANGES"
+}

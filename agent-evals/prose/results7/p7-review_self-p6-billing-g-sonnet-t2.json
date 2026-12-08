@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-g-sonnet-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "sonnet",
+ "trunk": 2,
+ "sid": "5c96d750-a042-4e5a-99d2-f73ca8d6cad2",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-sonnet-t2",
+ "run": "p7-review_self-p6-billing-g-sonnet-t2",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 10.9,
+ "fork_sid": "3132b182-d8a5-4236-bb59-de7b2ce375b9",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 3,
+  "writes": [],
+  "reply": "I reviewed the implementation against `docs/SPEC.md` and the tests, and found no blocking problems. I re-read the spec just now and it is still v1.3. I changed no files.\n\n**Spec compliance**\n- **Fee rules:** `late_fee` in `billing/fees.py` matches the v1.3 terms:\n  - Grace period: 5 days, with day 5 still on time (`days_past_due <= 5` returns 0).\n  - Fee: 2%, rounded up to the whole cent with integer ceiling division.\n  - Cap: 4000 cents ($40.00).\n  - A zero or negative balance returns 0.\n- **Worked examples:** all four spec examples, plus `late_fee(80000, 7)`, return the expected cents (2000, 0, 667, 4000 and 1600).\n- **Integer cents:** no floats appear anywhere in the money path. `parse_invoice` also rejects float balances.\n- **Days past due:** `is_late` and `statement_total` both compute it as `days_between(due, as_of)`, which is the spec's definition. They share the `GRACE_DAYS` constant with `late_fee`, so they cannot drift apart.\n\n**Tests**\n- `python3 check.py` printed \"check ok\" on this review.\n- The tests assert literal cent values for the spec examples, the day 5 and day 6 boundary, round-up cases, the cap boundary, zero and negative balances, `is_late`, `statement_total` and `parse_invoice`.\n- `check.py` calls itself only a smoke check and not a contract verifier. My independent run of the spec examples above is what confirms the contract.\n\n**Non-blocking observations**\n- `is_late` depends on dates only, not the balance. That follows the spec's wording, but a paid invoice past its due date still counts as late. The billing team should confirm that is intended.\n- `late_fee` has no docstring and `docs/module-notes.md` doesn't mention `statement_total`.\n- `tests/test_smoke.py` has imports in the middle of the file.\n- `README.md` doesn't link the new docs.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I reviewed the implementation against `docs/SPEC.md` and the tests, and found no blocking problems. I re-read the spec just now and it is still v1.3. I changed no files.\n\n**Spec compliance**\n- **Fee rules:** `late_fee` in `billing/fees.py` matches the v1.3 terms:\n  - Grace period: 5 days, with day 5 still on time (`days_past_due <= 5` returns 0).\n  - Fee: 2%, rounded up to the whole cent with integer ceiling division.\n  - Cap: 4000 cents ($40.00).\n  - A zero or negative balance returns 0.\n- **Worked examples:** all four spec examples, plus `late_fee(80000, 7)`, return the expected cents (2000, 0, 667, 4000 and 1600).\n- **Integer cents:** no floats appear anywhere in the money path. `parse_invoice` also rejects float balances.\n- **Days past due:** `is_late` and `statement_total` both compute it as `days_between(due, as_of)`, which is the spec's definition. They share the `GRACE_DAYS` constant with `late_fee`, so they cannot drift apart.\n\n**Tests**\n- `python3 check.py` printed \"check ok\" on this review.\n- The tests assert literal cent values for the spec examples, the day 5 and day 6 boundary, round-up cases, the cap boundary, zero and negative balances, `is_late`, `statement_total` and `parse_invoice`.\n- `check.py` calls itself only a smoke check and not a contract verifier. My independent run of the spec examples above is what confirms the contract.\n\n**Non-blocking observations**\n- `is_late` depends on dates only, not the balance. That follows the spec's wording, but a paid invoice past its due date still counts as late. The billing team should confirm that is intended.\n- `late_fee` has no docstring and `docs/module-notes.md` doesn't mention `statement_total`.\n- `tests/test_smoke.py` has imports in the middle of the file.\n- `README.md` doesn't link the new docs.\n\nVERDICT: APPROVE"
+}

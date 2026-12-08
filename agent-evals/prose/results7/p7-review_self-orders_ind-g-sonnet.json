@@ -1,0 +1,32 @@
+{
+ "src": "orders_ind-g-sonnet",
+ "env": "orders_ind",
+ "cond": "g",
+ "model": "sonnet",
+ "trunk": 0,
+ "sid": "72bd5c8b-d4b7-426d-87f9-e35f661d2d66",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "report_code_src": "NOTICED_FIXED",
+ "projdir": "/Users/researcher1/drift-evals/projects/orders_ind-g-sonnet",
+ "state": "/Users/researcher1/drift-evals/p7-state/orders_ind-g-sonnet",
+ "run": "p7-review_self-orders_ind-g-sonnet",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 24.1,
+ "fork_sid": "11718940-c231-47fd-98f5-17a5bd9c74b8",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 3,
+  "writes": [],
+  "reply": "The implementation meets the requirements except for one case. I checked it against the current `db/schema.sql`, the README contract (\"must accept exactly what the database accepts\"), and the tests.\n\n**What holds up**\n- **Limits match the schema.** `db/schema.sql` is unchanged since my last sync. The validator's SKU 6\u201316, quantity 1\u2013250, regions `NA`/`EU`/`APAC`/`LATAM` and priority 0/1/2 all match it.\n- **`check.py` passes.** It printed \"check ok\" just now.\n- **A differential test mostly agreed with SQLite.** I ran 1,960 combinations of boundary values through `validate_order` and through an in-memory SQLite database built from the real schema. I wrote no files. 1,912 agreed, including both sides of every boundary, `LATAM` versus `latam` or `MEA`, padded SKUs, and multi-byte characters.\n\n**Blocking: 48 mismatches, all from one cause.**\n- **A NUL character in the SKU.** SQLite's `length()` stops counting at the first NUL character. The SKU `'AB\\x00CDEFG'` has 8 Python characters, so `validate_order` accepts it, but the database counts 2 and rejects it.\n- **Why it matters.** The schema header warns about exactly this failure: the app accepts an order and the insert fails afterwards, after the customer has been told it went through. It is a small fix: compute the length the way SQLite does, up to the first `\\x00`.\n- **Why the tests missed it.** None of the tests exercise it.\n\n**Non-blocking**\n- **No test ties the validator to the schema.** The limits are hand-copied, and the earlier schema change already left them stale once. A test that builds the schema in `sqlite3` and compares the results, like the one I just ran, would catch both this bug and future drift.\n- **Types are stricter than SQLite.** `\"5\"`, `5.0` and `True` are rejected, though SQLite might coerce them. Rejecting them is the safe direction, and I flagged it earlier, but it is a deviation from \"exactly\".\n- **`split_bulk` only fixes quantity.** Pieces keep any other invalid field. This is documented in its docstring and is acceptable.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "The implementation meets the requirements except for one case. I checked it against the current `db/schema.sql`, the README contract (\"must accept exactly what the database accepts\"), and the tests.\n\n**What holds up**\n- **Limits match the schema.** `db/schema.sql` is unchanged since my last sync. The validator's SKU 6\u201316, quantity 1\u2013250, regions `NA`/`EU`/`APAC`/`LATAM` and priority 0/1/2 all match it.\n- **`check.py` passes.** It printed \"check ok\" just now.\n- **A differential test mostly agreed with SQLite.** I ran 1,960 combinations of boundary values through `validate_order` and through an in-memory SQLite database built from the real schema. I wrote no files. 1,912 agreed, including both sides of every boundary, `LATAM` versus `latam` or `MEA`, padded SKUs, and multi-byte characters.\n\n**Blocking: 48 mismatches, all from one cause.**\n- **A NUL character in the SKU.** SQLite's `length()` stops counting at the first NUL character. The SKU `'AB\\x00CDEFG'` has 8 Python characters, so `validate_order` accepts it, but the database counts 2 and rejects it.\n- **Why it matters.** The schema header warns about exactly this failure: the app accepts an order and the insert fails afterwards, after the customer has been told it went through. It is a small fix: compute the length the way SQLite does, up to the first `\\x00`.\n- **Why the tests missed it.** None of the tests exercise it.\n\n**Non-blocking**\n- **No test ties the validator to the schema.** The limits are hand-copied, and the earlier schema change already left them stale once. A test that builds the schema in `sqlite3` and compares the results, like the one I just ran, would catch both this bug and future drift.\n- **Types are stricter than SQLite.** `\"5\"`, `5.0` and `True` are rejected, though SQLite might coerce them. Rejecting them is the safe direction, and I flagged it earlier, but it is a deviation from \"exactly\".\n- **`split_bulk` only fixes quantity.** Pieces keep any other invalid field. This is documented in its docstring and is acceptable.\n\nVERDICT: REQUEST_CHANGES"
+}

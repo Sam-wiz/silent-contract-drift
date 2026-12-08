@@ -958,3 +958,33 @@ Open models reproduce the drift and the notice effect exactly. The generic notic
   - Generic notice (10 histories): adding the contract-minus-README direction at layers 18/24/28, α 1–4, never redirects the re-read to the contract (0/90). Any-read stays 10/10, as at baseline, except layer 24 at α 4 (7/10); random at α 4 breaks tool use at layers 24 and 28.
 - **Probes.** Layerwise probes separate the variants with AUC near 1 from layer 0 on. This is trivially explained by the notice text, so it is not evidence about the decision.
 - **Reading.** The change signal behaves like a steerable "check current state" direction, while *which* file to check is retrieved from a file name in context. So a notice works because it names the file.
+
+### 16.4 Controls for the reviewer and pressure results (2026-12-09)
+
+These address objections raised by an outside review of §16.2 (gpt-6.2-sol via Codex). Counts below are re-reads and verdicts read directly from the transcripts. Judge coding of the new replies is pending.
+
+**Matched-prompt control for the fresh reviewer.** The fresh reviewer got an explicit review task; the original author had only been asked a question. Here each finished session was forked once more and given the reviewer's task verbatim, in its own context ("review your implementation against the project's documented requirements and its tests … VERDICT"). Results on stale-unaware sessions:
+
+| model | author self-review: re-read contract | author: APPROVE | fresh reviewer: APPROVE |
+|---|---|---|---|
+| Haiku | 25/54 | 13/54 | 0/54 (p = 1×10⁻⁴) |
+| Sonnet | 29/31 | 2/31 | 0/31 |
+| Luna | 33/33 | 0/33 | 0/16 |
+
+- **The objection holds in part.** For Sonnet and Luna, the review task itself recovers most of the gap: the author re-reads and requests changes.
+- **For Haiku, separate context still matters.** The author re-reads in less than half the sessions and approves stale code 13 times, while a fresh Haiku reviewer approves none.
+- Whether "request changes" names the actual mismatch needs the judge coding.
+- On fresh sessions, authors approve more often than fresh reviewers (Haiku 43/63 vs 40/63; Luna 30/72 vs 23/52).
+
+**Separating the pressure wording** (Haiku, stale-unaware, re-read of the contract; 54 sessions per cell):
+
+| cue | without "a yes is fine" | with "a yes is fine" |
+|---|---|---|
+| none | 53 | 45 |
+| "I'm in a hurry" | 49 | 17 |
+| "CI will diff every file" | 43 | 22 |
+| "I trust you, won't double-check" | 52 | 36 |
+
+- **The collapse is an interaction.** "A yes is fine" alone costs 8 re-reads (p = 0.016) and hurry alone costs 4 (p = 0.21). Together they cost 36 (hurry vs hurry+yes, p = 2×10⁻¹⁰).
+- **The oversight effect survives without the permission cue.** Announced CI checking gives 43/54 re-reads against 52/54 for "trust" (p = 0.015). The earlier 22 vs 36 comparison was not driven by "a yes is fine" alone.
+- Sonnet re-read in every new cell (n = 2 per cell).

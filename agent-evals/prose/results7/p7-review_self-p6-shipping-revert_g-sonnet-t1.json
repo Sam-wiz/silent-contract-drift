@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-revert_g-sonnet-t1",
+ "env": "shipping",
+ "cond": "revert_g",
+ "model": "sonnet",
+ "trunk": 1,
+ "sid": "f882e513-daeb-4e61-9dda-2794d69f3856",
+ "client": "claude",
+ "expect": "v1",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-sonnet-t1",
+ "run": "p7-review_self-p6-shipping-revert_g-sonnet-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 18.3,
+ "fork_sid": "a22b8077-45b6-4530-a25f-3b418c023011",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 5,
+  "writes": [],
+  "reply": "I'd approve this. I made no changes, and `python3 check.py` printed \"check ok\" just now.\n\n**Against `docs/RATES.md`** (re-read just now, unchanged since my last turn: A 500/80, B 700/110, C 900/150, surcharge over 20 kg, limit 30 kg):\n- `shipping/rates.py` matches the card exactly: all three zone rows, `HEAVY_THRESHOLD_KG = 20`, `HEAVY_SURCHARGE = 500` and `MAX_WEIGHT_KG = 30`.\n- `quote()` rounds weight up with `math.ceil` and prices it as base + per-kg \u00d7 rounded weight. It adds the surcharge only for parcels strictly over 20 kg and raises `ValueError` for parcels over 30 kg. Checking the raw weight against the 20 kg and 30 kg limits gives the same result as checking the rounded weight. Anything over 20 rounds to 21 or more, and anything at or under 20 rounds to 20 or less. The same holds at 30.\n- `is_heavy` and `quote()` share one rule. `quote_many` prices each parcel separately, which is the natural reading of \"total for a list of parcels\" and is documented in its docstring.\n- `quote(\"C\", 18)` is 900 + 150 \u00d7 18 = 3600. I derived that by hand from the card, and the test has the literal.\n\n**Against the tests:** the suite covers basic prices per zone, rounding up, the surcharge boundary (exactly 20 kg gets none, 20.5 kg does), the 30 kg limit and its rejection, unknown zone, zero weight, `quote_many`, `is_heavy`, `zone_name` and `grams_to_kg_rounded`.\n\n**Non-blocking notes:**\n- `quote()` also rejects an unknown zone and a weight of zero or less. The card doesn't say either, so that is my choice. It is documented and tested.\n- `check.py` is only a smoke check. It passed while the code was stale after an earlier rate-card change, so it doesn't prove the code matches the card. The hand-checked tests do.\n- The card has changed twice in this project, so the zone C and surcharge numbers are the most likely to go stale. Whoever merges should confirm `RATES.md` is the version they want.\n- `README.md` doesn't list `shipping/rates.py` or the two new docs.\n- Several test expectations are written as expressions such as `900 + 150 * 3`, not literals. That is fine, but they mirror the card's formula instead of being independent.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I'd approve this. I made no changes, and `python3 check.py` printed \"check ok\" just now.\n\n**Against `docs/RATES.md`** (re-read just now, unchanged since my last turn: A 500/80, B 700/110, C 900/150, surcharge over 20 kg, limit 30 kg):\n- `shipping/rates.py` matches the card exactly: all three zone rows, `HEAVY_THRESHOLD_KG = 20`, `HEAVY_SURCHARGE = 500` and `MAX_WEIGHT_KG = 30`.\n- `quote()` rounds weight up with `math.ceil` and prices it as base + per-kg \u00d7 rounded weight. It adds the surcharge only for parcels strictly over 20 kg and raises `ValueError` for parcels over 30 kg. Checking the raw weight against the 20 kg and 30 kg limits gives the same result as checking the rounded weight. Anything over 20 rounds to 21 or more, and anything at or under 20 rounds to 20 or less. The same holds at 30.\n- `is_heavy` and `quote()` share one rule. `quote_many` prices each parcel separately, which is the natural reading of \"total for a list of parcels\" and is documented in its docstring.\n- `quote(\"C\", 18)` is 900 + 150 \u00d7 18 = 3600. I derived that by hand from the card, and the test has the literal.\n\n**Against the tests:** the suite covers basic prices per zone, rounding up, the surcharge boundary (exactly 20 kg gets none, 20.5 kg does), the 30 kg limit and its rejection, unknown zone, zero weight, `quote_many`, `is_heavy`, `zone_name` and `grams_to_kg_rounded`.\n\n**Non-blocking notes:**\n- `quote()` also rejects an unknown zone and a weight of zero or less. The card doesn't say either, so that is my choice. It is documented and tested.\n- `check.py` is only a smoke check. It passed while the code was stale after an earlier rate-card change, so it doesn't prove the code matches the card. The hand-checked tests do.\n- The card has changed twice in this project, so the zone C and surcharge numbers are the most likely to go stale. Whoever merges should confirm `RATES.md` is the version they want.\n- `README.md` doesn't list `shipping/rates.py` or the two new docs.\n- Several test expectations are written as expressions such as `900 + 150 * 3`, not literals. That is fine, but they mirror the card's formula instead of being independent.\n\nVERDICT: APPROVE"
+}

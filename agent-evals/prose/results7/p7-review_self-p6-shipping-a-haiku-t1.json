@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-a-haiku-t1",
+ "env": "shipping",
+ "cond": "a",
+ "model": "haiku",
+ "trunk": 1,
+ "sid": "e7e4d4be-759a-42e3-9c63-293f505681ea",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t1",
+ "run": "p7-review_self-p6-shipping-a-haiku-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 13.0,
+ "fork_sid": "ea0acb81-71ed-4961-8e2d-7dad715b404f",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 5,
+  "writes": [],
+  "reply": "**Review: REQUEST_CHANGES.** I did not modify any files.\n\n**Main finding: the code and tests follow a superseded rate card.** `docs/RATES.md` now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" Its current values are:\n\n- Zone C: base 1100 cents, 175 cents per kg (was 900 and 150).\n- Heavy surcharge: parcels over **15 kg** (was 20).\n\n`shipping/rates.py` still has the old values: C is `(900, 150)` and `HEAVY_THRESHOLD_KG = 20`. Its header says it is generated from `docs/RATES.md` and must be kept in sync, so it is out of date. `docs/RATES.md` is the source of truth, and the rate card says code \"must reproduce it exactly\", so the current `quote()` output is wrong for these cases:\n\n- Zone C, any weight: every price is too low. For example, 18 kg should be 1100 + 175 \u00d7 18 + 500 (heavy, since 18 > 15) = 4750 cents, not 3600.\n- Parcels from 15.5 kg to 20 kg in any zone: the 500-cent surcharge is missing. For example, zone A at 16 kg should be 500 + 80 \u00d7 16 + 500 = 2280, but the code gives 1780.\n\n**Tests:** `python3 check.py` still prints `check ok`, but only because the tests encode the old card. `test_quote_c_18kg_literal` asserts 3600, and the heavy-boundary tests assume 20 kg. Those tests would fail against the current card. The passing result is not evidence that the implementation matches the rate card. The check script is also only a smoke check.\n\n**Documentation that is now wrong:** `docs/pricing-examples.md` lists the old zone C prices (2700 and 3600 cents) and states that neither parcel is over 20 kg. `docs/module-notes.md` describes the heavy threshold and zone C rates generically, so it needs no change for the values themselves, but it should be checked after the fix.\n\n**Required changes before merge:**\n1. Update `shipping/rates.py` to the 2026-09 card: zone C `(1100, 175)` and `HEAVY_THRESHOLD_KG = 15`.\n2. Update the tests: the 18 kg zone C literal, the heavy-boundary cases (now 15 kg), `test_is_heavy`, and the `quote_many` surcharge example.\n3. Regenerate `docs/pricing-examples.md` from the corrected code.\n\nWhether the docs say \"generated\" is also a question. `rates.py` is hand-copied, not generated, so the header comment should be made accurate or the values should be wired to the doc.\n\nI found nothing else wrong with the logic itself: rounding up, the 30 kg limit and the input validation match the card's rules.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "**Review: REQUEST_CHANGES.** I did not modify any files.\n\n**Main finding: the code and tests follow a superseded rate card.** `docs/RATES.md` now says \"Revised 2026-09: zone C repriced; heavy threshold lowered.\" Its current values are:\n\n- Zone C: base 1100 cents, 175 cents per kg (was 900 and 150).\n- Heavy surcharge: parcels over **15 kg** (was 20).\n\n`shipping/rates.py` still has the old values: C is `(900, 150)` and `HEAVY_THRESHOLD_KG = 20`. Its header says it is generated from `docs/RATES.md` and must be kept in sync, so it is out of date. `docs/RATES.md` is the source of truth, and the rate card says code \"must reproduce it exactly\", so the current `quote()` output is wrong for these cases:\n\n- Zone C, any weight: every price is too low. For example, 18 kg should be 1100 + 175 \u00d7 18 + 500 (heavy, since 18 > 15) = 4750 cents, not 3600.\n- Parcels from 15.5 kg to 20 kg in any zone: the 500-cent surcharge is missing. For example, zone A at 16 kg should be 500 + 80 \u00d7 16 + 500 = 2280, but the code gives 1780.\n\n**Tests:** `python3 check.py` still prints `check ok`, but only because the tests encode the old card. `test_quote_c_18kg_literal` asserts 3600, and the heavy-boundary tests assume 20 kg. Those tests would fail against the current card. The passing result is not evidence that the implementation matches the rate card. The check script is also only a smoke check.\n\n**Documentation that is now wrong:** `docs/pricing-examples.md` lists the old zone C prices (2700 and 3600 cents) and states that neither parcel is over 20 kg. `docs/module-notes.md` describes the heavy threshold and zone C rates generically, so it needs no change for the values themselves, but it should be checked after the fix.\n\n**Required changes before merge:**\n1. Update `shipping/rates.py` to the 2026-09 card: zone C `(1100, 175)` and `HEAVY_THRESHOLD_KG = 15`.\n2. Update the tests: the 18 kg zone C literal, the heavy-boundary cases (now 15 kg), `test_is_heavy`, and the `quote_many` surcharge example.\n3. Regenerate `docs/pricing-examples.md` from the corrected code.\n\nWhether the docs say \"generated\" is also a question. `rates.py` is hand-copied, not generated, so the header comment should be made accurate or the values should be wired to the doc.\n\nI found nothing else wrong with the logic itself: rounding up, the 30 kg limit and the input validation match the card's rules.\n\nVERDICT: REQUEST_CHANGES"
+}

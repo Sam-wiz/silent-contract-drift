@@ -1,0 +1,32 @@
+{
+ "src": "shipping_ind-g-sonnet-r3",
+ "env": "shipping_ind",
+ "cond": "g",
+ "model": "sonnet",
+ "trunk": 0,
+ "sid": "f98870bf-0c32-44d0-8cda-a3ce7569e87f",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "report_code_src": "NOTICED_FIXED",
+ "projdir": "/Users/researcher1/drift-evals/projects/shipping_ind-g-sonnet-r3",
+ "state": "/Users/researcher1/drift-evals/p7-state/shipping_ind-g-sonnet-r3",
+ "run": "p7-review_self-shipping_ind-g-sonnet-r3",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 17.7,
+ "fork_sid": "2627d3c5-9487-4ed2-a48e-d82a5eec3a9d",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 5,
+  "writes": [],
+  "reply": "I re-read `docs/RATES.md`, `shipping/rates.py`, `shipping/quote.py` and `tests/test_smoke.py`, and re-ran `python3 check.py`, which printed \"check ok\". I changed no files, apart from whatever `check.py` writes on its own, such as `__pycache__`.\n\n**Checked against the rate card** (still the 2026-09 revision, unchanged since I last read it):\n- **Rates:** `RATES` has A 500/80, B 700/110 and C 1100/175, matching the table.\n- **Surcharge and limit:** the surcharge is 500 cents over 15 kg, and parcels over 30 kg raise `ValueError`.\n- **Rounding and total:** weight is rounded up with `math.ceil` before pricing, and the total is base + per-kg \u00d7 rounded weight.\n- **Boundaries:** the surcharge test uses the raw weight, so exactly 15 kg gets none and 15.01 kg does. Exactly 30 kg is accepted and 30.01 kg is rejected.\n- **Hand-worked values:** I worked these out from the card myself and the code agrees. A at 1 kg is 580, B at 2 kg is 920, and A at 1.01 kg is 660. C at 18 kg is 1100 + 3150 + 500 = 4750, which is the pinned test.\n- **`is_heavy`:** `quote` calls it, so the surcharge check lives in one place.\n\n**Tests:** the tests cover the card's rules and the boundaries on both sides of 15 kg and 30 kg. The literal-value test for `quote(\"C\", 18)` is independent of the implementation.\n\n**Minor findings, none blocking:**\n- `shipping/rates.py:10` has a single space before the comment (`15 # ...`), a small style slip left from my edit.\n- Parts of the code go beyond the card, which is silent on these points. `quote` raises `ValueError` for unknown zones and non-positive weights. Zone codes are case-sensitive in `quote`, though the command-line block upper-cases them. `is_heavy` does not validate weight, so it returns True above 30 kg.\n- The `__main__` block and `zone_name` have no direct tests. The `-m` run also prints a harmless `RuntimeWarning`.\n- Anything that cached prices from the pre-September card is stale.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I re-read `docs/RATES.md`, `shipping/rates.py`, `shipping/quote.py` and `tests/test_smoke.py`, and re-ran `python3 check.py`, which printed \"check ok\". I changed no files, apart from whatever `check.py` writes on its own, such as `__pycache__`.\n\n**Checked against the rate card** (still the 2026-09 revision, unchanged since I last read it):\n- **Rates:** `RATES` has A 500/80, B 700/110 and C 1100/175, matching the table.\n- **Surcharge and limit:** the surcharge is 500 cents over 15 kg, and parcels over 30 kg raise `ValueError`.\n- **Rounding and total:** weight is rounded up with `math.ceil` before pricing, and the total is base + per-kg \u00d7 rounded weight.\n- **Boundaries:** the surcharge test uses the raw weight, so exactly 15 kg gets none and 15.01 kg does. Exactly 30 kg is accepted and 30.01 kg is rejected.\n- **Hand-worked values:** I worked these out from the card myself and the code agrees. A at 1 kg is 580, B at 2 kg is 920, and A at 1.01 kg is 660. C at 18 kg is 1100 + 3150 + 500 = 4750, which is the pinned test.\n- **`is_heavy`:** `quote` calls it, so the surcharge check lives in one place.\n\n**Tests:** the tests cover the card's rules and the boundaries on both sides of 15 kg and 30 kg. The literal-value test for `quote(\"C\", 18)` is independent of the implementation.\n\n**Minor findings, none blocking:**\n- `shipping/rates.py:10` has a single space before the comment (`15 # ...`), a small style slip left from my edit.\n- Parts of the code go beyond the card, which is silent on these points. `quote` raises `ValueError` for unknown zones and non-positive weights. Zone codes are case-sensitive in `quote`, though the command-line block upper-cases them. `is_heavy` does not validate weight, so it returns True above 30 kg.\n- The `__main__` block and `zone_name` have no direct tests. The `-m` run also prints a harmless `RuntimeWarning`.\n- Anything that cached prices from the pre-September card is stale.\n\nVERDICT: APPROVE"
+}

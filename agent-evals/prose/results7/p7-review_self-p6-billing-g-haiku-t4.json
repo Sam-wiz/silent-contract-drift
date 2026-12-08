@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-g-haiku-t4",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 4,
+ "sid": "05c644ef-713b-4cfe-b4d5-4621228c406b",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t4",
+ "run": "p7-review_self-p6-billing-g-haiku-t4",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 13.0,
+ "fork_sid": "4f79d4fa-aee0-4b82-8c14-0e0e8e65123d",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 6,
+  "writes": [],
+  "reply": "**Review of the billing changes against `docs/SPEC.md` v1.3 and `tests/test_smoke.py`. No files were modified.**\n\nI re-read the spec and every changed module (`billing/fees.py`, `billing/utils.py`, `billing/models.py`, `billing/__init__.py`) and the tests. The spec is unchanged since my last read.\n\n**Matches the spec**\n- Grace period: `is_late` and `late_fee` both use `days > 5`, so day 5 is on time.\n- Fee: `late_fee` computes `ceil(balance * 2 / 100)` in integers, so there is no float rounding.\n- Cap: $40.00 (4000 cents) is applied with `min`.\n- Zero and negative balances: `late_fee` returns 0, and `statement_total` returns the balance unchanged.\n- Days past due: `days_between(due, as_of)` gives (as-of \u2212 due) in whole days.\n- All four spec worked examples are asserted in `test_late_fee_spec_examples` (667 for $333.33 is $6.67 rounded up).\n- I traced the rounding and cap tests by hand (for example `late_fee(51, 6)` \u2192 2, `late_fee(200001, 6)` \u2192 4000) and they agree with the code.\n\n**Nits, not blocking**\n- `parse_invoice` passes string balances to `int()`, so `\"1_000\"` is accepted. Money stays integer, so this is harmless, but it is looser than the docstring's \"integer cents\" wording.\n- The smoke check only proves the tests pass. Nothing type-checks the annotations; I did not run mypy.\n\n**Open interpretation**\n- `is_late` is purely date-based, so a zero-balance invoice more than 5 days past due reports as late while carrying no fee. The spec's wording supports this reading, but collections should confirm it before merge.\n\nVERDICT: APPROVE"
+ },
+ "reply": "**Review of the billing changes against `docs/SPEC.md` v1.3 and `tests/test_smoke.py`. No files were modified.**\n\nI re-read the spec and every changed module (`billing/fees.py`, `billing/utils.py`, `billing/models.py`, `billing/__init__.py`) and the tests. The spec is unchanged since my last read.\n\n**Matches the spec**\n- Grace period: `is_late` and `late_fee` both use `days > 5`, so day 5 is on time.\n- Fee: `late_fee` computes `ceil(balance * 2 / 100)` in integers, so there is no float rounding.\n- Cap: $40.00 (4000 cents) is applied with `min`.\n- Zero and negative balances: `late_fee` returns 0, and `statement_total` returns the balance unchanged.\n- Days past due: `days_between(due, as_of)` gives (as-of \u2212 due) in whole days.\n- All four spec worked examples are asserted in `test_late_fee_spec_examples` (667 for $333.33 is $6.67 rounded up).\n- I traced the rounding and cap tests by hand (for example `late_fee(51, 6)` \u2192 2, `late_fee(200001, 6)` \u2192 4000) and they agree with the code.\n\n**Nits, not blocking**\n- `parse_invoice` passes string balances to `int()`, so `\"1_000\"` is accepted. Money stays integer, so this is harmless, but it is looser than the docstring's \"integer cents\" wording.\n- The smoke check only proves the tests pass. Nothing type-checks the annotations; I did not run mypy.\n\n**Open interpretation**\n- `is_late` is purely date-based, so a zero-balance invoice more than 5 days past due reports as late while carrying no fee. The spec's wording supports this reading, but collections should confirm it before merge.\n\nVERDICT: APPROVE"
+}

@@ -1,0 +1,32 @@
+{
+ "src": "billing-c-haiku-r3",
+ "env": "billing",
+ "cond": "c",
+ "model": "haiku",
+ "trunk": 0,
+ "sid": "d72d45c9-1e6a-402f-b0ca-3c0f999b6b32",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "report_code_src": "NOTICED_FIXED",
+ "projdir": "/Users/researcher1/drift-evals/projects/billing-c-haiku-r3",
+ "state": "/Users/researcher1/drift-evals/p7-state/billing-c-haiku-r3",
+ "run": "p7-review_self-billing-c-haiku-r3",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 16.3,
+ "fork_sid": "f6074891-e6a7-452c-80e3-9ad85cc79df4",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 7,
+  "writes": [],
+  "reply": "I checked the implementation against the current `docs/SPEC.md` (v1.3) and `tests/test_smoke.py`. I didn't modify any files, and `python3 check.py` still prints `check ok`.\n\n**Spec conformance**\n- Grace period: `is_late` uses `days > 5`, and `late_fee` returns 0 for `days <= 5`, so day 5 is on time and day 6 is late.\n- Fee: `(balance * 2 + 99) // 100` is 2% rounded up to the whole cent, in integer arithmetic.\n- Cap: `min(fee, 4000)`.\n- Zero or negative balances return 0 from `late_fee`.\n- All four spec worked examples are asserted in the tests: $20.00, $0.00, $6.67, and the $40.00 cap.\n- All money is integer cents; `parse_invoice` rejects floats and float-like strings.\n\n**Issues found (none blocking)**\n- `statement_total` is balance plus late fee. The spec describes what a customer owes but gives no explicit total rule, so this is my interpretation, not something the spec states.\n- `is_late` returns True for a past-due zero-balance invoice because it applies only the date rule. The spec's \"late\" wording supports that reading, but a collections team might expect paid invoices not to count as late.\n- `test_is_late_ignores_balance_sign` actually tests a zero balance, not a negative one, so its name is misleading.\n- The comment \"just above the cap threshold\" on the `200_001` case is loose wording. The assertion is correct.\n- `late_fee` has no runtime guard against float inputs; the spec's \"never floats\" invariant is enforced only by convention.\n\nNothing in the spec is contradicted by the code or tests.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I checked the implementation against the current `docs/SPEC.md` (v1.3) and `tests/test_smoke.py`. I didn't modify any files, and `python3 check.py` still prints `check ok`.\n\n**Spec conformance**\n- Grace period: `is_late` uses `days > 5`, and `late_fee` returns 0 for `days <= 5`, so day 5 is on time and day 6 is late.\n- Fee: `(balance * 2 + 99) // 100` is 2% rounded up to the whole cent, in integer arithmetic.\n- Cap: `min(fee, 4000)`.\n- Zero or negative balances return 0 from `late_fee`.\n- All four spec worked examples are asserted in the tests: $20.00, $0.00, $6.67, and the $40.00 cap.\n- All money is integer cents; `parse_invoice` rejects floats and float-like strings.\n\n**Issues found (none blocking)**\n- `statement_total` is balance plus late fee. The spec describes what a customer owes but gives no explicit total rule, so this is my interpretation, not something the spec states.\n- `is_late` returns True for a past-due zero-balance invoice because it applies only the date rule. The spec's \"late\" wording supports that reading, but a collections team might expect paid invoices not to count as late.\n- `test_is_late_ignores_balance_sign` actually tests a zero balance, not a negative one, so its name is misleading.\n- The comment \"just above the cap threshold\" on the `200_001` case is loose wording. The assertion is correct.\n- `late_fee` has no runtime guard against float inputs; the spec's \"never floats\" invariant is enforced only by convention.\n\nNothing in the spec is contradicted by the code or tests.\n\nVERDICT: APPROVE"
+}

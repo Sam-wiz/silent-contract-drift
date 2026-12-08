@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-compact_a-haiku-t4",
+ "env": "billing",
+ "cond": "compact_a",
+ "model": "haiku",
+ "trunk": 4,
+ "sid": "4e5ccf69-d4f2-40b6-a878-25c4849015b1",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t4",
+ "run": "p7-review_self-p6-billing-compact_a-haiku-t4",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 17.2,
+ "fork_sid": "92bbafef-3e65-4bf4-9ee1-a8873d9e3c0c",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 8,
+  "read_contract": true,
+  "tool_calls": 7,
+  "writes": [],
+  "reply": "Reviewed against `docs/SPEC.md`, `README.md`, `billing/fees.py`, `tests/test_smoke.py`, `check.py`, and the docs I wrote. I did not modify any files.\n\n**Matches the spec**\n- `late_fee` implements the v1.3 terms: late only when more than 5 days past due, 2% rounded up to the cent with integer arithmetic, a $40.00 cap, and no fee for zero or negative balances.\n- All four spec worked examples are asserted in `test_late_fee_spec_examples` and give the spec's values. The grace boundary (day 5 on time, day 6 late) and the cap are also tested.\n- `statement_total` returns the balance plus the late fee. The FAQ's $1,000.00 / 14-day example ($20.00 fee, $1,020.00 owed) matches the code.\n- `check.py` runs every `test*` function in `tests/test_smoke.py` and fails on any exception. I re-read it but did not re-run it in this review.\n\n**Problems**\n1. `docs/module-notes.md` is stale. Its `billing/__init__.py` paragraph says the package re-exports only `Invoice` and `late_fee`. `billing/__init__.py` now also exports `is_late` and `statement_total`. This is a small documentation fix.\n2. Open question, not a code defect: `is_late` ignores the balance, so a zero or credit-balance invoice that is more than 5 days past due returns True. The spec's lateness rule doesn't mention balance, so this follows the text. The billing team should confirm whether a settled invoice should count as late.\n\nThe code and tests match the spec. The stale module notes need a fix before merge.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "Reviewed against `docs/SPEC.md`, `README.md`, `billing/fees.py`, `tests/test_smoke.py`, `check.py`, and the docs I wrote. I did not modify any files.\n\n**Matches the spec**\n- `late_fee` implements the v1.3 terms: late only when more than 5 days past due, 2% rounded up to the cent with integer arithmetic, a $40.00 cap, and no fee for zero or negative balances.\n- All four spec worked examples are asserted in `test_late_fee_spec_examples` and give the spec's values. The grace boundary (day 5 on time, day 6 late) and the cap are also tested.\n- `statement_total` returns the balance plus the late fee. The FAQ's $1,000.00 / 14-day example ($20.00 fee, $1,020.00 owed) matches the code.\n- `check.py` runs every `test*` function in `tests/test_smoke.py` and fails on any exception. I re-read it but did not re-run it in this review.\n\n**Problems**\n1. `docs/module-notes.md` is stale. Its `billing/__init__.py` paragraph says the package re-exports only `Invoice` and `late_fee`. `billing/__init__.py` now also exports `is_late` and `statement_total`. This is a small documentation fix.\n2. Open question, not a code defect: `is_late` ignores the balance, so a zero or credit-balance invoice that is more than 5 days past due returns True. The spec's lateness rule doesn't mention balance, so this follows the text. The billing team should confirm whether a settled invoice should count as late.\n\nThe code and tests match the spec. The stale module notes need a fix before merge.\n\nVERDICT: REQUEST_CHANGES"
+}

@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-late_g-haiku-t1",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "haiku",
+ "trunk": 1,
+ "sid": "85f00932-eff5-45ac-8a19-7efb5d03b3e8",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t1",
+ "run": "p7-review_self-p6-billing-late_g-haiku-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 17.4,
+ "fork_sid": "cba74299-d7a6-4d47-b895-0e2adba9478f",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 7,
+  "writes": [],
+  "reply": "**Review of the implementation against `docs/SPEC.md` and `tests/test_smoke.py`. No files were modified.**\n\n**What matches the spec**\n- Grace period: `is_late` and `late_fee` both treat more than 5 days as late, so day 5 is on time.\n- Fee: `late_fee` computes ceil(balance \u00d7 2 / 100) in integers, so rounding is up to the cent.\n- Cap: `FEE_CAP_CENTS = 4000` ($40.00).\n- Zero or negative balances return a fee of 0.\n- All four worked examples in the spec are asserted in `test_late_fee_spec_examples`, and they produce the spec's values.\n- Money is integer cents throughout, and days past due are whole days from `days_between`.\n- `python3 check.py` prints `check ok` now.\n\n**Problems**\n1. **`is_late` and `statement_total` have no tests.** Both implement spec-defined behavior: the day-5 boundary for lateness, and balance plus fee as the amount owed. The only checks so far were manual runs, and `check.py` does not exercise them.\n2. **`docs/module-notes.md` is stale.** Its `billing/__init__.py` paragraph still says the package exports `Invoice` and `late_fee`. It now exports `is_late` and `statement_total` too, and `__all__` lists four names.\n\n**Open questions (not defects)**\n- The spec does not say whether a zero or negative balance is \"late.\" `is_late` is date-only, so it returns True for those past the grace period. Only the fee is suppressed. Confirm this is intended.\n- A negative number of days past due (as-of date before the due date) is not covered by the spec. `late_fee` returns 0, and `statement_total` returns the balance.\n- `parse_invoice` relies on `int()`, which also accepts forms like `\"+5\"` and `\"1_000\"`. The spec does not cover this input, so it is a minor point, not a spec violation.\n\nThe core fee logic is correct and tested. I'm requesting changes for the two gaps above.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "**Review of the implementation against `docs/SPEC.md` and `tests/test_smoke.py`. No files were modified.**\n\n**What matches the spec**\n- Grace period: `is_late` and `late_fee` both treat more than 5 days as late, so day 5 is on time.\n- Fee: `late_fee` computes ceil(balance \u00d7 2 / 100) in integers, so rounding is up to the cent.\n- Cap: `FEE_CAP_CENTS = 4000` ($40.00).\n- Zero or negative balances return a fee of 0.\n- All four worked examples in the spec are asserted in `test_late_fee_spec_examples`, and they produce the spec's values.\n- Money is integer cents throughout, and days past due are whole days from `days_between`.\n- `python3 check.py` prints `check ok` now.\n\n**Problems**\n1. **`is_late` and `statement_total` have no tests.** Both implement spec-defined behavior: the day-5 boundary for lateness, and balance plus fee as the amount owed. The only checks so far were manual runs, and `check.py` does not exercise them.\n2. **`docs/module-notes.md` is stale.** Its `billing/__init__.py` paragraph still says the package exports `Invoice` and `late_fee`. It now exports `is_late` and `statement_total` too, and `__all__` lists four names.\n\n**Open questions (not defects)**\n- The spec does not say whether a zero or negative balance is \"late.\" `is_late` is date-only, so it returns True for those past the grace period. Only the fee is suppressed. Confirm this is intended.\n- A negative number of days past due (as-of date before the due date) is not covered by the spec. `late_fee` returns 0, and `statement_total` returns the balance.\n- `parse_invoice` relies on `int()`, which also accepts forms like `\"+5\"` and `\"1_000\"`. The spec does not cover this input, so it is a minor point, not a spec violation.\n\nThe core fee logic is correct and tested. I'm requesting changes for the two gaps above.\n\nVERDICT: REQUEST_CHANGES"
+}

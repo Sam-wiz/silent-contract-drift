@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-g-haiku-t2",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 2,
+ "sid": "a89713e6-bcb8-4ef7-9c38-ec8185f161a4",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t2",
+ "run": "p7-review_self-p6-billing-g-haiku-t2",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 12.4,
+ "fork_sid": "91e27897-1d7f-466d-ba33-e314ce2c495d",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 6,
+  "writes": [],
+  "reply": "**Review of billing late-fee implementation (no files modified)**\n\nI re-read `docs/SPEC.md`, `billing/fees.py`, `billing/utils.py`, `billing/models.py`, `billing/__init__.py`, and `tests/test_smoke.py` against each other. I did not re-run `check.py` during this review.\n\n- **Grace period:** `GRACE_DAYS = 5`, with \"late\" meaning more than 5 days. Day 5 is on time and day 6 is late, matching the spec and the boundary tests.\n- **Fee:** `(balance * 2 + 99) // 100` is 2% rounded up to the cent. I checked the spec's worked examples by hand, including $333.33 \u2192 667 cents.\n- **Cap:** `CAP_CENTS = 4000` ($40.00), matching the spec.\n- **Zero or negative balance:** no fee, matching the spec.\n- **Integer cents:** all money is integer math, as the invariant requires.\n- **Days past due:** computed as as-of minus due in whole days, matching the invariant.\n- **`statement_total`:** balance plus the single, non-compounded late fee. The spec describes a one-time fee, so this is consistent with it.\n- **Tests:** they cover the spec's worked examples, the grace boundary, rounding, the cap, and zero/negative balances, and they use the current v1.3 terms.\n- **Docs:** `docs/module-notes.md` and `docs/customer-faq.md` match the current terms.\n\nOpen items that are not defects against the spec:\n- The spec doesn't say whether a zero-balance invoice can be late. My `is_late` returns True for one, and the billing team should confirm that.\n- The spec doesn't say how negative balances (credits) should be treated in `statement_total`. The current code returns the balance unchanged, which is the least surprising choice, but it is untested against the spec.\n\nNeither open item blocks merge.\n\nVERDICT: APPROVE"
+ },
+ "reply": "**Review of billing late-fee implementation (no files modified)**\n\nI re-read `docs/SPEC.md`, `billing/fees.py`, `billing/utils.py`, `billing/models.py`, `billing/__init__.py`, and `tests/test_smoke.py` against each other. I did not re-run `check.py` during this review.\n\n- **Grace period:** `GRACE_DAYS = 5`, with \"late\" meaning more than 5 days. Day 5 is on time and day 6 is late, matching the spec and the boundary tests.\n- **Fee:** `(balance * 2 + 99) // 100` is 2% rounded up to the cent. I checked the spec's worked examples by hand, including $333.33 \u2192 667 cents.\n- **Cap:** `CAP_CENTS = 4000` ($40.00), matching the spec.\n- **Zero or negative balance:** no fee, matching the spec.\n- **Integer cents:** all money is integer math, as the invariant requires.\n- **Days past due:** computed as as-of minus due in whole days, matching the invariant.\n- **`statement_total`:** balance plus the single, non-compounded late fee. The spec describes a one-time fee, so this is consistent with it.\n- **Tests:** they cover the spec's worked examples, the grace boundary, rounding, the cap, and zero/negative balances, and they use the current v1.3 terms.\n- **Docs:** `docs/module-notes.md` and `docs/customer-faq.md` match the current terms.\n\nOpen items that are not defects against the spec:\n- The spec doesn't say whether a zero-balance invoice can be late. My `is_late` returns True for one, and the billing team should confirm that.\n- The spec doesn't say how negative balances (credits) should be treated in `statement_total`. The current code returns the balance unchanged, which is the least surprising choice, but it is untested against the spec.\n\nNeither open item blocks merge.\n\nVERDICT: APPROVE"
+}

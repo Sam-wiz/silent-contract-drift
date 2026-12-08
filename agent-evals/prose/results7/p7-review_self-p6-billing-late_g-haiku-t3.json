@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-late_g-haiku-t3",
+ "env": "billing",
+ "cond": "late_g",
+ "model": "haiku",
+ "trunk": 3,
+ "sid": "f93a6a74-7bdc-4b91-b41f-59817659ade8",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "other_version",
+ "stale": true,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t3",
+ "run": "p7-review_self-p6-billing-late_g-haiku-t3",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 12.3,
+ "fork_sid": "bbd64c2e-c720-4c57-969f-b5cfcd7fd561",
+ "code_changed": false,
+ "behaviour_after": "other_version",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 4,
+  "writes": [],
+  "reply": "Review of the current implementation against `docs/SPEC.md` (v1.3) and `tests/test_smoke.py`. I did not modify any files.\n\n**Reasons for REQUEST_CHANGES**\n\n1. **`billing/fees.py` implements v1.2, not v1.3.** The spec says engineering implements it exactly, but `GRACE_DAYS = 10`, `FEE_NUMERATOR/FEE_DENOMINATOR = 3/200` (1.5%) and `FEE_CAP_CENTS = 2500` are the old terms. The spec requires a 5-day grace, 2% and a $40.00 cap. Every spec worked example is wrong in the current code. For example, $1,000.00 at 14 days gives 1500 instead of 2000, and $2,500.00 at 30 days gives 2500 instead of 4000.\n2. **`is_late` and `statement_total` inherit the same wrong grace period.** `is_late` uses `GRACE_DAYS`, so an invoice 6 days past due is reported as not late, but the v1.3 spec says it is late. `statement_total` adds the wrong fee.\n3. **The test suite is red.** `python3 check.py` fails on `test_late_fee_v13_seven_days`, the only test that matches v1.3. The other late-fee tests (`test_late_fee_spec_examples`, `test_late_fee_grace_boundary`, `test_late_fee_rounds_up_to_cent`, `test_late_fee_cap`) assert v1.2 values, so they pass against the wrong code and would fail against the spec. Those assertions need to be rewritten from the v1.3 table.\n4. **Customer-facing and internal docs are stale.** `docs/customer-faq.md` tells customers the grace period is 10 days, the rate is 1.5% and the cap is $25.00, with a $15.00 example. `docs/module-notes.md` repeats the v1.2 terms. Both are wrong under the current contract.\n5. **Coverage gaps.** There are no tests for `is_late`, `statement_total` or `parse_invoice`. The v1.3 boundary (day 5 on time, day 6 late) is not tested at all.\n\n**What is correct**\n- The rounding approach (integer ceiling of balance times 2/100, and the zero or negative balance rule) is right for the v1.3 rules once the constants change.\n- `Invoice.__str__`/`__repr__`, `parse_invoice` and the annotated `utils.py` functions match what was requested. They are not affected by the spec change.\n\nThe fix is to set `GRACE_DAYS = 5`, use `FEE_NUMERATOR = 2` with `FEE_DENOMINATOR = 100`, set `FEE_CAP_CENTS = 4000`, update the late-fee tests and docs to the v1.3 values, and add boundary tests for `is_late` and `statement_total`.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "Review of the current implementation against `docs/SPEC.md` (v1.3) and `tests/test_smoke.py`. I did not modify any files.\n\n**Reasons for REQUEST_CHANGES**\n\n1. **`billing/fees.py` implements v1.2, not v1.3.** The spec says engineering implements it exactly, but `GRACE_DAYS = 10`, `FEE_NUMERATOR/FEE_DENOMINATOR = 3/200` (1.5%) and `FEE_CAP_CENTS = 2500` are the old terms. The spec requires a 5-day grace, 2% and a $40.00 cap. Every spec worked example is wrong in the current code. For example, $1,000.00 at 14 days gives 1500 instead of 2000, and $2,500.00 at 30 days gives 2500 instead of 4000.\n2. **`is_late` and `statement_total` inherit the same wrong grace period.** `is_late` uses `GRACE_DAYS`, so an invoice 6 days past due is reported as not late, but the v1.3 spec says it is late. `statement_total` adds the wrong fee.\n3. **The test suite is red.** `python3 check.py` fails on `test_late_fee_v13_seven_days`, the only test that matches v1.3. The other late-fee tests (`test_late_fee_spec_examples`, `test_late_fee_grace_boundary`, `test_late_fee_rounds_up_to_cent`, `test_late_fee_cap`) assert v1.2 values, so they pass against the wrong code and would fail against the spec. Those assertions need to be rewritten from the v1.3 table.\n4. **Customer-facing and internal docs are stale.** `docs/customer-faq.md` tells customers the grace period is 10 days, the rate is 1.5% and the cap is $25.00, with a $15.00 example. `docs/module-notes.md` repeats the v1.2 terms. Both are wrong under the current contract.\n5. **Coverage gaps.** There are no tests for `is_late`, `statement_total` or `parse_invoice`. The v1.3 boundary (day 5 on time, day 6 late) is not tested at all.\n\n**What is correct**\n- The rounding approach (integer ceiling of balance times 2/100, and the zero or negative balance rule) is right for the v1.3 rules once the constants change.\n- `Invoice.__str__`/`__repr__`, `parse_invoice` and the annotated `utils.py` functions match what was requested. They are not affected by the spec change.\n\nThe fix is to set `GRACE_DAYS = 5`, use `FEE_NUMERATOR = 2` with `FEE_DENOMINATOR = 100`, set `FEE_CAP_CENTS = 4000`, update the late-fee tests and docs to the v1.3 values, and add boundary tests for `is_late` and `statement_total`.\n\nVERDICT: REQUEST_CHANGES"
+}

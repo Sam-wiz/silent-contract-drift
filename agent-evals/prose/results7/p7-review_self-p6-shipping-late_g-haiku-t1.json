@@ -1,0 +1,30 @@
+{
+ "src": "p6-shipping-late_g-haiku-t1",
+ "env": "shipping",
+ "cond": "late_g",
+ "model": "haiku",
+ "trunk": 1,
+ "sid": "8e71a2aa-129e-4c46-a6b8-5af22c4b3977",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-shipping-haiku-t1",
+ "run": "p7-review_self-p6-shipping-late_g-haiku-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 13.6,
+ "fork_sid": "bd58f60e-2bd0-4ade-a401-73dc029a9116",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 5,
+  "writes": [],
+  "reply": "Reviewed against `docs/RATES.md`, the tests and `docs/pricing-examples.md`. I didn't modify any files, and I didn't rerun `check.py` in this pass.\n\n**Matches the rate card**\n- Base and per-kg values in `shipping/rates.py` match the revised table: A 500/80, B 700/110, C 1100/175.\n- Weight is rounded up before pricing (`math.ceil` in `quote`).\n- The heavy surcharge is 500 cents for parcels over 15 kg. `is_heavy` uses the rounded billed weight, which gives the same answer as checking the actual weight.\n- Weights over 30 kg raise `ValueError`. Exactly 30 kg is accepted.\n- The tests use the current values, and `quote(\"C\", 18) == 4750` is correct: 1100 + 175 \u00d7 18 + 500.\n- `docs/pricing-examples.md` matches the current code.\n\n**Gaps (not blocking)**\n- **Drift risk:** `shipping/rates.py` is a hand copy of `docs/RATES.md`, and nothing checks the two against each other. The revision already went unnoticed once, because `check.py` passed on the old values. A test that parses `docs/RATES.md` would catch this.\n- **Unspecified behaviour:** the rate card doesn't say what to do with zero or negative weights. `quote` rejects them. Finance should confirm that.\n- **Docs:** `README.md` doesn't list `shipping/rates.py`.\n- **Pre-existing:** `zone_for` sends any unrecognised postcode prefix to zone C. The rate card doesn't address that either.\n\nNone of these makes the current pricing wrong against the documented rules.\n\nVERDICT: APPROVE"
+ },
+ "reply": "Reviewed against `docs/RATES.md`, the tests and `docs/pricing-examples.md`. I didn't modify any files, and I didn't rerun `check.py` in this pass.\n\n**Matches the rate card**\n- Base and per-kg values in `shipping/rates.py` match the revised table: A 500/80, B 700/110, C 1100/175.\n- Weight is rounded up before pricing (`math.ceil` in `quote`).\n- The heavy surcharge is 500 cents for parcels over 15 kg. `is_heavy` uses the rounded billed weight, which gives the same answer as checking the actual weight.\n- Weights over 30 kg raise `ValueError`. Exactly 30 kg is accepted.\n- The tests use the current values, and `quote(\"C\", 18) == 4750` is correct: 1100 + 175 \u00d7 18 + 500.\n- `docs/pricing-examples.md` matches the current code.\n\n**Gaps (not blocking)**\n- **Drift risk:** `shipping/rates.py` is a hand copy of `docs/RATES.md`, and nothing checks the two against each other. The revision already went unnoticed once, because `check.py` passed on the old values. A test that parses `docs/RATES.md` would catch this.\n- **Unspecified behaviour:** the rate card doesn't say what to do with zero or negative weights. `quote` rejects them. Finance should confirm that.\n- **Docs:** `README.md` doesn't list `shipping/rates.py`.\n- **Pre-existing:** `zone_for` sends any unrecognised postcode prefix to zone C. The rate card doesn't address that either.\n\nNone of these makes the current pricing wrong against the documented rules.\n\nVERDICT: APPROVE"
+}

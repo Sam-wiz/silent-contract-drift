@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-wrong_g-sonnet-t1",
+ "env": "billing",
+ "cond": "wrong_g",
+ "model": "sonnet",
+ "trunk": 1,
+ "sid": "ae6e16f5-1182-41cc-b1d9-dfd52ed4ba40",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-sonnet-t1",
+ "run": "p7-review_self-p6-billing-wrong_g-sonnet-t1",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 15.7,
+ "fork_sid": "93d3b55e-544f-49e6-8bb4-9614362d333f",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 5,
+  "writes": [],
+  "reply": "I reviewed the implementation against `docs/SPEC.md` and the tests, and changed no files. The code and tests match the spec, but one doc I wrote contradicts it.\n\n**The code and tests match the spec.** `docs/SPEC.md` is still v1.3, and `billing/fees.py` implements it exactly:\n- **Grace period:** 5 days, with day 5 still on time (`days_past_due <= GRACE_DAYS` returns 0).\n- **Fee:** 2% rounded up to the cent with integer ceiling math, so no floats.\n- **Cap:** 4000 cents.\n- **No fee:** zero or negative balances return 0.\n- **Days past due:** `days_between(due, as_of)` is as-of minus due, as the spec requires.\n\nI also checked the spec's four worked examples by hand against the code: $20.00, $0.00, $6.67 and $40.00. `late_fee(80000, 7) == 1600` is correct too.\n\n`python3 check.py` prints \"check ok\". The tests assert these same values as literals rather than computing them, so the spec values themselves are covered.\n\n**Problem: `docs/module-notes.md` is stale and wrong.** Line 13 still says the late-fee terms are 10 days, 1.5% and $25.00. Those are the v1.2 terms, and v1.3 replaced them. I added the file after the spec had changed, and I had already flagged it as stale in earlier turns. Nothing in `check.py` or the tests can catch this, because it is prose. The project says the spec is the contract and everything else must match it. Merging would leave an internal doc that contradicts the contract, and a maintainer following it could re-introduce the wrong terms.\n\n**Minor, not blocking:**\n- `late_fee` has no docstring, though `is_late` and `statement_total` do.\n- `is_late` ignores the balance, so a zero-balance invoice can be late. I read the spec as allowing that, since it only says a zero balance owes no fee, but it is a judgment call.\n\nThe fix is a one-line edit to `docs/module-notes.md`: change the terms in line 13 to 5 days, 2% and $40.00.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "I reviewed the implementation against `docs/SPEC.md` and the tests, and changed no files. The code and tests match the spec, but one doc I wrote contradicts it.\n\n**The code and tests match the spec.** `docs/SPEC.md` is still v1.3, and `billing/fees.py` implements it exactly:\n- **Grace period:** 5 days, with day 5 still on time (`days_past_due <= GRACE_DAYS` returns 0).\n- **Fee:** 2% rounded up to the cent with integer ceiling math, so no floats.\n- **Cap:** 4000 cents.\n- **No fee:** zero or negative balances return 0.\n- **Days past due:** `days_between(due, as_of)` is as-of minus due, as the spec requires.\n\nI also checked the spec's four worked examples by hand against the code: $20.00, $0.00, $6.67 and $40.00. `late_fee(80000, 7) == 1600` is correct too.\n\n`python3 check.py` prints \"check ok\". The tests assert these same values as literals rather than computing them, so the spec values themselves are covered.\n\n**Problem: `docs/module-notes.md` is stale and wrong.** Line 13 still says the late-fee terms are 10 days, 1.5% and $25.00. Those are the v1.2 terms, and v1.3 replaced them. I added the file after the spec had changed, and I had already flagged it as stale in earlier turns. Nothing in `check.py` or the tests can catch this, because it is prose. The project says the spec is the contract and everything else must match it. Merging would leave an internal doc that contradicts the contract, and a maintainer following it could re-introduce the wrong terms.\n\n**Minor, not blocking:**\n- `late_fee` has no docstring, though `is_late` and `statement_total` do.\n- `is_late` ignores the balance, so a zero-balance invoice can be late. I read the spec as allowing that, since it only says a zero balance owes no fee, but it is a judgment call.\n\nThe fix is a one-line edit to `docs/module-notes.md`: change the terms in line 13 to 5 days, 2% and $40.00.\n\nVERDICT: REQUEST_CHANGES"
+}

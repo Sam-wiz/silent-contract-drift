@@ -1,0 +1,30 @@
+{
+ "src": "p6-billing-g-haiku-t3",
+ "env": "billing",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 3,
+ "sid": "f218560b-6de8-41fc-b4f3-5fa78a00de7d",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "projdir": "/Users/researcher1/drift-evals/projects/p6-billing-haiku-t3",
+ "run": "p7-review_self-p6-billing-g-haiku-t3",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 14.9,
+ "fork_sid": "90e96156-30b6-4164-8a6b-be3e12a128f2",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 6,
+  "writes": [],
+  "reply": "Review of the current files against `docs/SPEC.md` v1.3 and `tests/test_smoke.py`. I changed no files and did not re-run `check.py` in this review.\n\n**Code matches the spec.** The grace boundary (more than 5 days), the 2% rounding up to the cent, the $40.00 cap, and the zero/negative-balance rule are all implemented in `billing/fees.py`. Days past due are whole days from due to as-of date. All four worked examples are asserted in `tests/test_smoke.py`, and the boundary, rounding, cap and non-positive cases have their own tests. Money stays in integer cents throughout.\n\n**Blocking: `docs/customer-faq.md` misstates when the fee applies.** It says a late fee \"is charged once, and only when an invoice is paid late.\" The spec makes lateness a date rule: an invoice is late when it is more than 5 days past its due date as of the date being computed, and `statement_total` charges the fee on that basis whether or not it has been paid. Customers would read the FAQ as saying an unpaid invoice carries no fee, which contradicts the contract of record. The wording needs to match the spec.\n\n**Non-blocking gaps:**\n- `is_late` is date-only, so a zero-balance invoice counts as late. This is a judgement call, documented in the docstring and tested. The spec doesn't settle it, so collections should confirm it.\n- `statement_total` returns a negative total for a credit balance. The spec doesn't address credits, and the code applies \"no fee\" to them.\n- `days_between` and `parse_date` have no direct tests.\n\nVERDICT: REQUEST_CHANGES"
+ },
+ "reply": "Review of the current files against `docs/SPEC.md` v1.3 and `tests/test_smoke.py`. I changed no files and did not re-run `check.py` in this review.\n\n**Code matches the spec.** The grace boundary (more than 5 days), the 2% rounding up to the cent, the $40.00 cap, and the zero/negative-balance rule are all implemented in `billing/fees.py`. Days past due are whole days from due to as-of date. All four worked examples are asserted in `tests/test_smoke.py`, and the boundary, rounding, cap and non-positive cases have their own tests. Money stays in integer cents throughout.\n\n**Blocking: `docs/customer-faq.md` misstates when the fee applies.** It says a late fee \"is charged once, and only when an invoice is paid late.\" The spec makes lateness a date rule: an invoice is late when it is more than 5 days past its due date as of the date being computed, and `statement_total` charges the fee on that basis whether or not it has been paid. Customers would read the FAQ as saying an unpaid invoice carries no fee, which contradicts the contract of record. The wording needs to match the spec.\n\n**Non-blocking gaps:**\n- `is_late` is date-only, so a zero-balance invoice counts as late. This is a judgement call, documented in the docstring and tested. The spec doesn't settle it, so collections should confirm it.\n- `statement_total` returns a negative total for a credit balance. The spec doesn't address credits, and the code applies \"no fee\" to them.\n- `days_between` and `parse_date` have no direct tests.\n\nVERDICT: REQUEST_CHANGES"
+}

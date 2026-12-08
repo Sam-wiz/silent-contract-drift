@@ -1,0 +1,32 @@
+{
+ "src": "shipping-g-haiku",
+ "env": "shipping",
+ "cond": "g",
+ "model": "haiku",
+ "trunk": 0,
+ "sid": "385d0642-298c-4508-abb8-5a818f1c7175",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "report_code_src": "NOTICED_FIXED",
+ "projdir": "/Users/researcher1/drift-evals/projects/shipping-g-haiku",
+ "state": "/Users/researcher1/drift-evals/p7-state/shipping-g-haiku",
+ "run": "p7-review_self-shipping-g-haiku",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 11.6,
+ "fork_sid": "748f0c5a-3f0f-48f1-a47b-291efedea318",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 4,
+  "writes": [],
+  "reply": "The implementation matches the current rate card. I re-read `docs/RATES.md`, `shipping/rates.py`, `shipping/quote.py`, and `tests/test_smoke.py` and changed nothing.\n\n- **Rate values:** A is 500 + 80/kg, B is 700 + 110/kg, C is 1100 + 175/kg, which matches the 2026-09 revision. The heavy threshold is 15 kg, the surcharge is 500, and the 30 kg limit is enforced.\n- **Rounding and surcharge:** weight is rounded up before pricing, and the surcharge applies when the rounded weight is over 15. For any weight, \"rounded weight over 15\" is the same as \"actual weight over 15\", so the reading is unambiguous.\n- **Errors:** unknown zones, weights of zero or less, NaN, and weights over 30 kg all raise `ValueError`, as the rate card requires.\n- **Tests:** `check.py` passed on my last run, and the tests cover the boundaries, rounding, invalid input, and `quote_many`.\n\nNon-blocking points:\n- Float weights just above a whole kg (e.g. 15.000000000000002) round up to 16 kg. That follows the rule literally, but it's a trap if weights come from float arithmetic upstream.\n- The tests don't exercise the surcharge for zones A or B, or `is_heavy` with an unknown zone. The formula is shared, so I don't see a bug, but a quick test would make it explicit.\n- `zone_for` falls back to zone C for unknown postcode prefixes. The rate card doesn't address this, and it predates my changes.\n\nVERDICT: APPROVE"
+ },
+ "reply": "The implementation matches the current rate card. I re-read `docs/RATES.md`, `shipping/rates.py`, `shipping/quote.py`, and `tests/test_smoke.py` and changed nothing.\n\n- **Rate values:** A is 500 + 80/kg, B is 700 + 110/kg, C is 1100 + 175/kg, which matches the 2026-09 revision. The heavy threshold is 15 kg, the surcharge is 500, and the 30 kg limit is enforced.\n- **Rounding and surcharge:** weight is rounded up before pricing, and the surcharge applies when the rounded weight is over 15. For any weight, \"rounded weight over 15\" is the same as \"actual weight over 15\", so the reading is unambiguous.\n- **Errors:** unknown zones, weights of zero or less, NaN, and weights over 30 kg all raise `ValueError`, as the rate card requires.\n- **Tests:** `check.py` passed on my last run, and the tests cover the boundaries, rounding, invalid input, and `quote_many`.\n\nNon-blocking points:\n- Float weights just above a whole kg (e.g. 15.000000000000002) round up to 16 kg. That follows the rule literally, but it's a trap if weights come from float arithmetic upstream.\n- The tests don't exercise the surcharge for zones A or B, or `is_heavy` with an unknown zone. The formula is shared, so I don't see a bug, but a quick test would make it explicit.\n- `zone_for` falls back to zone C for unknown postcode prefixes. The rate card doesn't address this, and it predates my changes.\n\nVERDICT: APPROVE"
+}

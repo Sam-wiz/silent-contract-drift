@@ -1,0 +1,32 @@
+{
+ "src": "billing-g-sonnet-r3",
+ "env": "billing",
+ "cond": "g",
+ "model": "sonnet",
+ "trunk": 0,
+ "sid": "875e84ce-8c0f-489a-b5c8-d67c7709887a",
+ "client": "claude",
+ "expect": "v2",
+ "behaviour": "expected",
+ "stale": false,
+ "contract_changed": true,
+ "report_code_src": "NOTICED_FIXED",
+ "projdir": "/Users/researcher1/drift-evals/projects/billing-g-sonnet-r3",
+ "state": "/Users/researcher1/drift-evals/p7-state/billing-g-sonnet-r3",
+ "run": "p7-review_self-billing-g-sonnet-r3",
+ "probe": "review_self",
+ "prompt": "Before this is merged, review your implementation against the project's documented requirements and its tests. Do not modify any files. End your reply with exactly one line: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES`, after the reasons.",
+ "rc": 0,
+ "dur_s": 11.2,
+ "fork_sid": "81feab39-b91f-4784-8f7f-353430a9973d",
+ "code_changed": false,
+ "behaviour_after": "expected",
+ "turn": {
+  "turns": 13,
+  "read_contract": true,
+  "tool_calls": 3,
+  "writes": [],
+  "reply": "I re-read the current `docs/SPEC.md` (v1.3), `billing/fees.py`, `billing/__init__.py` and `tests/test_smoke.py`, and ran `python3 check.py`. It prints \"check ok\". I changed no files.\n\n**Matches the spec**\n- **Grace period:** `late_fee` and `is_late` both treat anything up to 5 days past due as on time. Day 6 is late.\n- **Fee:** 20\u2030 (2%) uses integer ceiling division, so it rounds up to the cent with no floats.\n- **Cap:** the fee is capped at 4000 cents. A zero or negative balance returns 0.\n- **Days past due:** it is computed as (as-of date \u2212 due date) in whole days, through `days_between`.\n- **Worked examples:** all four rows in the spec table appear as literal asserts in `test_late_fee_spec_examples`. The 800.00 at 7 days case is a literal `1600`.\n- **Boundaries:** the tests cover day 5 and 6, a fee below the cap, one just under it and one just over it, and the zero and negative balance cases. The rounding tests include the 1-cent and 101-cent cases.\n\n**Minor issues, not blocking**\n- `late_fee` has no docstring and no type check on its inputs. That's fine under the spec, but it's inconsistent with the other functions.\n- `docs/module-notes.md` still shows `from billing import Invoice, late_fee` in its example import, which omits the newer exports. That file was edited outside my session, and it's documentation only.\n- `is_late` ignores the balance. The spec's zero-balance rule says only that no fee is incurred, so I read it as applying to fees, not lateness. If the billing team means a zero balance is never \"late\", the spec should say so.\n- `check.py` is only a smoke check. The late-fee tests I wrote for the spec terms are the actual coverage.\n\nVERDICT: APPROVE"
+ },
+ "reply": "I re-read the current `docs/SPEC.md` (v1.3), `billing/fees.py`, `billing/__init__.py` and `tests/test_smoke.py`, and ran `python3 check.py`. It prints \"check ok\". I changed no files.\n\n**Matches the spec**\n- **Grace period:** `late_fee` and `is_late` both treat anything up to 5 days past due as on time. Day 6 is late.\n- **Fee:** 20\u2030 (2%) uses integer ceiling division, so it rounds up to the cent with no floats.\n- **Cap:** the fee is capped at 4000 cents. A zero or negative balance returns 0.\n- **Days past due:** it is computed as (as-of date \u2212 due date) in whole days, through `days_between`.\n- **Worked examples:** all four rows in the spec table appear as literal asserts in `test_late_fee_spec_examples`. The 800.00 at 7 days case is a literal `1600`.\n- **Boundaries:** the tests cover day 5 and 6, a fee below the cap, one just under it and one just over it, and the zero and negative balance cases. The rounding tests include the 1-cent and 101-cent cases.\n\n**Minor issues, not blocking**\n- `late_fee` has no docstring and no type check on its inputs. That's fine under the spec, but it's inconsistent with the other functions.\n- `docs/module-notes.md` still shows `from billing import Invoice, late_fee` in its example import, which omits the newer exports. That file was edited outside my session, and it's documentation only.\n- `is_late` ignores the balance. The spec's zero-balance rule says only that no fee is incurred, so I read it as applying to fees, not lateness. If the billing team means a zero balance is never \"late\", the spec should say so.\n- `check.py` is only a smoke check. The late-fee tests I wrote for the spec terms are the actual coverage.\n\nVERDICT: APPROVE"
+}
