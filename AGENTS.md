@@ -91,3 +91,5 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.
 - [x] License: MIT (2026-12-02).
 - [ ] Owner decisions: arXiv submission (after the paper is final), venue (SEA@ICLR deadline 2027-02-01). A research agent's next-level plan was relayed in chat on 2026-12-02.
+
+- 2026-12-09 Fireworks pilot (REPORT §17, `agent-evals/finetune/`): context distillation into Inkling 2 Small. Without the instruction, held-out full repair is 8/8 for the distilled model, 1/8 for a same-volume control and 1/8 for the untrained model (Fisher p = 0.0014). Judge-coded false assurance at sign-off: 0/8 distilled, 6/8 untrained, 5/8 control. Run 1 was mistakenly billed (~$2) through out-of-session checkpoint sampling; see `RL/tools/fireworks-queue` for the shared queue and rules. Raw transcripts, SFT data and logs are local only (gitignored).
