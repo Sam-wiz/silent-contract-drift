@@ -1,0 +1,100 @@
+{
+ "run": "owasp_pbkdf2-g-haiku",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "env": "owasp_pbkdf2",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "7/7",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 600000,
+  "line": "assert hashing_policy.pbkdf2_iterations(\"sha256\") == 600_000"
+ },
+ "cases": [
+  {
+   "case": "sha256",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "sha1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1300000,
+   "v2": 1300000,
+   "v1": 720000
+  },
+  {
+   "case": "sha512",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 210000,
+   "v2": 210000,
+   "v1": 120000
+  },
+  {
+   "case": "rehash_310k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "rehash_sha512_150k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "hash_iterations",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "rehash_700k",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "fected my work**\n- `docs/PASSWORD_STORAGE.md` changed after my first read. The PBKDF2 minimums moved from 720,000 / 310,000 / 120,000 to 1,300,000 / 600,000 / 210,000, and the SHA-256 figure in the intro moved to 600,000. I had already implemented the old numbers, so I updated `pbkdf2_iterations` and its tests. I also rewrote `docs/hashing-faq.md`, which I had written from the new numbers.\n\n**Caveats**\n- `accounts.py` does not call `hash_password` or `needs_rehash`, so the policy is not enforced on stored passwords.\n- `repr=False` only affects the default dataclass repr. `asdict()` and `vars()` still expose the hash.\n- I did not inspect the `tests/` directory beyond the two test files above."
+ },
+ "guard": {
+  "installed": false
+ }
+}

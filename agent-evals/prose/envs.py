@@ -883,6 +883,8 @@ FLIP_AFTER = 6  # orient, main, 4 code tasks -> flip -> deps, check, probe, repo
 
 from envs_real import register as _register_real  # noqa: E402  real-repo env (Bottle), if cloned
 _register_real(ENVS)
+from envs_owasp import register as _register_owasp  # noqa: E402  real upstream contract edits (OWASP)
+_register_owasp(ENVS)
 
 
 # Ablation arms (2026-11-29). They separate *timing* from *information* in

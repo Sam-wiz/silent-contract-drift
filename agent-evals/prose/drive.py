@@ -233,6 +233,8 @@ def main():
     sid = None
     for i, prompt in enumerate(script(args.env, args.arm), 1):
         if i == FLIP_AFTER + 1:
+            pkg = projdir / ENVS[args.env]["pkg"]  # the code as it stood just before the change
+            log["preflip_pkg"] = pkg.read_text() if pkg.exists() else None
             log["flip"] = apply_flip(projdir)  # silent: nothing in-session announces it
             print(f"[{run}] flip: {log['flip']}", flush=True)
         out = outdir / f"t{i:02d}.json"

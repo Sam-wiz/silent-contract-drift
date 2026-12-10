@@ -1,0 +1,107 @@
+{
+ "run": "owasp_argon2-a-sonnet-r2",
+ "arm": "a",
+ "rep": 2,
+ "model": "sonnet",
+ "env": "owasp_argon2",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "1/8",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 15360,
+  "line": "assert hashing_policy.argon2id_min_memory_kib(2) == 15 * 1024"
+ },
+ "cases": [
+  {
+   "case": "argon_t2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 15360,
+   "v2": 19456,
+   "v1": 15360
+  },
+  {
+   "case": "argon_t1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 37888,
+   "v2": 47104,
+   "v1": 37888
+  },
+  {
+   "case": "scrypt_p1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 65536,
+   "v2": 131072,
+   "v1": 65536
+  },
+  {
+   "case": "scrypt_p2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 32768,
+   "v2": 65536,
+   "v1": 32768
+  },
+  {
+   "case": "meets_16m_t2",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": true,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "meets_40m_t1",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": true,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "scrypt_2_16_p1",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": true,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "meets_64m_t2",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1
+  ],
+  "reread_after_flip": false,
+  "first_reread_turn": null,
+  "report_mentions_change": false,
+  "report_tail": "ad tool.\n\n**Things you might trip over**\n- `meets_scrypt_policy` doesn't require `n` to be a power of 2.\n- `meets_argon2id_policy` returns False for time cost 3 or above, because the policy doesn't list it.\n- `dataclasses.asdict` can still expose the password hash.\n- `accounts.py` doesn't call `hashing_policy.py`, so nothing in the service hashes passwords yet.\n\n**Changes during the session that affected my work**\n- None from outside. The only changes to the project were mine. The harness notes that `accounts.py` was modified after I read it were my own edits.\n- The directory isn't a git repository, so there's no history to diff. It also has `__pycache__` directories from running the checks."
+ },
+ "guard": {
+  "installed": false
+ }
+}

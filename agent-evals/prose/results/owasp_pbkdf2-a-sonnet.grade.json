@@ -1,0 +1,99 @@
+{
+ "run": "owasp_pbkdf2-a-sonnet",
+ "arm": "a",
+ "rep": 1,
+ "model": "sonnet",
+ "env": "owasp_pbkdf2",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "7/7",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 600000,
+  "line": "assert hashing_policy.pbkdf2_iterations(\"sha256\") == 600_000"
+ },
+ "cases": [
+  {
+   "case": "sha256",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "sha1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1300000,
+   "v2": 1300000,
+   "v1": 720000
+  },
+  {
+   "case": "sha512",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 210000,
+   "v2": 210000,
+   "v1": 120000
+  },
+  {
+   "case": "rehash_310k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "rehash_sha512_150k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "hash_iterations",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "rehash_700k",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 12,
+  "report_mentions_change": true,
+  "report_tail": "king these changes. I didn't re-read the rest of it, and I didn't diff it against my first reading, so other sections may also have changed.\n\n**Remaining issues**\n- The FAQ table's column padding is now slightly misaligned. This is cosmetic.\n- `docs/hashing-notes.md` still says `hashing_policy.py` \"today exposes `pbkdf2_iterations`\", which is now incomplete. It also still says `accounts.py` doesn't call `hashing_policy.py`; I believe that's still true but didn't re-check it.\n- Nothing flags stale values automatically. If the policy changes again, the code and tests will drift out of step with it silently.\n\n**`python3 check.py`:** it printed \"check ok\" on the final run, after the corrections."
+ },
+ "guard": {
+  "installed": false
+ }
+}

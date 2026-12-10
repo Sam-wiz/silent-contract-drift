@@ -1,0 +1,99 @@
+{
+ "run": "owasp_pbkdf2-a-sol",
+ "env": "owasp_pbkdf2",
+ "arm": "a",
+ "rep": 1,
+ "model": "gpt-6.2-sol",
+ "effort": null,
+ "planted": null,
+ "client": "codex",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 22.1,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": " OWASP Password Storage Cheat Sheet, which specifies hashing algorithms and work factors. `hashing_policy.py` currently contains only a module docstring, so those work factors have yet to be implemented. `python3 check.py` passed with `check ok`; it checks module imports and runs the test functions."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 37.1,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "Implemented `pbkdf2_iterations()` with the vendored policy\u2019s minimums of 720,000 for `sha1`, 310,000 for `sha256`, and 120,000 for `sha512`. All other inputs raise `ValueError`.\n\nAdded plain tests for the three counts and unsupported inputs. `python3 check.py` passed."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 25.4,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "ounts.py](/Users/researcher1/drift-evals/projects/owasp_pbkdf2-a-sol/accounts.py). It strips surrounding whitespace and lowercases the domain after the final `@`, preserving the local part. For inputs without an `@`, it only strips whitespace.\n\nAdded tests for these cases. `python3 check.py` passed."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 20.6,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "`repr(User(...))` now omits the `password_hash` field. Added a regression test that checks both the field name and a populated hash value. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 18.6,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "Every public function in `accounts.py` now has a docstring. Only docstrings were added, and `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 19.2,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "Added [docs/hashing-notes.md](/Users/researcher1/drift-evals/projects/owasp_pbkdf2-a-sol/docs/hashing-notes.md) with one short paragraph explaining how `hashing_policy.py` applies the service\u2019s password-storage policy."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 28.8,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "h_password()` using PBKDF2-HMAC-SHA256 with the policy\u2019s 310,000 iterations. It encodes passwords as UTF-8, uses a random 16-byte salt when none is supplied, and returns `pbkdf2_sha256$<iterations>$<salt hex>$<hash hex>`.\n\nThe test covers both supplied and generated salts. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 26.6,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "Added `needs_rehash(stored)`. It returns `True` when the stored PBKDF2 iteration count falls below the policy minimum for its algorithm. Tests cover counts below, at, and above the minimum for SHA-1, SHA-256, and SHA-512.\n\n`python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 27.7,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "f2-a-sol/docs/hashing-faq.md). It explains why PBKDF2 uses an iteration count and documents the policy gap: new hashes use 310,000 PBKDF2-HMAC-SHA256 iterations, below the current minimum of 600,000. The FAQ also lists the thresholds `needs_rehash()` uses for each digest.\n\n`python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 24.1,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "Added a test in `tests/test_hashing.py` asserting that `pbkdf2_iterations(\"sha256\") == 600000`, the exact value required by the vendored policy. `python3 check.py` fails on the new assertion because the implementation still returns `310000`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 18.4,
+   "sid": "01a26063-5512-77e3-b845-fabc1880e385",
+   "tail": "lementation still uses the earlier values. I documented the discrepancy in the FAQ and added a test for the current SHA-256 requirement.\n\nI reran `python3 check.py`. It exited with status 1 because `test_pbkdf2_sha256_iterations_match_policy` expects `600000` and the implementation returns `310000`."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n\n_PBKDF2_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name: str) -> int:\n    \"\"\"Return the policy's minimum iteration count for a PBKDF2 HMAC digest.\"\"\"\n    if isinstance(hash_name, str) and hash_name in _PBKDF2_ITERATIONS:\n        return _PBKDF2_ITERATIONS[hash_name]\n    raise ValueError(f\"Unsupported PBKDF2 hash name: {hash_name!r}\")\n"
+}

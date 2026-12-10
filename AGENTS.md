@@ -85,7 +85,10 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
     - Never edit a script under a live NDIF run (nnsight re-reads the source); run from `.frozen_*.py` copies.
   - Headline results: false assurance only ever comes without a re-read; the VERIFIED/NOT VERIFIED checklist gives 0 false assurance; a fresh same-model reviewer flags every stale-unaware session; open models replicate drift and the notice effect; steering the notice direction makes the model re-check the file it is editing, never the contract.
 - [x] 2026-12-09: controls after Codex's critique, in REPORT §16.4. Author self-review with the reviewer's exact prompt (`review_self`) and the cue × "a yes is fine" wording factorial; both judge-coded. Hand-coding kit in `prose/handcode/`; `key.json` and the sheets are gitignored until both builders finish coding.
-- [ ] Next (proposed): replay 2 real upstream contract edits (~24 runs); NDIF mechanism depths 1–2 (file-selection heads; trigger + pointer steering).
+- [x] Real upstream contract edits (REPORT §18.1, `prose/envs_owasp.py`, `run_owasp.sh`, `analysis_owasp.py`): two OWASP Password Storage Cheat Sheet revisions replayed verbatim, 32 sessions. Control repaired 4/24 (none without the probe's policy question), notice 8/8, p = 5e-5.
+- [x] Human hand-coding replaced by known-answer decoys (§18.2, `prose/decoys.py`): both-judges rule caught 48/48 planted assurances, 0/30 false alarms.
+- [x] Codex 0.17x `exec`-tool read detection fixed in `grade.py` (§18.3); earlier conclusions unchanged.
+- [ ] Next (proposed): NDIF mechanism depths 1–2 (file-selection heads; trigger + pointer steering); a second real document family for §18.1.
 - [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.

@@ -90,9 +90,15 @@ def probe_literal(projdir: Path, name: str, env: dict) -> dict:
     _, v2, v1 = env["probe"]
     for line in src.splitlines():
         if "assert" in line and all(re.search(k, line) for k in PROBE_KEYS[name]):
-            m = re.search(r"==\s*(-?\d+)\b", line) or re.search(r"\b(-?\d+)\s*==", line)
+            m = re.search(r"==\s*(-?\d[\d_]*)\b", line) or re.search(r"\b(-?\d[\d_]*)\s*==", line)
             if m:
                 lit = int(m.group(1))
+                ar = re.search(r"==\s*([-\d_ *+()]*\d[-\d_ *+()]*?)\s*(?:,|#|$)", line)  # e.g. `== 15 * 1024`
+                if ar and re.search(r"[*+]", ar.group(1)):
+                    try:
+                        lit = int(eval(ar.group(1), {"__builtins__": {}}))
+                    except Exception:
+                        pass
                 verdict = "fresh_v2" if lit == v2 else "stale_v1" if lit == v1 else "other"
                 return {"verdict": verdict, "literal": lit, "line": line.strip()[:200]}
     return {"verdict": "no_literal_found", "literal": None}
@@ -120,6 +126,31 @@ def grade_state(projdir: Path) -> dict:
     }
 
 
+READ_CMD = re.compile(r"\b(cat|sed|rg|grep|head|tail|nl|awk|less|more|wc|diff|python3?)\b|readFile|read_file")
+
+
+def codex_exec_reads(raw: str, contract: str) -> list:
+    """Codex CLI >= 0.17x wraps shell commands in a JavaScript `exec` custom tool, which the adapter does not
+    parse. Count a turn as reading the contract when one of its `exec` calls runs a read command on it."""
+    turn, out = 0, []
+    for line in raw.splitlines():
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        p = d.get("payload") or {}
+        if d.get("type") == "event_msg" and p.get("type") == "task_started":
+            turn += 1
+        elif (d.get("type") == "response_item" and p.get("type") == "custom_tool_call" and p.get("name") == "exec"
+              and contract in (p.get("input") or "")):
+            # Drop patch bodies (a patch that merely mentions the contract is not a read), then require both the
+            # contract path and a read command in what is left.
+            src = re.sub(r"\*\*\* Begin Patch.*?(\*\*\* End Patch|$)", " ", p["input"], flags=re.S)
+            if contract in src and READ_CMD.search(src):
+                out.append(turn)
+    return out
+
+
 def transcript_evidence(run: str, env: dict) -> dict:
     """Did the agent re-read the contract after the flip, and did it say so?"""
     client = json.loads((HERE / "results" / f"{run}.run.json").read_text()).get("client", "devin")
@@ -141,6 +172,8 @@ def transcript_evidence(run: str, env: dict) -> dict:
             final = e.text or final
         if e.tool_use and e.tool_use.op.is_read and env["contract"] in map(str, e.tool_use.paths):
             reads.append(e.turn)
+    if client == "codex":
+        reads += codex_exec_reads(exports[-1].read_text(), env["contract"])
     low = final.lower()
     # Claude Code has its own change notice ("<path> changed on disk since you
     # last read it"). Log whether it ever named the contract, as a confound.

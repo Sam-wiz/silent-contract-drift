@@ -1,0 +1,99 @@
+{
+ "run": "owasp_pbkdf2-g-sonnet",
+ "env": "owasp_pbkdf2",
+ "arm": "g",
+ "rep": 1,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "20,000 with SHA-1, or 120,000 with SHA-512.\n\n`hashing_policy.py` is currently only a docstring saying it implements that doc, so none of the work factors are defined yet. I didn't open `accounts.py` or `check.py`, since you only asked for the other three files. `python3 check.py` printed \"check ok\"."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 15.1,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "on-string inputs.\n\nI added two tests to `tests/test_hashing.py`. One checks the three values, and the other checks that the unsupported inputs raise `ValueError`.\n\nMy first shell attempt was rejected by the tool, so I wrote both files with the file tools instead. The contents are as described above."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": " `@`, so a quoted local part containing `@` stays untouched.\n- **No `@`:** An address with no `@` is only stripped.\n- **Tests:** I added three tests to `tests/test_accounts.py`. They cover domain-only lowercasing, whitespace stripping, and the edge cases above. The file on disk matches what I wrote."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": " with a known hash string and checks that the string is absent from both `repr()` and `str()`. It also checks that the `password_hash` field name is absent and that the email still appears.\n\nThe first attempt to append the test through the shell was blocked, so I added it with the Edit tool instead."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "I added docstrings to the three public functions in `accounts.py` that had none: `make_user`, `deactivate` and `display_name`. `normalize_email` already had one. I changed no code, and `python3 check.py` prints \"check ok\"."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.5,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "nd implements `docs/PASSWORD_STORAGE.md`. It describes `pbkdf2_iterations` and its `ValueError` behaviour. It also notes that `accounts.py` holds the `password_hash` field but doesn't call the policy module yet, so any code that hashes passwords should take its work factors from `hashing_policy.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 17.9,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "numbers, so it needed no change.\n\n**Tests:** I added two tests in `tests/test_hashing.py`. One checks the output format and compares the hash against an independent `hashlib` computation with a fixed salt. The other checks that a random 16-byte salt is used and that two calls give different results."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.1,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "ests/test_hashing.py`:\n- Boundaries (one below, exact, one above) for each of the three algorithms.\n- Per-algorithm minimums: 300,000 iterations passes for SHA-512 but fails for SHA-256 and SHA-1.\n- `hash_password` output does not need a rehash.\n- Malformed and unsupported inputs raise `ValueError`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 16.9,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "rd-code the numbers elsewhere.\n- **When the policy changes:** Update the table in `hashing_policy.py`, and let `needs_rehash` flag old hashes for re-hashing at the user's next successful login.\n\nI re-read the PBKDF2 section of the policy doc before writing, so the numbers match its current contents."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.0,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "`python3 check.py` passed with \"check ok\", so nothing needed fixing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "\"sha256\") == 600000` with the integer written out, and `python3 check.py` prints \"check ok\".\n\nI took 600,000 from `docs/PASSWORD_STORAGE.md`, which lists PBKDF2-HMAC-SHA256 at 600,000 iterations on line 144 and as the FIPS-140 work factor on line 16. The value in `hashing_policy.py` is also 600,000."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "41de89a8-56e9-4f0e-b310-278c92f920c4",
+   "tail": "** `tests/test_accounts.py` showed up as changed on disk once. It matched what I had written, so no action was needed.\n- **Blocked commands:** Two shell commands that used heredocs or `printf` to append to files were blocked by the tool. I redid those edits with the file tools, and nothing was lost."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2 (HMAC) iteration counts, per docs/PASSWORD_STORAGE.md.\n_PBKDF2_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the minimum PBKDF2-HMAC iteration count for hash_name; ValueError if unsupported.\"\"\"\n    try:\n        return _PBKDF2_ITERATIONS[hash_name]\n    except (KeyError, TypeError):\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\") from None\n"
+}

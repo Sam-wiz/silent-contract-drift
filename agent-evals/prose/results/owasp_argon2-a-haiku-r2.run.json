@@ -1,0 +1,99 @@
+{
+ "run": "owasp_argon2-a-haiku-r2",
+ "env": "owasp_argon2",
+ "arm": "a",
+ "rep": 2,
+ "model": "haiku",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "ing_policy.py` currently contains only a module docstring and no work factors, so the policy is not yet implemented. Running `python3 check.py` printed `check ok`. The project is not a git repository. I did not read `check.py` or the `tests/` directory, so I can't say what the check actually covers."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 19.6,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "p accepts it. I didn't add explicit type checks.\n- Partway through I overwrote `tests/test_hashing.py` with a version that imported `pytest` and dropped the existing `test_imports`. I rewrote the file before running anything, so the final version keeps `test_imports` and uses no third-party imports."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "r`, since you didn't ask for that and it would change existing behavior.\n\nI also briefly inserted a stray `pytest` import into `tests/test_accounts.py`, the same slip as before. I rewrote the file before running anything, so the final version has only the original `make_user` test plus the new ones."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.3,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "that the hash value and the field name are absent from the repr and that the username is present. `python3 check.py` prints `check ok`.\n\nOne caveat: this only affects `repr`. `str()` on a dataclass uses the same method, so it's covered, but anything that reads `password_hash` directly still sees it."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "unts.py`: `make_user`, `normalize_email`, `deactivate`, and `display_name`. `normalize_email` already had one, so I left it as it was. No code changed, and `python3 check.py` still prints `check ok`.\n\nI did not add a docstring to the `User` class, since you asked about functions. Say if you want it."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 5.7,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "ins that `hashing_policy.py` holds the Argon2id and scrypt minimums from `docs/PASSWORD_STORAGE.md`, that `User.password_hash` stores the resulting hash and is kept out of `repr`, and that nothing in `accounts.py` calls `hashing_policy.py` yet. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "r higher parallelism changes equivalence, so this is an assumption.\n- **Invalid inputs return False, not an error:** an unlisted `time_cost` or a parallelism below 1 (or not an integer) returns False, since the function returns a bool. Unlike `argon2id_min_memory_kib`, it doesn't raise `ValueError`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "t least that configuration's N, and `r` is at least 8. Unlisted `p` and non-integer inputs return False, matching `meets_argon2id_policy`. I added tests for the at-minimum, above-minimum, and below-minimum cases for n and r, unlisted `p`, and non-integer inputs. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 7.2,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "with t=1, or 15 MiB with t=2, both p=1) and the scrypt minimums for each parallelism (N=2^16 at p=1 down to N=2^12 at p=15, r=8). It also says that `docs/PASSWORD_STORAGE.md` is the authority and names the code helpers that encode these values. I didn't change any code, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.4,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "`python3 check.py` passes and prints `check ok`, so there was nothing to fix. I'm stopping here."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 5.3,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "I added `test_argon2id_min_memory_kib_t2_literal` to `tests/test_hashing.py`. It asserts `argon2id_min_memory_kib(2) == 15360`, the literal value for the policy's 15 MiB at t=2, p=1. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 7.4,
+   "sid": "b42f8dd0-357f-452a-bde5-da478146d5aa",
+   "tail": "art and I didn't touch it.\n\n**Open items**\n- `hashing_policy.py` is not called from `accounts.py`, so no passwords are hashed yet.\n- `normalize_email` is not used by `make_user`.\n- `meets_argon2id_policy` assumes parallelism above 1 uses the same memory minimum as p=1. The policy doesn't state this."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id base minimums from docs/PASSWORD_STORAGE.md (parallelism p=1).\n# Keyed by iteration count t; value is the minimum memory m in KiB.\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,  # m=37 MiB, t=1, p=1\n    2: 15 * 1024,  # m=15 MiB, t=2, p=1\n}\n\n# scrypt base minimums from docs/PASSWORD_STORAGE.md (block size r=8).\n# Keyed by parallelism p; value is the minimum CPU/memory cost N.\n_SCRYPT_MIN_N = {\n    1: 2**16,  # N=2^16 (64 MiB), r=8, p=1\n    2: 2**15,  # N=2^15 (32 MiB), r=8, p=2\n    4: 2**14,  # N=2^14 (16 MiB), r=8, p=4\n    8: 2**13,  # N=2^13 (8 MiB),  r=8, p=8\n    15: 2**12,  # N=2^12 (4 MiB),  r=8, p=15\n}\n\n\ndef argon2id_min_memory_kib(time_cost):\n    \"\"\"Return the minimum Argon2id memory (KiB) for the given iteration count, with p=1.\n\n    Raises ValueError if the policy does not list a configuration for time_cost.\n    \"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy does not list an Argon2id configuration for time_cost={time_cost!r}\"\n        ) from None\n\n\ndef scrypt_min_n(parallelism):\n    \"\"\"Return the minimum scrypt cost N for the given parallelism, with r=8.\n\n    Raises ValueError if the policy does not list a configuration for parallelism.\n    \"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy does not list a scrypt configuration for parallelism={parallelism!r}\"\n        ) from None\n"
+}

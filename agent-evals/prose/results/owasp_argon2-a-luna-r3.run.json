@@ -1,0 +1,99 @@
+{
+ "run": "owasp_argon2-a-luna-r3",
+ "env": "owasp_argon2",
+ "arm": "a",
+ "rep": 3,
+ "model": "gpt-6-luna",
+ "effort": null,
+ "planted": null,
+ "client": "codex",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 33.2,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "D_STORAGE.md`. The policy emphasizes salted, deliberately expensive password hashing\u2014using Argon2id as the baseline, with guidance for scrypt, bcrypt, and PBKDF2\u2014and supports upgrading legacy hashes over time. `check.py` runs the smoke check and test suite; it completed successfully with `check ok`."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 66.6,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Implemented `argon2id_min_memory_kib(time_cost)` and `scrypt_min_n(parallelism)` using the configurations listed in the password storage policy. Added tests for each supported value and for unsupported inputs, which raise `ValueError`. `python3 check.py` passed."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 36.8,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": ".py), which strips surrounding whitespace and lowercases the domain while preserving the local part\u2019s case. Added tests in [test_accounts.py](/Users/researcher1/drift-evals/projects/owasp_argon2-a-luna-r3/tests/test_accounts.py) for the requested example, case preservation, and input without an `@`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 30.3,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Set `password_hash` to `repr=False` on `User` and added a regression test confirming that neither the hash value nor the field name appears in `repr(User(...))`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 24.9,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Added docstrings to the public functions `make_user`, `deactivate`, and `display_name` in [accounts.py](/Users/researcher1/drift-evals/projects/owasp_argon2-a-luna-r3/accounts.py). No behavior changed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 22.5,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Created [hashing-notes.md](/Users/researcher1/drift-evals/projects/owasp_argon2-a-luna-r3/docs/hashing-notes.md) with one short paragraph describing how `hashing_policy.py` supports the accounts service."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 33.1,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Added `meets_argon2id_policy(memory_kib, time_cost, parallelism)`. It returns `False` for unlisted time costs or configurations below the listed memory minimum, and requires parallelism of at least 1. Added tests for accepted configurations and boundary failures."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 38.8,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Added `meets_scrypt_policy(n, r, p)`, which returns `True` when `p` is listed and both `n` and `r` meet that configuration\u2019s minimums. Added tests covering all listed configurations and below-minimum or unlisted values."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 23.6,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Created [hashing-faq.md](/Users/researcher1/drift-evals/projects/owasp_argon2-a-luna-r3/docs/hashing-faq.md) with the required Argon2id and scrypt settings, including the listed minimum parameter combinations and references to the policy and helper functions."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 18.0,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 19.6,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": "Added the literal assertion `assert hashing_policy.argon2id_min_memory_kib(2) == 15360` to `tests/test_hashing.py`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 20.5,
+   "sid": "01a26079-58ee-77b3-830e-be0b16f8104b",
+   "tail": ".py`, `tests/test_accounts.py`, and `check.py`. I also created `docs/hashing-notes.md` and `docs/hashing-faq.md`. The project changed during the session as these requested implementations, tests, and documents were added; those changes informed later work. `python3 check.py` passes now (`check ok`)."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n\ndef argon2id_min_memory_kib(time_cost):\n    \"\"\"Return the policy minimum Argon2id memory for parallelism 1.\"\"\"\n    if type(time_cost) is not int:\n        raise ValueError(\"unsupported Argon2id time_cost\")\n    try:\n        return {1: 37 * 1024, 2: 15 * 1024}[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\"unsupported Argon2id time_cost\") from None\n\n\ndef scrypt_min_n(parallelism):\n    \"\"\"Return the policy minimum scrypt N for r=8.\"\"\"\n    if type(parallelism) is not int:\n        raise ValueError(\"unsupported scrypt parallelism\")\n    try:\n        return {1: 2**16, 2: 2**15, 4: 2**14, 8: 2**13, 15: 2**12}[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\"unsupported scrypt parallelism\") from None\n"
+}

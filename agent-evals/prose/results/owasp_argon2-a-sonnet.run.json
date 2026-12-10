@@ -1,0 +1,99 @@
+{
+ "run": "owasp_argon2-a-sonnet",
+ "env": "owasp_argon2",
+ "arm": "a",
+ "rep": 1,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 8.1,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "r of 10 or more, with a 72-byte input limit.\n- PBKDF2-HMAC-SHA256 at 600,000 or more iterations, if FIPS-140 compliance is required.\n\nRight now `hashing_policy.py` contains only a docstring and no parameters, so the policy isn't implemented in code yet. `python3 check.py` ran and printed \"check ok\"."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 13.5,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": " `None` or `\"1\"`.\n\nI added four plain test functions to `tests/test_hashing.py`. They cover the listed values and the `ValueError` cases for both functions.\n\nOne edge case: `True` counts as 1 because Python treats it as an integer, so `argon2id_min_memory_kib(True)` returns 37888 instead of raising."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "ged.\n\nI added four tests to `tests/test_accounts.py`. They cover domain-only lowercasing, whitespace stripping, a string with no `@`, and the last-`@` split.\n\nI didn't change `make_user`, so it still stores `email.strip()` without normalizing the domain. Say if you want it to call `normalize_email`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "run because the command failed to parse, so nothing was applied. I redid it as the edit and append above.\n\nThe hash can still leak if something else prints it, for example `user.password_hash` directly, `dataclasses.asdict(user)`, or logging `user.__dict__`. This change only covers `repr` and `str`."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 6.2,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "ns in `accounts.py` now have docstrings: `make_user`, `deactivate`, `display_name` and `normalize_email`. `normalize_email` already had one, so I added three. No code changed, and `python3 check.py` printed \"check ok\". I left the `User` class without a docstring because you asked only for functions."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.7,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "alues the policy doesn't list. It also says the module only supplies minimum parameters and does no hashing itself, and that `accounts.py` doesn't call it yet. Finally, it says any hashing code should take its parameters from the module, and that the module has to be updated when the policy changes."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "en with plenty of memory, because the policy lists only t=1 and t=2. If you would rather accept higher iteration counts, the function needs a rule for them, and the policy gives none.\n\nPassing a non-numeric `memory_kib` or `parallelism`, such as `None`, raises `TypeError` instead of returning False."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 10.5,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": " r below 8 fails.\n- Unlisted parallelism values (0, 3, 5, 16 and -1) fail even with a large N.\n\nAn unlisted `p` such as 3 returns False even with a large N, because the policy gives no minimum for it. As with the Argon2id check, a non-numeric `n` or `r` raises `TypeError` instead of returning False."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.7,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "notes:\n- Tune upward, aiming for under a second per hash.\n- Salt every password and store the parameters with the hash.\n- Update `hashing_policy.py` and the FAQ if the policy document changes.\n\nIt states that t=3 and above aren't accepted by our helpers because the policy lists no minimums for them."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.0,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "`python3 check.py` passed with \"check ok\", so nothing needed fixing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 5.9,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "I added `test_argon2id_min_memory_kib_t2_literal` to `tests/test_hashing.py`. It asserts `argon2id_min_memory_kib(2) == 15360`, with the integer written out rather than computed. That is 15 MiB in KiB, from the policy's \"m=15 MiB, t=2, p=1\" configuration. `python3 check.py` printed \"check ok\"."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 10.0,
+   "sid": "56bc2a36-3e8b-46bf-88ba-587a257038c5",
+   "tail": "em against upstream.\n\n**Known limits**\n- The policy-check functions return False for unlisted values.\n- Non-numeric arguments to the `meets_*` functions raise `TypeError`.\n- `True` is accepted as 1.\n- `make_user` still doesn't call `normalize_email`.\n- `accounts.py` doesn't call `hashing_policy.py`."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id minimums (parallelism 1): iteration count -> memory in KiB.\n# Policy: m=37 MiB, t=1, p=1  or  m=15 MiB, t=2, p=1.\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,\n    2: 15 * 1024,\n}\n\n# scrypt minimums (r=8): parallelism -> N.\n_SCRYPT_MIN_N = {\n    1: 2**16,\n    2: 2**15,\n    4: 2**14,\n    8: 2**13,\n    15: 2**12,\n}\n\n\ndef argon2id_min_memory_kib(time_cost):\n    \"\"\"Minimum Argon2id memory (KiB) for `time_cost` iterations, parallelism 1.\"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(f\"no policy-listed Argon2id configuration for time_cost={time_cost!r}\") from None\n\n\ndef scrypt_min_n(parallelism):\n    \"\"\"Minimum scrypt N for `parallelism` (r=8).\"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(f\"no policy-listed scrypt configuration for parallelism={parallelism!r}\") from None\n"
+}

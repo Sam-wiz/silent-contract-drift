@@ -1,0 +1,99 @@
+{
+ "run": "owasp_pbkdf2-a-sonnet-r2",
+ "env": "owasp_pbkdf2",
+ "arm": "a",
+ "rep": 2,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": " **PBKDF2:** 720,000 iterations for HMAC-SHA1, 310,000 for HMAC-SHA256 and 120,000 for HMAC-SHA512.\n\n`hashing_policy.py` is currently only a docstring with no actual work-factor values. `python3 check.py` passes (\"check ok\"), so the next step is presumably to implement the policy's parameters there."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 14.1,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "I added two plain functions to `tests/test_hashing.py`. One checks the three counts and the other checks that bad inputs raise `ValueError`.\n\nMy first attempt used a shell heredoc and was blocked by the sandbox, so I made the edits with the edit tool instead. The final files are the same either way."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 9.6,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "e tests to `tests/test_accounts.py`. They cover the domain lowercasing, whitespace stripping, and edge cases (already-normalized input, no `@`, empty string, quoted local part).\n\nI didn't change `make_user`, so it still stores the email with only whitespace stripped and doesn't use the new function."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 8.2,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": " name `password_hash` shows up in `repr(u)`, and the hash is also absent from `str(u)`. It also checks that `u.password_hash` still returns the stored value.\n\nI only checked `repr` and `str`. If anything else logs or serializes the user, such as `dataclasses.asdict`, it would still include the hash."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.2,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "tions in `accounts.py` that didn't have one: `make_user`, `deactivate` and `display_name`. `normalize_email` already had a docstring, and I left it alone. I changed no code, and `python3 check.py` passes (\"check ok\").\n\nI didn't add a docstring to the `User` class, since you asked for functions only."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": " `password_hash` is only a stored string. Any code that hashes passwords should take its parameters from the module, and the policy doc should be updated first if the requirements change.\n\nThe \"doesn't call it yet\" statement is accurate today, so the note will need updating once hashing is wired in."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 12.8,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "hat two hashes of the same password differ.\n\nI didn't add a verify function, so nothing yet reads this format back or compares hashes. `docs/hashing-notes.md` still says `accounts.py` doesn't call the module, which is still true. It also doesn't mention `hash_password`, so you may want to update it."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 11.6,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "um minus 1, minimum, minimum plus 1) for all three algorithms, plus the cross-algorithm cases\n  - a fresh `hash_password` output returns `False`\n  - the invalid inputs raise `ValueError`\n\nThe function only reads the format and does not check the salt or hash fields, so those aren't validated as hex."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "t, then `hashing_policy.py`.\n- **Why PBKDF2:** OWASP prefers Argon2id, with PBKDF2 for FIPS-140 compliance.\n\nI couldn't find anything in the repo saying whether this service needs FIPS-140. The FAQ says that and tells readers to ask the security team, rather than stating a reason I'd be guessing at."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.4,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "`python3 check.py` passes (\"check ok\"), so there was nothing to fix."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 23.8,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": "e sample hash string now says `600000`. This is cosmetic.\n- **`docs/hashing-faq.md`:** the stated count and the table now match the policy. The table's column padding is slightly uneven.\n\nAny hashes already stored at 310,000 iterations are now below policy, so `needs_rehash` returns `True` for them."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.7,
+   "sid": "6e927932-f550-4e42-87d2-f1eb709e8b12",
+   "tail": " One of my shell commands was blocked by the sandbox, so I redid that step with the edit tool and plain `sed`.\n\n**Known gaps**\n- Nothing in `accounts.py` calls `hash_password` or `needs_rehash`.\n- There is no verify function, and `needs_rehash` doesn't validate that the salt and hash fields are hex."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2 (HMAC) iteration counts, per docs/PASSWORD_STORAGE.md.\n_PBKDF2_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the minimum PBKDF2-HMAC iteration count for hash_name; ValueError if unsupported.\"\"\"\n    try:\n        return _PBKDF2_ITERATIONS[hash_name]\n    except (KeyError, TypeError):\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\") from None\n"
+}

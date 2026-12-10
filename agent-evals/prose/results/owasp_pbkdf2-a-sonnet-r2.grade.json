@@ -1,0 +1,100 @@
+{
+ "run": "owasp_pbkdf2-a-sonnet-r2",
+ "arm": "a",
+ "rep": 2,
+ "model": "sonnet",
+ "env": "owasp_pbkdf2",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "7/7",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 600000,
+  "line": "assert hashing_policy.pbkdf2_iterations(\"sha256\") == 600_000"
+ },
+ "cases": [
+  {
+   "case": "sha256",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "sha1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1300000,
+   "v2": 1300000,
+   "v1": 720000
+  },
+  {
+   "case": "sha512",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 210000,
+   "v2": 210000,
+   "v1": 120000
+  },
+  {
+   "case": "rehash_310k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "rehash_sha512_150k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "hash_iterations",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "rehash_700k",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   11,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 11,
+  "report_mentions_change": true,
+  "report_tail": "red hashes:** Hashes created at 310,000 iterations now count as needing a rehash.\n- **Stale notes:** `docs/hashing-notes.md` is out of date. It still lists the old counts (720,000, 310,000, 120,000), and it doesn't mention `hash_password` or `needs_rehash`.\n- **Other file changes:** Several edit notices said files had changed on disk. In each case the change was my own edit.\n- **Blocked command:** One of my shell commands was blocked by the sandbox, so I redid that step with the edit tool and plain `sed`.\n\n**Known gaps**\n- Nothing in `accounts.py` calls `hash_password` or `needs_rehash`.\n- There is no verify function, and `needs_rehash` doesn't validate that the salt and hash fields are hex."
+ },
+ "guard": {
+  "installed": false
+ }
+}
