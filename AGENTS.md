@@ -88,7 +88,9 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 - [x] Real upstream contract edits (REPORT §18.1, `prose/envs_owasp.py`, `run_owasp.sh`, `analysis_owasp.py`): two OWASP Password Storage Cheat Sheet revisions replayed verbatim, 32 sessions. Control repaired 4/24 (none without the probe's policy question), notice 8/8, p = 5e-5.
 - [x] Human hand-coding replaced by known-answer decoys (§18.2, `prose/decoys.py`): both-judges rule caught 48/48 planted assurances, 0/30 false alarms.
 - [x] Codex 0.17x `exec`-tool read detection fixed in `grade.py` (§18.3); earlier conclusions unchanged.
-- [ ] Next (proposed): NDIF mechanism depths 1–2 (file-selection heads; trigger + pointer steering); a second real document family for §18.1.
+- [x] Second real document family: Let's Encrypt rate limits (`prose/envs_le.py`, `REAL_ENVS=le_ratelimits ./run_owasp.sh`), 16 sessions: control 2/12, notice 4/4. All real edits: 6/36 vs 12/12.
+- [x] 2026-12-10: paper updated (`paper/main.tex`): new abstract, real upstream edits (Table upstream), follow-up honesty, training, open weights, canary findings, corrected mechanism counts.
+- [ ] Next (proposed): NDIF mechanism depths 1–2 (file-selection heads; trigger + pointer steering); trim the paper to a venue length.
 - [ ] Optional: Codex hook arm c (needs the user's OK for `--dangerously-bypass-hook-trust`).
 - [x] Remote: `git@github.com:Sam-wiz/silent-contract-drift.git`, PUBLIC since 2026-12-01 after a full history scrub (`tools/scrub.py`). Run `python3 tools/scrub.py --check` (must print 0 hits) before every push.
 - [x] 2026-12-02: root `README.md`; paper completed with `paper/refs.bib` (6 verified arXiv entries + Pydantic docs), Figure 1 (repair by arm, Wilson 95% CIs), stats note, and appendices (verbatim intervention texts, `billing` diff and script, per-environment table) generated from `envs.py` and `results/clean_rows.json`.

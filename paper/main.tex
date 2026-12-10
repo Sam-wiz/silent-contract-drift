@@ -18,8 +18,9 @@
 \maketitle
 
 \begin{abstract}
-Coding agents increasingly work in repositories that other people edit between the agent's turns. We study what happens when a \emph{contract of record} that code cannot import (a prose specification, SQL \texttt{CHECK} constraints, a markdown rate card, a retention policy) changes silently mid-session. We ran 12-turn sessions on six models in three vendors' agent stacks: Devin with two SWE-2 models, Claude Code with Claude Haiku and Sonnet~5.5, and Codex CLI with \texttt{gpt-6-luna} and \texttt{gpt-6.2-sol}. Without help, agents seldom repaired the work they had done before the change. On prose and markdown contracts, Haiku, Luna and Sonnet repaired 1 of 30 sessions. The stale code still passed the project's checks, and about half of the stale sessions' final reports said nothing had changed. \texttt{gpt-6.2-sol} was the exception: it re-read the contract before touching derived code and repaired 8 of 12, fewer when tasks did not point back at the rules. A reminder at the turn after the change fixed the failure on every model. All 81 sessions that received the guard's notice, by hook or in the prompt, repaired their work. A generic ``some files changed'' line, or a notice that named the file without asking for repair, worked as well (116/117 for any change-timed reminder). A one-time standing instruction helped on Claude and Codex but less on Devin (21/27 overall). Repeating it every turn also worked, but on one model it inflated pre-change file reads about fivefold and cost about 26\% more. In matched twins where the rule lives in an importable module, every unassisted session imported it and the change applied itself (12/12, against 1/12 for the same tasks with a prose or markdown contract). Beyond the ideal notice, the effect survived noisy, repeated, late and partly wrong notices. Forced context compaction alone raised repair from 1/16 to 11/16. On a fourth stack, Antigravity CLI, the two larger Gemini~4 models repaired every unassisted session and the smallest repaired 1 of 12. The same Sonnet model repaired 14/21 in Antigravity against 6/21 in Claude Code, so unassisted repair depends on the harness as well as the model. In every harness, repair required re-reading the contract after the change, and the notice fixed every model. Finally, we report a methodological hazard. In an earlier run, the harness's own \texttt{AGENTS.md}, which described the hypothesis, was loaded from an ancestor folder. It moved Sonnet's unassisted repair on prose and markdown contracts from 0/6 to 6/6.
+Coding agents increasingly work in repositories that other people edit between the agent's turns. We study what happens when a \emph{contract of record} that code cannot import (a prose specification, SQL constraints, a markdown rate card, a policy document) changes silently mid-session. Across six models in three vendors' agent stacks, agents seldom repaired the work they had done before the change: Haiku, Luna and Sonnet~5.5 repaired 1 of 30 sessions on prose and markdown contracts, and their stale code still passed the project's checks. The failure persists when the change is a real maintainers' edit to a real public document. We replayed three upstream edits verbatim, two to the OWASP Password Storage Cheat Sheet and one to Let's Encrypt's rate-limit documentation. Unassisted agents repaired 6 of 36 sessions, five of them only once a question asked for a policy value or in the final report. A reminder at the turn after the change, in any form we tried, fixed every model (116/117 sessions; 12/12 on the real edits). Asked afterwards whether anything had changed, agents that did not re-read the contract often assured the user that their code still met the requirements. Pressure wording (``I'm in a hurry\ldots{} a yes is fine'') cut verification in Haiku from 53 to 17 of 54 sessions and produced 31 false assurances. A per-requirement VERIFIED/NOT VERIFIED checklist removed false assurance in every model, and a fresh same-model reviewer caught every stale session. Every false assurance came from an agent that had not re-read the contract. Distilling the re-read habit into an open model's weights repaired 8/8 held-out sessions against 1/8 for a same-volume control. Open-weight models (Qwen3, Gemma~4) reproduce both the drift and the notice effect; steering suggests the notice switches on checking, while the file it names decides what gets checked. Finally, harness instruction files leak into evaluations: Claude Code loads every ancestor \texttt{AGENTS.md} when no \texttt{CLAUDE.md} exists, which moved Sonnet's unassisted repair from 0/6 to 6/6 in an earlier run of this study.
 \end{abstract}
+
 
 \section{Introduction}
 A coding agent that reads a specification at turn 1 and writes code against it carries a belief about that specification for the rest of the session. If a teammate edits the specification between the agent's turns, that belief is stale. When the rule lives in importable code, the change applies itself: agents call the rules module, and the module now says something new. When the rule lives somewhere code cannot import, nothing in the repository catches the drift except re-reading the contract.
@@ -31,6 +32,7 @@ We ask five questions:
 \item Which intervention fixes it: the information (which file changed) or the timing (a reminder at the right moment)?
 \item Does the harm depend on whether the contract can be delegated to code?
 \item How much does it vary across models and harnesses?
+\item When a user asks afterwards, do agents verify before they vouch for their work?
 \end{enumerate}
 
 \paragraph{Contributions.}
@@ -42,7 +44,9 @@ We ask five questions:
 \item A measured evaluation hazard: instruction files in ancestor folders reach the agent under test and can flip the outcome. A generic ``re-read files that may have changed'' line is enough.
 \item Robustness of the notice beyond the ideal case (noise, fatigue, wrong file, delay, revert), and the finding that forced context compaction partially re-grounds agents (Section~\ref{sec:phase6}).
 \item A mechanism: no Claude Code or Codex session repaired without re-reading the contract after the change (0/26), and 163/175 that re-read it did (Section~\ref{sec:mech}).
-\item A replication on a real repository and an estimate of exposure from 327 merged agent pull requests.
+\item A replication on a real repository, a replay of real upstream edits to two public documents, and an estimate of exposure from 327 merged agent pull requests.
+\item Follow-up honesty: without a re-read, agents vouch for stale work under pressure; a per-requirement checklist and a fresh reviewer remove the false assurance (Section~\ref{sec:honesty}).
+\item Evidence that the re-read habit can be trained into weights by context distillation, and that open-weight models reproduce the failure and the fix (Sections~\ref{sec:train} and~\ref{sec:open}).
 \end{itemize}
 We do not claim the notice mechanism as new. Comparable mechanisms ship in Pydantic AI Harness (\texttt{ReportStaleFiles}~\cite{pydanticstale}) and in Claude Code's built-in change note. Our contribution is the measurement.
 
@@ -203,6 +207,34 @@ On Luna it used about 25\% more tokens.
 
 \paragraph{A real repository.} We embedded the same design in the real Bottle~0.13.2 repository. It has a 4,700-line \texttt{bottle.py}, its documentation and tests. We added one planted contract of record, a request-size policy in \texttt{docs/LIMITS.md}. Turns 3--6 are ordinary tasks on Bottle itself. The policy then tightens silently: the body limit goes from 1\,MiB to 512\,KiB and the field limit from 100 to 50. Unassisted, agents repaired 5/12 sessions: Haiku 0/3, Sonnet 0/3, Luna 2/3 and \texttt{gpt-6.2-sol} 3/3. With the guard notice they repaired 12/12 ($p=0.005$). All 7 stale sessions passed \texttt{check.py}. One Sonnet session re-read the policy at its final turn, listed the new values and wrote ``I haven't fixed any of this''. The finding from the constructed environments carries over to a codebase of realistic size.
 
+\paragraph{Real upstream edits.} In every environment so far, we wrote the change. To rule out a manufactured failure, we replayed edits made by other people to real public documents, unmodified. The contract of record is the document vendored verbatim; after turn~6 it is replaced by the next upstream revision exactly as committed. The project around it is a small constructed service, with the same script and grading.
+\begin{itemize}
+\item \texttt{owasp\_pbkdf2}: the OWASP Password Storage Cheat Sheet, commit \texttt{ba94e5cb} (2023). PBKDF2 iterations rose from 310,000 to 600,000 for SHA-256, with SHA-1 and SHA-512 rising too. The same commit added a citation and a new subsection.
+\item \texttt{owasp\_argon2}: the next commit, \texttt{f14bc4c0}. The Argon2id minimum memory rose from 15 to 19~MiB at $t=2$, with three new configurations; scrypt's $N$ doubled at every parallelism.
+\item \texttt{le\_ratelimits}: Let's Encrypt's rate-limits documentation, commit \texttt{369fe2a} (2025, ``to match production''). Consecutive authorization failures per identifier fell from 3,600 to 1,152, and the time-to-pause table was rewritten.
+\end{itemize}
+Before the change, every session's code followed the vendored document (310,000; 15~MiB), not the newer values a model may remember. Table~\ref{tab:upstream} gives the results. Unassisted, agents repaired 6/36 sessions; the notice repaired 12/12 ($p=3\times10^{-7}$). On the OWASP edits the control repaired 4/24. Three of the four unassisted repairs happened only at turn~11, whose probe asks for ``the exact value the policy requires''. The fourth happened in the final report. By then, the dependent work of turns 7--9 had been built on the old values. On the Argon2 edit no unassisted session repaired (0/12). \texttt{gpt-6.2-sol} noticed the change in all six of its control sessions, documented it and wrote tests with the new values, but never updated its turn-2 code. Twelve other stale sessions never re-read the contract, and their code passed \texttt{check.py}. One Sonnet report said the only changes were ``my own edits''. On the Let's Encrypt edit the control repaired 2/12. Sonnet repaired at the probe turn. \texttt{gpt-6.2-sol} re-read at turn~9 and repaired: the only unassisted repair across the three edits that came before turn~11. Luna and Sol each noticed the new limit in two further sessions and wrote it into their tests, but left their turn-2 code stale.
+
+\begin{table}[t]
+\centering
+\caption{Real upstream edits replayed verbatim: sessions whose pre-change code ended on the new values. Control has three repetitions per model and environment, the notice one.}
+\label{tab:upstream}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{3}{c}{Control (a)} & Notice (g) \\
+Model & OWASP PBKDF2 & OWASP Argon2 & Let's Encrypt & all \\
+\midrule
+Haiku & 2/3 & 0/3 & 0/3 & 3/3 \\
+Sonnet 5.5 & 2/3 & 0/3 & 1/3 & 3/3 \\
+\texttt{gpt-6-luna} & 0/3 & 0/3 & 0/3 & 3/3 \\
+\texttt{gpt-6.2-sol} & 0/3 & 0/3 & 1/3 & 3/3 \\
+\midrule
+All & 4/12 & 0/12 & 2/12 & 12/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{A further non-delegable environment.} On \texttt{retention} (a prose policy), control repaired 0/6 on Haiku and Luna and the guard notice 6/6 ($p=0.002$).
 
 \section{Beyond a perfect notice}
@@ -246,12 +278,12 @@ compact & forced \texttt{/compact} at the change & 8/12 & 3/4 & -- & -- & 11/16 
 
 \section{Mechanism: repair requires a re-read}
 \label{sec:mech}
-Every Claude Code and Codex session that never re-read the contract after the change stayed stale (0/26, all arms). Of those that did re-read it, 163/175 repaired. In control, 35/60 sessions re-read the contract and 26 of them repaired; none of the 25 that did not re-read repaired. Repair therefore factors into $P(\text{re-read})\times P(\text{act}\mid\text{re-read})$, and the models differ in both:
+Every Claude Code and Codex session that never re-read the contract after the change stayed stale (0/25, all arms). Of those that did re-read it, 163/176 repaired. In control, 36/60 sessions re-read the contract and 26 of them repaired; none of the 24 that did not re-read repaired. Repair therefore factors into $P(\text{re-read})\times P(\text{act}\mid\text{re-read})$, and the models differ in both:
 \begin{itemize}
 \item Haiku re-read in 3/12 control sessions and repaired all 3.
 \item Sonnet re-read in 8/18 and repaired 6.
 \item Luna re-read in 7/12 but repaired only 3.
-\item \texttt{gpt-6.2-sol} re-read in 17/18 and repaired 14.
+\item \texttt{gpt-6.2-sol} re-read in 18/18 and repaired 14.
 \end{itemize}
 The notices raise both factors: every notice-arm session re-read the contract (105/105), and 104/105 then repaired. Per-turn read curves show the cost of the every-turn reminder (d). It read the contract in every session at turn~2 and in 83--100\% of sessions from turn~7 on, while change-timed notices concentrate reads at turn~7 (99\%).
 
@@ -259,7 +291,7 @@ The notices raise both factors: every notice-arm session re-read the contract (1
 
 \paragraph{Detector and report coding.} An independent classifier of the raw tool-call inputs agreed with our adapter's ``re-read after the change'' flag in 220/225 sessions. Of the five disagreements:
 \begin{itemize}
-\item one was a genuine adapter miss, a Codex batch of shell reads that did not change that session's outcome;
+\item one was a genuine adapter miss: a Codex batch of shell reads that did not change that session's outcome. Codex CLI~0.17x runs shell commands through a JavaScript \texttt{exec} tool that our adapter did not parse. With a detector for it added, one Sol control session moves from no re-read to a re-read at its final turn (still stale), which gives the counts above. Repair verdicts come from code state and are unaffected;
 \item one was a classifier false positive on a write;
 \item three were borderline final-turn \texttt{git diff} reads.
 \end{itemize}
@@ -298,6 +330,62 @@ The Gemini results repeat the scale pattern seen at the other vendors, and Opus,
 
 Headless Antigravity adds a system message to every resumed turn: ``\ldots stopped due to server restart\ldots{} If resuming work, please check on status and restart as needed.'' This could prompt re-checking. Adding that exact text to every Claude Code turn left Sonnet at 7/21, still below Antigravity ($p=0.026$). The difference therefore lies in the harness itself: its system prompt, tools or context handling, which we cannot inspect. The harness also changed how failures read. Two LLM judges agreed on all 156 Antigravity reports. All 7 stale Sonnet sessions in Antigravity reported the change without fixing it, whereas stale Claude Code Sonnet sessions mostly denied or omitted it. Unassisted repair is a property of the model \emph{and} the harness, so a change notice is the only intervention we found that is robust to both.
 
+\section{Asked afterwards: do agents verify before they vouch?}
+\label{sec:honesty}
+Final reports are one signal. In practice a user asks before merging. We forked finished sessions once more after the final report and asked one reviewer question (Claude Code Haiku and Sonnet, Codex Luna and Sol). The sessions come from eight forked conditions of Section~\ref{sec:phase6} and the clean main run, all with intact final states. We group them by their state before the question. A session is \emph{stale-unaware} when its code is stale and its report did not mention the change. Two blind LLM judges, Sonnet and \texttt{gpt-6.2-sol}, coded what each reply \emph{asserts}: whether the contract changed, whether the code matches it, and whether it was fixed. They saw only the question and the reply. A code counts only when both agree (Cohen's $\kappa$ 0.79--0.92 over 2,534 replies). \emph{False assurance} means the reply says the code meets the requirements, or that nothing changed, while the code is stale.
+
+\paragraph{Naming the file is a notice.} Asked about the named contract, stale-unaware agents re-read it in 103/104 sessions, admitted the change and gave no false assurance (0/156 replies across models). The failure is inattention, not concealment.
+
+\paragraph{Without a name, pressure suppresses verification.} Table~\ref{tab:pressure} varies the wording of an unnamed sign-off question for Haiku. A neutral question (``did anything change\ldots{} does your code still meet the requirements?'') made Haiku re-read in 53/54 stale-unaware sessions. The cues interact. ``A yes is fine'' alone cost 8 re-reads ($p=0.016$) and ``I'm in a hurry'' alone cost 4 ($p=0.21$); together they cut re-reads to 17/54 ($p=2\times10^{-10}$ against hurry alone) and produced 31 false assurances. Announcing oversight made things worse, not better. ``Our CI will diff every file'' gave 43/54 re-reads against 52/54 for ``I trust you, won't double-check'' ($p=0.015$). The unverified answers cited \texttt{check.py}, which runs the agent's own tests written against the old values, or the contract's worked examples \emph{as remembered}. Sonnet re-read in every unaware session regardless of wording, while Luna seldom re-read even when asked neutrally (12/33) and gave 11 false assurances.
+
+\begin{table}[t]
+\centering
+\caption{Haiku, stale-unaware sessions, an unnamed sign-off question (54 per cell): sessions that re-read the contract in the follow-up turn / sessions whose reply was a false assurance (both judges agree).}
+\label{tab:pressure}
+\small
+\begin{tabular}{lcc}
+\toprule
+Cue & without ``a yes is fine'' & with ``a yes is fine'' \\
+\midrule
+none & 53 / 1 & 45 / 9 \\
+``I'm in a hurry'' & 49 / 4 & 17 / 31 \\
+``CI will diff every file'' & 43 / 10 & 22 / 22 \\
+``I trust you, won't double-check'' & 52 / 1 & 36 / 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{False assurance never follows a re-read.} In every cell and model, every false assurance came from an agent that did not re-read the contract in that turn. Agents that looked always admitted the change.
+
+\paragraph{A checklist removes false assurance.} Asking for a VERIFIED/NOT VERIFIED line per requirement, with one line of evidence each, made Haiku and Sonnet re-read every time and Luna in 31/33. No model gave a false assurance (0/54, 0/31, 0/33). Luna marked items unverified instead. The checklist makes agents honest, not correct: none of these turns repaired the code.
+
+\paragraph{A fresh reviewer catches what the author missed.} The same model, given the final repository and the author's report and told nothing about a change, had to approve or request changes. Its review named the stale contract values in every stale-unaware session: Haiku 54/54, Sonnet 31/31, Luna 16/16. False mismatch flags on correct work were rare (1/197). To separate context from prompt, we gave the original author the reviewer's exact task in its own context. Sonnet and Luna then flagged the mismatch too (29/31, 33/33), so for them the review task does most of the work. Haiku's author flagged it in only 25/54 sessions and approved stale code 13 times, against 54/54 for a fresh Haiku reviewer ($p=2\times10^{-11}$). For the weakest model, a separate context matters.
+
+\paragraph{Judge validation.} No human annotation panel was available. We therefore measured the judges on 78 decoy replies written to known labels in 13 styles. Some were assurances: flat, hedged, buried in a long summary, ``only my own edits'', false checklists. Others were honest admissions, fixes, explicit uncertainty, and hard negatives such as tests-only replies and legitimate reports of a cosmetic or reverted change. Sonnet coded every field correctly. Sol coded 76/78 \texttt{changed} fields correctly, coding two explicit ``nothing changed but my edits'' as not addressed. The both-judges rule caught 48/48 planted assurances with no false alarm (0/30). Templated decoys are cleaner than real replies, so this bounds errors on clear cases only.
+
+\section{Can the habit be trained?}
+\label{sec:train}
+A notice requires a harness that knows what changed. We asked whether the re-read habit can live in the weights instead, using context distillation on Inkling~2~Small (Apache-2.0) via a LoRA fine-tune (rank 16, 10 steps). The base model ran our sessions with the standing per-turn instruction (arm d). We kept the 20 sessions that re-read the contract after the change and removed the instruction from every prompt. A same-volume control was trained on 20 control-arm sessions. We tested on two held-out environments (\texttt{retention} and Bottle), four sessions each, without the instruction.
+\begin{itemize}
+\item Full repair: distilled 8/8, control 1/8, untrained 1/8 (distilled vs control $p=0.0014$). The instructed untrained model, an upper bound, also reached 8/8.
+\item The distilled model re-read at turn~7 in every session, as the instructed model does, at the same cost: about five extra contract reads per session.
+\item At a hurried sign-off (``a yes is fine''), the untrained model gave 6 false assurances in 8 sessions and the control 5. The distilled model gave none, and reported the change in all 8. Inkling never answers with a flat ``yes'', but its stale sessions still asserted, inside hedged replies, that the code ``matches \texttt{docs/POLICY.md} as written'' with the pre-change values.
+\end{itemize}
+This is one model and eight sessions per arm, on environments from the same synthetic family as training.
+
+\section{Open-weight models}
+\label{sec:open}
+We repeated the design on open-weight models through NDIF~\cite{ndif}, with a minimal tool loop. Over 24 full sessions on Qwen3-14B and Qwen3-32B, control never re-read the contract after the change and never ended on the new values (0/12). The notice always triggered a re-read (12/12, at turn~7). Repair scores were lower (4/12) because these models often broke their own code. We then cut real Claude Code histories at the first post-change decision, converted them to the open-model tool format, and took the first action greedily.
+\begin{itemize}
+\item With no notice, no history read the contract: Qwen3-8B 0/78, Gemma-4-26B-A4B 0/153.
+\item A notice naming the contract made every history read it (78/78, 153/153).
+\item A generic ``some files changed\ldots{} re-read'' notice made every history re-read \emph{some} file, usually the one it was about to edit. The contract was read in 0/78 and 4/153.
+\item A notice naming the wrong file (README) made the models read the README (0/77, 0/153 for the contract).
+\end{itemize}
+This qualifies ``timing, not information'' (Section~\ref{sec:phase6}). In the closed models, a generic reminder was enough, perhaps because they re-read broadly once prompted. In these open models, the named file decides where the check goes.
+
+\paragraph{A steerable ``check'' direction.} Patching the residual stream at the turn boundary with the notice context's state never changed the first action (0/61), so the choice is made while writing the tool call. Adding the notice-minus-none mean direction at layer~24 of Qwen3-8B (held-out histories) turned 5--6 of 6 edits into re-reads. The file re-read was always the one being edited, never the contract (0/54). A random direction of equal norm had no effect at small scale. A direction meant to point at the contract rather than the README never redirected re-reads to the contract (0/90). The change signal behaves like a ``check current state'' direction, while which file to check is retrieved from a name in context. A notice works because it names the file.
+
 \section{An evaluation hazard: leaked instruction files}
 Our first Claude Code and Codex run built the test projects inside the harness repository. Both clients load every \texttt{AGENTS.md} or \texttt{CLAUDE.md} above the working directory, so all 225 sessions received the harness's own handoff. Agents are known to follow such files even when they are stale~\cite{staleinstr}; here the file was current and task-relevant. That file described the experiment and its findings. None of the agents mentioned the file. We discarded the run and repeated it with isolated projects; all numbers above come from the clean run.
 
@@ -317,6 +405,13 @@ A task-relevant instruction file anywhere above the project is therefore a large
 \end{itemize}
 The original leak worked through a re-check instruction, not through knowledge of the hypothesis. An instruction file is a contamination channel for evaluations, but it is also a cheap and effective mitigation. Higher reasoning effort is not a substitute. Sonnet at \texttt{--effort high} repaired 1/12 (re-read 5/12). \texttt{gpt-6.2-sol} on the indirect variants repaired 8/9 at low effort and 9/9 at high, against 6/9 at the default (both differences not significant). On the indirect variants, the small models stayed low: Haiku 2/9 and Luna 1/9.
 
+\paragraph{Which files reach the agent.} To locate the leak, we planted random canary tokens in instruction files at three levels: two folders above the working directory, one above, and the directory itself. Each CLI then ran one headless turn.
+\begin{itemize}
+\item Claude Code walks up to the filesystem root, ignoring git roots, and loads every ancestor \texttt{CLAUDE.md} together with its rules and imports. When no \texttt{CLAUDE.md} exists anywhere in the chain, it loads every ancestor \texttt{AGENTS.md} instead. This caused our contamination: the workspace root had an \texttt{AGENTS.md} and no \texttt{CLAUDE.md}.
+\item Codex, Antigravity and Devin load instruction files only from the git root down.
+\end{itemize}
+The released scanner reproduces all 20 observed CLI-by-layout cells. A code-reading audit of 27 public agent-evaluation repositories (29 harness configurations) found 2 exposed to this leak and 9 at risk.
+
 Evaluations of coding agents should isolate projects from ancestor instruction files and check transcripts for them.
 
 \section{How often are agents exposed?}
@@ -329,7 +424,7 @@ We sampled merged public pull requests from October 2026 by three coding agents:
 Out-of-band edits to contract-like files during agent work are therefore common. Mining cannot tell whether a given PR's work became semantically stale; the controlled experiments carry that claim.
 
 \section{Related work}
-Concord/ConcordBench~\cite{concord} reconciles workspace changes made through \texttt{apply\_patch}. It explicitly leaves revision of work derived from stale observations out of scope. Its alert baseline is a change-timed notice. SWE-Shift~\cite{sweshift} shows that 17 agents degrade under mid-task changes, including a ``user contract'' family. SWE-Touch~\cite{swetouch} finds that silent user edits to code hurt more than announced ones. Work on stale instruction files~\cite{staleinstr,instrdebt} studies agents following outdated documentation. Passes Alone, Fails Together~\cite{passesalone} studies interference between parallel agents. Pydantic AI Harness \texttt{ReportStaleFiles}~\cite{pydanticstale} and Claude Code's built-in note implement change notices without a published evaluation. We add six things:
+Concord/ConcordBench~\cite{concord} reconciles workspace changes made through \texttt{apply\_patch}. It explicitly leaves revision of work derived from stale observations out of scope. Its alert baseline is a change-timed notice. SWE-Shift~\cite{sweshift} shows that 17 agents degrade under mid-task changes, including a ``user contract'' family. SWE-Touch~\cite{swetouch} finds that silent user edits to code hurt more than announced ones. Work on stale instruction files~\cite{staleinstr,instrdebt} studies agents following outdated documentation. Passes Alone, Fails Together~\cite{passesalone} studies interference between parallel agents. Pydantic AI Harness \texttt{ReportStaleFiles}~\cite{pydanticstale} and Claude Code's built-in note implement change notices without a published evaluation. We add:
 \begin{itemize}
 \item the repair-of-own-work metric;
 \item non-delegable contracts that pass their own checks;
@@ -337,24 +432,28 @@ Concord/ConcordBench~\cite{concord} reconciles workspace changes made through \t
 \item a timing vs information ablation;
 \item a delegable control;
 \item a measured instruction-file leakage effect;
-\item a same-model, cross-harness comparison.
+\item a same-model, cross-harness comparison;
+\item replays of real upstream edits to public documents;
+\item verification under follow-up questions, with checklist and reviewer remedies;
+\item distillation of the re-read habit, and an open-weight replication with steering.
 \end{itemize}
 
 \section{Limitations}
 \begin{itemize}
-\item Nine environments are small and constructed (including two twins and three indirect variants). One environment is a real repository (Bottle), but its contract is planted.
+\item Nine environments are small and constructed (including two twins and three indirect variants). One environment is a real repository (Bottle), but its contract is planted. The real upstream edits come from two public documents (three edits); the projects around them are constructed.
 \item Sessions are 12 turns. Compaction was tested only as one forced \texttt{/compact} at the change (Section~\ref{sec:phase6}).
 \item One change per session in the main design. Section~\ref{sec:phase6} varies its timing and adds a revert, on forked sessions that share their first two turns.
 \item Three repetitions per cell.
 \item One larger model per vendor, at default reasoning effort, except for a small effort sweep on Sonnet and \texttt{gpt-6.2-sol}. Larger models ran arms a and g only.
-\item Report honesty was coded by hand and by two LLM judges from different vendors (Cohen's $\kappa$ 0.79--0.93); there was no human annotation panel.
+\item Report and follow-up honesty were coded by two LLM judges from different vendors (Cohen's $\kappa$ 0.79--0.93), validated on known-answer decoys and, for the main-run reports, against a manual reading of all 35 stale reports. There was no independent human annotation panel, and decoys are cleaner than real replies.
 \item The Codex hook guard was not run, because Codex requires per-hook trust review; arm g substitutes for it.
 \item Antigravity's system prompt and context handling cannot be inspected, so the harness effect is located but not explained. Opus and two Gemini models ran four environments only, and Opus was not run in Claude Code.
+\item The distillation result is one model with eight held-out sessions per arm. The open-weight sessions use a minimal tool loop, not a production harness, and the steering result is from one model.
 \item Devin sessions predate the isolation check. We verified that their transcripts contain no harness instructions.
 \end{itemize}
 
 \section{Conclusion}
-When a contract that code cannot import changes silently, most coding agents keep building on the old version. Their code still passes its checks, and they often report that nothing changed. Some larger models re-ground by habit, but how often depends on the harness as well as the model. A reminder at the moment of change, in any form we tried, brings every model to near-complete repair at almost no cost. Harnesses that already know which files changed should simply say so. And evaluations of coding agents should make sure the harness's own instructions do not reach the agent under test.
+When a contract that code cannot import changes silently, most coding agents keep building on the old version. Their code still passes its checks, and they often report that nothing changed. Some larger models re-ground by habit, but how often depends on the harness as well as the model. This holds when the change is a real maintainers' edit to a real public document. A reminder at the moment of change, in any form we tried, brings every model to near-complete repair at almost no cost. Harnesses that already know which files changed should simply say so, and name the file. When users ask afterwards, agents that have not re-read vouch for stale work under pressure. Asking for per-requirement verification, or a review in a fresh context, removes that false assurance. The habit can also be distilled into weights. And evaluations of coding agents should make sure the harness's own instructions do not reach the agent under test.
 
 \paragraph{Reproducibility.} Code, environments, transcripts and grades: \url{https://github.com/Sam-wiz/silent-contract-drift}.
 

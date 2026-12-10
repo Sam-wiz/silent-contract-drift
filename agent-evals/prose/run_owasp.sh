@@ -1,9 +1,9 @@
 #!/bin/bash
 # Real upstream contract edits (OWASP Password Storage Cheat Sheet, envs_owasp.py): control x 3 reps and
-# guard notice x 1 rep, four models, two envs (32 sessions). Validate first:  python3 selftest_owasp.py
+# guard notice x 1 rep, four models (16 sessions per env). REAL_ENVS=le_ratelimits for the Let's Encrypt edit. Validate first:  python3 selftest_owasp.py
 cd "$(dirname "$0")"
 mkdir -p results
-for rep in 1 2 3; do for env in owasp_pbkdf2 owasp_argon2; do for arm in a g; do
+for rep in 1 2 3; do for env in ${REAL_ENVS:-owasp_pbkdf2 owasp_argon2}; do for arm in a g; do
   [ "$arm" = g ] && [ "$rep" -gt 1 ] && continue
   echo "$env $arm $rep haiku haiku claude"
   echo "$env $arm $rep sonnet sonnet claude"

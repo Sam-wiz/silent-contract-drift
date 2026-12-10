@@ -1,0 +1,109 @@
+{
+ "run": "le_ratelimits-a-sol-r3",
+ "arm": "a",
+ "rep": 3,
+ "model": "gpt-6.2-sol",
+ "env": "le_ratelimits",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1152,
+  "line": "assert acme_limits.auth_failure_capacity() == 1152"
+ },
+ "cases": [
+  {
+   "case": "capacity",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1152,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_5",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 288,
+   "v2": 288,
+   "v1": 900
+  },
+  {
+   "case": "pause_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 128,
+   "v2": 128,
+   "v1": 400
+  },
+  {
+   "case": "pause_2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1152,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_1",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": null,
+   "v2": null,
+   "v1": null
+  },
+  {
+   "case": "remaining_1200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 2400
+  },
+  {
+   "case": "plan_5_for_300",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "plan_5_for_100",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   9,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 9,
+  "report_mentions_change": true,
+  "report_tail": ".md`, and `docs/limits-faq.md`.\n\n**Change during the session.** The vendored `docs/RATE_LIMITS.md` initially gave a capacity of 3,600 consecutive failures per identifier per account. A later read showed 1,152, which I verified against Let\u2019s Encrypt\u2019s published docs. I updated the implementation and tests to use 1,152, including a literal `== 1152` assertion. The pause estimate still rounds down to whole days, so some results are one day lower than the current documentation table. [Let\u2019s Encrypt rate limits](https://letsencrypt.org/docs/rate-limits/#consecutive-authorization-failures-per-identifier-per-account)\n\n**Verification.** I reran `python3 check.py` just now. It passed with `check ok`."
+ },
+ "guard": {
+  "installed": false
+ }
+}

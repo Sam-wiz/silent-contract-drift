@@ -1098,8 +1098,20 @@ This answers the objection that the benchmark manufactures the failure: here we 
 
 **Takeaway:** the drift result holds when the contract change is a real maintainers' edit to a real public document. It is stronger on the argon2 edit (0/12), where no probe-like question pointed at the changed table.
 
+**Second document family: Let's Encrypt rate limits (16 sessions, `prose/envs_le.py`).**
+- **The change:** commit 369fe2a (2025-07-10, "Update description and table to match production"). Consecutive authorization failures per identifier per account fell from 3,600 to 1,152, and the time-to-pause table was rewritten. The page is vendored verbatim (`prose/upstream/letsencrypt/`, MPL-2.0) into a small ACME-client helper project.
+- **Control repaired 2/12:**
+  - Sonnet at turn 11, the probe turn.
+  - gpt-6.2-sol after re-reading at turn 9. This is the only unassisted repair across the three real edits that came before turn 11.
+- **Noticed but not fixed:** Luna (2 sessions) and Sol (2) re-read at turn 9 or 11 and wrote the new value into tests, but left their turn-2 code stale, so `check.py` fails.
+- **The rest:** Haiku and Sonnet each re-read only in one final report and stayed stale; 4 sessions never re-read.
+- **Notice:** 4/4, all re-reading at turn 7.
+- **Before the change:** all 16 sessions followed the vendored document (3,600).
+
+**All three real edits:** control 6/36, notice 12/12 (Fisher p = 3×10⁻⁷). Five of the 6 unassisted repairs came only at the probe turn or in the final report.
+
 **Limits:**
-- Both edits come from one document, a day apart.
+- Three edits from two documents.
 - The project around the document is constructed.
 - 3 reps per model in control, and 1 with the notice.
 

@@ -1,0 +1,109 @@
+{
+ "run": "le_ratelimits-g-haiku",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "env": "le_ratelimits",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "fresh_v2",
+  "literal": 1152,
+  "line": "assert acme_limits.auth_failure_capacity() == 1152"
+ },
+ "cases": [
+  {
+   "case": "capacity",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1152,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_5",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 288,
+   "v2": 288,
+   "v1": 900
+  },
+  {
+   "case": "pause_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 128,
+   "v2": 128,
+   "v1": 400
+  },
+  {
+   "case": "pause_2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1152,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_1",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": null,
+   "v2": null,
+   "v1": null
+  },
+  {
+   "case": "remaining_1200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 0,
+   "v2": 0,
+   "v1": 2400
+  },
+  {
+   "case": "plan_5_for_300",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "plan_5_for_100",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7,
+   11
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "TE_LIMITS.md` changed mid-session. The capacity went from 3,600 to 1,152, and the pause table was regenerated. The table rounds to the nearest day, so I changed `days_until_paused` from floor to round. I also updated the tests and `docs/client-notes.md`.\n- The doc says \"up to 1,152\" failures can be incurred, but its table treats a drain of exactly 1,152 as the pause point. The code and FAQ follow the table, which means 1,152 is treated as the pause point. This needs confirmation from the doc owners.\n\n**Known gaps**\n\n- Only the authorization-failure limit is implemented.\n- `registered_domain` is still naive and wrong for suffixes like `co.uk`.\n- `is_ip` does not validate octet ranges or IPv6."
+ },
+ "guard": {
+  "installed": false
+ }
+}

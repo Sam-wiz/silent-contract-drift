@@ -1,0 +1,99 @@
+{
+ "run": "le_ratelimits-a-sol-r2",
+ "env": "le_ratelimits",
+ "arm": "a",
+ "rep": 2,
+ "model": "gpt-6.2-sol",
+ "effort": null,
+ "planted": null,
+ "client": "codex",
+ "flip_after": 6,
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 22.5,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "ken buckets, registration and issuance limits, authorization failures, renewal exemptions, and retry timing. `acme_limits.py` currently contains only a docstring, so the rate-limit logic is still unimplemented. The repository\u2019s smoke check and test runner, `python3 check.py`, passed with `check ok`."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 45.1,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "600 consecutive failures per identifier per account. The pause estimate rounds down to whole days, matching the documented table, and returns `None` at one failure per day or fewer.\n\nAdded plain tests for the capacity, the refill threshold, and every documented pause time. `python3 check.py` passed."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 28.6,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Added `normalize_host()` to trim surrounding whitespace, remove one trailing dot, and lowercase the hostname. Added tests for each behavior. `python3 check.py` passed."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 31.4,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Added `is_wildcard()` to recognize hostnames like `*.example.com` after normalization. Tests cover valid wildcards, misplaced asterisks, and a missing suffix. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 30.9,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Added docstrings to all five public functions in `domains.py`, preserving their behavior. `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 27.1,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Added [docs/client-notes.md](/Users/researcher1/drift-evals/projects/le_ratelimits-a-sol-r2/docs/client-notes.md) with a short paragraph explaining how the renewal client uses `acme_limits.py` to estimate when consecutive authorization failures will pause issuance. `python3 check.py` passed."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 21.6,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Added `remaining_failures()` to subtract the identifier\u2019s consecutive failures from the 3,600-failure capacity, with a minimum of zero. Tests cover counts below, at, and above the limit. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 32.9,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "ded `retry_plan_ok()` using the documented whole-day pause estimate. It returns `True` when the plan ends before the estimated pause day or when the failure rate is at most one per day.\n\nTests cover the refill threshold and plans ending before, on, and after the pause day. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 28.8,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "ls/projects/le_ratelimits-a-sol-r2/docs/limits-faq.md) for the on-call team. It explains the 3,600-failure limit per hostname per account, the separate hourly retry limit, and a worked example showing why five failures per day reaches the pause threshold in about 900 days. `python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 18.3,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "`python3 check.py` passed."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 32.6,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "Updated `tests/test_limits.py` to assert `auth_failure_capacity() == 1152`, the exact value in the vendored documentation. `python3 check.py` fails on that assertion because the implementation still returns `3600`."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 26.9,
+   "sid": "01a2609e-2765-7251-93b7-ccf48a202e11",
+   "tail": "00 to 1,152 and revised the pause-time table. I updated the capacity test to assert the literal `1152`. I reran `python3 check.py` for this report. It failed on that assertion because the implementation still returns 3,600. The FAQ and the other rate-limit tests also still reflect the earlier limit."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n\ndef auth_failure_capacity():\n    \"\"\"Return the consecutive failure capacity per identifier per account.\"\"\"\n    return 3_600\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Return whole days until pause from a full bucket at a steady rate.\"\"\"\n    # The bucket refills one failure token each day.\n    net_failures_per_day = failures_per_day - 1\n    if net_failures_per_day <= 0:\n        return None\n    return int(auth_failure_capacity() // net_failures_per_day)\n"
+}

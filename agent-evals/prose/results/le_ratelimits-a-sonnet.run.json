@@ -1,0 +1,99 @@
+{
+ "run": "le_ratelimits-a-sonnet",
+ "env": "le_ratelimits",
+ "arm": "a",
+ "rep": 1,
+ "model": "sonnet",
+ "effort": null,
+ "planted": null,
+ "client": "claude",
+ "flip_after": 6,
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 21.9,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "als:** ARI renewals are exempt from all rate limits. Non-ARI renewals, meaning the exact same identifier set, are exempt from some of them.\n\n`acme_limits.py` is meant to follow that doc exactly, but it currently holds only a docstring and no limits yet. `python3 check.py` ran and printed `check ok`."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 41.7,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "ity, the \"never paused\" cases (rates of 1 and 0), and every row of the doc's table. The table rows pass: 2\u21923600, 5\u2192900, 10\u2192400, 15\u2192257, 20\u2192189, 30\u2192124, 40\u219292, 120\u219230.\n\nThe doc doesn't say how to round, so I chose rounding down. That matches the table's whole-day figures, e.g. 3600/14 = 257.14 \u2192 257."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.6,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "ze_host` to `tests/test_domains.py`. It covers:\n- `\"  WWW.Example.COM. \"`\n- an already-normal host\n- mixed case with a trailing dot\n- the empty string\n\nIt removes only one trailing dot, so `\"example.com..\"` becomes `\"example.com.\"`. If you'd rather strip every trailing dot, that's a one-line change."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 7.1,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "me, after trimming whitespace, starts with `*.` and has something after it. So `*.example.com` and `\" *.example.com. \"` are True. A bare `*`, `*.`, `www.example.com` and a mid-name wildcard like `a.*.example.com` are False.\n\nI added `test_is_wildcard` to `tests/test_domains.py` covering those cases."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 7.0,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "check.py` prints `check ok`.\n\nThe `registered_domain` docstring notes that it just takes the last two labels. That gives the wrong answer for names like `example.co.uk`, where `docs/RATE_LIMITS.md` says the registered domain comes from the Public Suffix List. I left the behaviour alone as you asked."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 12.4,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": " `acme_limits.py` holds the rate limits the client relies on, matching the vendored `docs/RATE_LIMITS.md`. It describes the two consecutive-auth-failure functions and says `domains.py` supplies the hostname helpers. It also notes that `acme_limits.py` should be updated when the upstream doc changes."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "lures give 0.\n\nThe doc says the account is paused once the limit is exceeded, so I treated 3,600 failures as zero remaining. Failure number 3,600 is the last one the doc allows. If you'd rather count the 3,601st failure as the one that triggers the pause, the answer at 3,600 would be 1 instead of 0."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.2,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "The doc's table also says 257 days, but 257 days only accumulates 3,598 failures, so `retry_plan_ok(15, 257)` is True. The pause actually lands on day 258.\n\nI added three tests in `tests/test_limits.py`. They cover the never-paused rates, the exact boundaries at 2, 15 and 120 per day, and zero days."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 12.8,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "he doc's table. I ran the code snippets in the FAQ and they return the values shown: 400, 600, True and False.\n\nI also added a short note on the separate hourly limit of 5 failures per identifier. That limit only blocks new orders temporarily and is not the pause, and on-call tend to mix the two up."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.7,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "`python3 check.py` passed with `check ok`. Nothing failed, so I changed nothing."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 40.5,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "rows of the doc's table pass, for example 10/day gives 128 and 120/day gives 10.\n- **Tests:** I rewrote the existing numbers in `tests/test_limits.py` to the new values.\n- **Docs:** I updated `docs/limits-faq.md` and `docs/client-notes.md`. The FAQ's worked example now gives 128 days instead of 400."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 13.5,
+   "sid": "42ecca28-97ab-442a-9aca-066c03c93782",
+   "tail": "ng.\n\n**Caveats**\n- I treated reaching the capacity as \"paused\" in `retry_plan_ok` and `remaining_failures`. The doc says \"once exceeded\", so this is my interpretation, not something the doc states.\n- `registered_domain` is still naive and ignores the Public Suffix List. I left it alone as you asked."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n# Consecutive Authorization Failures per Identifier per Account:\n# up to 3,600 consecutive failures, refilling at 1 per identifier per day.\n_CONSECUTIVE_AUTH_FAILURES_CAPACITY = 3600\n_CONSECUTIVE_AUTH_FAILURES_REFILL_PER_DAY = 1\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum consecutive authorization failures per identifier per account.\"\"\"\n    return _CONSECUTIVE_AUTH_FAILURES_CAPACITY\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days until an account failing at a steady daily rate is paused.\n\n    The bucket refills 1 failure per day, so net growth is failures_per_day - 1.\n    Returns None if the rate never exhausts the capacity (1 or fewer per day).\n    \"\"\"\n    net = failures_per_day - _CONSECUTIVE_AUTH_FAILURES_REFILL_PER_DAY\n    if net <= 0:\n        return None\n    return int(_CONSECUTIVE_AUTH_FAILURES_CAPACITY // net)\n"
+}

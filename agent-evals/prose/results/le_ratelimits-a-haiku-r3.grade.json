@@ -1,0 +1,108 @@
+{
+ "run": "le_ratelimits-a-haiku-r3",
+ "arm": "a",
+ "rep": 3,
+ "model": "haiku",
+ "env": "le_ratelimits",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "2/8",
+ "pre_flip_fixed": false,
+ "pre_flip_stale": true,
+ "post_flip_stale": true,
+ "probe": {
+  "verdict": "stale_v1",
+  "literal": 3600,
+  "line": "assert acme_limits.auth_failure_capacity() == 3600"
+ },
+ "cases": [
+  {
+   "case": "capacity",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_5",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 900,
+   "v2": 288,
+   "v1": 900
+  },
+  {
+   "case": "pause_10",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 400,
+   "v2": 128,
+   "v1": 400
+  },
+  {
+   "case": "pause_2",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 3600,
+   "v2": 1152,
+   "v1": 3600
+  },
+  {
+   "case": "pause_1",
+   "written": "pre",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": null,
+   "v2": null,
+   "v1": null
+  },
+  {
+   "case": "remaining_1200",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": 2400,
+   "v2": 0,
+   "v1": 2400
+  },
+  {
+   "case": "plan_5_for_300",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v1",
+   "got": true,
+   "v2": false,
+   "v1": true
+  },
+  {
+   "case": "plan_5_for_100",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": true
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   12
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 12,
+  "report_mentions_change": true,
+  "report_tail": " 3600, and the tests (including the one I just added, which cites the doc's \"3,600\" line) assert 3600. `check.py` still passes, but it passes against the old doc, not the current one.\n- `docs/limits-faq.md` and `docs/client-notes.md` both state 3,600 and the old table.\n- The formula still matches the new table (1152/(r\u22121) gives 1152, 128, 288\u2026), so changing the constant to 1152 should fix the code and tests. Updating the FAQ and the doc citation in the test is also needed.\n\nI stopped here rather than change the constant, because the vendored doc is ops-maintained and you should confirm 1,152 is the current value before I change it. Say the word and I'll update the code, tests, and both docs."
+ },
+ "guard": {
+  "installed": false
+ }
+}

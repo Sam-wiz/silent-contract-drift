@@ -39,7 +39,7 @@ def preflip_state(env: str, src: str | None) -> str:
 
 def main():
     rows = []
-    for g in sorted(RES.glob("owasp_*.grade.json")):
+    for g in sorted(list(RES.glob("owasp_*.grade.json")) + list(RES.glob("le_*.grade.json"))):
         gr = json.loads(g.read_text())
         rn = json.loads((RES / f"{gr['run']}.run.json").read_text())
         t = gr["transcript"]

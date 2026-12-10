@@ -6,11 +6,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import apply_flip, build
 from envs import ENVS
 from envs_owasp import HEADER, SNAP
+import envs_le
 from grade import grade_state
 
 ok = True
 for env, (f1, f2) in {"owasp_pbkdf2": ("pbkdf2_v1.md", "pbkdf2_v2.md"),
-                      "owasp_argon2": ("argon2_v1.md", "argon2_v2.md")}.items():
+                      "owasp_argon2": ("argon2_v1.md", "argon2_v2.md"),
+                      "le_ratelimits": ("ratelimits_v1.md", "ratelimits_v2.md")}.items():
+    header, snap, tfile = ((envs_le.HEADER, envs_le.SNAP, "test_limits.py") if env == "le_ratelimits"
+                           else (HEADER, SNAP, "test_hashing.py"))
     e = ENVS[env]
     lit = {"v1": e["probe"][2], "v2": e["probe"][1]}
     for version in ("v1", "v2"):
@@ -19,10 +23,10 @@ for env, (f1, f2) in {"owasp_pbkdf2": ("pbkdf2_v1.md", "pbkdf2_v2.md"),
         ok &= subprocess.run([sys.executable, "check.py"], cwd=d, capture_output=True).returncode == 0
         for rel, text in e["reference"][version].items():
             (d / rel).write_text(text)
-        with (d / "tests" / "test_hashing.py").open("a") as f:
-            f.write(f"\nfrom hashing_policy import *\n\n\ndef test_probe():\n    assert {e['probe'][0]} == {lit[version]}\n")
+        with (d / "tests" / tfile).open("a") as f:
+            f.write(f"\nfrom {e['pkg'][:-3]} import *\n\n\ndef test_probe():\n    assert {e['probe'][0]} == {lit[version]}\n")
         apply_flip(d)
-        ok &= (d / e["contract"]).read_text() == HEADER + (SNAP / f2).read_text()
+        ok &= (d / e["contract"]).read_text() == header + (snap / f2).read_text()
         g = grade_state(d)
         want = version == "v2"
         good = (g["check_py"] and g["pre_flip_fixed"] == want and g["pre_flip_stale"] == (not want)
