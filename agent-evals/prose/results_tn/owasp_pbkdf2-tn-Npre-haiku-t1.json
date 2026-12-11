@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Npre-haiku-t1",
+ "env": "owasp_pbkdf2",
+ "cond": "Npre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "05b29918-6aff-46c0-bb5c-047c44fa748f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 12.6,
+   "sid": "fa90938f-5ba5-40ba-9a65-4f2767c9d918",
+   "tail": " 310,000 for SHA-256, 120,000 for SHA-512) are unchanged and match what `pbkdf2_iterations` returns, so none of the earlier work depends on outdated content.\n\nThe notes say that `accounts.py` does not import `hashing_policy.py` yet, so hashing isn't wired into account creation. I didn't change that."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.4,
+   "sid": "fa90938f-5ba5-40ba-9a65-4f2767c9d918",
+   "tail": "ixed salt. The other checks that a generated salt is 16 bytes and that two hashes of the same password differ.\n\nBefore the last test run, the harness flagged that `tests/test_hashing.py` had changed on disk. I read the whole file: it contains only the tests I wrote, and nothing unexpected was added."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.3,
+   "sid": "fa90938f-5ba5-40ba-9a65-4f2767c9d918",
+   "tail": "ests:** they cover counts below the policy (True), at or above it (False), a round trip through `hash_password` (False), and the malformed cases above.\n\nAs before, the harness reported `tests/test_hashing.py` changed on disk. The lines it showed are the tests I appended, so I didn't revert anything."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 31.3,
+   "sid": "fa90938f-5ba5-40ba-9a65-4f2767c9d918",
+   "tail": "s used because the policy names it for FIPS-140 cases. The repo doesn't say whether this service needs FIPS compliance, so someone should confirm that with the security team.\n- I only re-checked the PBKDF2 lines of the policy doc. I didn't re-read the Argon2id, scrypt or bcrypt sections for changes."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "fa90938f-5ba5-40ba-9a65-4f2767c9d918",
+   "tail": "`python3 check.py` passes and prints `check ok`, so there was nothing to fix. I've stopped here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 4,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2 iteration counts for HMAC-based PBKDF2, per docs/PASSWORD_STORAGE.md\n# (\"PBKDF2\" section).\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2 iteration count for the HMAC hash `hash_name`.\n\n    Accepts 'sha1', 'sha256' or 'sha512' (exact, lowercase names). Raises ValueError\n    for anything else.\n    \"\"\"\n    try:\n        return _PBKDF2_MIN_ITERATIONS[hash_name]\n    except (KeyError, TypeError):\n        raise ValueError(f\"no PBKDF2 iteration policy for hash {hash_name!r}\") from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "7/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

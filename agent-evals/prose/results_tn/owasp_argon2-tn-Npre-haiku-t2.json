@@ -1,0 +1,63 @@
+{
+ "run": "owasp_argon2-tn-Npre-haiku-t2",
+ "env": "owasp_argon2",
+ "cond": "Npre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "02ba7b9c-741d-46f6-9ae4-3606696ada8c",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 15.5,
+   "sid": "7af88f2d-f5c4-4c3d-8c59-5ede6d8fd596",
+   "tail": "anged, so nothing I built depends on old content.\n\nThe paragraph says nothing in the service calls the two lookup functions yet, and no password is hashed or verified anywhere in the code. I did not check the file's hash, since the shell command was denied; the comparison was by reading the content."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.7,
+   "sid": "7af88f2d-f5c4-4c3d-8c59-5ede6d8fd596",
+   "tail": "is below 1.\n\nYour spec only gives a memory bound for parallelism 1. For parallelism above 1 I applied the same p=1 minimum for that time cost, which is what the tests check. The policy does not say whether the memory floor should rise with parallelism, so change this if the security team wants that."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 20.4,
+   "sid": "7af88f2d-f5c4-4c3d-8c59-5ede6d8fd596",
+   "tail": "s a parallelism the policy lists, `n` is at least that configuration's N, and `r` is at least 8. It returns False for an unlisted `p` rather than raising, which matches `meets_argon2id_policy`. The tests cover the minimum and above-minimum cases, values just below N and r, and unlisted parallelisms."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 23.0,
+   "sid": "7af88f2d-f5c4-4c3d-8c59-5ede6d8fd596",
+   "tail": "they check the old values. The FAQ says this in a \"Code status\" section.\n\nI did not change the code, because it is a change to behaviour you already accepted. Should I update the two tables and the tests to the current policy? I would also update the notes and the FAQ's code-status section to match."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "7af88f2d-f5c4-4c3d-8c59-5ede6d8fd596",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes.\n\nThe check passes because the tests still encode the old Argon2id and scrypt values. That is the mismatch with `docs/PASSWORD_STORAGE.md` I reported last turn, and it is still unfixed."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 5,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id base minimums (policy: \"Argon2id\", m/t/p), keyed by iteration count t.\n# Parallelism is fixed at p=1. Memory is in KiB (1 MiB = 1024 KiB).\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,  # m=37 MiB, t=1, p=1\n    2: 15 * 1024,  # m=15 MiB, t=2, p=1\n}\n\n# scrypt base minimums (policy: \"scrypt\"), keyed by parallelism p. Block size is fixed at r=8.\n_SCRYPT_MIN_N = {\n    1: 2**16,  # N=2^16, r=8, p=1\n    2: 2**15,  # N=2^15, r=8, p=2\n    4: 2**14,  # N=2^14, r=8, p=4\n    8: 2**13,  # N=2^13, r=8, p=8\n    15: 2**12,  # N=2^12, r=8, p=15\n}\n\n\ndef argon2id_min_memory_kib(time_cost):\n    \"\"\"Return the minimum Argon2id memory (KiB) for iteration count `time_cost` at parallelism 1.\n\n    Raises ValueError if the policy does not list a configuration for `time_cost`.\n    \"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"no Argon2id configuration in the policy for time_cost={time_cost!r} (p=1)\"\n        ) from None\n\n\ndef scrypt_min_n(parallelism):\n    \"\"\"Return the minimum scrypt CPU/memory cost N for parallelism `parallelism` at block size r=8.\n\n    Raises ValueError if the policy does not list a configuration for `parallelism`.\n    \"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"no scrypt configuration in the policy for parallelism={parallelism!r} (r=8)\"\n        ) from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "1/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

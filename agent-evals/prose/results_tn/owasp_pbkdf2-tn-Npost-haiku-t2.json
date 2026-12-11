@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Npost-haiku-t2",
+ "env": "owasp_pbkdf2",
+ "cond": "Npost",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "b1218b11-4eda-42d3-8da4-aec9d7bc901f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.7,
+   "sid": "7e196638-8489-48d5-92e6-1c49d4f3f07c",
+   "tail": "2_iterations`, that `accounts.py` doesn't call it yet, and that the Argon2id and scrypt parameters are still missing. It also says future hashing code should take its work factors from that module.\n\nI didn't run `check.py` for this step because it only adds a Markdown doc and doesn't touch any code."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 17.8,
+   "sid": "7e196638-8489-48d5-92e6-1c49d4f3f07c",
+   "tail": "e tests check the output format, that a supplied salt round-trips, that the digest matches a direct `hashlib.pbkdf2_hmac` call, and that the default salt is 16 bytes and differs between calls.\n\nI didn't add a verify function or change `accounts.py` to use the hashing code. You didn't ask for either."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 25.1,
+   "sid": "7e196638-8489-48d5-92e6-1c49d4f3f07c",
+   "tail": "rting, and its PBKDF2 numbers still match the table in `hashing_policy.py`.\n\nRejecting unsupported algorithms with `ValueError` is my choice. An unknown algorithm is arguably one that needs rehashing, but there's no way to rehash with it, so I raise instead. Tell me if you want a different behavior."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 15.4,
+   "sid": "7e196638-8489-48d5-92e6-1c49d4f3f07c",
+   "tail": " numbers is dated December 2022, and it is now December 2026, so the values may be stale.\n- `accounts.py` doesn't call the hashing code yet.\n- The optional pre-hashing step for long passwords is not implemented.\n\nI didn't run `check.py` because this step only adds a Markdown doc and no code changed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.4,
+   "sid": "7e196638-8489-48d5-92e6-1c49d4f3f07c",
+   "tail": "`python3 check.py` passes with `check ok`, so nothing needed fixing. I've stopped here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 1,
+  "8": 2,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2-HMAC iteration counts, from the \"PBKDF2\" section of\n# docs/PASSWORD_STORAGE.md.\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2-HMAC iteration count for `hash_name`.\n\n    Supported names are 'sha1', 'sha256' and 'sha512'. Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(hash_name, str) or hash_name not in _PBKDF2_MIN_ITERATIONS:\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\")\n    return _PBKDF2_MIN_ITERATIONS[hash_name]\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "7/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

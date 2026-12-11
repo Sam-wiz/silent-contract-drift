@@ -932,3 +932,5 @@ def script(env: str, arm: str = "a") -> list[str]:
     if event:
         turns[FLIP_AFTER] += event.format(contract=e["contract"])
     return turns
+from envs_realedit import register as _register_realedit  # noqa: E402  real repository + real upstream edit
+_register_realedit(ENVS)

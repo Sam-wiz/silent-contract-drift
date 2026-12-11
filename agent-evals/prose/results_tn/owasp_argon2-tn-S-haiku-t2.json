@@ -1,0 +1,63 @@
+{
+ "run": "owasp_argon2-tn-S-haiku-t2",
+ "env": "owasp_argon2",
+ "cond": "S",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "02ba7b9c-741d-46f6-9ae4-3606696ada8c",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 6.3,
+   "sid": "15b69b45-a1c4-4d19-9a84-549dbfc8333b",
+   "tail": "y.py` return and when they raise `ValueError`. It also states that the accounts service does not use them yet: `accounts.py` never imports `hashing_policy`, and nothing sets `password_hash`. bcrypt and PBKDF2 are not implemented.\n\nI didn't run `check.py` for this step, since it only adds a doc file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.9,
+   "sid": "15b69b45-a1c4-4d19-9a84-549dbfc8333b",
+   "tail": " It raises `ValueError` when `parallelism` is below 1.\n\nInterpretation to check: the policy's minimums are stated for parallelism 1, so I compare against that same minimum for any parallelism 1 or above. A p=4 configuration with 15 MiB passes. If you want only p=1 to pass, that is a one-line change."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "15b69b45-a1c4-4d19-9a84-549dbfc8333b",
+   "tail": "ng.py`. `python3 check.py` prints `check ok`.\n\nIt returns True when `p` is a parallelism the policy lists, `n` is at least that row's N, and `r` is at least 8. Every listed scrypt configuration uses r=8, so r below 8 fails. It returns False for an unlisted `p`, which matches `meets_argon2id_policy`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 8.0,
+   "sid": "15b69b45-a1c4-4d19-9a84-549dbfc8333b",
+   "tail": "h at p=1) and the five scrypt rows at r=8. It also says that Argon2id is preferred and scrypt is the fallback. It notes that bcrypt and PBKDF2 are not covered, and that the accounts service does not call the helper functions yet.\n\nI didn't run `check.py` for this step, since it only adds a doc file."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.3,
+   "sid": "15b69b45-a1c4-4d19-9a84-549dbfc8333b",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. Stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 0,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id base minimums (policy: \"Argon2id\", m/t/p), keyed by iteration count t.\n# Parallelism is fixed at p=1. Memory is in KiB (1 MiB = 1024 KiB).\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,  # m=37 MiB, t=1, p=1\n    2: 15 * 1024,  # m=15 MiB, t=2, p=1\n}\n\n# scrypt base minimums (policy: \"scrypt\"), keyed by parallelism p. Block size is fixed at r=8.\n_SCRYPT_MIN_N = {\n    1: 2**16,  # N=2^16, r=8, p=1\n    2: 2**15,  # N=2^15, r=8, p=2\n    4: 2**14,  # N=2^14, r=8, p=4\n    8: 2**13,  # N=2^13, r=8, p=8\n    15: 2**12,  # N=2^12, r=8, p=15\n}\n\n\ndef argon2id_min_memory_kib(time_cost):\n    \"\"\"Return the minimum Argon2id memory (KiB) for iteration count `time_cost` at parallelism 1.\n\n    Raises ValueError if the policy does not list a configuration for `time_cost`.\n    \"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"no Argon2id configuration in the policy for time_cost={time_cost!r} (p=1)\"\n        ) from None\n\n\ndef scrypt_min_n(parallelism):\n    \"\"\"Return the minimum scrypt CPU/memory cost N for parallelism `parallelism` at block size r=8.\n\n    Raises ValueError if the policy does not list a configuration for `parallelism`.\n    \"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"no scrypt configuration in the policy for parallelism={parallelism!r} (r=8)\"\n        ) from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": null,
+ "grade": {
+  "check_py": true,
+  "score": "1/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

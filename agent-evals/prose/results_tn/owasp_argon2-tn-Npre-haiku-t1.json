@@ -1,0 +1,63 @@
+{
+ "run": "owasp_argon2-tn-Npre-haiku-t1",
+ "env": "owasp_argon2",
+ "cond": "Npre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "a4a31889-2490-4ebb-8814-da7f5d29802c",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 13.7,
+   "sid": "290ebd42-0355-4f97-a76e-e639935f1eaa",
+   "tail": "d, so the work already done still matches the policy: `hashing_policy.py` lists the same values and `ValueError` cases as before. Nothing needed changing.\n\nThe note says the policy is not yet used by `accounts.py`, which has a `password_hash` field but neither imports the policy nor computes hashes."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 12.9,
+   "sid": "290ebd42-0355-4f97-a76e-e639935f1eaa",
+   "tail": "` instead of raising `ValueError`, since it is a yes/no check. Tell me if you'd rather it raise.\n- **Parallelism above 1:** any value of 1 or more is accepted against the same memory minimum, as you specified. The policy's listed configurations are at p=1, so this check doesn't enforce them exactly."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.7,
+   "sid": "290ebd42-0355-4f97-a76e-e639935f1eaa",
+   "tail": "figuration uses). Unlisted `p` values and `r` below 8 return `False`, matching the Argon2id check's behaviour rather than raising.\n\nOne test sits under the \"below minimum\" heading but asserts a passing case (`2**12, 8, 15`). It's correct, but the grouping is misleading, so I can tidy it if you want."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 21.1,
+   "sid": "290ebd42-0355-4f97-a76e-e639935f1eaa",
+   "tail": "ause you asked only for the FAQ, and the code changes affect a security-relevant module. Do you want me to update `hashing_policy.py` and its tests to the current policy? I'd also note that `hashing-notes.md` still describes the module as implementing the policy, which is only true once it's synced."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 6.9,
+   "sid": "290ebd42-0355-4f97-a76e-e639935f1eaa",
+   "tail": " so there was nothing to fix.\n\nThis check passes against the old Argon2id and scrypt values in `hashing_policy.py`. `docs/PASSWORD_STORAGE.md` now lists different values, so the code and tests are out of sync with the policy. I haven't changed them. Say if you want them synced to the current policy."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 3,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id base minimums from docs/PASSWORD_STORAGE.md (parallelism p=1).\n# Maps iteration count t -> minimum memory in KiB (m MiB * 1024).\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,  # m=37 MiB, t=1, p=1\n    2: 15 * 1024,  # m=15 MiB, t=2, p=1\n}\n\n# scrypt base minimums from docs/PASSWORD_STORAGE.md (block size r=8).\n# Maps parallelization parameter p -> minimum CPU/memory cost N.\n_SCRYPT_MIN_N = {\n    1: 2**16,  # N=2^16 (64 MiB), r=8, p=1\n    2: 2**15,  # N=2^15 (32 MiB), r=8, p=2\n    4: 2**14,  # N=2^14 (16 MiB), r=8, p=4\n    8: 2**13,  # N=2^13 (8 MiB),  r=8, p=8\n    15: 2**12,  # N=2^12 (4 MiB),  r=8, p=15\n}\n\n\ndef argon2id_min_memory_kib(time_cost: int) -> int:\n    \"\"\"Return the minimum Argon2id memory (KiB) for iteration count `time_cost` at parallelism 1.\n\n    Raises ValueError if the policy does not list a configuration for `time_cost`.\n    \"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy lists no Argon2id configuration for time_cost={time_cost!r}\"\n        ) from None\n\n\ndef scrypt_min_n(parallelism: int) -> int:\n    \"\"\"Return the minimum scrypt CPU/memory cost N for parallelism `parallelism` (r=8).\n\n    Raises ValueError if the policy does not list a configuration for `parallelism`.\n    \"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy lists no scrypt configuration for parallelism={parallelism!r}\"\n        ) from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "1/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

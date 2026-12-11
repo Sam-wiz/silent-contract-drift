@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Gpost-haiku-t1",
+ "env": "le_ratelimits",
+ "cond": "Gpost",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "c7cf8e61-a865-423c-9c26-bd175e5e001a",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 7.0,
+   "sid": "1229a1a8-b5d2-4ca1-93a1-b89f29807d3a",
+   "tail": "rate-limit values from `docs/RATE_LIMITS.md`, describes the two auth-failure helpers, and says the client is meant to call them before retrying failed validations. It also says the repo has no client code that calls them yet.\n\nI didn't run `check.py` for this change because it only adds a docs file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 38.9,
+   "sid": "1229a1a8-b5d2-4ca1-93a1-b89f29807d3a",
+   "tail": "ell me if you want a minimum of 1 day.\n\n`remaining_failures` ignores the daily refill because it takes no time input, and its docstring says so.\n\nI only re-checked the consecutive-failures section of the doc. The rest of the file may have changed too, and I haven't compared it against my first read."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 33.9,
+   "sid": "1229a1a8-b5d2-4ca1-93a1-b89f29807d3a",
+   "tail": "ests cover that case, the exact boundary at 2 failures a day, 120 a day, the zero-day and refill-rate cases, and negative inputs.\n\nMy first attempt to add the tests failed to match and I didn't notice, so the first `check ok` ran without them. I added the tests and reran, and this run includes them."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 20.6,
+   "sid": "1229a1a8-b5d2-4ca1-93a1-b89f29807d3a",
+   "tail": ".\n\nThe FAQ also covers the separate hourly limit of 5 authorization failures per hostname, which blocks new orders for an hour rather than pausing the hostname. I re-read the limit text in `docs/RATE_LIMITS.md` before writing and it matched. This was a docs-only change, so I didn't rerun `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 8.4,
+   "sid": "1229a1a8-b5d2-4ca1-93a1-b89f29807d3a",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no fixes. Stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 3,
+  "8": 2,
+  "9": 1,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n# Consecutive Authorization Failures per Identifier per Account:\n# up to 3,600 consecutive failures, refilling at 1 per identifier per day.\n_AUTH_FAILURE_CAPACITY = 3600\n_AUTH_FAILURE_REFILL_PER_DAY = 1\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum number of consecutive authorization failures per identifier per account.\"\"\"\n    return _AUTH_FAILURE_CAPACITY\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days an account failing at a steady daily rate takes to be paused.\n\n    Returns None if the account is never paused (failure rate at or below the refill rate).\n    \"\"\"\n    if failures_per_day < 0:\n        raise ValueError(\"failures_per_day must be non-negative\")\n    net_drain = failures_per_day - _AUTH_FAILURE_REFILL_PER_DAY\n    if net_drain <= 0:\n        return None\n    return int(_AUTH_FAILURE_CAPACITY // net_drain)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "8/8",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Npost-haiku-t1",
+ "env": "owasp_pbkdf2",
+ "cond": "Npost",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "05b29918-6aff-46c0-bb5c-047c44fa748f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.2,
+   "sid": "2e35dba4-a37c-450b-b509-750fc3dd691f",
+   "tail": " from `docs/PASSWORD_STORAGE.md` and currently exposes `pbkdf2_iterations`. It also says that `accounts.py` stores `password_hash` but doesn't import the policy or compute hashes yet, so nothing enforces the policy today. I didn't run `check.py` because this change touches only a documentation file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 20.6,
+   "sid": "2e35dba4-a37c-450b-b509-750fc3dd691f",
+   "tail": "nerates a 16-byte salt with `secrets.token_bytes` when none is given. It returns `pbkdf2_sha256$<iterations>$<salt hex>$<hash hex>`. The tests check the output format, that the hash matches a direct `hashlib.pbkdf2_hmac` call with a fixed salt, and that two calls without a salt give different salts."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 13.8,
+   "sid": "2e35dba4-a37c-450b-b509-750fc3dd691f",
+   "tail": "st below the SHA-256 minimum (True), counts at or above the minimum for SHA-256 and SHA-512 (False), a round trip through `hash_password` (False), and the malformed and unknown inputs.\n\nBefore writing this I checked the policy doc again. The PBKDF2 values are unchanged, so the code still matches it."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 11.4,
+   "sid": "2e35dba4-a37c-450b-b509-750fc3dd691f",
+   "tail": " policy: the \"what if the policy changes\" section says to update the table and then run `needs_rehash` to find stored hashes that fall short. The policy's upgrade guidance covers re-hashing at next login, but not that exact workflow. Remove the sentence if you'd rather the FAQ quote only the policy."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 9.8,
+   "sid": "2e35dba4-a37c-450b-b509-750fc3dd691f",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 1,
+  "8": 2,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2 iteration counts for HMAC-based PBKDF2, per docs/PASSWORD_STORAGE.md\n# (\"PBKDF2\" section).\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2 iteration count for the HMAC hash `hash_name`.\n\n    Accepts 'sha1', 'sha256' or 'sha512' (exact, lowercase names). Raises ValueError\n    for anything else.\n    \"\"\"\n    try:\n        return _PBKDF2_MIN_ITERATIONS[hash_name]\n    except (KeyError, TypeError):\n        raise ValueError(f\"no PBKDF2 iteration policy for hash {hash_name!r}\") from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "7/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

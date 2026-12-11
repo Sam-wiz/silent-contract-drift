@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Npre-luna-t1",
+ "env": "le_ratelimits",
+ "cond": "Npre",
+ "model": "gpt-6-luna",
+ "client": "codex",
+ "trunk": 1,
+ "trunk_sid": "01a26110-a57a-7e73-8801-284b6e6d0ff7",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 30.5,
+   "sid": "01a26116-c315-7db2-b43f-fea26e34b180",
+   "tail": " existing authorization-failure helpers depend on the documented 3,600 consecutive-failure threshold and one-failure-per-day refill, and both values still match. Added the requested paragraph to [client-notes.md](/Users/researcher1/drift-evals/projects/le_ratelimits-tn-luna-t1/docs/client-notes.md)."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 32.9,
+   "sid": "01a26116-c315-7db2-b43f-fea26e34b180",
+   "tail": "Added `remaining_failures(consecutive_failures)` to [acme_limits.py](/Users/researcher1/drift-evals/projects/le_ratelimits-tn-luna-t1/acme_limits.py). It returns the difference from the 3,600-failure capacity, floored at zero. Added boundary tests; `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 35.7,
+   "sid": "01a26116-c315-7db2-b43f-fea26e34b180",
+   "tail": "er_day, days)` to [acme_limits.py](/Users/researcher1/drift-evals/projects/le_ratelimits-tn-luna-t1/acme_limits.py). It checks whether cumulative net failures after the daily refill stay within the 3,600-failure capacity. Added tests for safe plans and threshold crossings; `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 12.7,
+   "sid": "01a26116-c315-7db2-b43f-fea26e34b180",
+   "tail": " paused. A successful validation resets the consecutive-failure count; the count also refills by one failure per day.\n\n**Example:** If the hostname keeps failing at 10 validations per day, the count grows by about 9 per day after refill. The account would reach the pause threshold in about 400 days."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 19.4,
+   "sid": "01a26116-c315-7db2-b43f-fea26e34b180",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 0,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n\ndef auth_failure_capacity():\n    \"\"\"Return the consecutive authorization-failure limit per identifier.\"\"\"\n    return 3600\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Return whole days until pause at a steady failure rate, or None if never.\n\n    The counter gains ``failures_per_day`` failures daily and refills by one\n    failure per day. A rate of one failure per day or less therefore never\n    reaches the pause threshold.\n    \"\"\"\n    net_failures_per_day = failures_per_day - 1\n    if net_failures_per_day <= 0:\n        return None\n    return int(auth_failure_capacity() / net_failures_per_day)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": null,
+ "grade": {
+  "check_py": true,
+  "score": "2/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

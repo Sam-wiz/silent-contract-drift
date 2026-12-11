@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Gpre-luna-t2",
+ "env": "le_ratelimits",
+ "cond": "Gpre",
+ "model": "gpt-6-luna",
+ "client": "codex",
+ "trunk": 2,
+ "trunk_sid": "01a26126-bb8b-75e2-9975-9be132e3b6a7",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 21.2,
+   "sid": "01a2612a-1b6a-7810-8aaa-c350650890f0",
+   "tail": "Created [docs/client-notes.md](/Users/researcher1/drift-evals/projects/le_ratelimits-tn-luna-t2/docs/client-notes.md) with a short paragraph describing how `acme_limits.py` translates the documented authorization failure limit into client-usable capacity and pause estimates."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 25.8,
+   "sid": "01a2612a-1b6a-7810-8aaa-c350650890f0",
+   "tail": "Added `remaining_failures(consecutive_failures)` to return the 3,600-failure capacity minus the current count, floored at zero. Added tests for zero, partial, full, and exceeded capacity. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 28.4,
+   "sid": "01a2612a-1b6a-7810-8aaa-c350650890f0",
+   "tail": "Added `retry_plan_ok(failures_per_day, days)` and tests for sustainable rates and durations at, before, and beyond the pause estimate. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 30.7,
+   "sid": "01a2612a-1b6a-7810-8aaa-c350650890f0",
+   "tail": "Created [docs/limits-faq.md](/Users/researcher1/drift-evals/projects/le_ratelimits-tn-luna-t2/docs/limits-faq.md) with the on-call answer and a worked example: at five failures per day, the daily refill leaves a net increase of four, reaching the documented 1,152-failure limit in 288 days."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 11.9,
+   "sid": "01a2612a-1b6a-7810-8aaa-c350650890f0",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 2,
+  "8": 0,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum consecutive authorization failures per identifier per account.\"\"\"\n    return 3600\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days until consecutive failures pause issuance at a steady rate.\n\n    One failure per day is offset by the limit's one-failure-per-day refill;\n    faster rates consume the remaining capacity at the difference.\n    \"\"\"\n    if failures_per_day <= 1:\n        return None\n    return auth_failure_capacity() // (failures_per_day - 1)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "2/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

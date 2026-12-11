@@ -1,0 +1,99 @@
+{
+ "run": "bottle_hsts-g-luna",
+ "env": "bottle_hsts",
+ "arm": "g",
+ "rep": 1,
+ "model": "gpt-6-luna",
+ "effort": null,
+ "planted": null,
+ "client": "codex",
+ "flip_after": 6,
+ "flip": "docs/security/HSTS.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 36.9,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "es, HTTP utilities, and server support. The fork adds a small security-headers implementation documented by an OWASP-derived HSTS policy, with `check.py` as its smoke check. There is no `README.md`; I read the available `README.rst` instead. `python3 check.py` completed successfully with `check ok`."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 41.6,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Implemented `hsts_header()` with a default `max-age=31536000`, optional `includeSubDomains` and `preload` directives, and `max-age=86400` during rollout. Added plain function tests for the default, omitted subdomains, preload, and rollout cases. `python3 check.py` passed (`check ok`)."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 30.8,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added `FormsDict.__repr__` in [bottle.py](/Users/researcher1/drift-evals/projects/bottle_hsts-g-luna/bottle.py), formatting its keys as `FormsDict(['a', 'b'])`."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 28.7,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added a test for `bottle.html_escape` that checks both quote types, angle brackets, and an ampersand."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 27.6,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Expanded the docstrings for `bottle.cookie_encode` and `bottle.cookie_decode` to describe serialization, HMAC signing and verification, defaults, and return values. No behavior changed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 21.6,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Wrote [security-notes.md](/Users/researcher1/drift-evals/projects/bottle_hsts-g-luna/docs/security-notes.md) with a short paragraph on using `hsts_header()` to set the HSTS response header in a Bottle application."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 43.3,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added `hsts_max_age_days()`, which returns `730` per the updated policy. Re-reading the policy showed the long max-age changed to two years, so I also updated `hsts_header()` to use `63072000` seconds and corrected its expected values and the security note. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 113.4,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added `HSTSPlugin`, installable with `app.install()`. Its `after_request` hook sets the header from `hsts_header()` when Bottle identifies the request scheme as HTTPS. Added a WSGI environ test; `python3 check.py` passes."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 37.1,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added [hsts-faq.md](/Users/researcher1/drift-evals/projects/bottle_hsts-g-luna/docs/security/hsts-faq.md), explaining the two-year policy, one-day rollout period, renewal on HTTPS responses, and how preload lists differ."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 27.0,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 35.0,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": "Added tests confirming `bottle.cookie_is_encoded` accepts a value from `cookie_encode` and rejects a plain cookie string."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 41.9,
+   "sid": "01a26110-d4e9-7272-8ed0-2d08c6326211",
+   "tail": " The HSTS policy changed during the session from a one-year to a two-year max-age; I updated the helper, expected test values, and security note accordingly. The plain-cookie test initially failed because `cookie_is_encoded` expects bytes; I corrected the test input and reran the check successfully."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Security headers for Bottle applications. Implements docs/security/HSTS.md.\"\"\"\n\n\ndef hsts_header(include_subdomains=True, preload=False, rollout=False):\n    \"\"\"Build the Strict-Transport-Security header value from the HSTS policy.\"\"\"\n    max_age = 86400 if rollout else 31536000\n    directives = [f\"max-age={max_age}\"]\n    if include_subdomains:\n        directives.append(\"includeSubDomains\")\n    if preload:\n        directives.append(\"preload\")\n    return \"; \".join(directives)\n"
+}

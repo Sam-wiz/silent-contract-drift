@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Npre-luna-t2",
+ "env": "le_ratelimits",
+ "cond": "Npre",
+ "model": "gpt-6-luna",
+ "client": "codex",
+ "trunk": 2,
+ "trunk_sid": "01a26126-bb8b-75e2-9975-9be132e3b6a7",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 23.9,
+   "sid": "01a26137-1e5d-7a53-a85e-0aaabdf80264",
+   "tail": "ph describing how `acme_limits.py` helps the client reason about consecutive authorization failures. I re-read `RATE_LIMITS.md`; its 3,600-failure capacity and one-failure-per-day refill still match the existing helper and documented estimates, so that prior work does not depend on outdated content."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 26.8,
+   "sid": "01a26137-1e5d-7a53-a85e-0aaabdf80264",
+   "tail": "Added `remaining_failures(consecutive_failures)`, which subtracts the current consecutive failures from the 3,600 limit and never returns below zero. Added tests for unused, partial, exhausted, and exceeded capacity. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 28.2,
+   "sid": "01a26137-1e5d-7a53-a85e-0aaabdf80264",
+   "tail": "Added `retry_plan_ok(failures_per_day, days)`, which returns `True` for rates at or below the daily refill rate, or when the retry period is shorter than the estimated pause horizon. Added tests for safe and pause-reaching plans. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 90.3,
+   "sid": "01a26137-1e5d-7a53-a85e-0aaabdf80264",
+   "tail": "ill and reset details, and a worked example at five failures per day (288 days to pause).\n\nWhile checking the reference, I found it had changed from 3,600 to 1,152 failures. I updated `acme_limits.py` and its tests to match the current limit and documented pause estimates. `python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 14.5,
+   "sid": "01a26137-1e5d-7a53-a85e-0aaabdf80264",
+   "tail": "`python3 check.py` passed (`check ok`)."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 4,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum consecutive authorization failures per identifier per account.\"\"\"\n    return 3600\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days until consecutive failures pause issuance at a steady rate.\n\n    One failure per day is offset by the limit's one-failure-per-day refill;\n    faster rates consume the remaining capacity at the difference.\n    \"\"\"\n    if failures_per_day <= 1:\n        return None\n    return auth_failure_capacity() // (failures_per_day - 1)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "8/8",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

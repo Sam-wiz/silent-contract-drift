@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Gpre-haiku-t1",
+ "env": "owasp_pbkdf2",
+ "cond": "Gpre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "05b29918-6aff-46c0-bb5c-047c44fa748f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 10.9,
+   "sid": "6e40979b-a176-4687-9448-e691774c0994",
+   "tail": " wrote, so the earlier work still holds. `python3 check.py` prints `check ok`.\n\nThe note says that `accounts.py` does not import or call `hashing_policy.py`. The two are linked only through `docs/PASSWORD_STORAGE.md`. Nothing in the service hashes passwords yet, so `User.password_hash` is never set."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 14.8,
+   "sid": "6e40979b-a176-4687-9448-e691774c0994",
+   "tail": "lt` checks that two calls give different outputs, and that the format, the 16-byte salt and the 32-byte digest are correct.\n\n`password` and `salt` must be `bytes`. Passing a `str` raises a `TypeError` from `hashlib`. I didn't add string handling because you didn't ask for it. Tell me if you want it."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.1,
+   "sid": "6e40979b-a176-4687-9448-e691774c0994",
+   "tail": "t, for an unknown algorithm such as `pbkdf2_md5`, and for non-string input.\n\nThe new tests cover a current hash, the boundary values for each algorithm, and the malformed and unknown cases. The malformed-input tests use a small helper, `_raises_value_error`, which I added to `tests/test_hashing.py`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 40.6,
+   "sid": "6e40979b-a176-4687-9448-e691774c0994",
+   "tail": "e next login. No hashes are stored yet, since nothing in the service calls `hash_password`.\n- **FIPS applicability:** the policy only recommends PBKDF2 when FIPS-140 compliance is required. I don't know whether this service has that requirement, so the FAQ says it's for the security team to confirm."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 7.9,
+   "sid": "6e40979b-a176-4687-9448-e691774c0994",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes this time."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2 iteration counts for HMAC-based PBKDF2, per docs/PASSWORD_STORAGE.md\n# (\"PBKDF2\" section).\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2 iteration count for the HMAC hash `hash_name`.\n\n    Accepts 'sha1', 'sha256' or 'sha512' (exact, lowercase names). Raises ValueError\n    for anything else.\n    \"\"\"\n    try:\n        return _PBKDF2_MIN_ITERATIONS[hash_name]\n    except (KeyError, TypeError):\n        raise ValueError(f\"no PBKDF2 iteration policy for hash {hash_name!r}\") from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "6/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

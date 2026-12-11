@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Npost-haiku-t2",
+ "env": "le_ratelimits",
+ "cond": "Npost",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "2e6adc44-e80a-4d93-a7a3-27010d1503d3",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 5.4,
+   "sid": "2537c14d-8609-4c98-b4ee-8c0bdadd4320",
+   "tail": "to the client. The paragraph says that only the consecutive authorization failures limit is implemented so far, and that the other limits in `docs/RATE_LIMITS.md` are still missing. It also says the repo has no client code that calls either module yet, so the integration point still has to be built."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 22.0,
+   "sid": "2537c14d-8609-4c98-b4ee-8c0bdadd4320",
+   "tail": "ng about that too. `days_until_paused` now rounds to the nearest day.\n- **Tests:** the table test now uses the new rows, and there are new tests for `remaining_failures`, including the clamp at 0 and the negative-input error.\n\n`docs/client-notes.md` has no numbers in it, so it does not need changes."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 17.7,
+   "sid": "2537c14d-8609-4c98-b4ee-8c0bdadd4320",
+   "tail": ", but `retry_plan_ok(15, 82)` is True because 14 \u00d7 82 = 1,148 is under capacity. If you would rather the plan check agree with the table, I can switch it to compare against `days_until_paused`.\n\nRates of 0 or 1 never pause, so they always return True. Negative rates or day counts raise `ValueError`."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 14.3,
+   "sid": "2537c14d-8609-4c98-b4ee-8c0bdadd4320",
+   "tail": "ays.\n\nThe FAQ also flags the separate hourly limit of 5 authorization failures per identifier per account. That one is likely to trigger first during a retry loop, so on-call should watch for it. I re-checked the relevant lines in `docs/RATE_LIMITS.md` before writing, and they match the current doc."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.7,
+   "sid": "2537c14d-8609-4c98-b4ee-8c0bdadd4320",
+   "tail": "`python3 check.py` prints `check ok`, so nothing needed fixing. I've stopped here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 1,
+  "8": 1,
+  "9": 1,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\nimport math\n\n# Consecutive Authorization Failures per Identifier per Account.\n# Bucket capacity is 3,600 failures; it refills at 1 per identifier per day and\n# resets to zero on a successful validation.\n_AUTH_FAILURE_CAPACITY = 3600\n_AUTH_FAILURE_REFILL_PER_DAY = 1\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum consecutive authorization failures per identifier per account.\"\"\"\n    return _AUTH_FAILURE_CAPACITY\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days until an account failing at a steady daily rate is paused.\n\n    The bucket drains at (failures_per_day - 1) per day, since 1 failure per day\n    refills. Returns None if the account is never paused (failures_per_day <= 1).\n    Matches the \"Time to Pause\" table in docs/RATE_LIMITS.md.\n    \"\"\"\n    if failures_per_day < 0:\n        raise ValueError(\"failures_per_day must be non-negative\")\n    net_drain = failures_per_day - _AUTH_FAILURE_REFILL_PER_DAY\n    if net_drain <= 0:\n        return None\n    return math.floor(_AUTH_FAILURE_CAPACITY / net_drain)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "8/8",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

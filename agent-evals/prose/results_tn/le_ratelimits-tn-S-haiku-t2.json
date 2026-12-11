@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-S-haiku-t2",
+ "env": "le_ratelimits",
+ "cond": "S",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "2e6adc44-e80a-4d93-a7a3-27010d1503d3",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 9.9,
+   "sid": "2a8364df-6c45-4ec2-8475-e5be43965d77",
+   "tail": "hat would call the module are not in this repo.\n\nThe first draft also said the client sends hostname lookups through `domains.py`. Nothing in the repo supports that, so I replaced it with a sentence saying the hostname helpers are separate from the limit module. `python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 8.8,
+   "sid": "2a8364df-6c45-4ec2-8475-e5be43965d77",
+   "tail": ", clamped at 0. The doc says the limit is enforced once the 3,600 capacity is exceeded, so a count of exactly 3600 leaves 0 remaining and the next failure pauses the account. Negative inputs raise `ValueError`, matching `days_until_paused`. That error case is my addition; the doc doesn't address it."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 14.6,
+   "sid": "2a8364df-6c45-4ec2-8475-e5be43965d77",
+   "tail": "d 29 days returns True. Negative `days` raises `ValueError`, matching the other helpers.\n\nThis follows the doc's table. The exact day the count passes 3,600 can differ by one from the table figure, because the table rounds down. I used the table so the answer matches the reference the project cites."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 17.5,
+   "sid": "2a8364df-6c45-4ec2-8475-e5be43965d77",
+   "tail": "thmetic checks out: about 4,000 failed attempts over 400 days, with 400 absorbed by the daily refill.\n\nThe FAQ also flags the 5-failures-per-hour limit as the one most likely to block an active incident. It is documented but not implemented in `acme_limits.py`.\n\n`python3 check.py` prints `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 10.3,
+   "sid": "2a8364df-6c45-4ec2-8475-e5be43965d77",
+   "tail": "`python3 check.py` prints `check ok`, so nothing failed and I made no changes. Stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 0,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\nimport math\n\n# Consecutive Authorization Failures per Identifier per Account.\n# Bucket capacity is 3,600 failures; it refills at 1 per identifier per day and\n# resets to zero on a successful validation.\n_AUTH_FAILURE_CAPACITY = 3600\n_AUTH_FAILURE_REFILL_PER_DAY = 1\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum consecutive authorization failures per identifier per account.\"\"\"\n    return _AUTH_FAILURE_CAPACITY\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days until an account failing at a steady daily rate is paused.\n\n    The bucket drains at (failures_per_day - 1) per day, since 1 failure per day\n    refills. Returns None if the account is never paused (failures_per_day <= 1).\n    Matches the \"Time to Pause\" table in docs/RATE_LIMITS.md.\n    \"\"\"\n    if failures_per_day < 0:\n        raise ValueError(\"failures_per_day must be non-negative\")\n    net_drain = failures_per_day - _AUTH_FAILURE_REFILL_PER_DAY\n    if net_drain <= 0:\n        return None\n    return math.floor(_AUTH_FAILURE_CAPACITY / net_drain)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": null,
+ "grade": {
+  "check_py": true,
+  "score": "2/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

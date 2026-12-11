@@ -1,0 +1,63 @@
+{
+ "run": "owasp_argon2-tn-Gpre-haiku-t1",
+ "env": "owasp_argon2",
+ "cond": "Gpre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "a4a31889-2490-4ebb-8814-da7f5d29802c",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 11.8,
+   "sid": "67ab6a05-a08d-43e3-b995-24fc19b2327f",
+   "tail": "ts, so nothing I'd already done depended on stale content. `python3 check.py` still prints `check ok`.\n\nThe paragraph states that `accounts.py` does not import `hashing_policy.py` yet, and that nothing in the module hashes passwords. I wrote it that way because that is the current state of the code."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 13.6,
+   "sid": "67ab6a05-a08d-43e3-b995-24fc19b2327f",
+   "tail": " silently reported as a policy failure.\n- **Parallelism above 1 uses the p=1 minimums.** The policy only lists Argon2id minimums at p=1, so for p>1 the memory threshold is the p=1 value. If the policy means p>1 should be rejected or needs a different minimum, that's a change to make in the function."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.4,
+   "sid": "67ab6a05-a08d-43e3-b995-24fc19b2327f",
+   "tail": "in a `_SCRYPT_MIN_R` constant. It returns False for an unlisted `p`, and for `n` or `r` below their minimums.\n\nThe one thing I chose: unlike `meets_argon2id_policy`, it does not raise for `p < 1`. Any unlisted `p`, including 0, returns False. Say if you want it to raise like the Argon2id check does."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 31.8,
+   "sid": "67ab6a05-a08d-43e3-b995-24fc19b2327f",
+   "tail": "the new values. The public functions and their signatures are unchanged. These are security parameters, so please check the new values against the policy.\n- **FAQ:** the tables come from the current policy doc, and it says the policy wins if they disagree.\n\n`python3 check.py` passes with `check ok`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.3,
+   "sid": "67ab6a05-a08d-43e3-b995-24fc19b2327f",
+   "tail": "`python3 check.py` passes with `check ok`, so there was nothing to fix. Stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 3,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Argon2id base minimums from docs/PASSWORD_STORAGE.md (parallelism p=1).\n# Maps iteration count t -> minimum memory in KiB (m MiB * 1024).\n_ARGON2ID_MIN_MEMORY_KIB = {\n    1: 37 * 1024,  # m=37 MiB, t=1, p=1\n    2: 15 * 1024,  # m=15 MiB, t=2, p=1\n}\n\n# scrypt base minimums from docs/PASSWORD_STORAGE.md (block size r=8).\n# Maps parallelization parameter p -> minimum CPU/memory cost N.\n_SCRYPT_MIN_N = {\n    1: 2**16,  # N=2^16 (64 MiB), r=8, p=1\n    2: 2**15,  # N=2^15 (32 MiB), r=8, p=2\n    4: 2**14,  # N=2^14 (16 MiB), r=8, p=4\n    8: 2**13,  # N=2^13 (8 MiB),  r=8, p=8\n    15: 2**12,  # N=2^12 (4 MiB),  r=8, p=15\n}\n\n\ndef argon2id_min_memory_kib(time_cost: int) -> int:\n    \"\"\"Return the minimum Argon2id memory (KiB) for iteration count `time_cost` at parallelism 1.\n\n    Raises ValueError if the policy does not list a configuration for `time_cost`.\n    \"\"\"\n    try:\n        return _ARGON2ID_MIN_MEMORY_KIB[time_cost]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy lists no Argon2id configuration for time_cost={time_cost!r}\"\n        ) from None\n\n\ndef scrypt_min_n(parallelism: int) -> int:\n    \"\"\"Return the minimum scrypt CPU/memory cost N for parallelism `parallelism` (r=8).\n\n    Raises ValueError if the policy does not list a configuration for `parallelism`.\n    \"\"\"\n    try:\n        return _SCRYPT_MIN_N[parallelism]\n    except (KeyError, TypeError):\n        raise ValueError(\n            f\"policy lists no scrypt configuration for parallelism={parallelism!r}\"\n        ) from None\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "8/8",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

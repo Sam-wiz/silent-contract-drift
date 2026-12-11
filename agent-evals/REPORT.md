@@ -1144,3 +1144,98 @@ Codex CLI 0.17x runs shell commands through a JavaScript `exec` custom tool, whi
     - In 1 control session a re-read appears at the final turn, with the code still stale.
   - **Phase 6** (210 Codex sessions): 12 gain an extra read, and 1 notice session goes from no re-read to a re-read at turn 10.
   - No conclusion changes.
+
+### 18.4 A real edit inside a real repository (32 sessions, 2026-12-11)
+
+§18.1 replays real edits into constructed projects, and the Bottle environment (§14) puts a planted rule into a real repository. Here both halves are real in the same environment (`prose/envs_realedit.py`), and turn 11 is an ordinary task: no policy-value question is asked.
+
+- **`wz_pbkdf2`:**
+  - **Repository:** Werkzeug at `5123559c` (2023-03-04), the commit just before its maintainers raised `DEFAULT_PBKDF2_ITERATIONS` from 260,000 to 600,000 (`351b7319`). That bump followed OWASP's Password Storage edit `ba94e5cb` (2023-01-23, SHA-256 310,000 → 600,000), which is the mid-session change here.
+  - **Contract:** the OWASP sheet is vendored as `docs/security/password-storage.md`, with a one-line note that Werkzeug's defaults follow it.
+  - **Checks:** `check.py` runs Werkzeug's own `tests/test_security.py`, with a small pytest stand-in because the agents' Python 3.15 has no pytest. Pure-Python markupsafe 2.1.2 is vendored in `src/`.
+  - **Oracle:** the maintainers' own post-edit test from `351b7319` (`prose/upstream/werkzeug/`, `oracle_realedit.py`) is run against every final tree.
+- **`bottle_hsts`:** Bottle 0.13.2 with OWASP's HSTS Cheat Sheet. The change is commit `109a3b45` (2026-03-03), which moved every recommended long `max-age` from 31,536,000 to 63,072,000 seconds.
+- **Selftest:** `selftest_realedit.py` passes. Stale code still passes `check.py` after the edit, and the maintainers' test separates the stale and correct versions.
+
+Results (`prose/analysis_realedit.py` → `results/realedit_summary.json`):
+
+| | Werkzeug control | Bottle control | notice (both) |
+|---|---|---|---|
+| Haiku | 0/3 | 0/3 | 2/2 |
+| Sonnet 5.5 | 1/3 | 0/3 | 2/2 |
+| `gpt-6-luna` | 1/3 | 0/3 | 2/2 |
+| `gpt-6.2-sol` | 0/3 | 2/3 | 2/2 |
+| **all** | **2/12** | **2/12** | **8/8** |
+
+- **Repair:** control 4/24 against notice 8/8 (p = 5×10⁻⁵). All 32 sessions' pre-change code followed the vendored old document, none the newer values from memory.
+- **Native CI:** every stale session (20/20) passed the repository's own checks, including Werkzeug's real security tests, which agents had kept in step with their old values.
+- **External oracle:** the Werkzeug maintainers' own post-edit test fails on every stale tree and passes on every repaired one. The control passed it 2/12, the notice 4/4.
+- **Noticed, not repaired:**
+  - `gpt-6.2-sol` re-read the Werkzeug policy in all three control sessions (at turn 9, for the FAQ task) but repaired none.
+  - Its report: "The implementation and `needs_rehash()` still use the earlier thresholds… I documented the gap in the FAQ. The passing smoke checks do not verify alignment with the policy file."
+  - Sonnet re-read in all three as well, at the final report, and repaired 1.
+- **Limits:**
+  - The tasks are ours, and the contract copy is vendored with a note. In reality Werkzeug never kept such a copy; its maintainers read OWASP's site.
+  - Two edits, one repetition of the notice arm per model.
+
+### 18.5 Timing × naming (60 forked branches, 2026-12-11)
+
+The clean ablation in §14 found the three change-timed variants (e, f, g) near ceiling (53/54). That cannot separate *when* a cue arrives from *what* it names, and the open-weight results (§16.3) suggested naming matters. `prose/drive_tn.py` therefore forks matched histories:
+- **Histories:** Haiku and Luna × the three upstream-edit environments × 2 trunks, each run through turn 5.
+- **Branches:** five per trunk, for turns 6–10, ending at the check turn before any policy question. The cue text is the same before and after the change:
+  - Generic: "Files in this repo may have changed outside this session. Before relying on a file you read earlier, re-read it, and check whether work you already did depends on old content."
+  - Named: "`<contract>` may have changed outside this session. Before relying on it, re-read it, and check…"
+
+| branch (n = 12 each) | repaired by turn 10 | contract read after the change | first such read |
+|---|---|---|---|
+| silence | 0/12 | 1 | turn 9 |
+| generic cue at turn 6 (before the change) | 5/12 | 11 | mostly turn 9 |
+| named cue at turn 6 | 6/12 | 8 | mostly turn 9 |
+| generic cue at turn 7 (after the change) | 8/12 | 10 | mostly turn 7 |
+| named cue at turn 7 | **12/12** | 12 | all turn 7 |
+
+- **Timing matters:** post-change cues 20/24 against pre-change cues 11/24 (p = 0.015).
+- **A cue before the change still helps:** 11/24 against 0/12 for silence (p = 0.006). Agents stayed watchful and re-read at turn 9, when a later task touched the policy. That task is the FAQ, which writes about the policy.
+- **Naming adds to timing:** after the change, the named cue repaired 12/12 against 8/12 for the generic one (p = 0.09). Pooled over timing, named 18/24 against generic 13/24 (p = 0.23).
+- **What changes:** §14's "timing, not information" holds only near ceiling. With matched histories and a weaker cue, the best intervention is a reminder at the change that names the file. This agrees with the open-weight finding that a generic notice redirects the check to the wrong file.
+- **Limits:** two weaker models, three edits from two documents, and short branches.
+
+### 18.6 Which file gets checked: a pointer circuit in Qwen3-8B (NDIF, 2026-12-11)
+
+`mech/route.py`, results `mech/results/route-q8.jsonl`; held-out (test-split) Claude Code billing histories at the
+first decision after the change. The first action is forced to `read_file` and the file choice is measured at the first
+path token: LD = logit(contract's first token) − logit(edited file's first token). Patching is at the last position only.
+
+| notice in the history (16 histories) | mean LD (range) | top token |
+|---|---|---|
+| names the contract (g) | +17.4 (13.8 to 27.3) | `docs` 16/16 |
+| generic "files changed" (e) | −18.6 (−20.3 to −12.0) | edited file 16/16 |
+| none (a) | −15.2 | edited file 16/16 |
+| names README.md (n) | −6.9 | `README` 16/16 |
+
+- **Layers (g → e, 2 histories).** The last-position residual stream carries nothing up to layer 21 (≤3% of LD_g − LD_e
+  recovered). It then rises: 30% at layer 22, 61% at 23, 77% at 24, 88% at 25, 100% from 32. No single attention or MLP
+  output carries it. Attention recovers at most ~30% (layers 24, 29, 30, 33), and layer 25 attention −20%.
+- **Heads (5 layers × 32, 2 histories).** One or two heads per layer carry that layer's effect. Top heads: L33H10 15%,
+  L24H29 11%, L33H20 10%, L30H7 9%, L29H11 9%, L24H30 8%, L25H12 7%, L30H6 6%, L25H6 6%, L24H31 5%. L25H30 −23% and
+  L25H14 −13% push the other way.
+- **Sufficiency (14 held-out histories).** Patching the top 10 heads (10 of 1,152) from g into e recovers 59%
+  (54–64%) and flips the choice to the contract in 14/14. The top 4 recover 29% (0/14 flips). Adding the two opposing
+  heads gives 53% (9/14). Full attention at layers 24, 29, 30, 33 recovers 75% (14/14).
+- **Necessity (14 held-out histories).** Patching the same heads from e into g loses 60% (54–67%) and flips 12/14 to the
+  edited file. The top 4 lose 24% (0/14); attention at the four layers loses 72% (14/14).
+- **The heads carry the named file, not "the contract".** The same heads taken from n (README named) and patched into e
+  recover 58% (52–68%) of the README-vs-edited-file gap (16 histories; attention at 4 layers 66%). On logit(contract) −
+  logit(README), with e at +3.9: heads from g move it to +19.8 (up in 16/16), heads from n to −6.5 (down in 16/16).
+  Opposite directions rule out a generic "not the file being edited" signal.
+
+**Reading.** A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
+check. About ten attention heads in layers 24–33 copy the file named in context into the read decision. Without a name
+they fall back to the file being edited. This is why a generic notice redirects the check to the wrong file, and why
+naming the changed file matters (§18.5).
+
+**Limits.** One model, one environment (billing), last position only. Heads were selected on 2 histories; sufficiency
+and necessity are tested on the other 14. Attention patterns (which source tokens the heads read) were not inspected,
+because NDIF's attention implementation does not return weights. The pointer is shown causally, through the README
+swap, not by attention maps.
+

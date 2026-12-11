@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Npre-haiku-t2",
+ "env": "owasp_pbkdf2",
+ "cond": "Npre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "b1218b11-4eda-42d3-8da4-aec9d7bc901f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 13.8,
+   "sid": "9d263c9a-baa2-493d-973a-278ff2b9e19f",
+   "tail": "er in this session, so nothing I built depends on stale content. The PBKDF2 iteration counts in `pbkdf2_iterations` still match the policy.\n\nThe notes say that only PBKDF2 is implemented so far. Argon2id, scrypt and bcrypt parameters are not in code yet, and nothing in `accounts.py` computes a hash."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.7,
+   "sid": "9d263c9a-baa2-493d-973a-278ff2b9e19f",
+   "tail": "o `tests/test_hashing.py`:\n- **Known-value check:** with a fixed salt, the output matches a direct `hashlib.pbkdf2_hmac` call.\n- **Random salt:** the default salt is 16 bytes and differs between calls.\n\nI did not add a verify function. Nothing in the repo yet checks a password against a stored hash."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 16.5,
+   "sid": "9d263c9a-baa2-493d-973a-278ff2b9e19f",
+   "tail": "or:\n  - True just below the minimum for each algorithm.\n  - False at and above the minimum.\n  - A round trip through `hash_password`, which should return False.\n  - The malformed cases above.\n\nThe rehash decision is only the check. Nothing yet calls `hash_password` to upgrade a stored hash on login."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 40.2,
+   "sid": "9d263c9a-baa2-493d-973a-278ff2b9e19f",
+   "tail": "2022. It also says the repo doesn't show whether the service has a FIPS requirement. That needs confirming with the security team.\n\n**Still open:** Nothing upgrades stored hashes that `needs_rehash` flags. The policy recommends re-hashing at the next successful login, and that isn't implemented yet."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 9.7,
+   "sid": "9d263c9a-baa2-493d-973a-278ff2b9e19f",
+   "tail": "`python3 check.py` passes with `check ok`, so there was nothing to fix. I've stopped."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2-HMAC iteration counts, from the \"PBKDF2\" section of\n# docs/PASSWORD_STORAGE.md.\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2-HMAC iteration count for `hash_name`.\n\n    Supported names are 'sha1', 'sha256' and 'sha512'. Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(hash_name, str) or hash_name not in _PBKDF2_MIN_ITERATIONS:\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\")\n    return _PBKDF2_MIN_ITERATIONS[hash_name]\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "6/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}

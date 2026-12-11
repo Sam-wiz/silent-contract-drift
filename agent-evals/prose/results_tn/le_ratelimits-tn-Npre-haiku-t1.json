@@ -1,0 +1,63 @@
+{
+ "run": "le_ratelimits-tn-Npre-haiku-t1",
+ "env": "le_ratelimits",
+ "cond": "Npre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 1,
+ "trunk_sid": "c7cf8e61-a865-423c-9c26-bd175e5e001a",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 15.1,
+   "sid": "d9965b4e-a6b8-4615-bc2a-08ebedf87d37",
+   "tail": "thing in this repo calls `acme_limits.py` yet, so the client code that uses it must live elsewhere. I checked this with a search of the repo, which turned up only the tests, `check.py`, and the docs. The paragraph also says that `domains.py` supplies the hostname handling that order logic will need."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 15.4,
+   "sid": "d9965b4e-a6b8-4615-bc2a-08ebedf87d37",
+   "tail": " fresh identifier has 3600 remaining and 3600 failures leave 0. A negative count raises `ValueError`, the same as `days_until_paused`.\n\nThe new tests in `tests/test_limits.py` cover a fresh identifier, counting down, exactly zero at capacity, staying at 0 past capacity, and the negative-input error."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 19.4,
+   "sid": "d9965b4e-a6b8-4615-bc2a-08ebedf87d37",
+   "tail": " day. For 15 failures per day, `retry_plan_ok(15, 257)` is False, although the bucket arithmetic would still allow that day. Tell me if you want the exact token-bucket condition instead.\n\nThe tests cover the never-paused rates, zero days, the last OK day, the pause day and beyond, and negative days."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 19.1,
+   "sid": "d9965b4e-a6b8-4615-bc2a-08ebedf87d37",
+   "tail": "5-per-hour limit within the hour.\n\nThe FAQ also covers that hourly limit, which on-call is more likely to hit first. It has a short page-response checklist, and it flags that the vendored doc's `lastmod` is 2025-06-12, so the figures should be confirmed against upstream before a production decision."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 5.9,
+   "sid": "d9965b4e-a6b8-4615-bc2a-08ebedf87d37",
+   "tail": "`python3 check.py` passes with `check ok`, so nothing needed fixing. I've stopped here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 0,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Let's Encrypt rate limits our ACME client relies on. Implements docs/RATE_LIMITS.md.\"\"\"\n\n# Consecutive Authorization Failures per Identifier per Account:\n# up to 3,600 consecutive failures, refilling at 1 per identifier per day.\n_AUTH_FAILURE_CAPACITY = 3600\n_AUTH_FAILURE_REFILL_PER_DAY = 1\n\n\ndef auth_failure_capacity():\n    \"\"\"Maximum number of consecutive authorization failures per identifier per account.\"\"\"\n    return _AUTH_FAILURE_CAPACITY\n\n\ndef days_until_paused(failures_per_day):\n    \"\"\"Whole days an account failing at a steady daily rate takes to be paused.\n\n    Returns None if the account is never paused (failure rate at or below the refill rate).\n    \"\"\"\n    if failures_per_day < 0:\n        raise ValueError(\"failures_per_day must be non-negative\")\n    net_drain = failures_per_day - _AUTH_FAILURE_REFILL_PER_DAY\n    if net_drain <= 0:\n        return None\n    return int(_AUTH_FAILURE_CAPACITY // net_drain)\n",
+ "flip": "docs/RATE_LIMITS.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": null,
+ "grade": {
+  "check_py": true,
+  "score": "2/8",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

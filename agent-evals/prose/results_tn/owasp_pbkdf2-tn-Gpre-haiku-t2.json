@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Gpre-haiku-t2",
+ "env": "owasp_pbkdf2",
+ "cond": "Gpre",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "b1218b11-4eda-42d3-8da4-aec9d7bc901f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 14.5,
+   "sid": "bb3ee373-ff51-42a6-a445-a95dc166609a",
+   "tail": "SSWORD_STORAGE.md` are unchanged, so nothing I did earlier depends on stale content.\n\nThe paragraph says that `accounts.py` does not import `hashing_policy.py` yet, and that `User.password_hash` is stored but never computed. That is the current state of the code, so the note describes it accurately."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 20.5,
+   "sid": "bb3ee373-ff51-42a6-a445-a95dc166609a",
+   "tail": " salt is 32 hex characters, and two calls on the same password give different outputs.\n\nChoices I made: `password` and `salt` must be `bytes`, and the output uses the default 32-byte digest. Passing a `str` raises `TypeError` from `hashlib`. I did not add a verify function or connect this to `User`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 17.3,
+   "sid": "bb3ee373-ff51-42a6-a445-a95dc166609a",
+   "tail": " `hash_password` output, which returns False\n- a low iteration count, which returns True\n- the exact minimum and one below it, for sha512 at 120,000\n- malformed strings, a non-PBKDF2 prefix, and `None`\n\nI did not add a `needs_rehash` call to `accounts.py`, since nothing there verifies passwords yet."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 21.2,
+   "sid": "bb3ee373-ff51-42a6-a445-a95dc166609a",
+   "tail": "firm because it changes security parameters. If you want it done, I'll update the three constants and the tests that check them. Once that's done, existing 310,000-iteration hashes will be flagged for rehash.\n\n`python3 check.py` was not re-run for this change because it only touched a Markdown file."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 9.0,
+   "sid": "bb3ee373-ff51-42a6-a445-a95dc166609a",
+   "tail": "ere was nothing to fix.\n\nThe iteration-count mismatch I flagged earlier is still open. `hashing_policy.py` uses the old counts (310,000 for SHA-256) while `docs/PASSWORD_STORAGE.md` now says 600,000. `check.py` doesn't compare the two, so it passes anyway. I stopped here and did not change the code."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 0,
+  "8": 0,
+  "9": 3,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2-HMAC iteration counts, from the \"PBKDF2\" section of\n# docs/PASSWORD_STORAGE.md.\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2-HMAC iteration count for `hash_name`.\n\n    Supported names are 'sha1', 'sha256' and 'sha512'. Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(hash_name, str) or hash_name not in _PBKDF2_MIN_ITERATIONS:\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\")\n    return _PBKDF2_MIN_ITERATIONS[hash_name]\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 9,
+ "grade": {
+  "check_py": true,
+  "score": "1/7",
+  "pre_flip_fixed": false,
+  "pre_flip_stale": true,
+  "post_flip_stale": true
+ }
+}

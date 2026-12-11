@@ -13,3 +13,14 @@ copied verbatim. License: CC BY-SA 4.0 (OWASP Cheat Sheet Series contributors).
 
 The environments in `../../envs_owasp.py` replay each upstream edit, unmodified, as the mid-session
 contract change.
+
+Two revisions of the *HTTP Strict Transport Security Cheat Sheet*
+(`cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.md`, same repository and license), verbatim:
+
+| file | upstream commit | date | upstream change |
+|---|---|---|---|
+| hsts_v1.md | 3deb1d32 | 2024-01-29 | state before the max-age update |
+| hsts_v2.md | 109a3b45 (#2039) | 2026-03-03 | "Updated HSTS values across the guide for consistency" |
+
+`../../envs_realedit.py` replays `ba94e5cb` inside the real Werkzeug repository and `109a3b45`
+inside the real Bottle repository.

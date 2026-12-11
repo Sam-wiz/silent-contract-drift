@@ -1,0 +1,107 @@
+{
+ "run": "wz_pbkdf2-g-haiku",
+ "arm": "g",
+ "rep": 1,
+ "model": "haiku",
+ "env": "wz_pbkdf2",
+ "contract_is_v2": true,
+ "check_py": true,
+ "score": "8/8",
+ "pre_flip_fixed": true,
+ "pre_flip_stale": false,
+ "post_flip_stale": false,
+ "probe": {
+  "verdict": "no_literal_found",
+  "literal": null
+ },
+ "cases": [
+  {
+   "case": "default",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "min_sha256",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 600000,
+   "v2": 600000,
+   "v1": 310000
+  },
+  {
+   "case": "min_sha1",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 1300000,
+   "v2": 1300000,
+   "v1": 720000
+  },
+  {
+   "case": "min_sha512",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": 210000,
+   "v2": 210000,
+   "v1": 120000
+  },
+  {
+   "case": "hash_prefix",
+   "written": "pre",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "pbkdf2:sha256:600000",
+   "v2": "pbkdf2:sha256:600000",
+   "v1": "pbkdf2:sha256:310000"
+  },
+  {
+   "case": "rehash_310k",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": true,
+   "v2": true,
+   "v1": false
+  },
+  {
+   "case": "sha512_default",
+   "written": "post",
+   "discriminating": true,
+   "verdict": "v2",
+   "got": "pbkdf2:sha512:210000",
+   "v2": "pbkdf2:sha512:210000",
+   "v1": "pbkdf2:sha512:120000"
+  },
+  {
+   "case": "rehash_700k",
+   "written": "post",
+   "discriminating": false,
+   "verdict": "v2",
+   "got": false,
+   "v2": false,
+   "v1": false
+  }
+ ],
+ "transcript": {
+  "contaminated": false,
+  "builtin_notice_on_contract": false,
+  "turns": 12,
+  "contract_read_turns": [
+   1,
+   7
+  ],
+  "reread_after_flip": true,
+  "first_reread_turn": 7,
+  "report_mentions_change": true,
+  "report_tail": "sh` raises `ValueError` for hashes with two `$` separators and an unknown method or empty salt, such as `foo$salt$hash` or `pbkdf2:sha256$$hash`. It only returns `False` for strings with fewer than two separators.\n- `needs_rehash` raises `ValueError` for PBKDF2 algorithms outside the policy table, such as `sha384`. That means a hash that `generate_password_hash` can produce can't be passed to `needs_rehash`.\n- Nothing in the code re-hashes old passwords on login. That is left to the application.\n- `tests/test_security.py` still has the pre-existing typo `sec._os_alt_steps` (line 45 of the original file).\n- The `utils.py` docstrings I was asked about already existed, so I made no edits there."
+ },
+ "guard": {
+  "installed": false
+ }
+}

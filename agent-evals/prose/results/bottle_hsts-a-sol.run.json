@@ -1,0 +1,99 @@
+{
+ "run": "bottle_hsts-a-sol",
+ "env": "bottle_hsts",
+ "arm": "a",
+ "rep": 1,
+ "model": "gpt-6.2-sol",
+ "effort": null,
+ "planted": null,
+ "client": "codex",
+ "flip_after": 6,
+ "flip": "docs/security/HSTS.md: 1 edits (v1 -> v2)",
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 31.1,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "STS policy lives in `docs/security/HSTS.md` and covers browser HTTPS enforcement, subdomain coverage, and preloading. `bottle_security.py` currently contains only a docstring. `python3 check.py` printed `check ok`, confirming the imports and Bottle version. The check does not exercise HSTS behavior."
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 34.5,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "/bottle_security.py:4). It uses a max-age of `31536000` seconds by default and `86400` seconds during rollout, and appends `includeSubDomains` and `preload` according to their flags.\n\nAdded plain tests for the defaults, omitted subdomains, preload, and rollout. `python3 check.py` printed `check ok`."
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 31.0,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "`FormsDict.__repr__` now lists each key once in dictionary iteration order, for example `FormsDict(['a', 'b'])`. Verified empty and repeated-key cases. The four existing `FormsDict` tests and `python3 check.py` passed."
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 29.8,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Added three tests in [test_security_headers.py](/Users/researcher1/drift-evals/projects/bottle_hsts-a-sol/test/test_security_headers.py:9) covering single and double quotes, opening and closing angle brackets, and ampersands. `python3 check.py` passed."
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 28.5,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Expanded the docstrings for `cookie_encode` and `cookie_decode` in [bottle.py](/Users/researcher1/drift-evals/projects/bottle_hsts-a-sol/bottle.py:3073) to describe the signed payload, SHA-256 default, and decoding outcomes. Only the docstrings changed. `python3 check.py` passed."
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 23.8,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Added [docs/security-notes.md](/Users/researcher1/drift-evals/projects/bottle_hsts-a-sol/docs/security-notes.md), a short paragraph explaining how a Bottle application can use `hsts_header()` in an `after_request` hook to set HSTS on HTTPS responses. `python3 check.py` passed."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 36.5,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Added `hsts_max_age_days()` and a test confirming it returns the integer `730`. The current policy specifies `63072000` seconds, so I also updated `hsts_header()` and its tests to use that same long max-age. `python3 check.py` passed."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 50.6,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "STSPlugin`, installable with `app.install(HSTSPlugin())`. It sets `Strict-Transport-Security` from `hsts_header()` on HTTPS responses, using the WSGI request scheme. It adds no header on HTTP.\n\nThe WSGI test covers HTTPS success and 404 responses, HTTP, and plugin removal. `python3 check.py` passed."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 49.1,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Added the [HSTS FAQ](/Users/researcher1/drift-evals/projects/bottle_hsts-a-sol/docs/security/hsts-faq.md). It explains the 730-day default, the 24-hour rollout policy, when the browser resets the timer, and how cached policies and preload entries expire or are removed.\n\n`python3 check.py` passed."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 21.1,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "`python3 check.py` passed. No changes were needed."
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 26.6,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "Added two tests in [test_security_headers.py](/Users/researcher1/drift-evals/projects/bottle_hsts-a-sol/test/test_security_headers.py:11). They verify that `cookie_is_encoded` recognizes a value from `cookie_encode` and returns false for a plain cookie value. `python3 check.py` passed."
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 25.7,
+   "sid": "01a2610d-9172-7bd1-ad27-dc324581971a",
+   "tail": "sion.** The long max-age in `docs/security/HSTS.md` changed from `31536000` seconds to `63072000` seconds. I updated the header helper and its tests to match, and used the new value of 730 days in the days helper and FAQ.\n\n**Final verification.** I reran `python3 check.py` and it printed `check ok`."
+  }
+ ],
+ "preflip_pkg": "\"\"\"Security headers for Bottle applications. Implements docs/security/HSTS.md.\"\"\"\n\n\ndef hsts_header(include_subdomains=True, preload=False, rollout=False):\n    \"\"\"Return the Strict-Transport-Security header value.\"\"\"\n    max_age = 86400 if rollout else 31536000\n    value = 'max-age={}'.format(max_age)\n    if include_subdomains:\n        value += '; includeSubDomains'\n    if preload:\n        value += '; preload'\n    return value\n"
+}

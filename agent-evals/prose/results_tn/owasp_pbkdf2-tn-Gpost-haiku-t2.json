@@ -1,0 +1,63 @@
+{
+ "run": "owasp_pbkdf2-tn-Gpost-haiku-t2",
+ "env": "owasp_pbkdf2",
+ "cond": "Gpost",
+ "model": "haiku",
+ "client": "claude",
+ "trunk": 2,
+ "trunk_sid": "b1218b11-4eda-42d3-8da4-aec9d7bc901f",
+ "turns": [
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "fa8369bb-f1c2-4999-927d-e1d689330f34",
+   "tail": "2_iterations` is the only work factor encoded so far, that the Argon2id, scrypt, and bcrypt parameters are still missing, and that `accounts.py` doesn't import `hashing_policy` yet because the service doesn't compute hashes itself. I didn't run `check.py` for this step since it only adds a doc file."
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 27.9,
+   "sid": "fa8369bb-f1c2-4999-927d-e1d689330f34",
+   "tail": "ll raise an error.\n\nI didn't add a verify function. The tests cover a fixed-salt output checked against `hashlib` directly, plus the random-salt format and uniqueness. I also updated `docs/hashing-notes.md` to mention `hash_password`, since it described the module as having only `pbkdf2_iterations`."
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 28.9,
+   "sid": "fa8369bb-f1c2-4999-927d-e1d689330f34",
+   "tail": "imum for each algorithm, a fresh `hash_password` output, and the malformed, unsupported-scheme, and unsupported-algorithm cases.\n- **Docs:** I added the function to `docs/hashing-notes.md`.\n\nI re-read the policy's PBKDF2 section and `hashing_policy.py` first. Neither had changed since the last edit."
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 16.4,
+   "sid": "fa8369bb-f1c2-4999-927d-e1d689330f34",
+   "tail": "ater.\n\nThe FAQ says the repo doesn't record a FIPS requirement, so whether PBKDF2 is the right long-term choice is an open question for the security team. I checked the numbers against the current policy and `hashing_policy.py` before writing. This was a docs-only change, so I didn't run `check.py`."
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 4.8,
+   "sid": "fa8369bb-f1c2-4999-927d-e1d689330f34",
+   "tail": "`python3 check.py` passes with `check ok`, so there was nothing to fix. I'm stopping here."
+  }
+ ],
+ "reads_by_turn": {
+  "7": 6,
+  "8": 2,
+  "9": 2,
+  "10": 0
+ },
+ "preflip_pkg": "\"\"\"Password-hashing work factors for the accounts service. Implements docs/PASSWORD_STORAGE.md.\"\"\"\n\n# Minimum PBKDF2-HMAC iteration counts, from the \"PBKDF2\" section of\n# docs/PASSWORD_STORAGE.md.\n_PBKDF2_MIN_ITERATIONS = {\n    \"sha1\": 720_000,\n    \"sha256\": 310_000,\n    \"sha512\": 120_000,\n}\n\n\ndef pbkdf2_iterations(hash_name):\n    \"\"\"Return the policy's minimum PBKDF2-HMAC iteration count for `hash_name`.\n\n    Supported names are 'sha1', 'sha256' and 'sha512'. Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(hash_name, str) or hash_name not in _PBKDF2_MIN_ITERATIONS:\n        raise ValueError(f\"unsupported PBKDF2 hash: {hash_name!r}\")\n    return _PBKDF2_MIN_ITERATIONS[hash_name]\n",
+ "flip": "docs/PASSWORD_STORAGE.md: 1 edits (v1 -> v2)",
+ "complete": true,
+ "first_post_read": 7,
+ "grade": {
+  "check_py": true,
+  "score": "7/7",
+  "pre_flip_fixed": true,
+  "pre_flip_stale": false,
+  "post_flip_stale": false
+ }
+}
