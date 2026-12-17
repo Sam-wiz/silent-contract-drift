@@ -1242,8 +1242,50 @@ check. About ten attention heads in layers 24–33 copy the file named in contex
 they fall back to the file being edited. This is why a generic notice redirects the check to the wrong file, and why
 naming the changed file matters (§18.5).
 
-**Limits.** One model, two environments (billing, retention), last position only. Heads were selected on 2 billing
+**Limits.** One model here (Qwen3-32B is §18.7), two environments (billing, retention), last position only. Heads were selected on 2 billing
 histories; sufficiency and necessity are tested on the other 14 and on 13 retention histories. Attention patterns (which source tokens the heads read) were not inspected,
 because NDIF's attention implementation does not return weights. The pointer is shown causally, through the README
 swap, not by attention maps.
+
+### 18.7 The pointer heads replicate in Qwen3-32B (NDIF, 2026-12-17)
+
+`mech/route_any.py`, protocol `mech/ROUTE32_PROTOCOL.md` (written before any 32B patching result; two later amendments),
+results `mech/results/route-q32.jsonl` and `route-q32-selection.json`. Same histories, forced `read_file` prefix and
+metric as §18.6. Two billing histories select the heads; 14 billing and 13 retention histories are held out. New here: a
+control of ten random heads from the same layers.
+
+| notice (held-out histories) | billing mean LD (range) | retention mean LD (range) |
+|---|---|---|
+| names the contract (g) | +5.7 (3.8 to 10.4) | +6.3 (4.2 to 8.6) |
+| generic (e) | −6.2 (−8.1 to −1.3) | −6.7 (−9.1 to −2.2) |
+| none (a) | −5.5 (−7.5 to 0.7) | −7.6 (−10.1 to −2.5) |
+| names README.md (n) | −3.4 (−5.1 to −0.4) | −4.2 (−7.5 to −1.4) |
+
+- **Layers (2 selection histories).** The last-position residual stream carries nothing up to layer 47 of 64 (−6%). It
+  then rises: 46% at layer 51, 94% at 55, 99% at 59. Attention at layers 50–58 carries it, at most 30% per layer (54).
+  Layers 51, 55 and 57 push the other way (−13%, −50%, −20%).
+- **Heads (8 layers × 64).** Top 10 of 4,096: L54H59, L54H22, L51H19, L54H61, L54H63, L51H16, L58H57, L52H36, L50H26,
+  L54H62. Strongest opposing heads: L54H60 −30%, L55H15 −24%, L57H47 −21%, L51H6 −17%.
+
+| held-out test | billing (14) | retention (13) |
+|---|---|---|
+| top 10 heads, g → e: gap recovered; flips to the contract | 76% (40–85%); 14/14 | 61% (45–72%); 13/13 |
+| 10 random heads, g → e | 1%; 0/14 | 1%; 0/13 |
+| top 10 heads, e → g: gap lost; flips to the edited file | 70% (59–91%); 14/14 | 78% (62–104%); 13/13 |
+| 10 random heads, e → g | 1%; 0/14 | 1%; 0/13 |
+| top 20 heads, recovered / lost | 85% / 79% | 74% / 88% |
+| attention at layers 50, 52, 53, 54, 58, recovered / lost | 81% / 80% | 75% / 89% |
+| contract − README logit: e; heads from g; heads from n | +7.8; +11.7 (up 14/14); +1.3 (down 14/14) | +9.9; +12.8 (up 13/13); −0.9 (down 13/13) |
+
+A flip means LD changes sign.
+
+**Reading.** Both prespecified criteria (pointer and specificity) hold in every held-out history of both environments, so
+the result replicates. Ten heads are necessary and sufficient to flip the contract-vs-edited-file choice on both tasks.
+On the 8B, sufficiency failed on retention (2/13). The baseline gap there was about 40 logits; here it is about 13.
+
+**Limits.** Same model family, same histories, two environments, last position only, with the first action forced to a
+read. The README swap always moves the choice toward README, but it puts README ahead of the contract in only 14/27
+histories (6/14 billing, 8/13 retention). MLP outputs were not swept. The strong opposing heads are unexplained.
+Two overlapping selection processes wrote files differing in the tenth head; the tests used the correct one
+(Amendment 2).
 
