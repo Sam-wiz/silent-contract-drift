@@ -1229,13 +1229,21 @@ path token: LD = logit(contract's first token) − logit(edited file's first tok
   logit(README), with e at +3.9: heads from g move it to +19.8 (up in 16/16), heads from n to −6.5 (down in 16/16).
   Opposite directions rule out a generic "not the file being edited" signal.
 
+- **Second environment (retention, 13 held-out histories; same heads, picked on billing).** Baselines: g +11.6, e
+  −27.9, a −26.3, n −19.1; the pull toward the edited file is stronger than on billing. The top 10 heads recover 61%
+  (57–64%) g → e but flip only 2/13, because the larger gap leaves LD below zero; attention at the five layers recovers
+  80% (9/13 flips), at four layers 78% (9/13). Swapping the top 10 out of g loses 57% (53–60%) and flips 13/13 to the
+  edited file (top 4: 22%, 4/13; attention at four layers: 69%, 13/13). Pointer test, logit(contract) − logit(README)
+  with e at +3.2: heads from g give +21.8 (up in 13/13), heads from n −11.6 (down in 13/13). The same heads carry the
+  same share of the file choice on a task they were not picked on; there they are necessary but not sufficient to flip it.
+
 **Reading.** A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
 check. About ten attention heads in layers 24–33 copy the file named in context into the read decision. Without a name
 they fall back to the file being edited. This is why a generic notice redirects the check to the wrong file, and why
 naming the changed file matters (§18.5).
 
-**Limits.** One model, one environment (billing), last position only. Heads were selected on 2 histories; sufficiency
-and necessity are tested on the other 14. Attention patterns (which source tokens the heads read) were not inspected,
+**Limits.** One model, two environments (billing, retention), last position only. Heads were selected on 2 billing
+histories; sufficiency and necessity are tested on the other 14 and on 13 retention histories. Attention patterns (which source tokens the heads read) were not inspected,
 because NDIF's attention implementation does not return weights. The pointer is shown causally, through the README
 swap, not by attention maps.
 
