@@ -1,8 +1,7 @@
 # Silent Contract Drift
 
 Code, environments, transcripts and grades for the paper **"Silent Contract
-Drift: Coding Agents Rarely Revisit Their Own Work When a Non-Code Contract
-Changes Mid-Session"** ([`paper/main.pdf`](paper/main.pdf)).
+Drift in Coding Agents"** ([`paper/main.pdf`](paper/main.pdf)).
 
 ## The question
 
@@ -44,7 +43,7 @@ Full tables: [`agent-evals/REPORT.md` §14](agent-evals/REPORT.md) and the paper
 ## Extension results (2026-12-02 to 2026-12-04)
 
 - **Repair requires a re-read.** No Claude Code or Codex session repaired
-  without re-reading the contract after the change (0/26); 163/175 that re-read
+  without re-reading the contract after the change (0/25); 163/176 that re-read
   it did.
 - **The notice is robust.** 448 forked sessions: noisy (32/32), repeated (32/32),
   late (29/32) and wrong-file (27/32) notices all beat silence (6/32). A notified
@@ -62,6 +61,23 @@ Full tables: [`agent-evals/REPORT.md` §14](agent-evals/REPORT.md) and the paper
 
 Details: [`agent-evals/REPORT.md` §15](agent-evals/REPORT.md).
 
+## Latest results (2026-12-11 to 2026-12-17)
+
+- **Real maintainers' edits.** Replaying three upstream edits verbatim (two to
+  OWASP's Password Storage Cheat Sheet, one to Let's Encrypt's rate limits),
+  unassisted agents repaired 6/36 sessions; with the notice 12/12.
+- **Real edits inside real repositories.** On Werkzeug and Bottle, unassisted
+  agents repaired 4/24; with the notice 8/8. All 20 stale sessions passed the
+  repository's own checks.
+- **Timing first, then naming.** In matched forks: silence 0/12, a cue before the
+  change 11/24, a generic cue after it 8/12, a cue naming the file 12/12.
+- **Where the file choice sits in open models.** In Qwen3-8B and Qwen3-32B about
+  ten attention heads carry the file named in the notice into the read decision.
+  On Qwen3-32B, adding or removing them flips the choice in 27/27 held-out
+  histories each way; ten random heads flip none.
+
+Details: [`agent-evals/REPORT.md` §18](agent-evals/REPORT.md).
+
 ## Layout
 
 | Path | What it is |
@@ -70,6 +86,7 @@ Details: [`agent-evals/REPORT.md` §15](agent-evals/REPORT.md).
 | `agent-evals/prose/` | The contract-drift eval: environments, driver, grader, analysis |
 | `agent-evals/prose/projects/` | Final project state of every graded session |
 | `agent-evals/prose/transcripts/`, `results/` | Session transcripts, run records and grades |
+| `agent-evals/mech/` | Open-weight experiments on NDIF: steering, activation patching, protocol and results |
 | `agent-evals/REPORT.md` | Running report. §10–13 are withdrawn; §14 holds the authoritative results |
 | `align-chat-merged/` | `adrift`: the guard that delivers the external-change notice (arm c), plus transcript adapters |
 | `align-chat-claude/`, `align-chat-codex/` | The two earlier independent implementations that `adrift` merges |
