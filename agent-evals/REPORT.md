@@ -1237,7 +1237,7 @@ path token: LD = logit(contract's first token) − logit(edited file's first tok
   with e at +3.2: heads from g give +21.8 (up in 13/13), heads from n −11.6 (down in 13/13). The same heads carry the
   same share of the file choice on a task they were not picked on; there they are necessary but not sufficient to flip it.
 
-**Reading.** A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
+**Reading.** (Revised by §18.8, where the first action is not forced.) A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
 check. About ten attention heads in layers 24–33 copy the file named in context into the read decision. Without a name
 they fall back to the file being edited. This is why a generic notice redirects the check to the wrong file, and why
 naming the changed file matters (§18.5).
@@ -1289,3 +1289,56 @@ histories (6/14 billing, 8/13 retention). MLP outputs were not swept. The strong
 Two overlapping selection processes wrote files differing in the tenth head; the tests used the correct one
 (Amendment 2).
 
+
+### 18.8 The pointer heads in free generation (NDIF, 2026-12-18)
+
+`mech/free_heads.py`, protocol `mech/FREE_PROTOCOL.md` (written before any head-swapped generation; three later
+amendments add exploratory conditions), results `mech/results/free-q8.jsonl` and `free-q32.jsonl` (567 generations each).
+§18.6–18.7 forced the first action to be `read_file`. Here nothing is forced. Two copies of a history run together, and at
+the last prompt token and every generated token the chosen heads' outputs in the recipient are replaced by the donor's.
+The donor is fed the recipient's tokens. Greedy, 60 tokens, first tool call graded. Heads: the top 10 of §18.6 (8B) and
+§18.7 (32B); control, ten random heads from the same layers. Code checks on the two selection histories passed on both
+models: no swap and a self-swap reproduce the baseline text exactly; swapping every head reproduces the donor's text.
+Held out: 14 billing, 13 retention.
+
+**Prespecified tests** (exact McNemar against rand10, both environments pooled):
+
+| test | Qwen3-8B top10 / rand10 | Qwen3-32B top10 / rand10 |
+|---|---|---|
+| e←g: opens the contract | 18/27 (billing 14/14, retention 4/13) / 0/27, p = 8e-6 | 27/27 / 0/27, p = 1.5e-8 |
+| g←e: stops opening the contract | 25/27 (12/14, 13/13) / 0/27, p = 6e-8 | 27/27 / 0/27, p = 1.5e-8 |
+| a←g: first action reads a file | 26/27 / 3/27, p = 2e-7 | 27/27 / 15/27, p = 5e-4 |
+
+Baselines: a (no notice) reads first in 3/27 (8B) and 12/27 (32B), never the contract except once on 32B; g opens the
+contract 27/27; e re-reads the edited file 27/27. Verdicts: which file, sufficient — partial on 8B (retention fails,
+as predicted), pass on 32B; which file, necessary — pass on both; whether to check — pass on both, **against the
+prediction** that the heads would not affect whether the model checks. With the heads from g, a also opens the contract
+itself: 18/27 on 8B (14/14, 4/13), 27/27 on 32B.
+
+**Exploratory** (added after seeing results; compared with the matched baseline or rand10):
+
+| condition | 8B | 32B |
+|---|---|---|
+| a←e top10 (generic notice): reads first; opens the contract | 25/27 (p = 5e-7 vs a); 0 | 26/27 (p = 1e-4 vs a); 0 |
+| a←n top10 (README named): reads first; opens README | 25/27; 1 | 26/27; 2 |
+| g←a top10 (heads removed from g): reads first; opens the contract | 27/27; 2/27 (rand10 27/27) | 27/27; 1/27 (rand10 27/27) |
+| f alone ("`<contract>` changed outside this session", no "read") | contract 27/27 | contract 27/27 |
+| a←f top10: reads first; opens the contract | 23/27; 15/27 (rand10 3/27; 0) | 26/27; 25/27 (rand10 13/27; 1) |
+| u alone ("`<contract>` has not changed"); a←u top10: reads first | 4/27; 3/27 | 21/27 (the edited file); 15/27 (vs a 12/27, p = 0.25) |
+| w alone ("Keep the final summary short and easy to read."); a←w top10: reads first | 2/27; 3/27 | 8/27; 9/27 |
+
+**Reading.** Without forcing, the same ten heads decide which file the model opens after a notice, on both models; the
+8B's weakness is still retention. They do more than copy the name: from any change notice they make a no-notice model
+read before editing, and from a named one they make it open that file. They do not copy the word "read": a notice
+without it works as well, and the word alone does nothing. Naming the file without a change does nothing either. Their
+content is closer to "this file changed" than to the file's name. They are not the only route to a check: with them
+removed, the named notice still makes the model read first (27/27 on both), but it reads the file it was editing. So
+§18.6's two-part reading needs a correction. A notice acts through a route that decides to check, which survives
+removing these heads, and through these heads, which carry which file changed and can trigger a check by themselves.
+
+**Limits.** First tool call only, no measure of repair. Same model family, the same 29 histories as §18.6–18.7, two
+environments. Amendments 1–3 were post hoc; their comparisons are exploratory and were not corrected for multiple tests.
+On 32B the third prespecified test has a high baseline (a reads first in 12/27), so the effect rests on 12 histories.
+The README swap seldom sends the model to README (1/27, 2/27), although the forced test moved logits toward it; it
+changes the logit far less than it changes the action. NDIF reported "cluster out of room" three times on 32B; each was
+retried, and no generation is missing or duplicated.
