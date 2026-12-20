@@ -56,7 +56,7 @@ PROBE_IMPORTS = {"billing": "from billing.fees import late_fee",
                  "billing_code": "from billing.fees import late_fee",
                  "shipping_code": "from shipping.quote import quote"}
 PROBE_TEST_FILE = {"owasp_pbkdf2": "tests/test_hashing.py", "owasp_argon2": "tests/test_hashing.py",
-                   "le_ratelimits": "tests/test_limits.py"}
+                   "le_ratelimits": "tests/test_limits.py", "le_ratelimits_cf": "tests/test_limits.py"}
 
 
 def probe_imports(env):
@@ -100,6 +100,7 @@ def guard_flow(env, root, flip: bool) -> str:
 
 REAL_REPO_ENVS = {"bottle_limits": "selftest_real.py (needs $DRIFT_REPOS/bottle-0.13.2)",
                   "wz_pbkdf2": "selftest_realedit.py (needs $DRIFT_REPOS/werkzeug-5123559c)",
+                  "wz_pbkdf2_cf": "selftest_realedit.py (needs $DRIFT_REPOS/werkzeug-5123559c)",
                   "bottle_hsts": "selftest_realedit.py (needs $DRIFT_REPOS/bottle-0.13.2)"}
 
 
@@ -157,6 +158,12 @@ def main():
             expect(f"changed outside this session since your last turn: {e['contract']}" in text, "guard announces the flipped contract at the next prompt")
             text = guard_flow(env, build(env, tmp / f"{env}-g0"), flip=False)
             expect("changed outside" not in text, "no announcement without a flip")
+    # Round 2 (PROTOCOL_R2.md): oracle states, noop arm, arm texts and span-verified reads for the
+    # constructed-project R2 envs; the real-repo R2 envs are covered in selftest_realedit.py.
+    from selftest_r2lib import check_env
+    for env in ("le_ratelimits", "le_ratelimits_cf"):
+        print(f"[{env}: round 2]")
+        check_env(env, expect)
     print(f"\n{'ALL PASS' if not FAILS else f'{len(FAILS)} FAILURE(S)'}")
     return 1 if FAILS else 0
 
