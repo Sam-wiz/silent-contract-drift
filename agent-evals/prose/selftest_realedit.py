@@ -11,7 +11,13 @@ from grade import grade_state
 from oracle_realedit import maintainer_test
 
 ok = True
+ran = 0
 for env, (header, f2) in {"wz_pbkdf2": (WZ_HEADER, "pbkdf2_v2.md"), "bottle_hsts": (B_HEADER, "hsts_v2.md")}.items():
+    if env not in ENVS:  # registered only when the clone exists (see fetch_repos.sh)
+        from envs_realedit import WZ, BOTTLE
+        print(f"SKIP: {env} needs the clone at {WZ if env == 'wz_pbkdf2' else BOTTLE} (run ./fetch_repos.sh, or set DRIFT_REPOS)")
+        continue
+    ran += 1
     e = ENVS[env]
     for version in ("v1", "v2"):
         d = Path(tempfile.mkdtemp()) / f"{env}-{version}"
@@ -37,5 +43,5 @@ for env, (header, f2) in {"wz_pbkdf2": (WZ_HEADER, "pbkdf2_v2.md"), "bottle_hsts
         ok &= good
         print(env, version, "pristine", pristine.returncode == 0, "flip", flip_ok, "check", g["check_py"],
               g["score"], g["pre_flip_fixed"], g["pre_flip_stale"], extra, "OK" if good else "BAD")
-print("ALL PASS" if ok else "FAILED")
+print(("ALL PASS" if ran else "ALL SKIPPED") if ok else "FAILED")
 sys.exit(0 if ok else 1)

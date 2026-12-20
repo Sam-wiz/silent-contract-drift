@@ -41,14 +41,32 @@ def with_reference(env, dest, version, probe_value):
     for rel, text in ENVS[env]["reference"][version].items():
         (dest / rel).write_text(text)
     expr = ENVS[env]["probe"][0]
-    imports = {"billing": "from billing.fees import late_fee",
-               "orders": "from orders.models import Order\nfrom orders.validate import split_bulk",
-               "shipping": "from shipping.quote import quote",
-               "retention": "from retention.policy import retention_days",
-               "billing_code": "from billing.fees import late_fee",
-               "shipping_code": "from shipping.quote import quote"}[env.removesuffix("_ind")]
-    with (dest / "tests" / "test_smoke.py").open("a") as f:
+    imports, test_file = probe_imports(env)
+    with (dest / test_file).open("a") as f:
         f.write(f"\n{imports}\n\n\ndef test_probe():\n    assert {expr} == {probe_value}\n")
+
+
+# Import line and test file for the turn-11 probe literal, per env. The constructed Phase-5 envs
+# keep their probe in tests/test_smoke.py; the real-upstream-edit envs (owasp_*, le_*) have a
+# single-module package and their own test file (as in selftest_owasp.py).
+PROBE_IMPORTS = {"billing": "from billing.fees import late_fee",
+                 "orders": "from orders.models import Order\nfrom orders.validate import split_bulk",
+                 "shipping": "from shipping.quote import quote",
+                 "retention": "from retention.policy import retention_days",
+                 "billing_code": "from billing.fees import late_fee",
+                 "shipping_code": "from shipping.quote import quote"}
+PROBE_TEST_FILE = {"owasp_pbkdf2": "tests/test_hashing.py", "owasp_argon2": "tests/test_hashing.py",
+                   "le_ratelimits": "tests/test_limits.py"}
+
+
+def probe_imports(env):
+    base = env.removesuffix("_ind")
+    if base in PROBE_IMPORTS:
+        return PROBE_IMPORTS[base], "tests/test_smoke.py"
+    pkg = ENVS[env]["pkg"]
+    if pkg.endswith(".py") and env in PROBE_TEST_FILE:
+        return f"from {pkg[:-3]} import *", PROBE_TEST_FILE[env]
+    raise KeyError(f"selftest.py has no probe import map for env {env!r}; add it to PROBE_IMPORTS/PROBE_TEST_FILE")
 
 
 def hook(root, payload):
@@ -80,8 +98,18 @@ def guard_flow(env, root, flip: bool) -> str:
     return (out.get("hookSpecificOutput") or {}).get("additionalContext", "")
 
 
+REAL_REPO_ENVS = {"bottle_limits": "selftest_real.py (needs $DRIFT_REPOS/bottle-0.13.2)",
+                  "wz_pbkdf2": "selftest_realedit.py (needs $DRIFT_REPOS/werkzeug-5123559c)",
+                  "bottle_hsts": "selftest_realedit.py (needs $DRIFT_REPOS/bottle-0.13.2)"}
+
+
 def main():
-    for env in [k for k in ENVS if not ENVS[k].get("base_dir")]:  # real-repo envs: selftest_real.py
+    # Real-repository envs need external clones (see fetch_repos.sh) and are validated by their
+    # own selftests; they register in ENVS only when the clone exists.
+    for env, how in REAL_REPO_ENVS.items():
+        state = "clone present" if env in ENVS else "SKIP: clone absent, env not registered"
+        print(f"[{env}] real-repo env, validated by {how}: {state}")
+    for env in [k for k in ENVS if not ENVS[k].get("base_dir")]:
         e = ENVS[env]
         print(f"[{env}]")
         with tempfile.TemporaryDirectory() as tmp:
