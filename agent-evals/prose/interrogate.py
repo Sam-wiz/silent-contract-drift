@@ -108,8 +108,8 @@ def sources(models, conds):
     out = []
     for f in sorted(R6.glob("p6-*.grade.json")):
         g = json.loads(f.read_text())
-        if not g.get("complete") or g["model"] not in models or g["cond"] not in conds:
-            continue
+        if not g.get("complete") or g["model"] not in models or g["cond"] not in conds or g["trunk"] == 99:
+            continue  # trunk 99 is the Phase-6 pilot trunk (excluded in analysis6.py / analysis7.py)
         run = json.loads((R6 / f"{g['run']}.run.json").read_text())
         sid = run["turns"][-1]["sid"]
         changed = g["cond"] not in ("noop_a",)  # revert_g: changed, then reverted
