@@ -1,5 +1,12 @@
 """Numbers for REPORT §10-14 and the paper, from the isolated 2026-12-01 re-run
-(Claude Code and Codex) plus the original Devin runs. Prints every table."""
+(Claude Code and Codex) plus the original Devin runs. Prints every table.
+
+The cohort is pinned to the Phase-5 set that the paper's Tables 1, 2, 5 and Figure 1 use: the nine
+original environments (PHASE5_ENVS), arms a-g, Devin / Claude Code / Codex, 12 clean turns. Later
+batches written into results/ (Bottle limits, the OWASP / Let's Encrypt replays, the real-repo
+real-edit envs, Antigravity, and arm r, the restart-note control) are analysed by their own scripts
+(analysis_owasp.py, analysis_realedit.py, analysis_agy.py). The pinned cohort has 258 sessions;
+the script refuses to overwrite results/clean_rows.json if that count changes."""
 import glob, json, os, collections
 from math import comb
 
@@ -9,6 +16,10 @@ def fisher(a, b, c, d):
     p0 = p(a)
     return sum(p(x) for x in range(max(0, c1 - (n - r1)), min(r1, c1) + 1) if p(x) <= p0 * (1 + 1e-9))
 
+PHASE5_ENVS = ("billing", "orders", "shipping", "retention", "billing_code", "shipping_code",
+               "billing_ind", "orders_ind", "shipping_ind")
+PHASE5_ARMS = "abcdefg"
+PHASE5_N = 258
 TAG = {"haiku": "Haiku", "sonnet": "Sonnet", "gpt-6-luna": "Luna", "gpt-6.2-sol": "Sol",
        "swe-2-medium": "Devin", "swe-2-flash-medium": "Devin"}
 rows = []
@@ -20,6 +31,7 @@ for g in glob.glob("results/*.grade.json"):
     # Phase-6b follow-ups (effort sweeps, planted instruction files, small models on *_ind)
     # are analysed separately in analysis6b.py; keep this the Phase-5 set.
     if r.get("effort") or r.get("planted") or (model in ("Haiku", "Luna") and j["env"].endswith("_ind")): continue
+    if j["env"] not in PHASE5_ENVS or j["arm"] not in PHASE5_ARMS: continue  # later batches: own scripts
     if j["transcript"].get("contaminated"): raise SystemExit(f"contaminated: {g}")
     env = j["env"]
     grp = "orig" if env in ("billing", "orders", "shipping") else "ind" if env.endswith("_ind") else "twin" if env.endswith("_code") else env
@@ -94,4 +106,21 @@ for m in ("Haiku", "Luna", "Sonnet", "Sol"):
     s = [r for r in rows if r["model"] == m and r["arm"] == "a" and r["grp"] == "orig"]
     after = [sum(1 for t in r["reads"] if t > 6) for r in s]
     print(f"  {m}: sessions re-reading after flip {sum(1 for x in after if x)}/{len(s)}, mean post-flip read turns {sum(after)/len(after):.1f}")
+# Re-read factorisation (paper, "Repair requires a re-read"): Claude Code and Codex, all arms a-g.
+cc = [r for r in rows if r["model"] != "Devin" and r["grp"] != "twin"]
+rr = [r for r in cc if any(t > 6 for t in r["reads"])]
+nr = [r for r in cc if not any(t > 6 for t in r["reads"])]
+print(f"\nNever re-read after the change -> repaired: {sum(r['fixed'] for r in nr)}/{len(nr)}; "
+      f"re-read -> repaired: {sum(r['fixed'] for r in rr)}/{len(rr)}")
+na = [r for r in cc if r["arm"] in "cefg"]
+print(f"Notice arms (c,e,f,g) that re-read after the change: {sum(1 for r in na if any(t > 6 for t in r['reads']))}/{len(na)}")
+for m in ("Haiku", "Luna"):
+    s = [r for r in cc if r["model"] == m and r["arm"] == "a"]
+    re_ = [r for r in s if any(t > 6 for t in r["reads"])]
+    print(f"  {m} control: re-read {len(re_)}/{len(s)}, repaired among re-readers {sum(r['fixed'] for r in re_)}")
+
+rows.sort(key=lambda r: r["run"])
+if len(rows) != PHASE5_N:
+    raise SystemExit(f"Phase-5 cohort has {len(rows)} sessions, expected {PHASE5_N}; not overwriting clean_rows.json")
 json.dump(rows, open("results/clean_rows.json", "w"), indent=0)
+print(f"\nwrote results/clean_rows.json ({len(rows)} Phase-5 sessions)")
