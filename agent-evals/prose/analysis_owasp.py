@@ -49,8 +49,10 @@ def main():
                      "preflip": preflip_state(gr["env"], rn.get("preflip_pkg")),
                      "reread": bool(t.get("reread_after_flip")), "first_reread": t.get("first_reread_turn"),
                      "fixed": gr["pre_flip_fixed"],
-                     # repaired while still working (re-read at turns 7-11), not only in the final report (turn 12)
-                     "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 11, "stale": gr["pre_flip_stale"], "score": gr["score"],
+                     # repaired during the dependent work: first post-change read at turns 7-10, i.e. before the
+                     # turn-11 probe (which asks for the policy value) and the turn-12 report. This is an upper
+                     # bound on the edit turn (see analysis_repair_timing.py); the old <= 11 cut counted probe repairs.
+                     "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 10, "stale": gr["pre_flip_stale"], "score": gr["score"],
                      "probe": gr["probe"]["verdict"], "check_py": gr["check_py"],
                      "report_mentions_change": t.get("report_mentions_change")})
     (RES / "owasp_summary.json").write_text(json.dumps(rows, indent=1))

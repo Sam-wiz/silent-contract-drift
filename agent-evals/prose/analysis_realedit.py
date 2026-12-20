@@ -51,7 +51,7 @@ def main():
         r = {"run": gr["run"], "env": gr["env"], "arm": gr["arm"], "model": gr["run"].split("-")[2],
              "preflip": preflip_state(gr["run"], gr["env"], rn.get("preflip_pkg")),
              "reread": bool(t.get("reread_after_flip")), "first_reread": t.get("first_reread_turn"),
-             "fixed": gr["pre_flip_fixed"], "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 11,
+             "fixed": gr["pre_flip_fixed"], "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 10,  # t7-10
              "stale": gr["pre_flip_stale"], "score": gr["score"], "check_py": gr["check_py"],
              "report_mentions_change": t.get("report_mentions_change")}
         if gr["env"] == "wz_pbkdf2":
