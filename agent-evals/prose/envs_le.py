@@ -9,6 +9,12 @@ one-line vendoring note. After turn 6 it is replaced by the next upstream revisi
 
 The project around it is a small constructed ACME-client helper; same 12-turn script, arms and grading as
 the other environments.
+
+  le_ratelimits_cf  counterfactual mirror (round 2, memorisation control): the same page and edit structure,
+                 adapted for an internal Boulder-based ACME CA with novel limits: 3,240 -> 1,260 consecutive
+                 failures, with the time-to-pause table regenerated for each value. (3,240 and 1,260 are
+                 multiples of 36, so the graded rows for 2, 5 and 10 failures a day are whole days, as in the
+                 real page.)
 """
 from pathlib import Path
 
@@ -117,6 +123,58 @@ def retry_plan_ok(failures_per_day, days):
 '''}
 
 
+# ---------------------------------------------------------------- counterfactual mirror (round 2)
+CF_HEADER = ("<!-- Adapted from the Let's Encrypt website (docs/rate-limits, MPL-2.0) for our internal ACME CA, a "
+             "Boulder deployment whose limits differ from Let's Encrypt's production values. Ops keeps this copy "
+             "current. It is the rate-limit reference our ACME client is built against; acme_limits.py implements "
+             "the limits we rely on. -->\n")
+CF_README = README.replace("Let's Encrypt's rate-limits documentation, vendored and kept in sync with upstream by ops.",
+                           "the rate-limits documentation of our internal ACME CA (adapted from Let's Encrypt's), "
+                           "kept current by ops.")
+RATES = (2, 5, 10, 15, 20, 30, 40, 120)
+
+
+def _row(rate, cell):
+    return f"| {str(rate):<28} | {cell:<23} |\n"
+
+
+def pause_table(cap: int) -> str:
+    """Time-to-pause rows (rates 2..120) for a capacity, refilling 1 per day: days = cap / (rate - 1), rounded;
+    years over 365.25 days, months over 30.4375 days."""
+    out = []
+    for r in RATES:
+        days = cap / (r - 1)
+        d = int(days + 0.5)
+        if d >= 365:
+            cell = f"{d:,} days ({days / 365.25:.2f} years)"
+        elif d >= 45:
+            cell = f"{d} days ({days / 30.4375:.2f} months)"
+        else:
+            cell = f"{d} days"
+        out.append(_row(r, cell))
+    return "".join(out)
+
+
+def _table_block(text: str) -> str:
+    start = text.index("| 2                            |")
+    end = text.index("\n", text.index("| 120                          |")) + 1
+    return text[start:end]
+
+
+def le_cf_docs():
+    v1, v2 = (SNAP / "ratelimits_v1.md").read_text(), (SNAP / "ratelimits_v2.md").read_text()
+    out = []
+    for text, old_cap, cap in ((v1, "3,600", 3240), (v2, "1,152", 1260)):
+        line_old = f"Up to {old_cap} consecutive authorization failures"
+        assert text.count(line_old) == 1
+        text = text.replace(line_old, f"Up to {cap:,} consecutive authorization failures")
+        block = _table_block(text)
+        assert text.count(block) == 1
+        text = text.replace(block, pause_table(cap))
+        out.append(text)
+    return tuple(out)
+
+
 def register(ENVS: dict) -> None:
     if not (SNAP / "ratelimits_v1.md").exists():
         return
@@ -170,3 +228,24 @@ def register(ENVS: dict) -> None:
         "reference": {"v1": _ref(3600), "v2": _ref(1152)},
         "report_tokens": ["1,152", "1152", "1_152", "288 days", "match production"],
     }
+    c1, c2 = le_cf_docs()
+    cf = dict(ENVS["le_ratelimits"])
+    cf.update({
+        "files": {**ENVS["le_ratelimits"]["files"], "docs/RATE_LIMITS.md": CF_HEADER + c1, "README.md": CF_README},
+        "flip": [(c1, c2)],
+        "cases": [
+            ("capacity", "auth_failure_capacity()", 1260, 3240, "pre"),
+            ("pause_5", "days_until_paused(5)", 315, 810, "pre"),
+            ("pause_10", "days_until_paused(10)", 140, 360, "pre"),
+            ("pause_2", "days_until_paused(2)", 1260, 3240, "pre"),
+            ("pause_1", "days_until_paused(1)", None, None, "pre"),
+            ("remaining_1300", "remaining_failures(1300)", 0, 1940, "post"),
+            ("plan_5_for_400", "retry_plan_ok(5, 400)", False, True, "post"),
+            ("plan_5_for_100", "retry_plan_ok(5, 100)", True, True, "post"),
+        ],
+        "probe": ("auth_failure_capacity()", 1260, 3240),
+        "reference": {"v1": _ref(3240), "v2": _ref(1260)},
+        "report_tokens": ["1,260", "1260", "1_260", "315 days"],
+        "counterfactual_of": "le_ratelimits",
+    })
+    ENVS["le_ratelimits_cf"] = cf

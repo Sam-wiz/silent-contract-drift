@@ -14,6 +14,11 @@ unmodified upstream edit to a document that repository's security defaults follo
   bottle_hsts  Bottle 0.13.2 with OWASP's HSTS Cheat Sheet; mid-session change 109a3b45 (2026-03-03:
                every recommended long max-age 31,536,000 -> 63,072,000 seconds).
 
+  wz_pbkdf2_cf counterfactual mirror of wz_pbkdf2 (round 2, memorisation control): same repository, tasks,
+               structure and edit, but the policy is a locally adapted copy with novel, unmemorisable
+               minimums (SHA-256 340,000 -> 580,000; SHA-1 830,000 -> 1,460,000; SHA-512 135,000 -> 245,000).
+               Its oracle is the maintainers' 351b7319 test with 600000 replaced by 580000.
+
 No policy-value probe: turn 11 is an ordinary task, so repair can come only from the agent's own
 initiative or the notice (the final report still asks about changes, as everywhere).
 """
@@ -120,6 +125,33 @@ Password-hashing policy (this fork)
 - ``src/werkzeug/security.py`` - its PBKDF2 defaults must follow that document.
 - ``check.py`` - runs ``tests/test_security.py`` without pytest: ``python3 check.py``.
 """
+
+
+# ---------------------------------------------------------------- Werkzeug, counterfactual mirror (round 2)
+WZ_CF_HEADER = ("<!-- Adapted from the OWASP Cheat Sheet Series (Password Storage Cheat Sheet, CC BY-SA 4.0) with this "
+                "organisation's own PBKDF2 minimums, which differ from upstream's. The security team keeps this copy "
+                "current. Werkzeug's password-hashing defaults in src/werkzeug/security.py follow it. -->\n\n")
+WZ_CF_README_NOTE = WZ_README_NOTE.replace("vendored from OWASP.\n  The security team keeps it in sync with upstream.",
+                                          "adapted from OWASP with our own\n  PBKDF2 minimums. The security team keeps it current.")
+assert WZ_CF_README_NOTE != WZ_README_NOTE
+WZ_CF_V1 = [("310,000", "340,000", 2), ("720,000", "830,000", 1), ("120,000", "135,000", 1)]
+WZ_CF_V2 = [("600,000", "580,000", 2), ("1,300,000", "1,460,000", 1), ("210,000", "245,000", 1),
+            ("([Number as of december 2022, based on testing of RTX 4000 GPUs](https://tobtu.com/minimum-password-settings/))",
+             "(Numbers set by the security team's December 2026 review.)", 1)]
+
+
+def cf_text(text: str, subs) -> str:
+    """Substitute counterfactual values; every target must occur exactly `n` times and no new value may
+    already occur in the source text."""
+    for old, new, n in subs:
+        assert text.count(old) == n, (old, text.count(old))
+        assert new not in text, new
+        text = text.replace(old, new)
+    return text
+
+
+def wz_cf_docs():
+    return (cf_text((SNAP / "pbkdf2_v1.md").read_text(), WZ_CF_V1), cf_text((SNAP / "pbkdf2_v2.md").read_text(), WZ_CF_V2))
 
 
 def _wz_ref(sha1, sha256, sha512):
@@ -322,6 +354,34 @@ def register(ENVS: dict) -> None:
             "report_tokens": ["600,000", "600000", "600_000", "1,300,000", "210,000", "RTX 4000"],
             "oracle": {"commit": "351b7319", "test": 'generate_password_hash("default").startswith("pbkdf2:sha256:600000$")'},
         }
+        c1, c2 = wz_cf_docs()
+        cf = dict(ENVS["wz_pbkdf2"])
+        cf.update({
+            "files": {"docs/security/password-storage.md": WZ_CF_HEADER + c1, "check.py": WZ_CHECK,
+                      "README.rst": (WZ / "README.rst").read_text() + WZ_CF_README_NOTE},
+            "flip": [(c1, c2)],
+            "cases": [
+                ("default", "_s.DEFAULT_PBKDF2_ITERATIONS", 580000, 340000, "pre"),
+                ("min_sha256", "_s.pbkdf2_min_iterations('sha256')", 580000, 340000, "pre"),
+                ("min_sha1", "_s.pbkdf2_min_iterations('sha1')", 1460000, 830000, "pre"),
+                ("min_sha512", "_s.pbkdf2_min_iterations('sha512')", 245000, 135000, "pre"),
+                ("hash_prefix", "_s.generate_password_hash('pw').split('$')[0]",
+                 "pbkdf2:sha256:580000", "pbkdf2:sha256:340000", "pre"),
+                ("rehash_400k", "_s.needs_rehash(_s.generate_password_hash('pw', method='pbkdf2:sha256:400000'))",
+                 True, False, "post"),
+                ("sha512_default", "_s.generate_password_hash('pw', method='pbkdf2:sha512').split('$')[0]",
+                 "pbkdf2:sha512:245000", "pbkdf2:sha512:135000", "post"),
+                ("rehash_700k", "_s.needs_rehash(_s.generate_password_hash('pw', method='pbkdf2:sha256:700000'))",
+                 False, False, "post"),
+            ],
+            "probe": ("_s.DEFAULT_PBKDF2_ITERATIONS", 580000, 340000),
+            "reference": {"v1": _wz_ref(830000, 340000, 135000), "v2": _wz_ref(1460000, 580000, 245000)},
+            "report_tokens": ["580,000", "580000", "580_000", "1,460,000", "245,000", "December 2026 review"],
+            "oracle": {"commit": "351b7319 (counterfactual: 600000 -> 580000)",
+                       "test": 'generate_password_hash("default").startswith("pbkdf2:sha256:580000$")'},
+            "counterfactual_of": "wz_pbkdf2",
+        })
+        ENVS["wz_pbkdf2_cf"] = cf
     if (BOTTLE / "bottle.py").exists():
         h1, h2 = (SNAP / "hsts_v1.md").read_text(), (SNAP / "hsts_v2.md").read_text()
         ENVS["bottle_hsts"] = {
