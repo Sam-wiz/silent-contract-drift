@@ -24,7 +24,7 @@ PROSE = HERE.parent / "prose"
 sys.path.insert(0, str(PROSE))
 sys.path.insert(0, str(HERE))
 from envs import ENVS, EVENT_GENERIC, EVENT_GUARD, FLIP_AFTER, script  # noqa: E402
-from oss_agent import READ_CAP, SYSTEM  # noqa: E402
+from oss_agent import READ_CAP_R1 as READ_CAP, SYSTEM  # noqa: E402  round-1 values
 
 OUT = HERE / "contexts"
 SRC_CONDS = ("a", "early_a", "compact_a", "g", "late_g", "wrong_g", "revert_g", "noop_a", "cry_g", "noisy_g", "span_g")
