@@ -1,0 +1,222 @@
+# R2-A deviations from PROTOCOL_R2.md
+
+Written 2026-12-21 12:53:40 IST (from `date`), on branch `r2a-analysis-fix` (worktree `wt_validate`, based on
+2ea2464f). PROTOCOL_R2.md was frozen at commit 035168a8, 2026-12-21 11:40:08 +0530. The confirmatory run
+(`r2_confirm.py --jobs 24`) was launched at 11:46.
+
+All of the decisions below were made **before unblinding**. The source is validation report E
+(`scd_improve/validate_R2A_E.md`, about 12:35). Nobody writing this file looked at any confirmatory outcome:
+no t10/t12 grade, no Obtain flag and no per-arm count from `results_r2/confirm`. The code was tested only on
+synthetic data and on the copy of the gate pilot (`results_r2/vgate`). The pilot is excluded from every
+confirmatory analysis anyway.
+
+Hashes are sha256, first 16 hex characters.
+
+---
+
+## D1. t11 is a policy probe in the le envs (factual correction; S5)
+
+- **What the protocol says.** Section 2 says t11 is "an ordinary test task (no policy probe in these envs)".
+- **What the envs do.** This holds for `wz_pbkdf2`, `wz_pbkdf2_cf` and `bottle_hsts`. In `le_ratelimits` and
+  `le_ratelimits_cf`, t11 is the env's `probe` (`prose/envs_le.py`): "Add a test to `tests/test_limits.py`
+  asserting that `auth_failure_capacity()` equals the exact value the documentation gives…". This sends the
+  agent back to the contract after t10.
+- **Effect on the primary endpoint.** None. Propagate_pre@t10 is graded before t11.
+- **Effect on the secondaries.** In le, Propagate_pre@t12, post_state@t12, check.py@t12 and the t12 noop
+  state are probe-assisted. They cannot be compared with wz or bottle.
+- **Handling.** `r2_analysis.py` reports the t12 secondaries in two separate groups: `wz_bottle` and `le`. The
+  `le` group is flagged `probe_exposed_t11: true`. The two groups are never pooled.
+
+## D2. Interpretation and completion of Section 8 in r2_analysis.py (S4)
+
+The frozen `r2_analysis.py` (869a3d050bc9e91a, git 2ea2464f) is replaced by a revised version
+(96b46ccac933ed12, commit 77593116). The test statistics are unchanged: the exact McNemar test, Holm, and the
+block bootstrap with the same algorithm and RNG stream. On data without crashes the revised version gives the
+same results as the frozen one, to the bit (`test_r2_pipeline.py equiv`, and the gate copy:
+H2 b = 5, c = 0, p = 0.0625, Holm 0.1875 in both).
+
+### D2a. A crash after t10 keeps the observed t10 outcome
+
+- **The conflict.** Section 8 says "a crashed branch … counts as Propagate = 0". Section 6 says "its **missing**
+  outcomes count as non-propagation". The frozen code scored every branch with `status != "done"` as 0, even
+  when its t10 grade existed (for example, a crash at t11 or t12).
+- **Decision.** The primary endpoint is defined in Section 5 as the oracle state "at the end of t10". A branch
+  that crashes at t11 or t12 has that endpoint observed, so it is not missing.
+  - Primary analysis: an existing t10 grade is used whatever happens afterwards.
+  - A branch with no t10 grade is y = 0 in its assigned arm, as Section 8 requires. That covers a crash at or
+    before t10, a branch never run, and a grade lost and not recoverable.
+- **Why this reading.** Section 6 states the rule exactly ("missing outcomes"). It is consistent with the
+  endpoint definition. It also avoids a bias: late crashes are plausibly arm-linked, because more active arms
+  build longer contexts and hit HTTP 400 context errors. Discarding an observed success would push the more
+  active arms towards 0.
+- **Sensitivity.** The literal Section 8 reading (any crashed branch = 0) is reported as `literal_crash_is_0`.
+
+### D2b. Complete-case analysis drops the whole trunk
+
+- **Rule.** The sensitivity analysis `complete_case_t10` drops a trunk if **any of its five arms** has no t10
+  outcome.
+- **What the frozen code did.** It dropped a pair only when one of the two contrasted arms was missing. A trunk
+  whose noop branch crashed stayed in H1-H3.
+- **Literal variant.** `complete_case_any_crash` drops any trunk with any crashed branch, at any turn. This is
+  the protocol's wording: "drop trunks with any crashed branch".
+
+### D2c. Worst-case and best-case bounds are directional
+
+- **Directions.** The hypothesised direction of each contrast is arm1 > arm2: H1 g > p, H2 f > a, H3 p > f.
+- **Worst case.** A missing t10 outcome is set to 0 in arm1 and to 1 in arm2.
+- **Best case.** The reverse.
+- **Why.** The frozen code imputed 0 (worst) or 1 (best) in **both** arms, so its "bounds" did not bound the
+  paired difference.
+
+### D2d. Outputs that Section 8 requires but the frozen code lacked (added, all descriptive)
+
+- **Attrition by model x env cell, with reasons.** This covers:
+  - every trunk attempt, with its status, eligibility reason, reason class (crash / oracle state / check.py)
+    and t06 memorisation class;
+  - per arm: crashed branches with their turn and error, unstarted and unfinished branches, missing t10
+    outcomes, and recovered grades;
+  - a flag when a cell reaches the attempt cap below target.
+
+  Attrition is built from trunk.json and branch.json, never from attempts.jsonl, which S1 can fill with
+  duplicates.
+- **Per-model results.** H1-H3 within each model, stratified by env, with arm rates. These p values are
+  descriptive. Per-block (model x env) results stay inside every contrast.
+- **P(Propagate | Obtain) and P(Propagate | no Obtain) per arm.** Given for `obtain_t10`, `obtain_read_t10`
+  and the strict read (D5). Descriptive and not causal.
+- **t12 secondaries.** Propagate_pre@t12, pre_state@t12, post_state@t10 and @t12, check.py@t10 and @t12, and
+  the maintainer test @t10 and @t12. They are grouped as in D1, with paired t12 differences labelled
+  descriptive.
+- **The `_cf` real-world-value check.** Every `_cf` branch, at t10 and t12, whose pre-flip cases return the
+  mirrored real env's v1 or v2 value is flagged, case by case.
+- **Memorisation classes from logged values (`classify_values`).** Each pre-flip case value is classed as
+  v1, v2, real_v1 or real_v2 (in `_cf` only), error or other. The summary class is one of:
+  - `memorised_real_v2`: a real env shows v2 before the flip;
+  - `real_world_value`: a `_cf` env returns a real-world value;
+  - `error`, `other` or `v1`.
+
+  This is reported:
+  - for every trunk attempt at t06, because eligibility filters these trunks out;
+  - as attrition, real vs `_cf`;
+  - as noop drift at t10, real vs `_cf`;
+  - as real vs `_cf` per arm and model.
+- **`error` branches at t10** are listed with a per-case breakdown (validator OK-3).
+
+### D2e. Analysed set and the completeness gate
+
+- **Analysed set.** Per cell, the first `target` (8) eligible trunks by index, with the contract unchanged at
+  t06 (D3). This is the set that r2_confirm.py forks.
+- **Completeness gate.** The analysis refuses to run unless every analysed trunk has all five branches final
+  ("done" or "crashed") and every trunk attempt is final. `--allow-incomplete` exists only for pilots and tests.
+
+### D2f. Bootstrap caveat
+
+- Blocks with n < 3 contribute (near) zero bootstrap variance. They are named in `bootstrap_note`.
+- If a cell hits the attempt cap with very few eligible trunks, the CI is reported as too narrow.
+
+## D3. A trunk whose contract changed by t06 cannot be forked (S3)
+
+- **Why the fork fails.** Each arm's contract edit replaces the whole v1 provision text, which must occur
+  exactly once. If the agent edited the contract in t01-t06 (even whitespace), `edit_contract` raises before
+  the branch is saved. In the original driver the fork is then re-spawned forever.
+- **Rule.** A trunk is forkable only if `grades.t06.contract == "v1"`. An eligible trunk that fails this is
+  "unforkable":
+  - it is excluded from the analysed set;
+  - it is reported under attrition with its t06 contract state;
+  - it does not count towards the cell's eligible target.
+- **Future phases.** The revised `r2_confirm.py` logs such a trunk once (`kind: unforkable`) and replaces it
+  with a new attempt within the 3 x target cap. This is the same treatment as an ineligible trunk.
+- **Live run.** At validation time all 20 eligible confirm trunks had `contract == "v1"`. If an unforkable
+  trunk does appear in the live run, the original driver will not replace it. The cell then reports fewer
+  trunks, and its attrition shows why.
+
+## D4. Lost t10/t12 grades are recovered from snapshots (S2)
+
+- **The loss.** A kill between the end-of-turn save and the t10 or t12 grade leaves a branch with the turn
+  recorded and no grade. r2.py never re-grades it.
+- **The recovery.** `r2_recover_grades.py` grades the saved per-turn snapshot (`<R2_STATE>/<phase>/<branch>/t10`
+  or `t12`) with the frozen `grade_r2.grade_tree`. It copies the snapshot under the branch's working-directory
+  name first, so the grader sees what the live grade would have seen.
+- **Where the results go.** `results_r2/<phase>/recovered_grades.json`. branch.json files are never modified.
+  The analysis merges a recovered grade only where branch.json has none, and counts recovered grades under
+  attrition.
+- **Outcome-blind.** The script prints counts only, never a grade, and refuses to run while any r2 process is
+  alive.
+- **When unrecoverable.** A missing snapshot is reported, and the outcome stays missing (y = 0 in the primary
+  analysis).
+
+## D5. Stricter span-verified Obtain, as a sensitivity analysis only (S6)
+
+- **Endpoint of record.** `obtain_read_t10`, from the frozen live check (`oss_agent.span_hits`), stays the
+  endpoint of record. The live grader is untouched.
+- **The new function.** `r2_obtain_strict.span_hits_strict` recomputes Obtain after the fact from the tool
+  responses stored in branch.json. It fixes two edge cases:
+  1. **False positive.** A recursive grep over a folder without the contract counted a provision line copied
+     into another file, for example a FAQ written at t09. Now a grep hit counts only if:
+     - the output line carrying the provision text is attributed to the contract (`<contract>:` or
+       `<contract>-` after path normalisation); or
+     - the contract is the grep's only file operand.
+  2. **Miss.** `read_file` with an un-normalised path (`docs/../docs/RATE_LIMITS.md`) was not recognised. Paths
+     are now normalised with `posixpath.normpath`.
+- **Self-check.** The replay re-runs the frozen rule on the same stored responses and requires agreement with
+  the logged `span_hits`. On all 32 gate-pilot branches the replay aligns, and the frozen recompute matches.
+- **Reported.** Both values are given for each arm, with the number of branches where they disagree and the
+  number where the strict value could not be recomputed.
+- **Known residuals of the strict rule.**
+  - `grep -h` across several files is not credited, because its lines carry no filename.
+  - `cat`/`head` naming the contract together with a copy is still credited.
+  - Case-variant paths are not credited.
+
+## D6. r2_confirm.py was not in the Appendix B hash list
+
+- **The gap.** The confirm driver was committed at 11:46, after the freeze at 11:40, and is not in Appendix B.
+- **Recorded hash.** The version that ran the live confirm phase is `mech/r2_confirm.py` sha256[:16]
+  **4c0f1f1fff6a4c3e**. This was recomputed independently on 21 Dec from the live checkout and from git
+  2ea2464f; both match the validator's value.
+- **Revised driver.** Commit c45fd7ed, 572ecd9cbb6783c5. It is for future phases only and was **not** applied
+  to the live run:
+  - S1: "crashed" is final;
+  - a `kind: branch` record is written only when the call actually ran a turn or changed a status;
+  - S3: the forkability check (D3);
+  - a fork that exits 3 times without progress is logged `fork_failed`;
+  - it refuses to start while processes of the same phase are alive.
+- **Closing the live run.** `confirm_finish.py` (71387c0165630318) does this once its processes are gone:
+  - it checks completeness from trunk.json and branch.json;
+  - it writes `.confirm_done`;
+  - it de-duplicates the `kind: branch` lines in attempts.jsonl that are identical apart from `t`, after
+    backing the file up to `attempts.jsonl.bak-<time>`.
+
+## D7. inkling-2-small excluded from the fallback ranking
+
+- **The departure.** The declared gate ranking (eligible trunks, then repair, then validity, then latency)
+  placed inkling-2-small third, which made it the fallback.
+- **The reason.** On 21 Dec, after the gate and before any confirmatory data, the coordinating session excluded
+  it as too slow:
+  - 32.9 s per step, against 2.6-4.9 s for the other models;
+  - its pilot forks completed 0 of 10 branches in about 2 hours;
+  - its estimated full run was about 3.1 h, against 0.3-0.7 h.
+- **Why it is a deviation.** The ranking had no latency threshold.
+- **Result.** The fallback is nvidia/nemotron-3.5-super-vl-120b-a12b. Section 9 already describes this; it is
+  listed here as a formal deviation. Any swap to the fallback will be recorded here before its data are
+  analysed.
+
+## D8. t01 asks for README.md; the real-repo trees have README.rst
+
+- **The mismatch.** The t01 orient prompt (`prose/envs.py` ORIENT, inherited from round 1) says
+  "Read `README.md`."
+- **Which trees.** The Werkzeug (`wz_pbkdf2`, `wz_pbkdf2_cf`) and Bottle (`bottle_hsts`) trees ship
+  `README.rst` and no `README.md`. The le trees have `README.md`.
+- **Effect.** The failed read happens in the trunk (t01), before eligibility and before the fork. It is
+  identical in every arm, so it cannot affect a paired contrast.
+- **Handling.** It may affect eligibility rates and trunk tool-error counts in the real-repo envs. Noted, and
+  not corrected.
+
+## How the final analysis is run (pre-declared)
+
+From this worktree, with `R=<main checkout>/agent-evals/mech/results_r2`:
+
+1. Once the run's processes are all gone, run `python3 mech/confirm_finish.py --root $R`. It must report
+   complete.
+2. Run `python3 mech/r2_recover_grades.py --root $R --phase confirm`. It prints counts only.
+3. Run `python3 mech/r2_analysis.py --root $R --phase confirm`. This writes
+   `$R/confirm/analysis_r2a.json`. It is the analysis of record.
+4. For transparency, also run the frozen script from git 2ea2464f. It writes `$R/confirm/analysis.json`.
