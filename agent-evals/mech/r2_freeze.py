@@ -13,7 +13,7 @@ sys.path.insert(0, str(AE / "prose"))
 import r2_arms  # noqa: E402
 from envs import ENVS  # noqa: E402
 
-FILES = ["mech/r2.py", "mech/oss_agent.py", "mech/nim_backend.py", "mech/probe_nim.py", "prose/r2_arms.py",
+FILES = ["mech/r2.py", "mech/r2_analysis.py", "mech/oss_agent.py", "mech/nim_backend.py", "mech/probe_nim.py", "prose/r2_arms.py",
          "prose/grade_r2.py", "prose/grade.py", "prose/envs.py", "prose/envs_realedit.py", "prose/envs_le.py",
          "prose/oracle_realedit.py", "prose/build.py", "prose/fetch_repos.sh",
          "prose/upstream/owasp/pbkdf2_v1.md", "prose/upstream/owasp/pbkdf2_v2.md",

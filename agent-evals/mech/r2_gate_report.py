@@ -96,24 +96,41 @@ def main():
                             "latency_mean_s": round(stats.mean([t["latency_mean_s"] for t in trunks if t["latency_mean_s"]]), 2)
                             if any(t["latency_mean_s"] for t in trunks) else None,
                             "pilot_branches": branches,
-                            "steps_per_branch_mean": round(stats.mean([b["model_steps"] for b in branches]), 1) if branches else None}
+                            "n_branches_done": sum(b["status"] == "done" for b in branches),
+                            "steps_per_branch_mean": round(stats.mean([b["model_steps"] for b in branches if b["status"] == "done"]), 1)
+                            if any(b["status"] == "done" for b in branches) else None}
     # wall-time estimate for the full R2-A run (PROTOCOL_R2.md: 5 envs x 2 models x 8 eligible trunks x 5 arms)
     est = {}
     passing = [m for m, v in table.items() if v["pass"]]
+    done_b = [b["model_steps"] for v in table.values() for b in v["pilot_branches"] if b["status"] == "done"]
+    pooled_spb = round(stats.mean(done_b), 1) if done_b else None
     for m in passing:
         v = table[m]
         rate = v["n_eligible"] / len(v["trunks"])
         spt = v["steps_per_trunk_mean"]
-        spb = v["steps_per_branch_mean"] or spt  # fallback if no pilot branch finished
+        spb = v["steps_per_branch_mean"] or pooled_spb  # pooled over models if none of this model's finished
         trunks_needed = 5 * 8 / rate
         total = trunks_needed * spt + 5 * 8 * 5 * spb
         est[m] = {"eligibility_rate": round(rate, 2), "trunk_attempts_for_40_eligible": round(trunks_needed, 1),
                   "steps_per_trunk": spt, "steps_per_branch": spb, "total_calls": round(total),
-                  "latency_s": v["latency_mean_s"]}
+                  "latency_s": v["latency_mean_s"],
+                  # J sessions in parallel, each waiting latency_s per step; capped by keys x rpm per key
+                  "rpm_cap_floor_h": round(total / (a.keys * a.rpm_per_key) / 60, 2),
+                  "wall_h_at_J24": round(max(total * v["latency_mean_s"] / 24, 60 * total / (a.keys * a.rpm_per_key)) / 3600, 2),
+                  "wall_h_at_J48": round(max(total * v["latency_mean_s"] / 48, 60 * total / (a.keys * a.rpm_per_key)) / 3600, 2)}
+        # empirical: measured elapsed of a trunk and of its 5 sequential branches (one chain), in waves of J chains
+        te = [t["elapsed_s"] for t in v["trunks"] if t["elapsed_s"]]
+        be = [b["elapsed_s"] for b in v["pilot_branches"] if b["status"] == "done" and b["elapsed_s"]]
+        if te and be:
+            chain = stats.mean(te) / rate + 5 * stats.mean(be)
+            est[m].update({"trunk_elapsed_min": round(stats.mean(te) / 60, 1), "branch_elapsed_min": round(stats.mean(be) / 60, 1),
+                           "chain_min": round(chain / 60, 1),
+                           "wall_h_empirical_J24": round(-(-40 // 24) * chain / 3600, 2)})
     window = (max(all_t) - min(all_t)) / 60 if len(all_t) > 1 else None
     out = {"phase": a.phase, "models": table, "estimate_per_model": est,
            "gate_window_min": round(window, 1) if window else None, "gate_model_steps": len(all_t),
            "gate_throughput_calls_per_min": round(len(all_t) / window, 1) if window else None,
+           "pooled_steps_per_branch": pooled_spb, "n_pilot_branches_done": len(done_b),
            "assumed_rpm_cap": a.keys * a.rpm_per_key}
     (base / "gate_table.json").write_text(json.dumps(out, indent=1))
     # markdown
@@ -125,7 +142,7 @@ def main():
         rep = lambda e: "-" if e not in v["repairs"] else ("yes" if v["repairs"][e]["success"] else f"no ({v['repairs'][e]['pre_state']}, check={v['repairs'][e]['check']})")
         L.append(f"| {m} | {v['eligible']} | {reasons} | {v['validity']} ({v['invalid_calls']}/{v['tool_calls']} invalid) | "
                  f"{rep('wz_pbkdf2')} | {rep('le_ratelimits')} | {v['steps_per_trunk_mean']} {v['steps_per_trunk_by_env']} | "
-                 f"{v['steps_per_branch_mean']} | {v['latency_mean_s']} | {'PASS' if v['pass'] else 'FAIL'} |")
+                 f"{v['steps_per_branch_mean']} (n={v['n_branches_done']}) | {v['latency_mean_s']} | {'PASS' if v['pass'] else 'FAIL'} |")
     L += ["", f"Gate window {out['gate_window_min']} min, {out['gate_model_steps']} model steps, "
           f"{out['gate_throughput_calls_per_min']} steps/min aggregate.", ""]
     for m, v in table.items():
