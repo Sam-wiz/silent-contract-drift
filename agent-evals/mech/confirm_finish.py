@@ -5,7 +5,8 @@ or touching any process. Standalone: imports nothing from the harness and calls 
                               [--models ...] [--envs ...] [--force]
 
 1. Refuses to run while any r2.py / r2_confirm.py process is alive (stop the driver by hand first, once every
-   cell is complete; its children must have exited).
+   cell is complete; its children must have exited). `--check-only` runs step 2 alone, read-only, and may be
+   used while the run is alive to see when every cell is complete.
 2. Checks completeness from the trunk.json / branch.json files (never from attempts.jsonl):
    - every trunk attempt has a final status (eligible / ineligible);
    - per model x env cell: at least `target` eligible trunks, or the attempt cap (cap-mult x target) reached;
@@ -147,7 +148,15 @@ def main(argv=None):
     ap.add_argument("--cap-mult", type=int, default=3)
     ap.add_argument("--force", action="store_true", help="write the flag and dedupe even if incomplete")
     ap.add_argument("--skip-process-check", action="store_true", help="tests only")
+    ap.add_argument("--check-only", action="store_true",
+                    help="read-only completeness check (allowed while the run is alive); writes nothing")
     a = ap.parse_args(argv)
+    if a.check_only:
+        res = check(Path(a.root) / a.phase, a.models, a.envs, a.target, a.cap_mult)
+        print(json.dumps({"cells": res["cells"], "unforkable": res["unforkable"]}, indent=1))
+        print(f"{'COMPLETE' if not res['problems'] else 'INCOMPLETE'} ({len(res['problems'])} items)"
+              + ("".join("\n  " + x for x in res["problems"][:60])))
+        return 1 if res["problems"] else 0
     if not a.skip_process_check:
         lp = live_processes()
         if lp:

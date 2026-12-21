@@ -179,7 +179,7 @@ H2 b = 5, c = 0, p = 0.0625, Holm 0.1875 in both).
   - S3: the forkability check (D3);
   - a fork that exits 3 times without progress is logged `fork_failed`;
   - it refuses to start while processes of the same phase are alive.
-- **Closing the live run.** `confirm_finish.py` (71387c0165630318) does this once its processes are gone:
+- **Closing the live run.** `confirm_finish.py` (e93af5291bc0a468) does this once its processes are gone:
   - it checks completeness from trunk.json and branch.json;
   - it writes `.confirm_done`;
   - it de-duplicates the `kind: branch` lines in attempts.jsonl that are identical apart from `t`, after
@@ -214,9 +214,13 @@ H2 b = 5, c = 0, p = 0.0625, Holm 0.1875 in both).
 
 From this worktree, with `R=<main checkout>/agent-evals/mech/results_r2`:
 
-1. Once the run's processes are all gone, run `python3 mech/confirm_finish.py --root $R`. It must report
-   complete.
-2. Run `python3 mech/r2_recover_grades.py --root $R --phase confirm`. It prints counts only.
-3. Run `python3 mech/r2_analysis.py --root $R --phase confirm`. This writes
+1. While the run is alive, check progress with `python3 mech/confirm_finish.py --root $R --check-only`. This is
+   read-only and prints counts only. Repeat until it prints `COMPLETE`.
+2. Stop the original driver by hand (D6/S1: it never exits once any branch has crashed). Wait until no
+   `r2.py` or `r2_confirm.py` process is left.
+3. Run `python3 mech/confirm_finish.py --root $R`. It must report complete. It writes `.confirm_done` and
+   de-duplicates attempts.jsonl, keeping a backup.
+4. Run `python3 mech/r2_recover_grades.py --root $R --phase confirm`. It prints counts only.
+5. Run `python3 mech/r2_analysis.py --root $R --phase confirm`. This writes
    `$R/confirm/analysis_r2a.json`. It is the analysis of record.
-4. For transparency, also run the frozen script from git 2ea2464f. It writes `$R/confirm/analysis.json`.
+6. For transparency, also run the frozen script from git 2ea2464f. It writes `$R/confirm/analysis.json`.
