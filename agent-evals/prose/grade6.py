@@ -8,7 +8,8 @@
   behaviour      pre-change code: expected / other_version / wrong (any non-v1, non-v2 value)
   churn          top-level definitions from turn 2 whose source changed
                  (AST-level, docstrings included); for no-op changes any churn is unnecessary
-  reads          turns in which the contract was read (from the transcript)
+  reads          turns in which the contract was read (from the transcript; for Codex this includes
+                 code-mode `exec` reads found by grade.codex_exec_reads, also listed as exec_reads)
   tokens / cost  summed over the fork's turns 3-12
 """
 import ast
@@ -21,7 +22,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "align-chat-merged" / "src"))
 from envs import ENVS  # noqa: E402
 from envs6 import FORK_AFTER, MAIN_FILES  # noqa: E402
-from grade import PROBE_KEYS, probe_literal, run_cases  # noqa: E402  (before drive6: it shadows `grade`)
+from grade import PROBE_KEYS, codex_exec_reads, probe_literal, run_cases  # noqa: E402  (before drive6: it shadows `grade`)
 from drive6 import RESULTS, STATE, TRANSCRIPTS  # noqa: E402
 import subprocess  # noqa: E402
 
@@ -77,6 +78,13 @@ def transcript(run: str, client: str, contract: str) -> dict:
             final = e.text or final
         if e.tool_use and e.tool_use.op.is_read and contract in map(str, e.tool_use.paths):
             reads.append(e.turn)
+    exec_reads = []
+    if client == "codex":
+        # Code-mode `exec` calls whose shell command is built at run time (e.g. a `cat` mapped over a list
+        # of files) are opaque to the adapter; count them the way grade.py does for Phase 5. Both number
+        # turns from 1 within this rollout (task_started events vs user messages; checked in selftest_reads.py).
+        exec_reads = codex_exec_reads(raw, contract)
+        reads += exec_reads
     # Codex fork rollouts reference the trunk instead of copying it, so their
     # turns start at 1; shift them to session turn numbers.
     off = FORK_AFTER if client == "codex" and session.turn_count <= 12 - FORK_AFTER else 0
@@ -84,6 +92,7 @@ def transcript(run: str, client: str, contract: str) -> dict:
     extra = session.turn_count - 12 if client == "claude" and session.turn_count > 12 else 0
     reads = [t - extra if t >= 7 + extra else t for t in reads]
     return {"turns": session.turn_count + off - extra, "reads": sorted({t + off for t in reads}), "turn_offset": off - extra,
+            "exec_reads": sorted({t + off for t in exec_reads}),
             "contaminated": any(m in raw for m in LEAK_MARKERS),
             "builtin_notice_on_contract": client == "claude" and f"{contract} changed on disk" in raw,
             "report": final[-1500:]}
