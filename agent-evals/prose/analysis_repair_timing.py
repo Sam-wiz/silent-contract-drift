@@ -16,11 +16,16 @@ released, the turn of the code edit is checked by hand from transcripts/<run>/tN
 Every repaired session in these sets has a post-change read (repair requires a re-read).
 """
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
+# P6_GRADES=results6/regrade_exec takes Phase-6 reads from the grades re-parsed with Codex exec reads
+# (regrade6_reads.py) and writes repair_timing.json into that folder instead of results/.
+G6 = HERE / os.environ.get("P6_GRADES", "results6")
+OUT = RES if "P6_GRADES" not in os.environ else G6
 TAG = {"haiku": "Haiku", "sonnet": "Sonnet", "gpt-6-luna": "Luna", "gpt-6.2-sol": "Sol",
        "swe-2-medium": "Devin", "swe-2-flash-medium": "Devin"}
 AGY = {"agysonnet": "Sonnet (agy)", "agyopus": "Opus (agy)", "neon": "Neon (agy)", "carbon": "Carbon (agy)",
@@ -89,7 +94,7 @@ def fmt(c):
 def phase6():
     out = {}
     rows = []
-    for g in sorted((HERE / "results6").glob("p6-*.grade.json")):
+    for g in sorted(G6.glob("p6-*.grade.json")):
         j = json.loads(g.read_text())
         if not j.get("complete") or j["trunk"] == 99 or j["transcript"].get("contaminated"):
             continue
@@ -193,7 +198,7 @@ def main():
     rr = [k for k in HAND_CHECKED_EDIT_TURN if k.startswith(("wz_", "bottle_hsts"))]
     print(f"  upstream replays: code edited during turns 7-10 in {sum(HAND_CHECKED_EDIT_TURN[k][1] <= 10 for k in up)}/{len(up)}; "
           f"real repositories: {sum(HAND_CHECKED_EDIT_TURN[k][1] <= 10 for k in rr)}/{len(rr)}")
-    (RES / "repair_timing.json").write_text(json.dumps(out, indent=1))
+    (OUT / "repair_timing.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

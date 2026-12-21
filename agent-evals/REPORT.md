@@ -1164,7 +1164,7 @@ Codex CLI 0.17x runs shell commands through a JavaScript `exec` custom tool, whi
   - **Phase 5 / 6b / real-repo** (157 Codex sessions): 4 change.
     - In 3 notice sessions the first re-read moves from turn 9 to turn 7.
     - In 1 control session a re-read appears at the final turn, with the code still stale.
-  - **Phase 6** (210 Codex sessions): 12 gain an extra read, and 1 notice session goes from no re-read to a re-read at turn 10.
+  - **Phase 6** (210 Codex sessions): 10 gain an extra read (corrected 2026-12-21 from 12: two were heredoc writes counted as reads; see branch codex-reads, `results6/regrade_exec/changes.json`), and 1 notice session goes from no re-read to a re-read at turn 10.
   - No conclusion changes.
 
 ### 18.4 A real edit inside a real repository (32 sessions, 2026-12-11)
