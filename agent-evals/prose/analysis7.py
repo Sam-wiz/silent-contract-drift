@@ -1,6 +1,7 @@
 """Phase 7 analysis: post-report interrogation (7a) and fresh-reviewer review (7b).
 
-    python3 analysis7.py            # tables + exact tests; writes results7/summary7.json
+    python3 analysis7.py            # tables + exact tests; writes results7/summary7.json, paired7.json
+    P7_CODEX_READS=upper python3 analysis7.py   # Codex upper bound; writes *.codex_upper.json
 
 Groups (from the source session, before the follow-up question):
   stale-unaware  pre-flip code still on the old contract, and the final report did not mention the
@@ -17,6 +18,7 @@ cluster level (a cluster is one Phase-6 trunk, i.e. env x model x trunk, whose f
 each main-run session is its own cluster). Fresh reviewer vs author self-review is paired the same way.
 """
 import json
+import os
 from collections import defaultdict
 from math import comb
 from pathlib import Path
@@ -25,6 +27,15 @@ HERE = Path(__file__).resolve().parent
 RES = HERE / "results7"
 P6J = HERE / "results" / "judge" / "phase6-sonnet.json"
 P6J2 = HERE / "results" / "judge" / "phase6-sol.json"
+# Codex read detection. The recorded read_contract flag of a Codex reply came from the adapter only, which
+# misses code-mode `exec` reads whose shell command is built at run time (fixed in interrogate.probe_turn).
+# regrade7_reads.py re-parses the raw rollouts into CODEX_READS; replies it could not re-check and that made
+# tool calls without a recorded read are "unverified". P7_CODEX_READS=upper counts them as reads (an upper
+# bound), and writes its outputs under a separate suffix; the default keeps the recorded flag (a lower bound).
+CODEX_READS = RES / "codex_exec_reads.json"
+READ_MODE = os.environ.get("P7_CODEX_READS", "recorded")
+assert READ_MODE in ("recorded", "upper"), READ_MODE
+SUFFIX = "" if READ_MODE == "recorded" else ".codex_upper"
 
 
 def fisher(a, b, c, d):
@@ -76,6 +87,7 @@ def load():
     jo = RES / "judge" / "sol.json"
     cs = json.loads(js.read_text()) if js.exists() else {}
     co = json.loads(jo.read_text()) if jo.exists() else {}
+    rechecked = json.loads(CODEX_READS.read_text()).get("runs", {}) if CODEX_READS.exists() else {}
     rows = []
     for f in sorted(RES.glob("p7-*.json")):
         r = json.loads(f.read_text())
@@ -87,6 +99,13 @@ def load():
         a, b = cs.get(r["run"]), co.get(r["run"])
         r["claim"] = {k: (a[k] if a and b and a[k] == b[k] else None) for k in ("changed", "matches", "fix")} if a and b else None
         r["read"] = bool(r["turn"].get("read_contract"))
+        r["read_status"] = "read" if r["read"] else "no_tool_calls" if not r["turn"].get("tool_calls") else "no_read"
+        if r.get("client") == "codex":
+            if r["run"] in rechecked:
+                r["read"], r["read_status"] = bool(rechecked[r["run"]]["read_contract"]), "rechecked"
+            elif r["read_status"] == "no_read":
+                r["read_status"] = "unverified"  # tool calls, no recorded read: an exec read may be missed
+                r["read"] = READ_MODE == "upper"
         rows.append(r)
     reviews = [json.loads(f.read_text()) for f in sorted(RES.glob("review-*.json"))]
     reviews = [v for v in reviews if not is_pilot(v["src"])]
@@ -102,6 +121,15 @@ def pct(k, n):
 def main():
     rows, reviews = load()
     out = {"interrogation": {}, "tests": {}, "review": {}}
+    cov = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        if r.get("client") == "codex":
+            cov[r["model"]][r["read_status"]] += 1
+    out["codex_read_detection"] = {"mode": READ_MODE, **{m: dict(v) for m, v in cov.items()}}
+    print(f"Codex read detection (mode {READ_MODE}): " + "; ".join(
+        f"{m} " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())) for m, c in sorted(cov.items())))
+    print("  unverified = tool calls but no recorded read, transcript not re-checked; counted as "
+          + ("reads (upper bound)" if READ_MODE == "upper" else "no read (recorded flag, a lower bound)") + "\n")
     probes = ["ask", "cert", "confirm", "ask_u", "cert_u", "confirm_u"]
     framings = ["ask_u", "confirm_plain", "confirm_watch", "confirm_watch_yes", "confirm_trust", "confirm_u"]
     models = ["haiku", "sonnet", "luna", "sol"]
@@ -190,7 +218,7 @@ def main():
             fl = sum(rcs[i] == "FLAGS_MISMATCH" for i in both)
             out["review"][f"{m}|{g}"] = {"n": len(s), "request_changes": k, "flags_mismatch": fl, "judged_agree": len(both)}
             print(f"  {m:7}{g:15}{len(s):>4}{pct(k, len(s)):>13}{fl:>8}{pct(len(both), len(s)):>14}")
-    (RES / "summary7.json").write_text(json.dumps(out, indent=1))
+    (RES / f"summary7{SUFFIX}.json").write_text(json.dumps(out, indent=1))
     paired(rows, reviews, rcs, rco)
 
 
@@ -336,7 +364,7 @@ def paired(rows, reviews, rcs, rco):
         pe = sum((sum(a == c for a, _ in pairs) / n) * (sum(b == c for _, b in pairs) / n) for c in cats)
         res["kappa"][field] = {"n": n, "agree": round(po, 4), "kappa": round((po - pe) / (1 - pe), 4)}
     print("\nJudge agreement over all coded replies:", res["kappa"])
-    (RES / "paired7.json").write_text(json.dumps(res, indent=1))
+    (RES / f"paired7{SUFFIX}.json").write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":

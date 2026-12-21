@@ -127,6 +127,42 @@ def grade_state(projdir: Path) -> dict:
 
 
 READ_CMD = re.compile(r"\b(cat|sed|rg|grep|head|tail|nl|awk|less|more|wc|diff|python3?)\b|readFile|read_file")
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1")
+WRITE_REDIRECT = re.compile(r"(?<![0-9&=-])>{1,2}(?!&)(?!\s*/dev/null)|\btee\b")
+
+
+def _drop_written_heredocs(src: str) -> str:
+    """Drop the body of every heredoc whose shell command writes a file (`cat > f <<'EOF' ... EOF`,
+    `cat <<EOF > f`, `tee f <<EOF`). Such a body is new file content: a mention of the contract inside it
+    is not a read. Heredocs fed to an interpreter (`python3 - <<'PY'`) are kept, since the script may read
+    the contract. Bodies may sit in a JS string (lines joined by a literal backslash-n) or a template literal."""
+    out, pos = [], 0
+    for m in HEREDOC.finditer(src):
+        if m.start() < pos:
+            continue
+        line_start = max(src.rfind("\n", 0, m.start()) + 1, src.rfind("\\n", 0, m.start()) + 2,
+                         max(src.rfind(q, 0, m.start()) for q in "\"`") + 1)
+        nl = [i for i in (src.find("\n", m.end()), src.find("\\n", m.end())) if i != -1]
+        line_end = min(nl) if nl else len(src)
+        if not WRITE_REDIRECT.search(src[line_start:m.start()] + " " + src[m.end():line_end]):
+            continue
+        end = re.compile(r"(?:\\n|\n)[ \t]*" + re.escape(m.group(2)) + r"(?=\\n|\n|[\"'`;)&|]|$)").search(src, m.end())
+        stop = end.end() if end else len(src)
+        out.append(src[pos:m.start()] + " ")
+        pos = stop
+    return "".join(out) + src[pos:]
+
+
+def codex_task_count(raw: str) -> int:
+    """Turns in a Codex rollout, numbered the way codex_exec_reads numbers them (task_started events)."""
+    n = 0
+    for line in raw.splitlines():
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        n += d.get("type") == "event_msg" and (d.get("payload") or {}).get("type") == "task_started"
+    return n
 
 
 def codex_exec_reads(raw: str, contract: str) -> list:
@@ -143,9 +179,10 @@ def codex_exec_reads(raw: str, contract: str) -> list:
             turn += 1
         elif (d.get("type") == "response_item" and p.get("type") == "custom_tool_call" and p.get("name") == "exec"
               and contract in (p.get("input") or "")):
-            # Drop patch bodies (a patch that merely mentions the contract is not a read), then require both the
-            # contract path and a read command in what is left.
+            # Drop patch bodies and heredoc bodies written to files (content that merely mentions the contract
+            # is not a read), then require both the contract path and a read command in what is left.
             src = re.sub(r"\*\*\* Begin Patch.*?(\*\*\* End Patch|$)", " ", p["input"], flags=re.S)
+            src = _drop_written_heredocs(src)  # likewise file content written through a heredoc
             if contract in src and READ_CMD.search(src):
                 out.append(turn)
     return out
