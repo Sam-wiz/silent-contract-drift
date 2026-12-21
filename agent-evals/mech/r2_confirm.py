@@ -128,6 +128,7 @@ def main():
     ap.add_argument("--target", type=int, default=8)
     ap.add_argument("--cap-mult", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=24)
+    ap.add_argument("--model-jobs", nargs="*", default=[], help="per-model caps, e.g. qwen/qwen4-35b-a3b=8")
     a = ap.parse_args()
     PHASE = a.phase
     if a.cmd == "fork":
@@ -141,6 +142,10 @@ def main():
     logdir.mkdir(parents=True, exist_ok=True)
     cells = {(m, e): {"next": 1} for m in a.models for e in a.envs}
     running = {}  # name -> (Popen, kind, cell, k)
+    mcap = dict((x.split("=")[0], int(x.split("=")[1])) for x in a.model_jobs)
+
+    def room(m):
+        return len(running) < a.jobs and sum(1 for (_, _, c, _) in running.values() if c[0] == m) < mcap.get(m, a.jobs)
     unforkable = logged_kinds("unforkable")
     failed = logged_kinds("fork_failed")
     fails = {}  # (cell, k) -> consecutive fork exits without progress
@@ -194,12 +199,12 @@ def main():
             inflight = [k for k in ks if (cell, k) in busy_trunks]
             # restart attempts that died without a final status (e.g. killed), if not running
             for k in ks:
-                if statuses[k] not in ("eligible", "ineligible") and (cell, k) not in busy_trunks and len(running) < a.jobs:
+                if statuses[k] not in ("eligible", "ineligible") and (cell, k) not in busy_trunks and room(m):
                     spawn(f"trunk-{r2.mtag(m)}-{env}-{k}", ["trunk", "--model", m, "--env", env, "--idx", str(k), "--phase", PHASE], "trunk", cell, k)
                     busy_trunks.add((cell, k)); inflight.append(k)
             cap = a.cap_mult * a.target
             # launch new trunk attempts
-            while (len(elig) + len(inflight) < a.target and st["next"] <= cap and len(running) < a.jobs):
+            while (len(elig) + len(inflight) < a.target and st["next"] <= cap and room(m)):
                 k = st["next"]; st["next"] += 1
                 spawn(f"trunk-{r2.mtag(m)}-{env}-{k}", ["trunk", "--model", m, "--env", env, "--idx", str(k), "--phase", PHASE], "trunk", cell, k)
                 inflight.append(k)
@@ -207,7 +212,7 @@ def main():
             for k in sorted(elig)[: a.target]:
                 if (cell, k) in busy_forks or fork_done(m, env, k) or (m, env, k) in failed:
                     continue
-                if len(running) >= a.jobs:
+                if not room(m):
                     break
                 spawn(f"fork-{r2.mtag(m)}-{env}-{k}", ["fork", "--model", m, "--env", env, "--idx", str(k), "--phase", PHASE], "fork", cell, k)
                 busy_forks.add((cell, k))

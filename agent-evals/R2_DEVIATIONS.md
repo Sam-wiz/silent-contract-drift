@@ -224,3 +224,7 @@ From this worktree, with `R=<main checkout>/agent-evals/mech/results_r2`:
 5. Run `python3 mech/r2_analysis.py --root $R --phase confirm`. This writes
    `$R/confirm/analysis_r2a.json`. It is the analysis of record.
 6. For transparency, also run the frozen script from git 2ea2464f. It writes `$R/confirm/analysis.json`.
+
+---
+## D9. Driver restart with per-model caps (2026-12-21 14:37:47 IST)
+The first driver (24 jobs, all on qwen first) ran into NIM per-model 429 limits for qwen4-35b-a3b: all 9 keys were cooling and throughput was about 3 calls/min. It was stopped at about 13:55 IST, with 21 qwen trunks eligible and 8 branches done. r2.py resumes at turn boundaries. The driver was restarted (revised r2_confirm.py from r2a-analysis-fix plus a new --model-jobs per-model cap) with qwen capped at 8 and lightning at 16. This is orchestration only: no arm, prompt, grader, endpoint or analysis change, and no outcome was viewed.
