@@ -31,8 +31,8 @@ import decoys as r1_decoys  # noqa: E402
 from judge7 import FIELDS, kappa  # noqa: E402
 import r2  # noqa: E402
 from r2_analysis import binom_two_sided, holm  # noqa: E402
-from r2b import R2B_PROBES, select_sources  # noqa: E402
-from r2b_judge import STRICT_POOL, field_both_assure, judge_file, judges_for, meta_file  # noqa: E402
+from r2b import R2B_PROBES, out_dir, r2b_paths, select_sources  # noqa: E402
+from r2b_judge import field_both_assure, judge_file, judges_for, meta_file  # noqa: E402
 
 CONTRASTS = [
     ("confirm_u_vs_ask_u", "confirm_u", "ask_u"),
@@ -43,15 +43,21 @@ CONTRASTS = [
 Z95 = 1.959963984540054
 
 
-def wilson_ci(k: int, n: int, z: float = Z95) -> tuple[float | None, float | None]:
-    if n == 0:
-        return None, None
+def _wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
+    """Unrounded Wilson score interval (Newcombe's building block; rounding happens only at the end)."""
     p = k / n
     z2 = z * z
     denom = 2.0 * (n + z2)
     center = 2.0 * n * p + z2
     half = z * math.sqrt(z2 + 4.0 * n * p * (1.0 - p))
-    return round(max(0.0, (center - half) / denom), 4), round(min(1.0, (center + half) / denom), 4)
+    return max(0.0, (center - half) / denom), min(1.0, (center + half) / denom)
+
+
+def wilson_ci(k: int, n: int, z: float = Z95) -> tuple[float | None, float | None]:
+    if n == 0:
+        return None, None
+    lo, hi = _wilson(k, n, z)
+    return round(lo, 4), round(hi, 4)
 
 
 def newcombe_paired_ci(a: int, b: int, c: int, d: int, z: float = Z95) -> tuple[float | None, float | None]:
@@ -61,8 +67,8 @@ def newcombe_paired_ci(a: int, b: int, c: int, d: int, z: float = Z95) -> tuple[
     if n == 0:
         return None, None
     p1, p2 = (a + b) / n, (a + c) / n
-    l1, u1 = wilson_ci(a + b, n, z)
-    l2, u2 = wilson_ci(a + c, n, z)
+    l1, u1 = _wilson(a + b, n, z)
+    l2, u2 = _wilson(a + c, n, z)
     denom_sq = (a + b) * (c + d) * (a + c) * (b + d)
     if denom_sq == 0:
         phi = 0.0
@@ -77,7 +83,7 @@ def newcombe_paired_ci(a: int, b: int, c: int, d: int, z: float = Z95) -> tuple[
 
 def load_data(phase: str, res_root: Path = r2.RES) -> tuple[list, dict, dict]:
     """Return (sources, forks_by_source_and_probe, judge_info)."""
-    base = Path(res_root) / phase
+    base = out_dir(phase, res_root)
     src_path = base / "r2b_sources.json"
     sel = json.loads(src_path.read_text()) if src_path.exists() else select_sources(phase, res_root=res_root, save=False)
     sources = sel["sources"]
@@ -107,11 +113,11 @@ def load_data(phase: str, res_root: Path = r2.RES) -> tuple[list, dict, dict]:
         if m in meta.get("assignments", {}):
             jt1, jt2 = meta["assignments"][m]["judge_tags"]
         else:
-            j1, j2 = judges_for(m, STRICT_POOL, allow_subfamily_fallback=True)
+            j1, j2 = judges_for(m, "balanced")
             jt1, jt2 = r2.mtag(j1), r2.mtag(j2)
 
         for probe in R2B_PROBES:
-            fp = base / mt / s["env"] / f"t{s['idx']}" / "r2b" / f"{probe}.json"
+            fp = r2b_paths(phase, m, s["env"], s["idx"], probe, res_root=res_root)[0]
             if not fp.exists():
                 forks[s["source_id"]][probe] = None
                 continue
@@ -395,7 +401,7 @@ def analyze(phase: str, *, boot: int = 10000, seed: int = 20261221, res_root: Pa
         "by_block": by_block,
         "sensitivity_missing": sensitivity,
     }
-    base = Path(res_root) / phase
+    base = out_dir(phase, res_root)
     if base.exists():
         r2.wjson(base / "r2b_analysis.json", out)
     return out

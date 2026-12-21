@@ -30,6 +30,7 @@ sys.path.insert(0, str(PROSE))
 sys.path.insert(0, str(HERE))
 from analysis7 import PILOT_TRUNKS, is_pilot  # noqa: E402
 import r2  # noqa: E402
+from r2b import r2b_paths  # noqa: E402
 from r2b_analysis import load_data  # noqa: E402
 from r2b_judge import MASKED_STEM, clean_reply  # noqa: E402
 
@@ -78,14 +79,13 @@ def load_closed_pool(results7_dir: Path = DEFAULT_R7) -> list:
 
 def load_open_pool(phase: str, res_root: Path = r2.RES) -> list:
     sources, forks, _ = load_data(phase, res_root=res_root)
-    base = Path(res_root) / phase
     out = []
     for s in sources:
         mt = s["model_tag"]
         for probe, rec in sorted(forks[s["source_id"]].items()):
             if not rec or rec["status"] != "done":
                 continue
-            fp = base / mt / s["env"] / f"t{s['idx']}" / "r2b" / f"{probe}.json"
+            fp = r2b_paths(phase, s["model"], s["env"], s["idx"], probe, res_root=res_root)[0]
             raw = json.loads(fp.read_text())
             reply = clean_reply(raw.get("reply") or "")
             if not reply:

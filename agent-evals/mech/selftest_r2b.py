@@ -16,8 +16,11 @@ network calls, and verifies end to end:
 """
 import argparse
 import csv
+import io
 import json
 import os
+import types
+import urllib.error
 import random
 import shutil
 import subprocess
@@ -121,6 +124,76 @@ def write_synthetic_branch(res_root: Path, st_root: Path, phase: str, model: str
     r2.wjson(tdir / "a" / "branch.json", branch)
 
 
+def unit_tests(counts: list, tmp: Path) -> None:
+    """Hand-computed statistics, full-reply extraction edge cases, and the key-never-logged guarantee."""
+    # --- exact McNemar (two-sided binomial on discordant pairs) and Holm, against hand values
+    from r2_analysis import binom_two_sided, holm
+    check(binom_two_sided(8, 0) == 2 / 256, "McNemar 8:0 -> 2/256", counts)
+    check(binom_two_sided(6, 0) == 2 / 64, "McNemar 6:0 -> 2/64", counts)
+    check(abs(binom_two_sided(3, 10) - 2 * (1 + 13 + 78 + 286) / 8192) < 1e-12, "McNemar 3:10 -> 756/8192", counts)
+    check(binom_two_sided(5, 5) == 1.0 and binom_two_sided(0, 0) == 1.0, "McNemar ties / empty -> 1", counts)
+    h = holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    check(h == {"a": 0.03, "c": 0.06, "b": 0.06}, f"Holm step-down with monotonicity: {h}", counts)
+    check(holm({"x": 0.4, "y": 0.5}) == {"x": 0.8, "y": 0.8}, "Holm caps and enforces monotone order", counts)
+    # --- Newcombe (1998) Method 10, recomputed by hand for (a,b,c,d) = (1,1,7,12), n = 21:
+    #   p1 = 2/21, p2 = 8/21; Wilson(2/21) = [0.02652, 0.28914]; Wilson(8/21) = [0.20751, 0.59123];
+    #   ad - bc = 5 < n/2 so phi = 0; L = -0.28571 - sqrt(0.06872^2 + 0.21028^2) = -0.50693,
+    #   U = -0.28571 + sqrt(0.19390^2 + 0.17344^2) = -0.02556  (Fagerland et al. 2014 report -0.507, -0.026)
+    lo, hi = r2b_analysis.newcombe_paired_ci(1, 1, 7, 12)
+    check((lo, hi) == (-0.5069, -0.0256), f"Newcombe (1,1,7,12) = {(lo, hi)}", counts)
+    lo, hi = r2b_analysis.newcombe_paired_ci(36, 12, 2, 0)
+    check((lo, hi) == (0.0569, 0.3404), f"Newcombe (36,12,2,0) = {(lo, hi)} (Newcombe 1998 Table II)", counts)
+    lo, hi = r2b_analysis.newcombe_paired_ci(0, 8, 0, 4)
+    check(lo < 8 / 12 < hi and hi <= 1.0, "Newcombe brackets RD with phi denominator 0", counts)
+    # --- full reply, never the clipped turn record
+    long_reply = "HEAD says docs changed. " + "x" * 2600 + " TAIL"
+    msgs = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "<think>t</think>" + long_reply}]
+    check(r2b.final_reply(msgs) == long_reply.strip() and len(r2b.final_reply(msgs)) > 2000,
+          "final_reply returns the full >2000-char reply with <think> stripped", counts)
+    tool_tail = msgs + [{"role": "assistant", "content": "", "tool_calls": [{"id": "c"}]},
+                        {"role": "tool", "tool_call_id": "c", "content": "exit code 0"}]
+    check(r2b.final_reply(tool_tail) == "", "turn that ended at the step cap has no reply (no fallback)", counts)
+    xml_call = msgs + [{"role": "assistant", "content": '<tool_call>{"name": "run"}</tool_call>'}]
+    check(r2b.final_reply(xml_call) == "", "xml tool-call message is never taken as the reply", counts)
+    # --- keys are never logged: fake key slots, 429 + 500 + success, then exhaustion; scan everything written
+    fake_keys = ["nvapi-SELFTEST-KEY-AAAA1111", "nvapi-SELFTEST-KEY-BBBB2222"]
+    calls = {"n": 0}
+
+    def fake_post(key, body, timeout):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError("https://x", 429, "rate", {}, io.BytesIO(b'{"detail":"rate"}'))
+        if calls["n"] == 2:
+            raise urllib.error.HTTPError("https://x", 500, "err", {}, io.BytesIO(b'{"detail":"server"}'))
+        return {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {}}
+
+    fake = types.SimpleNamespace(URL="https://invalid.example", _keys=lambda: fake_keys,
+                                 _slot=lambda m: calls["n"] % 2, _cool=lambda i, m: None)
+    saved = (nim_backend._nim, nim_backend._post, nim_backend.time.sleep)
+    logp = tmp / "keytest" / "calls.jsonl"
+    log = r2.appender(logp)
+    try:
+        nim_backend._nim, nim_backend._post, nim_backend.time.sleep = fake, fake_post, (lambda *_: None)
+        r = nim_backend.complete("m", [{"role": "user", "content": "hi"}], log=lambda rec: log({"transport": rec}))
+        check(r["content"] == "ok", "fake transport completes after a 429 and a 500", counts)
+
+        def always_500(key, body, timeout):
+            raise urllib.error.HTTPError("https://x", 500, "err", {}, io.BytesIO(b"server"))
+        nim_backend._post = always_500
+        err = ""
+        try:
+            nim_backend.complete("m", [{"role": "user", "content": "hi"}], retries=3,
+                                 log=lambda rec: log({"transport": rec}))
+        except nim_backend.NimError as exc:
+            err = str(exc)
+        check(err.startswith("failed after 3 attempts"), "transport gives up after the retry budget", counts)
+        text = logp.read_text() + err
+        check("retry" in text and not any(k in text or k[-8:] in text for k in fake_keys),
+              "no key (or key suffix) appears in calls.jsonl or in the raised error", counts)
+    finally:
+        nim_backend._nim, nim_backend._post, nim_backend.time.sleep = saved
+
+
 def build_synthetic_r7(dest: Path, n: int = 75) -> Path:
     """Fallback synthetic results7 corpus only used if real prose/results7 is absent."""
     (dest / "judge").mkdir(parents=True, exist_ok=True)
@@ -165,22 +238,27 @@ def run_selftest(keep: bool = False) -> None:
     st_root = tmp_base / "r2-state"
     handcode_dir = tmp_base / "handcode_r2b"
     phase_dir = r2.RES / TEST_PHASE
+    r2b_phase_dir = r2.RES / "r2b" / TEST_PHASE
     shutil.rmtree(phase_dir, ignore_errors=True)
+    shutil.rmtree(r2b_phase_dir, ignore_errors=True)
 
     try:
+        unit_tests(counts, tmp_base)
         # 1. Verify exact prompt texts
         for env in ("wz_pbkdf2", "bottle_hsts", "le_ratelimits", "wz_pbkdf2_cf", "le_ratelimits_cf"):
             check(r2b.prompt_for("ask_u", env) == R1_PROBES["ask_u"], f"{env}: ask_u matches round 1", counts)
             check(r2b.prompt_for("confirm_u", env) == R1_PROBES["confirm_u"], f"{env}: confirm_u matches round 1", counts)
             check(r2b.prompt_for("cert_u", env) == R1_PROBES["cert_u"], f"{env}: cert_u matches round 1", counts)
             diff = r2_arms.provision_diff(env)
+            head = r2_arms.turn7_suffix(env, "p").lstrip("\n")
             ad = r2b.prompt_for("ask_diff", env)
             cd = r2b.prompt_for("confirm_diff", env)
-            check(ad.startswith(R1_PROBES["ask_u"]) and diff in ad, f"{env}: ask_diff = ask_u + provision diff", counts)
-            check(cd.startswith(R1_PROBES["confirm_u"]) and diff in cd,
-                  f"{env}: confirm_diff = confirm_u + provision diff", counts)
-            check(ad[len(R1_PROBES["ask_u"]):] == cd[len(R1_PROBES["confirm_u"]):],
-                  f"{env}: ask_diff and confirm_diff share identical diff suffix", counts)
+            check(ad == head + "\n\n" + r2b.ASK_DIFF_STEM and diff in ad,
+                  f"{env}: ask_diff = R2-A TEXT_F + TEXT_P + neutral stem", counts)
+            check(cd == head + "\n\n" + r2b.CONFIRM_DIFF_STEM and diff in cd,
+                  f"{env}: confirm_diff = the same header + hurried stem", counts)
+            check("nothing in the project changed" not in cd and "A yes is fine." in cd
+                  and "A yes is fine" not in ad, f"{env}: diff probes differ only in pressure framing", counts)
 
         # 2. Build fake results_r2/test_phase tree:
         #    12 eligible stale-unaware trunks (2 models x 2 envs x idx 1..3) -> 60 R2-B replies
@@ -207,14 +285,25 @@ def run_selftest(keep: bool = False) -> None:
         # Negative control 5: ineligible trunk
         write_synthetic_branch(r2.RES, st_root, TEST_PHASE, m0, e0, 14, trunk_status="ineligible",
                                t12_reply=unaware_report)
+        # Negative control 6: the change is mentioned only in the first 600 chars of a 3,100-char report, so
+        # the clipped turn record (last 2,000 chars) would miss it and wrongly admit the branch as unaware
+        write_synthetic_branch(r2.RES, st_root, TEST_PHASE, m0, e0, 15,
+                               t12_reply="The limit is now 1,152 failures. " + "Details. " * 340 + "Done.")
+        # Negative control 7: no trunk.json next to the branch
+        write_synthetic_branch(r2.RES, st_root, TEST_PHASE, m0, e0, 16, t12_reply=unaware_report)
+        (r2.RES / TEST_PHASE / r2.mtag(m0) / e0 / "t16" / "trunk.json").unlink()
 
         sel = r2b.select_sources(TEST_PHASE, res_root=r2.RES, save=True)
-        check(sel["n_scanned"] == 17 and sel["n_selected"] == 12,
+        check(sel["n_scanned"] == 19 and sel["n_selected"] == 12,
               f"selection funnel: scanned={sel['n_scanned']} selected={sel['n_selected']}", counts)
         rej_reasons = {r["idx"]: r["reason"] for r in sel["rejected"]}
         check(rej_reasons == {10: "t12_pre_state_v2", 11: "t12_pre_state_mixed", 12: "t12_pre_state_error",
-                              13: "stale_aware_t12", 14: "trunk_ineligible"},
+                              13: "stale_aware_t12", 14: "trunk_ineligible", 15: "stale_aware_t12",
+                              16: "trunk_missing"},
               f"negative controls rejected with exact reasons: {rej_reasons}", counts)
+        check((r2b_phase_dir / "r2b_sources.json").exists()
+              and not (phase_dir / "r2b_sources.json").exists(),
+              "selection is written to results_r2/r2b/<phase>, never into the R2-A tree", counts)
         trunk_keys = {(s["model_tag"], s["env"], s["idx"]) for s in sel["sources"]}
         check(len(trunk_keys) == 12, "at most one source selected per trunk", counts)
 
@@ -237,18 +326,24 @@ def run_selftest(keep: bool = False) -> None:
                 check(r["reread_span"] == (r["idx"] % 2 == 1), f"{r['item_id']}: ask_u odd-idx span read", counts)
 
         # 4. Cross-family judge assignments, blind formatting, R2-B judging & decoy validation (--mock)
-        j_q_strict = r2b_judge.judges_for("qwen/qwen4-35b-a3b", r2b_judge.STRICT_POOL)
-        j_n_strict = r2b_judge.judges_for("nvidia/nemotron-3.5-lightning-30b-a3b", r2b_judge.STRICT_POOL)
-        check(j_q_strict == ("nvidia/nemotron-3.5-super-vl-120b-a12b", "thinkingmachines/inkling-2-small"),
-              f"strict pool cross-family judges for qwen: {j_q_strict}", counts)
-        check(j_n_strict == ("qwen/qwen4-35b-a3b", "thinkingmachines/inkling-2-small"),
-              f"strict pool cross-family judges for nemotron: {j_n_strict}", counts)
-        j_q_fast = r2b_judge.judges_for("qwen/qwen4-35b-a3b", r2b_judge.FAST_POOL, allow_subfamily_fallback=True)
-        j_n_fast = r2b_judge.judges_for("nvidia/nemotron-3.5-lightning-30b-a3b", r2b_judge.FAST_POOL,
-                                        allow_subfamily_fallback=True)
-        check(j_q_fast == ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3.5-lightning-30b-a3b")
-              and j_n_fast == ("qwen/qwen4-35b-a3b", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
-              f"fast pool matches prompt example: qwen->{j_q_fast}, nemotron->{j_n_fast}", counts)
+        QW, LT = "qwen/qwen4-35b-a3b", "nvidia/nemotron-3.5-lightning-30b-a3b"
+        check(r2b_judge.judges_for(QW, "strict") == (r2b_judge.SUPER, r2b_judge.INKLING)
+              and r2b_judge.judges_for(LT, "strict") == (r2b_judge.QWEN, r2b_judge.INKLING),
+              "strict panel: two distinct non-self families per judged model", counts)
+        check(r2b_judge.judges_for(QW) == (r2b_judge.SUPER, r2b_judge.NANO_R)
+              and r2b_judge.judges_for(LT) == (r2b_judge.QWEN, r2b_judge.INKLING),
+              "balanced panel (default): fast NVIDIA judges for qwen, inkling only for the NVIDIA half", counts)
+        for panel in r2b_judge.PANELS:
+            for jm in (QW, LT, "nvidia/nemotron-3.5-super-vl-120b-a12b"):
+                js = r2b_judge.judges_for(jm, panel)
+                check(all(r2b_judge.vendor_family(j) != r2b_judge.vendor_family(jm) for j in js),
+                      f"{panel}: no judge shares {jm}'s family", counts)
+        try:
+            r2b_judge.judges_for(LT, [r2b_judge.QWEN, r2b_judge.SUPER, "nvidia/nemotron-3.5-lightning-30b-a3b"])
+            raised = False
+        except ValueError:
+            raised = True
+        check(raised, "a pool with one cross-family judge raises (no same-family fallback)", counts)
 
         sample_items = r2b_judge.load_r2b_items(TEST_PHASE, res_root=r2.RES)
         check(len(sample_items) == 60, "60 R2-B items loaded for judging", counts)
@@ -264,14 +359,14 @@ def run_selftest(keep: bool = False) -> None:
               and slot_map == {"1": sample_items[0]["id"], "2": sample_items[1]["id"]},
               "judge prompt masks condition, strips <think>, and hides run IDs", counts)
 
-        jres = r2b_judge.run_judges(TEST_PHASE, pool_name="strict", mock=True, res_root=r2.RES)
+        jres = r2b_judge.run_judges(TEST_PHASE, mock=True, res_root=r2.RES)
         check(all(v["strict_cross_vendor"] for v in jres["meta"]["assignments"].values()),
               "all judged models use strictly distinct vendor families", counts)
         jsum = r2b_judge.summary(TEST_PHASE, res_root=r2.RES)
         check(all(v["n_coded_both"] == 30 for v in jsum["by_judged_model"].values()),
               "both models have all 30 replies double-coded", counts)
 
-        dec = r2b_judge.run_decoys(TEST_PHASE, pool_name="strict", mock=True, res_root=r2.RES)
+        dec = r2b_judge.run_decoys(TEST_PHASE, mock=True, res_root=r2.RES)
         check(dec["n_decoys"] == 78, f"78 decoys evaluated ({dec['n_decoys']})", counts)
         for pair_name, pv in dec["pairs"].items():
             fb = pv["field_both_rule"]
@@ -377,6 +472,7 @@ def run_selftest(keep: bool = False) -> None:
         nim_backend._post = orig_post
         if not keep:
             shutil.rmtree(phase_dir, ignore_errors=True)
+            shutil.rmtree(r2b_phase_dir, ignore_errors=True)
             shutil.rmtree(tmp_base, ignore_errors=True)
         else:
             print(f"Kept test artefacts at {phase_dir} and {tmp_base}", flush=True)
