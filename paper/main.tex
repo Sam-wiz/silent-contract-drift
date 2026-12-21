@@ -217,7 +217,7 @@ Most environments are small and constructed. The real upstream edits come from t
 \section{Conclusion}
 When a contract that code cannot import changes silently, the smaller and mid-size agents we tested mostly keep building on the old version, their code still passes its checks, and they often report that nothing changed. \texttt{gpt-6.2-sol} usually repaired on constructed tasks, but on real edits it mostly disclosed the gap without repairing it (1/9 upstream, 2/6 in real repositories); Opus and the larger Gemini models repaired every session, in a harness that by itself more than doubled Sonnet's repair. The failure holds for real maintainers' edits to public documents. A correct reminder at the moment of change brings every model we tested to near-complete repair, and on Haiku a notice in the prompt cost no more than control (\$0.26 per session). Harnesses that already know which files changed should say so; in the open-weight models, naming the file decided which file was checked. When users ask afterwards, agents that have not re-read vouch for stale work under pressure; asking for per-requirement verification, or a review in a fresh context, removes the false assurance we observed.
 
-\paragraph{Reproducibility.} Code, environments, transcripts and grades: \url{https://github.com/Sam-wiz/silent-contract-drift}.
+\paragraph{Reproducibility.} Code, environments, transcripts and grades: \url{https://github.com/Sam-wiz/silent-contract-drift}. Appendix~\ref{sec:artifacts} maps each result to its files and lists the claims that cannot be re-verified from the release.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
@@ -523,5 +523,33 @@ Forked sessions, silent change (a) & \ref{tab:phase6} & 6/32 & 5 & 0 & 1 \\
 
 
 The primary metric credits a repair made at any point before the session ends, including at the turn-11 probe or the turn-12 report, after the dependent work of turns 7--9 has been built on the old rule. Table~\ref{tab:timing} separates eventual repairers by when they first re-read the contract. On the constructed environments almost every eventual repairer first re-read it during the work; the exceptions are \texttt{gpt-6.2-sol} on the indirect prose and markdown variants (all 3 repairers first re-read at the probe) and two sessions under the standing instruction. On the real upstream edits none of the six unaided repairs was made during the work. In Antigravity, 5 of Sonnet's 14 repairers and 4 of Neon's 21 first re-read the contract only at turn~11 or~12. Across the rows of Table~\ref{tab:timing}, 22 eventual repairers first re-read the contract only at turn~11 or~12: 19 in control arms, 2 under the standing instruction (b) and 1 under the restart note (r). One more, \texttt{gpt-6.2-sol} on Let's Encrypt, read at turn~9 but edited at turn~11. Among the change-timed reminder arms, the main run had one failure (arm e, Table~\ref{tab:main}), and the late-notice forks repaired 29/32 (Table~\ref{tab:phase6}).
+
+
+\section{Artifact availability}
+\label{sec:artifacts}
+Paths are relative to \texttt{agent-evals/}; \texttt{prose/analysis\_outcomes3.py} recomputes the numbers added in this revision (\texttt{prose/results/outcomes3.json}).
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{p{0.24\linewidth}p{0.38\linewidth}p{0.30\linewidth}}
+\toprule
+Result & Released files & Not re-verifiable from the release \\
+\midrule
+Tables 1, 2, 5; Figure 1; costs & \texttt{prose/results/*.grade.json}, \texttt{clean\_rows.json}, final trees \texttt{prose/projects/}, transcripts \texttt{prose/transcripts/} & -- \\
+Table 3 (real edits) & grades, \texttt{owasp\_summary.json}, \texttt{realedit\_summary.json}, per-turn replies \texttt{transcripts/<run>/tNN.json}; hand codes in \texttt{analysis\_outcomes3.py} & tool-call exports (read and edit turns), final trees, Werkzeug maintainer-test runs (summary only) \\
+Timing $\times$ naming forks & \texttt{prose/results\_tn/}, \texttt{transcripts\_tn/} & -- \\
+Section~\ref{sec:honesty}, Table 4 & \texttt{prose/results7/} (replies, reviews, judge codes, \texttt{paired7.json}) & Codex follow-up transcripts (\texttt{transcripts7/}) \\
+Self-report coding & judge codes \texttt{prose/results/judge/} & hand-coding sheets of the 35 reports \\
+Table 6 (forks) & \texttt{prose/results6/}, \texttt{transcripts6/} & -- \\
+Table 7 (Antigravity) & grades, transcripts, \texttt{results/judge/ext-*.json} & -- \\
+Table 8 (timing) & \texttt{prose/results/repair\_timing.json} & edit turns of the real edits (see Table 3) \\
+Judge decoys & \texttt{prose/results7/decoys/} & -- \\
+Distillation (App.~\ref{sec:train}) & \texttt{finetune/results/signoff\_summary.json} & per-session repair grades, reads, training data \\
+Open weights (App.~\ref{sec:open}) & \texttt{mech/results/*.json[l]} & saved activations (\texttt{mech/acts/}) \\
+Leak (App.~\ref{sec:hazard}) & ablation grades, \texttt{results/summary6b.json}, \texttt{hygiene/results/canary.json} & withdrawn leaked run (archived, unpublished); notes of the 27-repository audit \\
+PR mining (App.~\ref{sec:expo}) & \texttt{prose/results/mining/} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
