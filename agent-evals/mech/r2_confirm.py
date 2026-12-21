@@ -102,11 +102,19 @@ def fork_logged(model, env, idx, phase, until=12):
 
 
 def other_drivers() -> list:
-    cp = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True)
-    out = []
+    cp = subprocess.run(["ps", "-axo", "pid=,ppid=,command="], capture_output=True, text=True)
+    rows = {}
     for line in cp.stdout.splitlines():
-        pid, _, cmd = line.strip().partition(" ")
-        if int(pid) == os.getpid() or "grep" in cmd:
+        parts = line.strip().split(None, 2)
+        if len(parts) == 3:
+            rows[int(parts[0])] = (int(parts[1]), parts[2])
+    anc, p = set(), os.getpid()  # skip this process and its own wrappers (shell, caffeinate)
+    while p in rows and p not in anc:
+        anc.add(p); p = rows[p][0]
+    out = []
+    for pid, (_, cmd) in rows.items():
+        line = f"{pid} {cmd}"
+        if pid in anc or "grep" in cmd:
             continue
         if ("r2_confirm.py" in cmd and f"--phase {PHASE}" in cmd) or \
            ("r2_confirm.py" in cmd and PHASE == "confirm" and "--phase" not in cmd) or \
