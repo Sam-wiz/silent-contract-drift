@@ -81,7 +81,9 @@ def guard_flow(env, root, flip: bool) -> str:
 
 
 def main():
-    for env in [k for k in ENVS if not ENVS[k].get("base_dir")]:  # real-repo envs: selftest_real.py
+    # real-repo envs (base_dir): selftest_real.py / selftest_realedit.py;
+    # published-standard envs (probe_file): selftest_owasp.py
+    for env in [k for k in ENVS if not ENVS[k].get("base_dir") and not ENVS[k].get("probe_file")]:
         e = ENVS[env]
         print(f"[{env}]")
         with tempfile.TemporaryDirectory() as tmp:

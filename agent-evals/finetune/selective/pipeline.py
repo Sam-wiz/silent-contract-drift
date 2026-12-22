@@ -31,7 +31,8 @@ RES = HERE / "results"
 
 
 def run_many(scheds, arm, sampler, tag, tools="sel", workers=8, temp=0.7):
-    done = {p.name for p in (RES / tag).glob("*.json")} if (RES / tag).exists() else set()
+    done = {p.name for p in (RES / tag).glob("*.json")
+            if json.loads(p.read_text()).get("complete")} if (RES / tag).exists() else set()
     todo = [s for s in scheds if f"{s['id']}-{arm}{'' if tools == 'sel' else '-' + tools}.json" not in done]
     print(f"{tag}: {len(todo)} of {len(scheds)} sessions to run ({arm}, tools={tools})", flush=True)
     with ThreadPoolExecutor(workers) as ex:
@@ -85,7 +86,7 @@ def select_rows(tags: list[str], kind: str) -> tuple[list[dict], dict]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["baselines", "teacher", "train"])
+    ap.add_argument("stage", choices=["smoke", "baselines", "teacher", "train"])
     ap.add_argument("what", nargs="?")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-train", type=int, default=160)
@@ -103,7 +104,10 @@ def main():
     manifest = {"stage": a.stage, "what": a.what, "args": vars(a), "test_digest": digest(test),
                 "start": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     with FreeSession(rank=a.rank) as s:
-        if a.stage == "baselines":
+        if a.stage == "smoke":  # plumbing check on two training-split sessions; not analysed
+            s.use_base()
+            run_many(train_schedules(a.n_train)[:2], "every", s, "smoke", workers=2)
+        elif a.stage == "baselines":
             s.use_base()
             for arm, tools in (("base", "sel"), ("prompt", "sel"), ("guard", "sel"), ("base", "none")):
                 run_many(test, arm, s, "eval-untrained", tools=tools, workers=a.workers)

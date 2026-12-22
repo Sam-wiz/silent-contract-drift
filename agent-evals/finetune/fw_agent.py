@@ -219,7 +219,8 @@ class Sampler:
 
     def close(self):
         try:
-            self.sampler.close()
+            if self.sampler is not None:
+                self.sampler.close()
         finally:
             if self.client is not None:
                 self.service.delete_training_session()

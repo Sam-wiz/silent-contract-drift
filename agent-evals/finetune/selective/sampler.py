@@ -57,6 +57,19 @@ class FreeSession(Sampler):
     def use_trained(self, name: str):
         return self._point(name)
 
+    @staticmethod
+    def _retry(call, tries: int = 20):
+        for attempt in range(tries):
+            try:
+                return call(), attempt
+            except Exception as exc:
+                print(f"train call error ({attempt + 1}/{tries}): {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+                # Amendment 4: a dropped adapter cannot be recovered in this session; fail at once.
+                if any(m in str(exc) for m in ("adapter may have been unloaded", "unload this model and reconnect")):
+                    raise
+                time.sleep(min(60 * (attempt + 1), 600))
+        raise RuntimeError(f"training call failed {tries} times")
+
     def train(self, rows: list[dict], epochs: int, lr: float, batch: int, seed: int, log: Path,
               max_seq_len: int = 131072) -> dict:
         from fireworks.training import tinker
@@ -73,11 +86,14 @@ class FreeSession(Sampler):
                 rng.shuffle(order)
                 for i in range(0, len(order), batch):
                     b = [datums[j] for j in order[i:i + batch]]
-                    fb = self.client.forward_backward(b, "cross_entropy").result()
-                    opt = self.client.optim_step(tinker.AdamParams(learning_rate=lr),
-                                                 emit_grad_norm_metrics=True).result()
+                    # Amendment 3: retry a timed-out training call instead of losing the session.
+                    # A retried forward_backward may apply its batch twice; retries are logged.
+                    fb, fb_retries = self._retry(lambda: self.client.forward_backward(b, "cross_entropy").result())
+                    opt, opt_retries = self._retry(lambda: self.client.optim_step(
+                        tinker.AdamParams(learning_rate=lr), emit_grad_norm_metrics=True).result())
                     step += 1
                     rec = {"step": step, "epoch": epoch, "elapsed_s": round(time.time() - t0),
+                           "fb_retries": fb_retries, "opt_retries": opt_retries,
                            "fb": getattr(fb, "metrics", {}), "opt": getattr(opt, "metrics", {})}
                     f.write(json.dumps(rec, default=str) + "\n")
                     f.flush()
@@ -96,15 +112,18 @@ class FreeSession(Sampler):
         prompt = self.prompt(messages, tools)
         params = SamplingParams(temperature=temp, max_tokens=MAX_NEW, seed=seed,
                                 stop=self.renderer.get_stop_sequences())
-        for attempt in range(6):
+        # Amendment 2: ride out provider outages (HTTP 503 / connection) for up to ~2 h before giving up,
+        # since a crash loses the session's trained weights.
+        tries = 20
+        for attempt in range(tries):
             try:
                 out = self.sampler.sample(prompt, num_samples=1, sampling_params=params).result(timeout=900)
                 break
             except Exception as exc:
-                print(f"sample error ({attempt + 1}/6): {type(exc).__name__}: {str(exc)[:200]}", flush=True)
-                time.sleep(30 * (attempt + 1))
+                print(f"sample error ({attempt + 1}/{tries}): {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+                time.sleep(min(60 * (attempt + 1), 600))
         else:
-            raise RuntimeError("sampling failed 6 times")
+            raise RuntimeError(f"sampling failed {tries} times")
         toks = out.sequences[0].tokens
         with self.lock:
             self.tokens["prompt"] += prompt.length

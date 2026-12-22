@@ -1342,3 +1342,57 @@ On 32B the third prespecified test has a high baseline (a reads first in 12/27),
 The README swap seldom sends the model to README (1/27, 2/27), although the forced test moved logits toward it; it
 changes the logit far less than it changes the action. NDIF reported "cluster out of room" three times on 32B; each was
 retried, and no generation is missing or duplicated.
+
+## 19. Training a selective check into Inkling 2 Small (ink-select-1, 2026-12-19 to 2026-12-22)
+
+Preregistered in `finetune/fireworks-training-runs/ink-select-1/PREREG.md` (commit 386f83d4, before any model call), with five dated amendments (the fifth adds post-hoc analyses). All training and sampling ran on the Fireworks free tier inside the training session. Code: `finetune/selective/`. Decision: `criteria.py`; paper numbers: `paper_numbers.py`.
+
+**Question.** Can a small open model be trained to check cheaply whether a contract it read has changed (a `file_info` tool returning a version id), re-read and repair only when it has, and leave its work alone after a harmless edit, without being told?
+
+**Design.**
+- 160 training schedules in 5 environments, change before turns 3/5/6/8, contracts moved in half.
+- 40 test schedules in 6 unseen environments (4 with real upstream edits), change before turns 4/7/9.
+- Session kinds: change, harmless edit, no edit, change then harmless edit, change then revert.
+- Arms: untrained; prompt-only (one line at turn 1); always-reread distillation; selective training (median-cost filter plus two keep-best rounds); guard notice as a reference.
+- Trained arms have 2 seeds each; the `tools=none` condition was run for untrained and selective seed 0.
+
+**Results (40 test sessions per arm and seed; trained arms pooled over 2 seeds).**
+
+| Arm | Timely | Real-doc | Turn 4 | Correct by end | Needless rewrites | Check tokens / session |
+|---|---|---|---|---|---|---|
+| Untrained | 1/28 | 0/12 | 0/12 | 6/28 | 1/12 | 8,860 |
+| Prompt-only | 19/28 | 6/12 | 8/12 | 23/28 | 2/12 | 11,429 |
+| Always-reread distillation | 30/56 (16, 14) | 8/24 | 6/24 | 46/56 | 2/24 | 15,323 |
+| Selective training | 25/56 (11, 14) | 6/24 | 3/24 | 41/56 | 3/24 | 11,802 |
+| Guard notice (reference) | 25/28 | 10/12 | 11/12 | 26/28 | 1/12 | 9,559 |
+| Untrained, no tool | 2/28 | 0/12 | 0/12 | 5/28 | 4/12 | 9,468 |
+| Selective seed 0, no tool | 0/28 | 0/12 | 0/12 | 2/28 | 1/12 | 6,728 |
+
+Timely means a real change (change, change2 or revert) repaired within two turns and correct at the end. Per-seed timely counts are in brackets. Selective training called `file_info` 9.2 times per session (untrained 0.1) and re-read the contract within the repair window in 46/56 change sessions. It left 4/24 harmless or no-edit sessions with code no longer following the unchanged contract (always-reread 2/24, prompt-only 0/12).
+
+**Preregistered decision.** **Fail** (`criteria.py`, pooled over seeds, schedule-clustered bootstrap with 10,000 draws).
+- S1 fails: selective/always check tokens 0.77 (95% CI 0.68–0.86), limit 0.60.
+- S2 passes on the preregistered point-estimate rule: selective − always timely −9 points, margin −10. The CI (−23 to +4) is wide and does not establish non-inferiority.
+- S3 fails on both branches: selective − prompt-only timely −23 points (CI −41 to −6); check-token ratio to prompt-only 1.03 (CI 0.91–1.19).
+- S4 passes on the point-estimate rule: rewrites 3/24 against 2/24 (CI 0 to +14 points); again not a non-inferiority result.
+
+**Reading.** Training installed a check where the untrained model had none, but it did not reach a one-line instruction, and the notice stayed best.
+- **Turn-4 changes failed.** Changes during unrelated work were missed (selective 3/24, always-reread 6/24 timely). The models usually caught the change when dependent work began, so 16 of 56 sessions per trained arm were correct by the end but late.
+- **Noticing outran acting** (post hoc, `finetune/selective/NOTICING.md`). The untrained model never mentioned the change in 23/28 sessions, against 3/56 for selective and 9/56 for always-reread. In 11/56 selective sessions (9 and 2 by seed, each read in full) the model reported the change within the repair window, named its own stale code, and left it because the task had not asked for a fix: "I did not change the code since this message only asked for the FAQ." The teachers' per-turn instruction ("check whether work you already did depends on the old content") was removed in training, and the permission to revise finished work seems to have gone with it.
+- **The students fit their training distribution** (post hoc, `indist.py`). On the 80 fresh training-split sessions of each keep-best round, uninstructed selective students repaired 74–91% of changes on time against 82% for the teachers, at lower check cost. The shortfall is transfer to unseen environments and turns. The teachers themselves repaired turn-3 changes on time in only 12–13 of 29.
+- **Tool-bound.** Without `file_info`, selective seed 0 repaired 0/28 on time and named the old value at the probe in 22/28.
+- **Post hoc, pending (Amendment 5 B, D).** An always-reread retrain is run on the same 80 training-split sessions. Both retrained adapters run the test with and without "Code you wrote earlier in this session is yours to keep correct." at turn 1, to separate deferral from timing.
+
+**Amendments.**
+1. A two-session plumbing check before any model call.
+2. An HTTP 503 outage ended selective seed 0 in round 2; sampling now retries for up to about 2.6 hours, and the seed was rerun.
+3. A training-call timeout ended selective seed 1 at step 12; training calls now retry, and the seed was rerun.
+4. The provider dropped the adapter after step 40 of always-reread seed 1; this now fails at once, and the seed was rerun.
+
+Aborted outputs are under `selective/results/aborted/` and are unused. Logged training-call retries in the reported runs: 0 in all four final runs (`train.jsonl` per run).
+
+**Limits.**
+- One small model, two seeds, five synthetic training environments and 40 test sessions.
+- Distillation and keep-best rounds only; no reinforcement learning.
+- Check-token cost counts `file_info` calls and re-reads of files already read, not every token.
+- The late-repair, by-turn and contract-checked counts are post-hoc diagnostics.

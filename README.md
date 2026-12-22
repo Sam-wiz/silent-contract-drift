@@ -119,6 +119,7 @@ subscription or API quota.
 ```bash
 cd agent-evals/prose
 python3 selftest.py                     # offline: graders, flips, guard end-to-end
+python3 fetch_repos.py                  # pinned Bottle/Werkzeug copies for the real-repo envs
 
 # One session: env, arm, model, client
 python3 drive.py billing a --model haiku --tag haiku --client claude
