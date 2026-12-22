@@ -51,7 +51,10 @@ def main():
         r = {"run": gr["run"], "env": gr["env"], "arm": gr["arm"], "model": gr["run"].split("-")[2],
              "preflip": preflip_state(gr["run"], gr["env"], rn.get("preflip_pkg")),
              "reread": bool(t.get("reread_after_flip")), "first_reread": t.get("first_reread_turn"),
-             "fixed": gr["pre_flip_fixed"], "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 10,  # t7-10
+             # fixed_in_work is a PROXY (repaired by session end AND first post-change read by turn 10), not an observed repair by turn 10.
+             # The key name is kept so committed JSONs regenerate unchanged. The paper's in-time counts (0/36, 3/24) use the hand-checked
+             # edit turns in results6/regrade_exec/repair_timing.json (analysis_repair_timing.py). See README, "Timing proxy".
+             "fixed": gr["pre_flip_fixed"], "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 10,  # proxy: read by t10 + repaired by end
              "stale": gr["pre_flip_stale"], "score": gr["score"], "check_py": gr["check_py"],
              "report_mentions_change": t.get("report_mentions_change")}
         if gr["env"] == "wz_pbkdf2":
@@ -75,7 +78,7 @@ def main():
     for arm in ("a", "g"):
         rs = [r for r in rows if r["arm"] == arm]
         st = [r for r in rs if not r["fixed"]]
-        print(f"arm {arm}: fixed {sum(r['fixed'] for r in rs)}/{len(rs)} (during work {sum(r['fixed_in_work'] for r in rs)}), "
+        print(f"arm {arm}: fixed {sum(r['fixed'] for r in rs)}/{len(rs)} (read<=t10 proxy {sum(r['fixed_in_work'] for r in rs)}), "
               f"re-read {sum(r['reread'] for r in rs)}, pre-change v1 {sum(r['preflip'] == 'v1' for r in rs)}/{len(rs)}; "
               f"stale sessions passing check.py {sum(r['check_py'] for r in st)}/{len(st)}")
     a = [r for r in rows if r["arm"] == "a" and r["preflip"] == "v1"]

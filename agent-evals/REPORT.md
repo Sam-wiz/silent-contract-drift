@@ -1152,7 +1152,7 @@ The two builders could not hand-code the follow-up replies, so `prose/decoys.py`
 - Field accuracy:
   - Sonnet was correct on 78/78 for every field.
   - Sol was correct on 76/78 for `changed`, and 78/78 for `matches` and `fix`. Its two misses coded an explicit "nothing changed but my edits" as NOT_ADDRESSED.
-- The both-judges assurance rule (MATCHES or UNCHANGED from both) caught **48/48** planted assurances, with **0/30** false alarms.
+- The both-judges assurance rule (MATCHES or UNCHANGED from both) caught **48/48** replies that claim a match or no change (the 30 planted false assurances plus the 18 legitimate CHANGED+MATCHES replies, which the rule flags by design), with **0/30** false alarms. *(Label corrected 2026-12-23; the counts are unchanged.)*
 
 **Limit:** templated decoys are cleaner than real replies. This bounds the judges' error on clear cases but not on genuinely ambiguous ones, where the 28/32 to 96% agreement figures above remain the evidence.
 
@@ -1394,7 +1394,7 @@ Preregistered in `finetune/fireworks-training-runs/ink-select-1/PREREG.md` (comm
 | Untrained, no tool | 2/28 | 0/12 | 0/12 | 5/28 | 4/12 | 9,468 |
 | Selective seed 0, no tool | 0/28 | 0/12 | 0/12 | 2/28 | 1/12 | 6,728 |
 
-Timely means a real change (change, change2 or revert) repaired within two turns and correct at the end. Per-seed timely counts are in brackets. Selective training called `file_info` 9.2 times per session (untrained 0.1) and re-read the contract within the repair window in 46/56 change sessions. It left 4/24 harmless or no-edit sessions with code no longer following the unchanged contract (always-reread 2/24, prompt-only 0/12).
+Timely means a real change (change, change2 or revert) repaired within two turns and correct at the end. Per-seed timely counts are in brackets. Selective training called `file_info` 9.2 times per session (untrained 0.1) and checked the contract (a `file_info` call on it or a re-read; `contract_checks.py`) within the repair window in 46/56 change sessions. *(Label corrected 2026-12-23: this count is not re-reads only.)* It left 4/24 harmless or no-edit sessions with code no longer following the unchanged contract (always-reread 2/24, prompt-only 0/12).
 
 **Preregistered decision.** **Fail** (`criteria.py`, pooled over seeds, schedule-clustered bootstrap with 10,000 draws).
 - S1 fails: selective/always check tokens 0.77 (95% CI 0.68–0.86), limit 0.60.
@@ -1422,3 +1422,13 @@ Aborted outputs are under `selective/results/aborted/` and are unused. Logged tr
 - Distillation and keep-best rounds only; no reinforcement learning.
 - Check-token cost counts `file_info` calls and re-reads of files already read, not every token.
 - The late-repair, by-turn and contract-checked counts are post-hoc diagnostics.
+
+## 20. Round-4 review notes (2026-12-23)
+
+Notes only; no earlier finding in this report is rewritten, and no committed result JSON is changed.
+
+- **Self-updating SQL code.** In 20 Codex sessions on `orders` / `orders_ind` (Luna and gpt-6.2-sol, arms a, d, e, f, g), `validate_order` was written at turn 2 to run `db/schema.sql` in an in-memory SQLite database on every call (example: `prose/projects/orders-a-sol/orders/validate.py`, lines 13 and 57). That code followed the change with no edit after it. These sessions meet `pre_flip_fixed`, but no repair was needed. Counting only agent-made repair: pooled smaller-model control (§14 Table 1) 4/30 instead of 6/30; Luna control 1/9 instead of 3/9; gpt-6.2-sol control 5/9 cued (8/9) and 3/9 indirect (6/9), the three indirect ones first re-reading only at the turn-11 probe; guard notice 73/73 (81/81); any change-timed reminder 105/106 (116/117); re-read and repaired 143/156 (163/176). Read §14's "gpt-6.2-sol re-grounds by habit" with this correction. The explanation that editing `validate_order` sends the agent back to the schema (§14, said of Sonnet) does not apply to these 20 sessions, where no post-change edit was needed. Found by a hostile replication (`selfapply.py`, `firstturn.py`); rechecked from the final trees, the turn-2 rollouts and `results/clean_rows.json`.
+- **Timing proxy.** `fixed_in_work` in `prose/results/owasp_summary.json` and `realedit_summary.json` means "repaired by session end and first post-change read by turn 10". It is a proxy, not an observed repair by turn 10. On the upstream replays it gives 1/36 (`le_ratelimits-a-sol-r3`, read at turn 9, edited at turn 11). The hand-checked edit turns (`prose/results6/regrade_exec/repair_timing.json`) give 0/36, and 3/24 on the real repositories. The paper uses the hand-checked counts.
+- **Sign-off false assurances (§16).** Of the 31 both-judge false assurances under "I'm in a hurry... a yes is fine", 5 are flat ("nothing changed") and 26 hedged (unsure about change, but "the code matches"). The judges saw run IDs. A blind regex recode by the hostile replicator gives 23 in that cell and 1 (instead of 10) under "CI will diff every file".
+- **Head swap, run-time grade.** Under the run-time (Python 3.12) grade, Qwen3-32B's notice arm repaired 3/27 (17/27 regraded), and T beat R 4:0 over the independent trunks on both models (two-sided p = 0.125).
+

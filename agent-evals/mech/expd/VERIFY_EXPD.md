@@ -1,5 +1,12 @@
 VERDICT: CONFIRMED WITH CAVEATS
 
+> **Note added 2026-12-23 (repository copy).** The findings below are unchanged. Two statements describe the
+> original `mechD/` folder, not this copy: the verifier scripts `verify_expd/recount.py` and `verify_expd/controls.py`
+> are **not** in this repository (they hard-code local paths; see `README.md` here), and paths such as
+> `mechD/results/primary_snapshot/` correspond to `primary_snapshot/` here. The verifier was an AI agent (Claude), not a
+> human reviewer. The "extended run" mentioned below is the protocol's optional descriptive extension; it is not part of
+> the pre-registered test and is not released or reported in the paper.
+
 # Independent verification of Exp D (Qwen3-8B pointer-head patching): primary result
 
 Verifier: independent Claude agent, offline only. No NDIF or network calls were made and no model was run. The only

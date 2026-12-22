@@ -13,8 +13,10 @@ The study was run on 2026-12-21 in a separate working folder (`mechD/`), which i
 
 Not copied: the runner (`expd.py`, `expd_analysis.py`; their hashes are in `expd_freeze.json`), saved activations,
 the later extended run, and the verifier's two scripts, which hard-code local paths.
+The extended run is the protocol's optional, descriptive extension to the other 28 retention histories; it is not
+part of the pre-registered test and is not reported in the paper.
 
 Caveats, as in the paper: one model; 12 histories forked from 4 retention trunks, so the trunk-level sign test can
-reach at best p = 0.0625; the 12 histories were new to Qwen3-8B but share trunks with the earlier retention hold-out;
+reach at best one-sided p = 0.0625 (two-sided 0.125); the 12 histories were new to Qwen3-8B but share trunks with the earlier retention hold-out;
 the freeze-before-results order rests on local timestamps and hashes only (no commit or external timestamp before
 the run). The outcome is an emitted first tool call, not an executed read or a repair.
