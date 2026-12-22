@@ -228,3 +228,112 @@ From this worktree, with `R=<main checkout>/agent-evals/mech/results_r2`:
 ---
 ## D9. Driver restart with per-model caps (2026-12-21 14:37:47 IST)
 The first driver (24 jobs, all on qwen first) ran into NIM per-model 429 limits for qwen4-35b-a3b: all 9 keys were cooling and throughput was about 3 calls/min. It was stopped at about 13:55 IST, with 21 qwen trunks eligible and 8 branches done. r2.py resumes at turn boundaries. The driver was restarted (revised r2_confirm.py from r2a-analysis-fix plus a new --model-jobs per-model cap) with qwen capped at 8 and lightning at 16. This is orchestration only: no arm, prompt, grader, endpoint or analysis change, and no outcome was viewed.
+
+---
+## D10-D15: completion, analysis and provenance fixes after review round 3 (2026-12-23 00:46 IST)
+
+Written 2026-12-23 00:46:18 IST (from `date`), on branch `r3-fixes` (worktree `wt_r3fix`, based on 95d4318a),
+**before unblinding**. Sources: review round 3 (`scd_improve/reviews_r3/gpt.md` section F5 and the R2-A
+deviation check; `gemC.md` sections A and F1-F2). Nobody writing this entry opened any confirmatory outcome: no
+t10/t12 grade, Obtain flag or per-arm count from `results_r2/confirm`. The live run was not touched; the code was
+tested only on synthetic data (`mech/test_r2_pipeline.py`, all 7 sections pass, 125 checks; `selftest_follow.py`
+227 assertions pass). These are orchestration and analysis-gate changes: no arm, prompt, grader, endpoint or test
+statistic changes.
+
+### D10. The driver's done marker no longer counts a given-up fork as complete (orchestration)
+
+- **The gap (verified).** In `r2_confirm.py` as run since the D9 restart (sha256[:16] 80a35a434da4b3e8, git
+  95d4318a), a cell counts as finished when each of its first `target` forkable trunks is either complete or
+  logged `kind: fork_failed` (a fork that exited 3 times without progress), and the driver then writes the normal
+  `.<phase>_done`. A run with a failed fork therefore gets the same marker as a complete run.
+- **Fix.** The loop still stops once nothing more can be launched, but it then runs the file-based completeness
+  check `confirm_finish.check` (every expected model x env cell at `target` forkable eligible trunks or at the
+  3 x target attempt cap, every trunk attempt final, all five branches final for each of the first `target`
+  forkable trunks). `.<phase>_done` is written only if that check finds nothing missing. Otherwise the driver
+  writes `.<phase>_incomplete` with the problem list, prints `CONFIRM INCOMPLETE`, and exits 3.
+- **Live run.** The live driver is the unfixed version. A `.confirm_done` written by it is therefore **not**
+  evidence of completion. Completion is decided only by `confirm_finish.py` (which re-checks the files and exits 1
+  without writing when anything is missing, whatever flag exists) and by the analysis gate in D11.
+  `r2_follow.py` already re-runs `confirm_finish.check` before selection.
+- **Revised file.** `mech/r2_confirm.py` 431c57246aacf9b4.
+
+### D11. The analysis refuses empty or incomplete cohorts unless forced, and says so loudly (analysis gate)
+
+- **The gap (verified).** `r2_analysis.py` (96b46ccac933ed12, D2) checked finality only for the trunks it
+  loaded. With no trunk files at all it ran and wrote `analysis_r2a.json` with n = 0. A missing model x env cell,
+  or a cell below target with the cap not reached, was not detected.
+- **Fix.** A cohort gate, independent of which rows were loaded:
+  - every expected cell (default: the Section 9 models `qwen/qwen4-35b-a3b` and
+    `nvidia/nemotron-3.5-lightning-30b-a3b` and the five Section 2/7 envs; a recorded fallback swap is passed with
+    `--models`) must have `target` analysed trunks or have reached the attempt cap (Section 7: a capped cell
+    reports what it has);
+  - no cell outside the expected set may be present;
+  - at least one trunk must be analysed;
+  - the existing checks stay: every trunk attempt final, all five branches final for every analysed trunk.
+- **Forcing.** `--allow-incomplete` (pilots and tests only) still runs. The output then carries
+  `cohort_complete: false`, `forced_incomplete: true` and the problem list; a warning naming each gap is printed
+  to stderr; and the default output file becomes `analysis_r2a.INCOMPLETE.json`, so a forced run can never be
+  taken for the analysis of record (`analysis_r2a.json`, which `r2_follow.py` reads).
+- **Procedure.** Step 5 of "How the final analysis is run" is unchanged; it now also fails if the cohort is
+  incomplete. If a fallback swap is recorded, pass the models actually run with `--models`.
+- **Revised file.** `mech/r2_analysis.py` a59487ab57b42d33. The statistics are unchanged
+  (`test_r2_pipeline.py equiv`: frozen `contrast()` equals revised `paired()` on five seeds, Holm and the exact
+  binomial identical).
+
+### D12. A missing t06 contract state is not "v1" (analysis and completion check)
+
+- **The gap (verified).** D3 says a trunk is forkable only if `grades.t06.contract == "v1"`. The revised driver
+  enforces exactly that, but `confirm_finish.check` and `r2_analysis.load` accepted `None` (no t06 grade, or no
+  contract field) as forkable, so such a trunk could fill a target slot in the analysis and the completion check
+  while the driver would never fork it.
+- **Fix.** Both now require `contract == "v1"`. A trunk with `None` is listed as unforkable (attrition, with its
+  t06 contract state) and does not count towards the target. The grader always writes a contract state (`v1`,
+  another state, or `missing`), so `None` can arise only from a lost or absent t06 grade.
+- **Revised file.** `mech/confirm_finish.py` 93c11768dcc14d8a (was e93af5291bc0a468 in D6).
+
+### D13. prose/grade.py changed after the freeze; R2-A grading is unaffected (provenance)
+
+- **The change.** Appendix B freezes `prose/grade.py` at 67611b89334e67c3. The working tree has
+  10243767e0dfb836. The cause is commit 7c178397 (2026-12-21 13:12 IST, "Codex exec read detection in Phase 6
+  and Phase 7"), merged by 5e2983c2 at 14:36 IST. It was not logged before this entry. The live checkout
+  (95d4318a) has the changed file, so trunks and branches started after the D9 restart (14:37) import it.
+- **What changed.** Compared with the freeze commit 035168a8 by AST: two regexes added (`HEREDOC`,
+  `WRITE_REDIRECT`), two functions added (`_drop_written_heredocs`, `codex_task_count`) and one function changed
+  (`codex_exec_reads`, which now drops heredoc bodies written to files). Nothing was removed.
+- **Why R2-A is unaffected.** R2-A grades through `prose/grade_r2.py`, which imports only `run_cases` from
+  `grade.py` (`grade_r2.py:23`). The call closure of `run_cases` is {`run_cases`, `RUNNER`}, and both are
+  byte-identical to the frozen version. The only other use of `grade.py` in R2 code is
+  `grade.grade_state` inside `oss_agent.main()`, the standalone open-weight session runner, which `r2.py` does
+  not call (`r2.py` imports `MAX_STEPS`, `TEMPERATURE`, `make_agent` and `run_turn` from `oss_agent`); its
+  closure {`grade_state`, `run_cases`, `probe_literal`, `PROBE_KEYS`, `RUNNER`} is also byte-identical. No R2
+  file references `codex_exec_reads`, `codex_task_count` or `_drop_written_heredocs`. The added module-level
+  regexes only compile at import. grade.py was not reverted, and no frozen file was edited.
+
+### D14. Hash ledger for files outside Appendix B or already replaced
+
+- `mech/r2_analysis.py`: frozen 869a3d050bc9e91a (git 2ea2464f); replaced under D2 by 96b46ccac933ed12
+  (the version in the live checkout); revised under D11/D12 to a59487ab57b42d33.
+- `mech/r2_confirm.py` (not in Appendix B; D6): 4c0f1f1fff6a4c3e ran the live phase until about 13:55;
+  572ecd9cbb6783c5 was the first revision (c45fd7ed). The driver restarted under D9 was **80a35a434da4b3e8**
+  (git 95d4318a, after 69264ad6 and 95d4318a); D9 did not record this hash. Revised under D10 to
+  431c57246aacf9b4, for future phases and close-out only.
+- `mech/confirm_finish.py`: e93af5291bc0a468 (D6) -> 93c11768dcc14d8a (D12).
+- `prose/grade.py`: see D13.
+
+### D15. nim_backend.py loads an unshipped NIM client from an operator-local default path (release item)
+
+- **The issue (verified).** `mech/nim_backend.py` (frozen, fe981b4e9350f56d) loads the NVIDIA NIM client module
+  from `SCD_NIM_PATH`, whose default is an absolute path on the operator's machine outside this repository. The
+  module is not shipped, so an external clone cannot run R2 without supplying it. The backend uses only its
+  `URL` attribute and its key-rotation helpers `_keys()`, `_slot` and `_cool`.
+- **Handling.** No effect on the run or the analysis. The file is frozen and is not edited. Before any public
+  release: document the required client (done in the root README) and either ship a minimal OpenAI-compatible
+  client that reads keys from the environment, or note that `SCD_NIM_PATH` must point to one. `tools/scrub.py`
+  does not flag the path today; a release scrub should.
+
+### PROTOCOL_R2.md Section 10
+
+Section 10 ("Logged in R2_DEVIATIONS.md (D1-D8 ...)") was not part of the frozen text: at the freeze commit
+035168a8 it read "(none yet)", ec6e2651 replaced it with the pointer, and PROTOCOL_R2.md is not in the Appendix B
+hash list (r2_freeze.py hashes only the files it lists). The pointer is updated to name D1-D15. The frozen
+Sections 1-9 and Appendices A-B are unchanged.

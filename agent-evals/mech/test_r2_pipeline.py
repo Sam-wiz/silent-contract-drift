@@ -2,19 +2,24 @@
 model or NIM call, and nothing under results_r2/confirm is read or written.
 
     python3 test_r2_pipeline.py            # all sections
-    python3 test_r2_pipeline.py analysis equiv obtain recover finish driver
+    python3 test_r2_pipeline.py analysis cohort equiv obtain recover finish driver
 
 Sections:
   analysis  r2_analysis.py on a hand-built results tree with hand-computed answers (primary, Holm, literal,
             complete-case, worst/best bounds, ITT, per-model, attrition + reasons + memorisation classes,
             Obtain and P(Propagate|Obtain), t12 secondaries with le probe-exposed, _cf real-value check,
             recovered-grade merge, error branches, completeness gate)
+  cohort    D10-D12: the cohort gate refuses empty, partial, unexpected-cell and branch-incomplete cohorts unless
+            forced (then marked and written to analysis_r2a.INCOMPLETE.json); cap reached below target is accepted;
+            a trunk whose t06 grade has no contract state (None) is unforkable in both the analysis and
+            confirm_finish
   equiv     the statistics equal the frozen r2_analysis.py (git 2ea2464f) when nothing crashed
   obtain    r2_obtain_strict.span_hits_strict vs the frozen oss_agent.span_hits on real tool calls in built trees
   recover   r2_recover_grades.py grading real snapshot trees with the frozen grade_r2
   finish    confirm_finish.py completeness check, done flag, de-duplication with backup
   driver    revised r2_confirm.py in a scratch copy: crashed branch is final, no duplicate branch records,
-            unforkable trunk logged once and replaced (r2.py returns early for final trunks/branches: no model call)
+            unforkable trunk logged once and replaced (r2.py returns early for final trunks/branches: no model call);
+            D10: a fork logged `fork_failed` leaves the run incomplete: no done marker, `_incomplete` marker, exit 3
 """
 import json
 import os
@@ -178,7 +183,18 @@ def test_analysis():
     import r2_analysis as A
     root = TMP / "syn"
     build_synthetic(root)
-    out = A.main(["--root", str(root), "--phase", "syn", "--boot", "300", "--quiet", "--target", "8"])
+    COH = ["--models", M1, M2, "--envs", "le_ratelimits", "wz_pbkdf2", "wz_pbkdf2_cf", "le_ratelimits_cf"]
+    try:
+        A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet", "--target", "8", *COH])
+        check(False, "partial synthetic cohort (cells below target 8, cap not reached) refused")
+    except SystemExit as e:
+        check("incomplete cohort" in str(e) and "< target 8" in str(e), "partial synthetic cohort refused without --allow-incomplete")
+    out = A.main(["--root", str(root), "--phase", "syn", "--boot", "300", "--quiet", "--target", "8", *COH,
+                  "--allow-incomplete"])
+    check(out["cohort_complete"] is False and out["forced_incomplete"] is True and len(out["cohort_problems"]) == 8,
+          f"forced: marked incomplete, 8 expected cells below target listed (4 partial, 4 absent) ({len(out['cohort_problems'])})")
+    check((root / "syn" / "analysis_r2a.INCOMPLETE.json").exists() and not (root / "syn" / "analysis_r2a.json").exists(),
+          "forced incomplete output goes to analysis_r2a.INCOMPLETE.json, never analysis_r2a.json")
     P = out["primary"]
     check(out["n_analysed"] == 12 and out["n_trunks_attempted"] == 17, f"12 analysed of 17 attempted ({out['n_analysed']}/{out['n_trunks_attempted']})")
     check((P["H2"]["b"], P["H2"]["c"], P["H2"]["n"]) == (6, 1, 12), f"H2 primary b,c,n = 6,1,12 (crash at t11 keeps the t10 grade) got {P['H2']['b'], P['H2']['c'], P['H2']['n']}")
@@ -233,18 +249,88 @@ def test_analysis():
     check(len(out["error_branches_t10"]) == 1 and out["error_branches_t10"][0]["arm"] == "p", "error branch listed with per-case breakdown")
     # without the recovered file the lost g branch is missing -> one more trunk dropped in complete case
     os.remove(root / "syn" / "recovered_grades.json")
-    out2 = A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet"])
+    out2 = A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet", *COH, "--allow-incomplete"])
     check(out2["sensitivity"]["complete_case_t10"]["n_trunks_dropped"] == 4, "without recovery: lost grade counts as missing (4 dropped)")
     check(out2["primary"]["H1"]["b"] == 2, "without recovery: lost g -> 0 in primary (H1 b 3 -> 2)")
     # completeness gate
     os.remove(root / "syn" / "model-two" / "le_ratelimits_cf" / "t2" / "noop" / "branch.json")
     try:
-        A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet"])
+        A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet", *COH])
         check(False, "incomplete run refused")
     except SystemExit as e:
         check("no branch.json" in str(e), "incomplete run refused without --allow-incomplete")
-    out3 = A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet", "--allow-incomplete"])
+    out3 = A.main(["--root", str(root), "--phase", "syn", "--boot", "0", "--quiet", *COH, "--allow-incomplete"])
     check(out3["incomplete_items"] and out3["n_analysed"] == 12, "--allow-incomplete keeps the partly forked trunk, reports the gap")
+
+
+def test_cohort():
+    print("[cohort]")
+    import confirm_finish as F
+    import r2_analysis as A
+    env = "le_ratelimits"
+    base_args = lambda root, ph: ["--root", str(root), "--phase", ph, "--boot", "0", "--quiet"]  # noqa: E731
+
+    def refused(args, needle, label):
+        try:
+            A.main(args)
+            check(False, label)
+        except SystemExit as e:
+            check(needle in str(e), f"{label} (message has '{needle}')")
+
+    # 1. empty cohort
+    root = TMP / "coh"
+    (root / "empty").mkdir(parents=True)
+    refused(base_args(root, "empty"), "empty cohort", "empty cohort refused (protocol cells expected)")
+    refused(base_args(root, "empty") + ["--models", M1, "--envs", env], "empty cohort", "empty cohort refused (one expected cell)")
+    out = A.main(base_args(root, "empty") + ["--allow-incomplete"])
+    check(out["cohort_complete"] is False and out["n_analysed"] == 0 and any("empty cohort" in x for x in out["cohort_problems"]),
+          "forced empty cohort: marked incomplete, 'empty cohort' listed")
+    check((root / "empty" / "analysis_r2a.INCOMPLETE.json").exists() and not (root / "empty" / "analysis_r2a.json").exists(),
+          "forced empty cohort writes only analysis_r2a.INCOMPLETE.json")
+    fc = F.check(root / "empty", [M1], [env], 1, 3)
+    check(len(fc["problems"]) == 1 and "0 forkable eligible trunks" in fc["problems"][0], "confirm_finish: empty cell is incomplete")
+    # 2. a complete one-cell cohort (target 1): t1 unforkable (contract edited), t2 forked, all arms final
+    make_final_tree(root, "full", M1, env)
+    one = base_args(root, "full") + ["--models", M1, "--envs", env, "--target", "1"]
+    out = A.main(one)
+    check(out["cohort_complete"] is True and out["n_analysed"] == 1 and out["cohort_problems"] == [],
+          "complete one-cell cohort accepted without forcing")
+    check((root / "full" / "analysis_r2a.json").exists(), "complete cohort writes analysis_r2a.json")
+    # 3. an expected cell with no data, and 4. a cell outside the expected set
+    refused(base_args(root, "full") + ["--models", M1, "--envs", env, "wz_pbkdf2", "--target", "1"],
+            f"cell {M1}|wz_pbkdf2", "missing expected cell refused")
+    refused(base_args(root, "full") + ["--models", M2, "--envs", env, "--target", "1"],
+            "not in the expected cohort", "unexpected cell refused")
+    refused(base_args(root, "full") + ["--target", "1"], "not in the expected cohort",
+            "default protocol cohort: synthetic models refused")
+    # 5. cap reached below target: 2 attempts, cap 1 x 2 = 2, one analysed trunk -> reports what it has
+    out = A.main(base_args(root, "full") + ["--models", M1, "--envs", env, "--target", "2", "--cap-mult", "1"])
+    check(out["cohort_complete"] is True and out["n_analysed"] == 1, "cap reached below target is accepted (Section 7)")
+    refused(base_args(root, "full") + ["--models", M1, "--envs", env, "--target", "2"], "< target 2",
+            "below target with cap not reached refused")
+    # 6. D12: t06 contract None is not v1
+    t1 = write_trunk(root, "none", M1, env, 1, t06=mkgrade(env, "v1", "v1", contract=None))
+    t2 = write_trunk(root, "none", M1, env, 2)
+    for tdir, idx in ((t1, 1), (t2, 2)):
+        for arm, spec in zip(("a", "f", "p", "g", "noop"), ("1", "0", "0", "1", "0")):
+            write_branch(tdir, M1, env, idx, arm, spec)
+    trunks, _ = A.load(root, "none", 1, strict_obtain=False)
+    sets = {r["idx"]: r["set"] for r in trunks}
+    check(sets == {1: "unforkable", 2: "analysed"}, f"analysis: t06 contract None -> unforkable, next trunk analysed ({sets})")
+    fc = F.check(root / "none", [M1], [env], 1, 3)
+    check(fc["unforkable"] == [f"{M1}|{env}|t1 (t06 contract=None)"] and fc["cells"][f"{M1}|{env}"]["eligible_forkable"] == 1,
+          f"confirm_finish: t06 contract None listed unforkable ({fc['unforkable']})")
+    out = A.main(base_args(root, "none") + ["--models", M1, "--envs", env, "--target", "1", "--no-strict-obtain"])
+    check(out["n_analysed"] == 1 and out["attrition"][f"{M1}|{env}"]["sets"] == {"unforkable": 1, "analysed": 1},
+          "analysis attrition shows the None trunk as unforkable")
+    # only the None trunk exists -> cell below target -> refused (None never fills the target)
+    shutil.rmtree(t2)
+    refused(base_args(root, "none") + ["--models", M1, "--envs", env, "--target", "1", "--no-strict-obtain"],
+            "0 analysed trunks", "a None-contract trunk does not count towards the target")
+    check(F.check(root / "none", [M1], [env], 1, 3)["problems"] != [], "confirm_finish: None-only cell incomplete")
+    # 7. branch-level gate on an otherwise complete cohort
+    (root / "full" / "model-one" / env / "t2" / "g" / "branch.json").unlink()
+    refused(one, "no branch.json", "complete cell with a missing branch refused")
 
 
 def test_equiv():
@@ -464,8 +550,36 @@ def test_driver():
     check(cp.returncode == 0 and (root / phase / ".vtest_done").exists(), f"driver terminates with a crashed branch and writes the done flag (rc {cp.returncode}; {cp.stdout[-400:]} {cp.stderr[-400:]})")
     unf = [r for r in recs if r["kind"] == "unforkable"]
     check(len(unf) == 1 and unf[0]["idx"] == 1 and "contract=other" in unf[0]["reason"], "unforkable trunk logged once with reason")
+    check(not (root / phase / ".vtest_incomplete").exists(), "complete run: no _incomplete marker")
     check(len(recs) == n_old + 1, f"no branch records added by the driver ({len(recs) - n_old - 1} extra)")
     check("fork-model-one" not in cp.stdout, "no fork spawned for a fork whose branches are all final")
+    # D10: a fork given up as fork_failed (here pre-logged, so no fork process and no model call is spawned) must
+    # not produce a done marker
+    ph2 = "vfail"
+    _, t2 = make_final_tree(root, ph2, m, env)
+    b = json.loads((t2 / "p" / "branch.json").read_text())
+    b["status"], b["turns"] = "running", b["turns"][:3]
+    (t2 / "p" / "branch.json").write_text(json.dumps(b))
+    (root / ph2 / "attempts.jsonl").write_text(json.dumps({"t": "x", "kind": "fork_failed", "model": m, "env": env,
+                                                           "idx": 2, "exits_without_progress": 3}) + "\n")
+    cp = subprocess.run([sys.executable, str(sc / "mech" / "r2_confirm.py"), "--phase", ph2, "--models", m,
+                         "--envs", env, "--target", "1", "--jobs", "4"], env=envv, capture_output=True, text=True,
+                        timeout=300)
+    inc = root / ph2 / f".{ph2}_incomplete"
+    check(cp.returncode == 3 and not (root / ph2 / f".{ph2}_done").exists(),
+          f"fork_failed: driver stops, exit 3, NO done marker (rc {cp.returncode}; {cp.stdout[-300:]} {cp.stderr[-300:]})")
+    check(inc.exists() and "t2|p: not final" in inc.read_text() and "CONFIRM INCOMPLETE" in cp.stdout,
+          "fork_failed: _incomplete marker lists the non-final branch, loud message printed")
+    check("fork-model-one" not in cp.stdout, "fork_failed fork not re-spawned")
+    # once the branch is final, a re-run writes the done marker and removes the _incomplete marker
+    b["status"] = "crashed"
+    b["crash"] = {"turn": 9, "error": "RuntimeError: HTTP 400"}
+    (t2 / "p" / "branch.json").write_text(json.dumps(b))
+    cp = subprocess.run([sys.executable, str(sc / "mech" / "r2_confirm.py"), "--phase", ph2, "--models", m,
+                         "--envs", env, "--target", "1", "--jobs", "4"], env=envv, capture_output=True, text=True,
+                        timeout=300)
+    check(cp.returncode == 0 and (root / ph2 / f".{ph2}_done").exists() and not inc.exists(),
+          f"once every branch is final: done marker written, _incomplete removed (rc {cp.returncode})")
     # a second driver for a phase with live processes is refused
     import r2_confirm
     r2_confirm.PHASE = "confirm"
@@ -473,7 +587,7 @@ def test_driver():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["analysis", "equiv", "obtain", "recover", "finish", "driver"]
+    which = sys.argv[1:] or ["analysis", "cohort", "equiv", "obtain", "recover", "finish", "driver"]
     for w in which:
         globals()[f"test_{w}"]()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED'} (scratch: {TMP})")

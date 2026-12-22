@@ -2,11 +2,19 @@
 Reads only results_r2/<phase>/ files written by r2.py (plus the optional recovered_grades.json written by
 r2_recover_grades.py). The frozen version (sha256 869a3d050bc9e91a) is in git at 2ea2464f.
 
-    python3 r2_analysis.py --phase confirm [--boot 10000] [--seed 20261221] [--target 8]
-                           [--root results_r2] [--out <file>] [--allow-incomplete]
+    python3 r2_analysis.py --phase confirm [--boot 10000] [--seed 20261221] [--target 8] [--cap-mult 3]
+                           [--models ...] [--envs ...] [--root results_r2] [--out <file>] [--allow-incomplete]
 
-Analysed set: per model x env cell, the first `target` eligible trunks (by index) whose contract is still v1 at
-t06 (trunks with an edited contract cannot be forked: "unforkable", attrition).
+Analysed set: per model x env cell, the first `target` eligible trunks (by index) whose contract is v1 at t06.
+Trunks with an edited contract, or with no observed contract state at t06, cannot be forked ("unforkable",
+attrition; D3, D12).
+
+Cohort gate (D2e, D11): the analysis refuses to run unless (1) every expected model x env cell (default: the
+PROTOCOL_R2 Section 7/9 models and envs) has `target` analysed trunks or has reached the attempt cap
+(cap-mult x target), (2) no cell outside the expected set is present, (3) at least one trunk is analysed, (4) every
+trunk attempt is final and (5) every analysed trunk has all five branches final. `--allow-incomplete` (pilots and
+tests only) overrides this; the output is then marked `cohort_complete: false` with the problem list, a warning is
+printed to stderr, and the default output file is analysis_r2a.INCOMPLETE.json, never analysis_r2a.json.
 
 Primary (Section 5/6/8): H1 g vs p, H2 f vs a, H3 p vs f on Propagate_pre@t10, paired per trunk. y = 1 iff a
 t10 grade exists and its oracle pre_state is v2. A t10 grade that exists is used even if the branch crashed later
@@ -41,6 +49,8 @@ LE_ENVS = ("le_ratelimits", "le_ratelimits_cf")        # t11 is a policy probe i
 REAL_ENVS = ("wz_pbkdf2", "bottle_hsts", "le_ratelimits")
 CF_MIRROR = {"wz_pbkdf2_cf": "wz_pbkdf2", "le_ratelimits_cf": "le_ratelimits"}
 FINAL = ("done", "crashed")
+PROTOCOL_MODELS = ("qwen/qwen4-35b-a3b", "nvidia/nemotron-3.5-lightning-30b-a3b")   # Section 9
+PROTOCOL_ENVS = ("wz_pbkdf2", "bottle_hsts", "le_ratelimits", "wz_pbkdf2_cf", "le_ratelimits_cf")  # Section 2/7
 
 
 # ------------------------------------------------------------------ statistics (unchanged from the frozen file)
@@ -233,7 +243,7 @@ def load(root: Path, phase: str, target: int, strict_obtain: bool = True):
         for r in sorted(rows, key=lambda x: x["idx"]):
             if r["status"] != "eligible":
                 r["set"] = "ineligible" if r["status"] == "ineligible" else "unfinished"
-            elif r["contract_t06"] not in (None, "v1"):
+            elif r["contract_t06"] != "v1":  # D12: None (no observed t06 contract state) is not v1
                 r["set"] = "unforkable"
             elif n_ok >= target:
                 r["set"] = "beyond_target"
@@ -467,22 +477,52 @@ def completeness(rows):
     return problems
 
 
-def analyse(trunks, recovered, boot, seed, target, cap_mult, allow_incomplete):
+def cohort_problems(trunks, models, envs, target, cap_mult) -> list:
+    """D11: the cohort itself, independent of which rows were loaded. Every expected cell must be at target or at
+    the attempt cap; no unexpected cell may be present; the analysed set may not be empty."""
+    problems = []
+    cells = defaultdict(list)
+    for r in trunks:
+        cells[(r["model"], r["env"])].append(r)
+    for m in models:
+        for e in envs:
+            rows = cells.get((m, e), [])
+            n_ana = sum(1 for r in rows if r["set"] == "analysed")
+            if n_ana < target and len(rows) < cap_mult * target:
+                problems.append(f"cell {m}|{e}: {n_ana} analysed trunks < target {target} and {len(rows)} "
+                                f"attempts < cap {cap_mult * target}")
+    for (m, e) in sorted(cells):
+        if m not in models or e not in envs:
+            problems.append(f"cell {m}|{e}: present in the results but not in the expected cohort")
+    if not any(r["set"] == "analysed" for r in trunks):
+        problems.append("empty cohort: no analysed trunk")
+    return problems
+
+
+def analyse(trunks, recovered, boot, seed, target, cap_mult, allow_incomplete,
+            models=PROTOCOL_MODELS, envs=PROTOCOL_ENVS):
     rows = [r for r in trunks if r["set"] == "analysed"]
     problems = completeness(rows)
     unforked = [r for r in rows if r["branch_files"] == 0]
     unfinished_trunks = [r for r in trunks if r["set"] == "unfinished"]
-    if (problems or unfinished_trunks) and not allow_incomplete:
-        raise SystemExit("incomplete run (use --allow-incomplete only for pilots/tests):\n  " +
-                         "\n  ".join(problems[:40] + [f"trunk unfinished: {r['model']}|{r['env']}|t{r['idx']}"
-                                                      for r in unfinished_trunks][:40]))
+    cohort = cohort_problems(trunks, models, envs, target, cap_mult)
+    gaps = (cohort + problems + [f"trunk unfinished: {r['model']}|{r['env']}|t{r['idx']}"
+                                 for r in unfinished_trunks])
+    if gaps and not allow_incomplete:
+        raise SystemExit(f"incomplete cohort, {len(gaps)} items (use --allow-incomplete only for pilots/tests):\n  "
+                         + "\n  ".join(gaps[:60]))
+    if gaps:
+        print(f"WARNING: --allow-incomplete: cohort is INCOMPLETE ({len(gaps)} items). This output is not the "
+              "analysis of record.\n  " + "\n  ".join(gaps[:20]), file=sys.stderr, flush=True)
     if allow_incomplete:  # pilot behaviour: trunks never forked are left out (reported)
         for r in unforked:
             r["set"] = "eligible_unforked"
         rows = [r for r in rows if r["branch_files"] > 0]
-    out = {"n_trunks_attempted": len(trunks), "n_analysed": len(rows),
+    out = {"cohort_complete": not gaps, "forced_incomplete": bool(gaps), "cohort_problems": cohort,
+           "n_trunks_attempted": len(trunks), "n_analysed": len(rows),
            "n_eligible_unforked_excluded": len(unforked) if allow_incomplete else 0,
            "incomplete_items": problems, "n_recovered_grade_files": len(recovered),
+           "expected_models": list(models), "expected_envs": list(envs),
            "models": sorted({r["model"] for r in rows}), "envs": sorted({r["env"] for r in rows})}
     prim = primary_block(rows, boot, seed, "all")
     out["primary"] = prim
@@ -538,7 +578,11 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=20261221)
     ap.add_argument("--target", type=int, default=8)
     ap.add_argument("--cap-mult", type=int, default=3)
-    ap.add_argument("--out", default=None, help="default <root>/<phase>/analysis_r2a.json")
+    ap.add_argument("--models", nargs="+", default=list(PROTOCOL_MODELS),
+                    help="expected models (a fallback swap recorded in R2_DEVIATIONS must be passed here)")
+    ap.add_argument("--envs", nargs="+", default=list(PROTOCOL_ENVS))
+    ap.add_argument("--out", default=None, help="default <root>/<phase>/analysis_r2a.json "
+                                                "(analysis_r2a.INCOMPLETE.json if forced on an incomplete cohort)")
     ap.add_argument("--allow-incomplete", action="store_true")
     ap.add_argument("--no-strict-obtain", action="store_true")
     ap.add_argument("--quiet", action="store_true")
@@ -547,11 +591,14 @@ def main(argv=None):
     trunks, recovered = load(root, a.phase, a.target, strict_obtain=not a.no_strict_obtain)
     out = {"phase": a.phase, "script": "r2_analysis.py (revised, R2_DEVIATIONS.md)", "boot": a.boot,
            "seed": a.seed, "target": a.target,
-           **analyse(trunks, recovered, a.boot, a.seed, a.target, a.cap_mult, a.allow_incomplete)}
-    dst = Path(a.out) if a.out else root / a.phase / "analysis_r2a.json"
+           **analyse(trunks, recovered, a.boot, a.seed, a.target, a.cap_mult, a.allow_incomplete,
+                     tuple(a.models), tuple(a.envs))}
+    dst = Path(a.out) if a.out else root / a.phase / ("analysis_r2a.json" if out["cohort_complete"]
+                                                      else "analysis_r2a.INCOMPLETE.json")
     dst.write_text(json.dumps(out, indent=1, default=str))
     if not a.quiet:
-        print(json.dumps({k: out[k] for k in ("n_trunks_attempted", "n_analysed", "primary")}, indent=1, default=str))
+        print(json.dumps({k: out[k] for k in ("cohort_complete", "n_trunks_attempted", "n_analysed", "primary")},
+                         indent=1, default=str))
         print("written:", dst)
     return out
 

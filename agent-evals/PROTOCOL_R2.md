@@ -236,8 +236,8 @@ gate shows that these models can implement v1 and can repair it when told to. It
 
 ## 10. Deviations
 
-Logged in `R2_DEVIATIONS.md` (D1-D8, written 2026-12-21 12:53 IST, before unblinding). The text above is
-left as frozen.
+Logged in `R2_DEVIATIONS.md`: D1-D8 (written 2026-12-21 12:53 IST), D9 (14:37 IST) and D10-D15 (2026-12-23
+00:46 IST), all before unblinding. The text above is left as frozen.
 
 ## Appendix A: provision diffs (exact `{diff}` text per env)
 

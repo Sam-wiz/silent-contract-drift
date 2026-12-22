@@ -7,7 +7,7 @@ At most JOBS processes run at once. Resumable: trunks and forks already finished
 resumes at turn boundaries.
 
     python3 r2_confirm.py [--phase confirm] [--models ...] [--envs ...] [--target 8] [--jobs 24]
-Writes results_r2/<phase>/.<phase>_done when everything has finished.
+Writes results_r2/<phase>/.<phase>_done only when every expected cell is complete (D10).
 
 Revised for FUTURE phases after validation report E (R2_DEVIATIONS.md). The live `confirm` run used the earlier
 version (sha256 4c0f1f1fff6a4c3e, git 2ea2464f); these changes were not applied to it.
@@ -19,6 +19,9 @@ version (sha256 4c0f1f1fff6a4c3e, git 2ea2464f); these changes were not applied 
   `kind: unforkable`, is not counted towards the cell's eligible target, and is replaced by a new trunk attempt
   within the cap (pre-declared handling, R2_DEVIATIONS.md).
 - A fork process that exits without progress 3 times in a row is logged as `kind: fork_failed` and not re-spawned.
+  Such a fork is NOT complete: when nothing more can run, the driver checks completeness from the files
+  (confirm_finish.check) and writes `.<phase>_done` only if every expected cell is accounted for; otherwise it
+  writes `.<phase>_incomplete` and exits 3 (D10).
 - Refuses to start while another r2.py / r2_confirm.py process for this phase is alive (a second driver would
   launch a second process on every in-flight trunk/fork).
 """
@@ -141,7 +144,7 @@ def main():
     PHASE = a.phase
     if a.cmd == "fork":
         fork_logged(a.model, a.env, a.idx, PHASE)
-        return
+        return 0
     others = other_drivers()
     if others:
         raise SystemExit("refusing: processes for this phase are still alive (a second driver would duplicate "
@@ -231,9 +234,32 @@ def main():
         if all_done and not running:
             break
         time.sleep(10)
-    (r2.RES / PHASE / f".{PHASE}_done").write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
+    return finish(a.models, a.envs, a.target, a.cap_mult)
+
+
+def finish(models, envs, target, cap_mult) -> int:
+    """D10: the loop above stops once nothing more can be launched, including forks given up as `fork_failed`.
+    That is not completion. The done marker is written only if the independent file-based check
+    (confirm_finish.check: every expected model x env cell at target or at the attempt cap, and all five branches
+    final for each of the first `target` forkable trunks) finds nothing missing. Otherwise an `_incomplete` marker
+    with the problem list is written instead, and the driver exits 3."""
+    import confirm_finish
+    base = r2.RES / PHASE
+    res = confirm_finish.check(base, models, envs, target, cap_mult)
+    done, inc = base / f".{PHASE}_done", base / f".{PHASE}_incomplete"
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    if res["problems"]:
+        inc.write_text(stamp + f" r2_confirm.py: {len(res['problems'])} items missing; no done marker written\n"
+                       + "".join(x + "\n" for x in res["problems"]))
+        print(f"CONFIRM INCOMPLETE: {len(res['problems'])} items (see {inc}); .{PHASE}_done NOT written\n  "
+              + "\n  ".join(res["problems"][:40]), flush=True)
+        return 3
+    if inc.exists():
+        inc.unlink()
+    done.write_text(stamp)
     print("CONFIRM DONE", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -12,8 +12,10 @@ or touching any process. Standalone: imports nothing from the harness and calls 
    - per model x env cell: at least `target` eligible trunks, or the attempt cap (cap-mult x target) reached;
    - every one of the first `target` eligible trunks with the contract unchanged at t06 has all five branches
      final: "done" with all six turns (t07-t12), or "crashed".
-   Trunks whose contract was edited before t07 (S3: "unforkable") are listed. Incomplete items are printed and the
-   script exits 1 without writing anything, unless --force.
+   Trunks whose contract was edited before t07, or whose t06 grade has no contract state (S3/D12: "unforkable"),
+   are listed. A cell with no trunk files at all is incomplete (0 attempts < cap). A fork the driver gave up on
+   (`kind: fork_failed`) has non-final or missing branches and so is incomplete too (D10). Incomplete items are
+   printed and the script exits 1 without writing anything, unless --force.
 3. Writes <root>/<phase>/.<phase>_done (if absent).
 4. De-duplicates `kind: branch` records in attempts.jsonl: records identical apart from their timestamp `t` are
    kept once (the first occurrence). The original file is first copied to attempts.jsonl.bak-<YYYYmmdd-HHMMSS>.
@@ -71,7 +73,7 @@ def check(base: Path, models, envs, target, cap_mult) -> dict:
                 if t.get("status") != "eligible":
                     continue
                 c = ((t.get("grades") or {}).get("t06") or {}).get("contract")
-                if c not in (None, "v1"):
+                if c != "v1":  # D3/D12: only an observed v1 contract at t06 is forkable; a missing grade is not
                     unforkable.append(f"{m}|{env}|t{t['idx']} (t06 contract={c})")
                     continue
                 ok.append((t, d))
