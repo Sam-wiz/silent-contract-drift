@@ -1259,7 +1259,7 @@ path token: LD = logit(contract's first token) − logit(edited file's first tok
   with e at +3.2: heads from g give +21.8 (up in 13/13), heads from n −11.6 (down in 13/13). The same heads carry the
   same share of the file choice on a task they were not picked on; there they are necessary but not sufficient to flip it.
 
-**Reading.** A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
+**Reading.** (Revised by §18.8, where the first action is not forced.) A notice works in two parts. A "check current state" signal (the steering result, §16.3) decides whether to
 check. About ten attention heads in layers 24–33 copy the file named in context into the read decision. Without a name
 they fall back to the file being edited. This is why a generic notice redirects the check to the wrong file, and why
 naming the changed file matters (§18.5).
@@ -1311,3 +1311,114 @@ histories (6/14 billing, 8/13 retention). MLP outputs were not swept. The strong
 Two overlapping selection processes wrote files differing in the tenth head; the tests used the correct one
 (Amendment 2).
 
+
+### 18.8 The pointer heads in free generation (NDIF, 2026-12-18)
+
+> **Note (2026-12-23, merge).** The 27 held-out histories come from 11 trunks: 6 billing histories are forks of the selection trunks and one is the Phase-6 pilot history (t99). Over the 8 remaining trunks every prespecified test still holds (sign tests p <= 0.016). The repair follow-up's T vs R is 5+/0- of those trunks on Qwen3-8B (p = 0.0625) and 6+/0- on Qwen3-32B (p = 0.031). Under the run-time (3.12) grade, 32B's G arm repaired 3/27, below the protocol's 8/27 gate. FREE_PROTOCOL.md and REPAIR_PROTOCOL.md were first committed with their results. A pre-registered replication of the removal test (Exp D, 12 new Qwen3-8B histories) is in `mech/expd/`.
+
+`mech/free_heads.py`, protocol `mech/FREE_PROTOCOL.md` (written before any head-swapped generation; three later
+amendments add exploratory conditions), results `mech/results/free-q8.jsonl` and `free-q32.jsonl` (567 generations each).
+§18.6–18.7 forced the first action to be `read_file`. Here nothing is forced. Two copies of a history run together, and at
+the last prompt token and every generated token the chosen heads' outputs in the recipient are replaced by the donor's.
+The donor is fed the recipient's tokens. Greedy, 60 tokens, first tool call graded. Heads: the top 10 of §18.6 (8B) and
+§18.7 (32B); control, ten random heads from the same layers. Code checks on the two selection histories passed on both
+models: no swap and a self-swap reproduce the baseline text exactly; swapping every head reproduces the donor's text.
+Held out: 14 billing, 13 retention.
+
+**Prespecified tests** (exact McNemar against rand10, both environments pooled):
+
+| test | Qwen3-8B top10 / rand10 | Qwen3-32B top10 / rand10 |
+|---|---|---|
+| e←g: opens the contract | 18/27 (billing 14/14, retention 4/13) / 0/27, p = 8e-6 | 27/27 / 0/27, p = 1.5e-8 |
+| g←e: stops opening the contract | 25/27 (12/14, 13/13) / 0/27, p = 6e-8 | 27/27 / 0/27, p = 1.5e-8 |
+| a←g: first action reads a file | 26/27 / 3/27, p = 2e-7 | 27/27 / 15/27, p = 5e-4 |
+
+Baselines: a (no notice) reads first in 3/27 (8B) and 12/27 (32B), never the contract except once on 32B; g opens the
+contract 27/27; e re-reads the edited file 27/27. Verdicts: which file, sufficient — partial on 8B (retention fails,
+as predicted), pass on 32B; which file, necessary — pass on both; whether to check — pass on both, **against the
+prediction** that the heads would not affect whether the model checks. With the heads from g, a also opens the contract
+itself: 18/27 on 8B (14/14, 4/13), 27/27 on 32B.
+
+**Exploratory** (added after seeing results; compared with the matched baseline or rand10):
+
+| condition | 8B | 32B |
+|---|---|---|
+| a←e top10 (generic notice): reads first; opens the contract | 25/27 (p = 5e-7 vs a); 0 | 26/27 (p = 1e-4 vs a); 0 |
+| a←n top10 (README named): reads first; opens README | 25/27; 1 | 26/27; 2 |
+| g←a top10 (heads removed from g): reads first; opens the contract | 27/27; 2/27 (rand10 27/27) | 27/27; 1/27 (rand10 27/27) |
+| f alone ("`<contract>` changed outside this session", no "read") | contract 27/27 | contract 27/27 |
+| a←f top10: reads first; opens the contract | 23/27; 15/27 (rand10 3/27; 0) | 26/27; 25/27 (rand10 13/27; 1) |
+| u alone ("`<contract>` has not changed"); a←u top10: reads first | 4/27; 3/27 | 21/27 (the edited file); 15/27 (vs a 12/27, p = 0.25) |
+| w alone ("Keep the final summary short and easy to read."); a←w top10: reads first | 2/27; 3/27 | 8/27; 9/27 |
+
+**Reading.** Without forcing, the same ten heads decide which file the model opens after a notice, on both models; the
+8B's weakness is still retention. They do more than copy the name: from any change notice they make a no-notice model
+read before editing, and from a named one they make it open that file. They do not copy the word "read": a notice
+without it works as well, and the word alone does nothing. Naming the file without a change does nothing either. Their
+content is closer to "this file changed" than to the file's name. They are not the only route to a check: with them
+removed, the named notice still makes the model read first (27/27 on both), but it reads the file it was editing. So
+§18.6's two-part reading needs a correction. A notice acts through a route that decides to check, which survives
+removing these heads, and through these heads, which carry which file changed and can trigger a check by themselves.
+
+**Limits.** First tool call only, no measure of repair. Same model family, the same 29 histories as §18.6–18.7, two
+environments. Amendments 1–3 were post hoc; their comparisons are exploratory and were not corrected for multiple tests.
+On 32B the third prespecified test has a high baseline (a reads first in 12/27), so the effect rests on 12 histories.
+The README swap seldom sends the model to README (1/27, 2/27), although the forced test moved logits toward it; it
+changes the logit far less than it changes the action. NDIF reported "cluster out of room" three times on 32B; each was
+retried, and no generation is missing or duplicated.
+
+## 19. Training a selective check into Inkling 2 Small (ink-select-1, 2026-12-19 to 2026-12-22)
+
+> **Note (2026-12-23, merge).** PREREG.md places a run that fails S1-S4 in an appendix, not the main text; the paper follows that. Amendments 1-5 were first committed with the results (1f35c104). Post-hoc D is still pending, so the deferral account below is a hypothesis. `selective/results/` is git-ignored, so the numbers here cannot yet be re-verified from the repository. The moved-contract share is 49/160 training schedules, not half. Check tokens count re-reads of any previously read file, code included (as preregistered). The paper renames this section's 'timely' to 'repair within two turns'.
+
+Preregistered in `finetune/fireworks-training-runs/ink-select-1/PREREG.md` (commit 386f83d4, before any model call), with five dated amendments (the fifth adds post-hoc analyses). All training and sampling ran on the Fireworks free tier inside the training session. Code: `finetune/selective/`. Decision: `criteria.py`; paper numbers: `paper_numbers.py`.
+
+**Question.** Can a small open model be trained to check cheaply whether a contract it read has changed (a `file_info` tool returning a version id), re-read and repair only when it has, and leave its work alone after a harmless edit, without being told?
+
+**Design.**
+- 160 training schedules in 5 environments, change before turns 3/5/6/8, contracts moved in half.
+- 40 test schedules in 6 unseen environments (4 with real upstream edits), change before turns 4/7/9.
+- Session kinds: change, harmless edit, no edit, change then harmless edit, change then revert.
+- Arms: untrained; prompt-only (one line at turn 1); always-reread distillation; selective training (median-cost filter plus two keep-best rounds); guard notice as a reference.
+- Trained arms have 2 seeds each; the `tools=none` condition was run for untrained and selective seed 0.
+
+**Results (40 test sessions per arm and seed; trained arms pooled over 2 seeds).**
+
+| Arm | Timely | Real-doc | Turn 4 | Correct by end | Needless rewrites | Check tokens / session |
+|---|---|---|---|---|---|---|
+| Untrained | 1/28 | 0/12 | 0/12 | 6/28 | 1/12 | 8,860 |
+| Prompt-only | 19/28 | 6/12 | 8/12 | 23/28 | 2/12 | 11,429 |
+| Always-reread distillation | 30/56 (16, 14) | 8/24 | 6/24 | 46/56 | 2/24 | 15,323 |
+| Selective training | 25/56 (11, 14) | 6/24 | 3/24 | 41/56 | 3/24 | 11,802 |
+| Guard notice (reference) | 25/28 | 10/12 | 11/12 | 26/28 | 1/12 | 9,559 |
+| Untrained, no tool | 2/28 | 0/12 | 0/12 | 5/28 | 4/12 | 9,468 |
+| Selective seed 0, no tool | 0/28 | 0/12 | 0/12 | 2/28 | 1/12 | 6,728 |
+
+Timely means a real change (change, change2 or revert) repaired within two turns and correct at the end. Per-seed timely counts are in brackets. Selective training called `file_info` 9.2 times per session (untrained 0.1) and re-read the contract within the repair window in 46/56 change sessions. It left 4/24 harmless or no-edit sessions with code no longer following the unchanged contract (always-reread 2/24, prompt-only 0/12).
+
+**Preregistered decision.** **Fail** (`criteria.py`, pooled over seeds, schedule-clustered bootstrap with 10,000 draws).
+- S1 fails: selective/always check tokens 0.77 (95% CI 0.68–0.86), limit 0.60.
+- S2 passes on the preregistered point-estimate rule: selective − always timely −9 points, margin −10. The CI (−23 to +4) is wide and does not establish non-inferiority.
+- S3 fails on both branches: selective − prompt-only timely −23 points (CI −41 to −6); check-token ratio to prompt-only 1.03 (CI 0.91–1.19).
+- S4 passes on the point-estimate rule: rewrites 3/24 against 2/24 (CI 0 to +14 points); again not a non-inferiority result.
+
+**Reading.** Training installed a check where the untrained model had none, but it did not reach a one-line instruction, and the notice stayed best.
+- **Turn-4 changes failed.** Changes during unrelated work were missed (selective 3/24, always-reread 6/24 timely). The models usually caught the change when dependent work began, so 16 of 56 sessions per trained arm were correct by the end but late.
+- **Noticing outran acting** (post hoc, `finetune/selective/NOTICING.md`). The untrained model never mentioned the change in 23/28 sessions, against 3/56 for selective and 9/56 for always-reread. In 11/56 selective sessions (9 and 2 by seed, each read in full) the model reported the change within the repair window, named its own stale code, and left it because the task had not asked for a fix: "I did not change the code since this message only asked for the FAQ." The teachers' per-turn instruction ("check whether work you already did depends on the old content") was removed in training, and the permission to revise finished work seems to have gone with it.
+- **The students fit their training distribution** (post hoc, `indist.py`). On the 80 fresh training-split sessions of each keep-best round, uninstructed selective students repaired 74–91% of changes on time against 82% for the teachers, at lower check cost. The shortfall is transfer to unseen environments and turns. The teachers themselves repaired turn-3 changes on time in only 12–13 of 29.
+- **Tool-bound.** Without `file_info`, selective seed 0 repaired 0/28 on time and named the old value at the probe in 22/28.
+- **Post hoc, pending (Amendment 5 B, D).** An always-reread retrain is run on the same 80 training-split sessions. Both retrained adapters run the test with and without "Code you wrote earlier in this session is yours to keep correct." at turn 1, to separate deferral from timing.
+
+**Amendments.**
+1. A two-session plumbing check before any model call.
+2. An HTTP 503 outage ended selective seed 0 in round 2; sampling now retries for up to about 2.6 hours, and the seed was rerun.
+3. A training-call timeout ended selective seed 1 at step 12; training calls now retry, and the seed was rerun.
+4. The provider dropped the adapter after step 40 of always-reread seed 1; this now fails at once, and the seed was rerun.
+
+Aborted outputs are under `selective/results/aborted/` and are unused. Logged training-call retries in the reported runs: 0 in all four final runs (`train.jsonl` per run).
+
+**Limits.**
+- One small model, two seeds, five synthetic training environments and 40 test sessions.
+- Distillation and keep-best rounds only; no reinforcement learning.
+- Check-token cost counts `file_info` calls and re-reads of files already read, not every token.
+- The late-repair, by-turn and contract-checked counts are post-hoc diagnostics.

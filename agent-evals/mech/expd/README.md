@@ -1,0 +1,20 @@
+# Exp D: pre-registered free-generation replication (Qwen3-8B)
+
+Copied here on 2026-12-23 so that the paper's Exp D claim can be checked from the repository.
+The study was run on 2026-12-21 in a separate working folder (`mechD/`), which is not part of this repository.
+
+| File | What it is |
+|---|---|
+| `PROTOCOL_EXPD.md` | The frozen protocol (sha256 `f7088be7...`, see `expd_freeze.json`). Section 14, Amendments: none. |
+| `expd_freeze.json` | Freeze time (2026-12-21 14:39:59 +0530) and the sha256 of the seven frozen files. |
+| `expd_heads.json`, `expd_controls_matched.json` | The top-10 head set, the random pool and the random and layer-matched control sets. |
+| `primary_snapshot/` | The primary run as frozen at 15:05: raw rows (`expd-q8.jsonl`, 366 rows), panel, calibration, analysis and report. `SHA256SUMS` lists the original `results/primary_snapshot/` paths; strip that prefix to check it here. |
+| `VERIFY_EXPD.md` | An independent offline recount of every primary number from the snapshot rows (verdict: confirmed with caveats). Paths in it refer to the original `mechD/` folder. |
+
+Not copied: the runner (`expd.py`, `expd_analysis.py`; their hashes are in `expd_freeze.json`), saved activations,
+the later extended run, and the verifier's two scripts, which hard-code local paths.
+
+Caveats, as in the paper: one model; 12 histories forked from 4 retention trunks, so the trunk-level sign test can
+reach at best p = 0.0625; the 12 histories were new to Qwen3-8B but share trunks with the earlier retention hold-out;
+the freeze-before-results order rests on local timestamps and hashes only (no commit or external timestamp before
+the run). The outcome is an emitted first tool call, not an executed read or a repair.
