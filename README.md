@@ -134,7 +134,9 @@ Offline checks (no network, no model calls; temp dirs only):
 
 ```bash
 cd agent-evals/prose
-python3 selftest.py            # graders, flips, guard end-to-end, 12 envs; real-repo envs SKIP without clones
+python3 selftest.py            # graders, flips, guard end-to-end, 13 envs; real-repo envs SKIP without clones
+python3 selftest6.py           # Phase-6 fork conditions: events, end-state references, notice turns
+python3 selftest_reads.py      # contract-read detection in Codex code-mode exec calls
 python3 selftest_owasp.py      # OWASP / Let's Encrypt replays: flip is the exact upstream revision
 ./fetch_repos.sh               # (network) Bottle 0.13.2, Werkzeug 5123559c + markupsafe 2.1.2 into $DRIFT_REPOS
 python3 selftest_real.py       # bottle_limits (needs the Bottle clone)
@@ -143,22 +145,25 @@ python3 ../hygiene/selftest_scan.py   # instruction-file scanner vs the observed
 ```
 
 Last run 2026-12-21, with the clones at Bottle `ab49e0c` and Werkzeug
-`5123559c`: all six selftests print ALL PASS (`selftest_scan.py`: 20 checked,
+`5123559c`: the six selftests other than `selftest6.py` and `selftest_reads.py` print ALL PASS (`selftest_scan.py`: 20 checked,
 0 mismatches), with no SKIP.
 
 Paper numbers, regenerated from the released grades and judge codes:
 
 ```bash
 cd agent-evals/prose
-python3 clean_analysis.py          # Tables 1, 2, 5; 81/81, 116/117, 0/25, 163/176 -> results/clean_rows.json (258 sessions)
+python3 clean_analysis.py          # Tables 1, 2, 6; 81/81, 116/117, 0/25, 163/176 -> results/clean_rows.json (258 sessions)
 python3 analysis_stats.py          # stratified exact tests, Firth regression, detector check -> results/stats.json
-python3 analysis_repair_timing.py  # repaired during the work vs by session end, every table -> results/repair_timing.json
+python3 analysis_repair_timing.py  # repaired during the work vs by session end (Table 10) -> results/repair_timing.json
 python3 analysis_owasp.py          # real upstream edits (Table 3) -> results/owasp_summary.json
 python3 analysis_tn.py             # timing x naming forks, unpaired and paired tests -> results_tn/summary.json
-python3 analysis6.py               # Phase-6 forked sessions (Table 6)
+python3 analysis6.py               # Phase-6 forked sessions (Table 7)
 python3 analysis7.py               # sign-off and reviewer (Table 4), paired tests, kappa -> results7/{summary7,paired7}.json
-python3 analysis_agy.py            # Antigravity (Table 7) and the harness contrast
+python3 analysis_agy.py            # Antigravity (Table 8) and the harness contrast
 python3 analysis_sensitivity.py    # pilot-free kappa and open-weight counts, Haiku cost per arm -> results/sensitivity.json
+python3 analysis_outcomes3.py      # real-edit repaired/disclosed/silent split, reviewer tallies, benign forks -> results/outcomes3.json
+python3 regrade6_reads.py          # Phase-6 reads with Codex exec reads -> results6/regrade_exec/
+python3 regrade7_reads.py          # Phase-7 Codex read flags (needs the rollouts; lists the unresolved ones)
 ```
 
 `analysis_realedit.py` re-evaluates the real-repository final trees and needs
