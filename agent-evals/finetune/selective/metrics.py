@@ -84,10 +84,22 @@ def score(log: dict) -> dict:
     return row
 
 
+RELEASED = HERE / "released"
+
+
 def load(tag: str) -> list[dict]:
+    """Score raw logs from results/<tag>/ (gitignored). Without them, or with SCD_RELEASED=1, read the
+    per-session rows that release.py wrote from those logs to released/<tag>.jsonl (committed)."""
+    import os
     d = HERE / "results" / tag
-    return [score(json.loads(f.read_text())) for f in sorted(d.glob("*.json"))
-            if json.loads(f.read_text()).get("complete")]
+    if d.exists() and os.environ.get("SCD_RELEASED") != "1":
+        return [score(json.loads(f.read_text())) for f in sorted(d.glob("*.json"))
+                if json.loads(f.read_text()).get("complete")]
+    return [json.loads(line) for line in (RELEASED / f"{tag}.jsonl").read_text().splitlines()]
+
+
+def available(tag: str) -> bool:
+    return (HERE / "results" / tag).exists() or (RELEASED / f"{tag}.jsonl").exists()
 
 
 def summary(rows: list[dict]) -> dict:

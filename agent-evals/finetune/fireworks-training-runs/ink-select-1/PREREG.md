@@ -179,3 +179,9 @@ These analyses were added after seed-0 and selective seed-1 test results were se
   - **Line alone:** if the untrained model with the line stays near 1/28, the line does not itself install checking.
   - Paired comparison per adapter (same 28 change sessions, with and without the line): exact McNemar test. Needless rewrites on the 12 harmless-edit and no-edit sessions are reported alongside, with and without the line; the line's obvious cost would be edits when nothing relevant changed.
 - **Code:** `selective/posthoc.py` (hash `cce15e96dc7cf2fb`); `harness.py`, `pipeline.py` and `sampler.py` are unchanged. Free tier only, in-session sampling only, through `fwq`. The test split is used only for the runs listed here.
+
+## Note added 2026-12-23 (after external review)
+
+- Amendments 1–5 were first committed to git together with the results (1f35c104). Their dates are as written at the time; git does not independently confirm them.
+- Line "reported as a negative result in an appendix and does not enter the main text": the public draft put the result in the main text. The merged draft moves it to an appendix as preregistered.
+- Results are now reproducible from the repository: `finetune/selective/released/` holds per-session score rows (no transcripts) and SHA-256 sums of every raw log; `SCD_RELEASED=1 python3 criteria.py` reproduces the decision exactly.

@@ -108,3 +108,10 @@ Fix: `grade()` now uses `shutil.which("python3")`. `python3 repair_heads.py regr
 Both models are interpretable (G ≥ 8). Run-time (3.12) grade for comparison: 8B T vs R 12–0 (p = 0.0005), 32B 9–0 (p = 0.004); N vs G and F vs G not significant in either.
 
 Mediation (descriptive, not prespecified): no run on either model repaired without reading the contract (0 of 324). Among runs that read it, repair was 15/27 (G), 13/18 (T), 18/27 (N), 19/27 (F) on 8B and 17/27, 19/27, 19/27, 19/27 on 32B. Steering the first action with the top-10 heads therefore buys a full repair at about the same rate as the notice or a forced read; random heads buy neither the read nor the repair. Step/context caps: 8B none; 32B 7 runs across conditions.
+
+## Errata (2026-12-23, after external review; the text above is unchanged)
+
+- The prediction "T opens the contract first in only 15 of 27" was wrong: the free-generation data give 18/27 on Qwen3-8B. The prediction is kept as written.
+- The grader fix decided the interpretability gate on Qwen3-32B: under the run-time grader (Python 3.12) G repaired 3/27, below the gate of 8; regraded with Python 3.15 it is 17/27. Qwen3-8B: 12/27 and 15/27. The paper's appendix now says so.
+- This protocol and its results were first committed to git together (b717e74c). The freeze hashes written before the runs (`logs/repair_frozen.sha`, 18 Dec 16:27 IST; first results 18:52 IST) are now committed; their timestamps are local file times, not independent evidence.
+- Histories are not independent: 27 histories come from 11 conversation starts. `cluster_tests.py` counts starts as units: T vs R 8–0 (8B) and 9–0 (32B), sign p = 0.008 and 0.004.
