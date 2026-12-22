@@ -7,6 +7,9 @@ the same start share a prefix. Counting histories as independent overstates the 
 one unit: its repair count under condition X minus under Y, then a two-sided exact sign test over the starts
 that differ. Also prints each condition's repair count under the run-time grader (Python 3.12, grade_312)
 next to the regraded count (Python 3.15, the version the task's own check.py targets).
+
+Strict rule (primary after the 2026-12-23 review): drop the two starts whose histories selected the heads
+(billing-haiku-t2/t3; 6 held-out histories fork from them), leaving 9 starts and 21 histories.
 """
 import json
 import re
@@ -26,15 +29,22 @@ def start(src):
     return f"{env}-{model}-{t}"
 
 
-for m in ("q8", "q32"):
+SELECTION_STARTS = {"billing-haiku-t2", "billing-haiku-t3"}
+
+for m, strict, key in [(m, s, k) for s in (True, False) for m in ("q8", "q32") for k in ("repaired", "grade_312")]:
     rows = [json.loads(line) for line in open(f"results/repair-{m}-regraded.jsonl")]
+    if strict:
+        rows = [r for r in rows if start(r["src"]) not in SELECTION_STARTS]
+    for r in rows:
+        r["_rep"] = bool(r["repaired"]) if key == "repaired" else bool(r["grade_312"].get("repaired"))
     by = defaultdict(lambda: defaultdict(int))
     for r in rows:
-        by[start(r["src"])][r["cond"]] += bool(r["repaired"])
+        by[start(r["src"])][r["cond"]] += r["_rep"]
     conds = sorted({r["cond"] for r in rows})
     tot = {c: sum(bool(r["repaired"]) for r in rows if r["cond"] == c) for c in conds}
     old = {c: sum(bool(r["grade_312"].get("repaired")) for r in rows if r["cond"] == c) for c in conds}
-    print(f"{m}: {len(by)} starts, {len(rows) // len(conds)} histories")
+    print(f"{m} {'strict' if strict else 'all'} starts, grade={'3.15' if key == 'repaired' else '3.12'}: "
+          f"{len(by)} starts, {len(rows) // len(conds)} histories")
     print("  repaired (regraded / run-time grader):", {c: f"{tot[c]}/{old[c]}" for c in conds})
     for x, y in (("T", "R"), ("N", "G"), ("F", "G"), ("G", "A")):
         d = [by[s][x] - by[s][y] for s in by]
