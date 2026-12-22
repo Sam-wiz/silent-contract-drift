@@ -34,6 +34,10 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
     - Controls: no compaction, and a pinned-file run (contract kept in context).
     - Related work: 2612.28359 (old-unit carryover; from the brief, not yet verified by us) and 2612.29384 (compaction livelocks; already cited in the paper as `livelock`).
     - Fits the harness section as a new condition beside timing-vs-naming and harness variance.
+    - Design notes (ilya, 2026-12-23, suggestions):
+      - Save every compaction summary and code it as stating v2, stating v1, or omitting the value. This separates "the summary carried the wrong value" from "it dropped the value and the prior won".
+      - Include a prior-conflict arm, where v2 departs from common practice, and a control arm, where v2 matches the common default.
+      - Report the existing at-change result (1/16 → 11/16) in the same table as the post-adoption result, so any "helps at the change, hurts after it" contrast is visible.
   - **#17, idle time.** The merged idle-time verification design is in `../idle-hands/MERGED_DESIGN.md` (DRAFT v2, panel-reviewed). The panel scores it weak on its own, so it is a possible long-session extension, not a priority.
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
