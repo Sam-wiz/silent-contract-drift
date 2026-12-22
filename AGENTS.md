@@ -21,7 +21,12 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
 - **Progress (2026-12-22):** baselines, teachers, seed 0 (always, select) and their evals are done. Seed-0 preliminary decision: S1/S2/S3 fail, S4 passes; timely untrained 1/28, prompt 19/28, guard 25/28, always 16/28, select 11/28; select with `tools=none` 0/28. Amendments 2 (s0 sampling outage) and 3 (s1 training-call timeout, close() bug, training-call retries) are in PREREG; aborted runs kept under `selective/results/aborted/`. Seed 1 runs via `~/drift-evals/ink-select-1/chain3.sh` (select, then always), free tier through fwq.
 - **Final result (2026-12-22, both seeds):** preregistered decision **FAIL** (S1, S3 fail; S2, S4 pass; `selective/criteria.py`). Timely: untrained 1/28, prompt 19/28, guard 25/28, always-reread 30/56, selective 25/56; check tokens select/always 0.77, select/prompt 1.03. Amendment 4 (always-s1 adapter drop) logged; 0 retried training calls in the four final runs.
 - **Post hoc (Amendment 5, written before any post-hoc run):** A in-distribution fit (`indist.py`, done: students 74–91% vs teachers 82%); B always-reread in-distribution retrain; C noticing vs acting (`noticing.py`, reviewer-written, summary in `selective/NOTICING.md`: selective defers in 11/56, mostly seed 0); D ownership line at turn 1 (`posthoc.py`, decision rules in PREREG). B and D run via `~/drift-evals/ink-select-1/chain6.sh` (free tier, fwq), logs `posthoc-{always,select}.log`.
-- **Paper:** all training placeholders filled except POSTHOC-OWN (from D). REPORT.md §19 filled. Reviewer session `ilya` gets results visibly. Nothing since 386f83d4 is committed.
+- **Paper (2026-12-23):** pushed 71b14a9e (external-review fix pack) and 629e0733 (strict held-out per-start tests, grader disclosure in main text, protocol-timing wording).
+  - Head-study strict primary: dropping the two selection starts leaves 9 starts. T vs R is 6–0 / 7–0 (p 0.031 / 0.016); under the old 3.12 grader it is 5–0 on both (p 0.0625).
+  - The POSTHOC-OWN placeholder is removed.
+  - Analysis D (chain6) is still running; when it finishes, fill its line.
+  - Before arXiv: Pranav's `merge-sam` branch (his machine only) must be pushed and merged. It puts the training study in an appendix, per PREREG.
+- **Next study (not this paper):** the merged idle-time verification design is in `../idle-hands/MERGED_DESIGN.md`. It is a draft and nothing has been run.
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
