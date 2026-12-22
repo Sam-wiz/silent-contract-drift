@@ -26,7 +26,15 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
   - The POSTHOC-OWN placeholder is removed.
   - Analysis D (chain6) is still running; when it finishes, fill its line.
   - Before arXiv: Pranav's `merge-sam` branch (his machine only) must be pushed and merged. It puts the training study in an appendix, per PREREG.
-- **Next study (not this paper):** the merged idle-time verification design is in `../idle-hands/MERGED_DESIGN.md`. It is a draft and nothing has been run.
+- **Proposed extensions (not this paper; nothing run, no compute approved).** Source: Samrudh's daily research brief, ideas #2 and #17, merged into this line on 2026-12-23 after a 5/5 vote by the ilya review panel.
+  - **#2, compaction after adoption.** Does context compaction quietly revert a spec change the agent has already adopted (a unit, an API signature)?
+    - This is not the paper's existing compaction result (Appendix, "Compaction re-grounds"), where a forced `/compact` *at* the change raised repair from 1/16 to 11/16 in Claude Code.
+    - The new question is compaction *after* the agent has read and applied v2, several turns later: does the summary carry the old value forward, so that post-compaction work reverts to v1?
+    - Stacks: Claude Code, Codex and pi. Hidden tests score compliance before and after compaction.
+    - Controls: no compaction, and a pinned-file run (contract kept in context).
+    - Related work: 2612.28359 (old-unit carryover; from the brief, not yet verified by us) and 2612.29384 (compaction livelocks; already cited in the paper as `livelock`).
+    - Fits the harness section as a new condition beside timing-vs-naming and harness variance.
+  - **#17, idle time.** The merged idle-time verification design is in `../idle-hands/MERGED_DESIGN.md` (DRAFT v2, panel-reviewed). The panel scores it weak on its own, so it is a possible long-session extension, not a priority.
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
