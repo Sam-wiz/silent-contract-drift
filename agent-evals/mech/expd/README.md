@@ -12,9 +12,13 @@ The study was run on 2026-12-21 in a separate working folder (`mechD/`), which i
 | `VERIFY_EXPD.md` | An independent offline recount of every primary number from the snapshot rows (verdict: confirmed with caveats). Paths in it refer to the original `mechD/` folder. |
 
 Not copied: the runner (`expd.py`, `expd_analysis.py`; their hashes are in `expd_freeze.json`), saved activations,
-the later extended run, and the verifier's two scripts, which hard-code local paths.
-The extended run is the protocol's optional, descriptive extension to the other 28 retention histories; it is not
-part of the pre-registered test and is not reported in the paper.
+and the verifier's two scripts, which hard-code local paths.
+`extended/` holds the protocol's optional, descriptive extension to the other 28 retention histories (finished
+23 Dec 2026 in two passes; the first hit remote out-of-memory errors that the runner retried at a smaller batch):
+`expd-q8.jsonl` is the full results file (primary rows included; take the last row per key) and
+`expd_extended_descriptive.txt` the tallies by group, arm and exposure. It is not part of the pre-registered test.
+Groups: N = removal (named-notice recipient, generic-notice donor), S = the opposite direction (generic recipient,
+named donor), R = a no-notice donor.
 
 Caveats, as in the paper: one model; 12 histories forked from 4 retention trunks, so the trunk-level sign test can
 reach at best one-sided p = 0.0625 (two-sided 0.125); the 12 histories were new to Qwen3-8B but share trunks with the earlier retention hold-out;
