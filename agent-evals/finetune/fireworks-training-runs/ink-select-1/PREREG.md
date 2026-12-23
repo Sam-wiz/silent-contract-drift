@@ -183,5 +183,5 @@ These analyses were added after seed-0 and selective seed-1 test results were se
 ## Note added 2026-12-23 (after external review)
 
 - Amendments 1–5 were first committed to git together with the results (1f35c104). Their dates are as written at the time; git does not independently confirm them.
-- Line "reported as a negative result in an appendix and does not enter the main text": the public draft put the result in the main text. The merged draft moves it to an appendix as preregistered.
+- Line "reported as a negative result in an appendix and does not enter the main text": the draft public on 2026-12-23 at commit 197f7875 broke this rule; it carried the result in the abstract, contributions, a main-text section and the Discussion. Fixed in the next commit: the full section is now an appendix ("Training the check into the model (preregistered negative result)"). The main text keeps one sentence each in the abstract, introduction and Discussion pointing to it, with no numbers.
 - Results are now reproducible from the repository: `finetune/selective/released/` holds per-session score rows (no transcripts) and SHA-256 sums of every raw log; `SCD_RELEASED=1 python3 criteria.py` reproduces the decision exactly.
