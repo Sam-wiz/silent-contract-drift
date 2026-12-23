@@ -30,7 +30,7 @@ Aborted attempts are under `results/aborted/`. They were never scored on the tes
 - A: `results/indist.json`.
 - C: `../../selective/NOTICING.md`.
 - B and D: `results/posthoc_d.json` and the post-hoc manifests, analysed with `posthoc_d.py` under the Amendment 5 rules. Both runs finished on attempt 1 (2026-12-23); Fireworks month-to-date spend unchanged at $1.81.
-  - D, selective: verdict **deferral** (5 of 7 noticed-but-late sessions converted); timely 15 → 20 of 28, McNemar p = 0.125.
+  - D, selective: post-hoc decision-rule outcome **deferral** (5 of 7 noticed-but-late sessions converted; all 4 explicit deferrals); timely 15 → 20 of 28, McNemar p = 0.125.
   - D, always-reread: N = 2, descriptive only; timely 20 → 17 of 28.
   - Untrained with the line: 3/28.
   - B: always-reread retrain 35/46 timely in distribution (teachers 82%).
