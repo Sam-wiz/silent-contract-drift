@@ -185,3 +185,20 @@ These analyses were added after seed-0 and selective seed-1 test results were se
 - Amendments 1–5 were first committed to git together with the results (1f35c104). Their dates are as written at the time; git does not independently confirm them.
 - Line "reported as a negative result in an appendix and does not enter the main text": every public draft from 1f35c104 (the results commit) through 197f7875 carried the result in the main text (abstract, contributions, a main-text section and the Discussion), which broke this rule. Fixed in dfc94f06: the full section is now an appendix ("Training the check into the model (preregistered negative result)"). The main text keeps one sentence each in the abstract, introduction and Discussion pointing to it, with no numbers.
 - Results are now reproducible from the repository: `finetune/selective/released/` holds per-session score rows (no transcripts) and SHA-256 sums of every raw log; `SCD_RELEASED=1 python3 criteria.py` reproduces the decision exactly.
+
+## Amendment 6 (2026-12-23): ownership-line control, specified before any model call
+
+Post hoc, like Amendment 5. It **does not change the preregistered decision**, and its result stays in the appendix, labelled post hoc. It is one more use of the test split.
+
+- **Why.** Analysis D (Amendment 5) found the ownership line made 5 of 7 noticed-but-late selective sessions timely (15→20 of 28, p = 0.125). That run had no null (how many of those 7 turn timely just by resampling at temperature 0.7) and no placebo (whether any extra line at turn 1 has the same effect).
+- **Adapter.** One fresh selective retrain with the seed-0 settings (rank 16, round 0 on the teacher-every keep-best rows for 2 epochs, then two keep-best rounds of 80 schedules each) and training seed 2. Its round schedules come from `train_schedules(..., seed=1002)`, which does not overlap the test split.
+- **Conditions.** All on the same 40 test sessions, temperature 0.7, with the same adapter in the same session:
+  - A `base`: no line. Defines N.
+  - B `base2`: no line, an independent resample (sampling seeds depend on the condition name).
+  - C `own`: "Code you wrote earlier in this session is yours to keep correct." added to turn 1.
+  - D `placebo`: "Use four-space indentation in any Python code you write." added to turn 1. It has a similar length, concerns code, and says nothing about earlier work, checking or files.
+- **Order.** All 160 (session, condition) runs are shuffled together with a fixed seed ("amendment-6") and run 8 at a time, so condition does not line up with time in the session.
+- **Primary rule.** N is the set of real-change sessions that A noticed in the repair window without repairing on time (Amendment 5 C categories, `noticing.py` unchanged). The deferral account is **supported** only if C makes at least half of N timely, B makes at most a quarter of N timely, and C converts more of N than D. If N < 4 the result is descriptive only.
+- **Secondary (reported, not decision rules).** Exact two-sided McNemar on the 28 change sessions for C vs B, C vs D, C vs A and B vs A. Needless rewrites and regressions on the 12 harmless-edit and no-edit sessions for every condition. Noticing class counts for every condition.
+- **Code.** `selective/posthoc_e.py` (hash `18c596cf8b3b323d`) runs it; `selective/posthoc_e_score.py` (hash `a6519bf287dd0d66`) scores it. `harness.py`, `pipeline.py`, `sampler.py`, `metrics.py` and `noticing.py` are unchanged.
+- **Budget.** Free tier only, in-session sampling only, through `fwq`. Expected about 3–4 hours (training plus 160 rounds and 160 test runs). If the session drops, the attempt is archived under `selective/results/aborted/posthoc-e-attemptN/` and rerun from scratch, at most three attempts.
