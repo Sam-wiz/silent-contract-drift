@@ -25,6 +25,8 @@ NIM tier. Envs: `wz_pbkdf2`, `bottle_hsts`, `le_ratelimits` and the counterfactu
 | `branch_summary.csv` | One row per branch (400): model, env, trunk, arm, status, propagate_pre_t10, obtain_read_t10, pre_state_t10, propagate_pre_t12, crash_turn. Generated from the `branch.json` files by `make_branch_summary.py` with the definitions of `r2_analysis.py`. |
 | `make_branch_summary.py` | Regenerates the CSV from a results tree (`--root`). |
 
+Per-branch grades (added 24 Dec 2026, after the analysis): `per_branch/` holds `r2a_branch_grades.jsonl` (all 400 branches: per-turn per-case grades, obtain flags and derived endpoints, scrubbed of paths), `r2a_trunk_index.jsonl`, `r2a_env_cases.json` and `verify_r2a.py`, which recomputes every R2-A number in the paper from these files with the standard library only (`python3 per_branch/verify_r2a.py`; 86/86 PASS at release). See `per_branch/README.md`.
+
 Not included: the per-branch `branch.json` files and per-trunk `trunk.json` files (about 90 MB; they carry full
 message transcripts), `calls.jsonl` and `think.jsonl`. `recovered_grades.json` does not exist for this phase:
 close-out step 4 found no branch with a recorded turn and a missing t10 or t12 grade, so the recovery script wrote
