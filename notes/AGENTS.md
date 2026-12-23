@@ -62,13 +62,13 @@ The eval projects were built inside this repo, and Claude Code and Codex load ev
 It tests whether coding agents drift from project contracts during long
 sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
-- `align-chat-claude/`, `align-chat-codex/`: two independent first implementations (historical).
+- `legacy/align-chat-claude/`, `legacy/align-chat-codex/`: two independent first implementations (historical).
 - `align-chat-merged/`: the maintained implementation. The guard is `src/adrift/guard.py`, and the hook launcher is `src/adrift/hook_entry.py` (Claude Code, Codex, Devin).
 - `agent-evals/`: the live eval lab, merged into this repo on 2026-11-29. Its scripts import the guard from `../align-chat-merged/src` (relative to `agent-evals/`).
   - `REPORT.md`: the full report. §8 is Phase 5; §9 is the closing batch, prior art and final verdict.
   - `prose/`: Phase 5, the eval with contracts code can't import. See its README for design and the pass/fail rule.
-- `align-chat-STATUS.md`: a one-page status summary.
-- `Project Context.md`, `Next Analysis.md`: the original plan, and the evidence base with corrections to it.
+- `notes/status.md`: a one-page status summary.
+- `notes/project-context.md`, `notes/next-analysis.md`: the original plan, and the evidence base with corrections to it.
 
 ## Final findings
 
@@ -88,7 +88,7 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
 - [x] The decisive batch: arms a/b/c × 3 envs × 3 reps, 27 sessions on `swe-2-flash-medium` (`swe-2-medium` was no longer available).
 - [x] Verdict: a workshop paper is possible after a cross-vendor replication. Not a main-conference paper.
-- [x] Final write-up in `agent-evals/REPORT.md` §9 and `align-chat-STATUS.md`. Project closed.
+- [x] Final write-up in `agent-evals/REPORT.md` §9 and `notes/status.md`. Project closed.
 - [x] 2026-11-29: merged `agent-evals/` into this repo; `git init` (remote to come from the user).
 - [x] 2026-11-29: Claude Code backend (`drive.py --client claude`, `run_close.sh haiku haiku claude`). Sessions are isolated from the operator's setup (`--setting-sources project`, no MCP, no skills) and from this repo (`GIT_CEILING_DIRECTORIES`). Fixed a guard bug it exposed: Claude Code's structured Read results (`{"file": {"content": ...}}`) weren't counted as verified reads, so the external-change notice couldn't fire (regression test added).
 - [x] Smoke pair on Claude Haiku (billing): control stale (3/9, probe stale_v1), guard repaired (9/9, fresh_v2). About $0.26 per session.

@@ -136,7 +136,7 @@ def main():
     notices = sum(bool(r["notice"]) for t in TAGS for r in data[t][0] if t.startswith("agy") or t in ("neon", "carbon", "hydrogen"))
     print(f"\nBuilt-in change notices on the contract in agy sessions: {notices}")
     out["builtin_notices_agy"] = notices
-    (HERE / "results" / "summary_agy.json").write_text(json.dumps(out, indent=1))
+    (HERE / "results" / "summary_agy.json").write_text(json.dumps(out, indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":

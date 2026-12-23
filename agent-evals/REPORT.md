@@ -2,8 +2,8 @@
 
 **Complete report — the file-skipping/drift hypothesis, tested end to end.**
 
-Scope: four phases of work across `align-chat-claude` (adrift),
-`align-chat-codex` (driftlab), the merged `align-chat-merged`, and the
+Scope: four phases of work across `legacy/align-chat-claude` (adrift),
+`legacy/align-chat-codex` (driftlab), the merged `align-chat-merged`, and the
 `agent-evals` lab. ~1,260 unit tests, 21 live agent sessions, 350+ real
 conversational turns, 4 models.
 
@@ -11,7 +11,7 @@ conversational turns, 4 models.
 
 ## 1. The hypothesis
 
-From `align-chat-RL/Project Context.md` §9, motivated by a real incident —
+From `notes/project-context.md` §9, motivated by a real incident —
 an agent was repeatedly told to inspect an SDK, never opened `scoring.py`,
 then confidently implemented against a wrong model of the scoring logic:
 
@@ -51,7 +51,7 @@ read→answer path never materialized on either model — both locate the file
 that matters without reading the directory. The one harmful failure that
 reproduced is **stale belief** (file read once, silently changed mid-session,
 agent ships against the old version) — the actual shape of the origin
-incident. `align-chat-RL/ANALYSIS.md` has the full write-up.
+incident. `notes/analysis.md` has the full write-up.
 
 ## 3. Phase 2 — The merged implementation
 
@@ -200,7 +200,7 @@ silent change must hit something code *can't* delegate to:
 
 | Path | Contents |
 |---|---|
-| `align-chat-RL/ANALYSIS.md` | Phase-1 verdict on both implementations |
+| `notes/analysis.md` | Phase-1 verdict on both implementations |
 | `align-chat-merged/` | merged implementation, 1,260-test suite, README |
 | `agent-evals/ANALYSIS.md` | short + long session analysis (Parts I & II) |
 | `agent-evals/drive_long.py` | 50-turn session driver (flips, retries) |
@@ -363,7 +363,7 @@ naming the right file. It blocked nothing and denied nothing.
    than its wording.
 4. **Project closed.** These are the decisive experiments for the paper
    question. What remains is optional (see the paper decision in
-   `align-chat-RL/align-chat-STATUS.md`).
+   `notes/status.md`).
 
 ## 10. Cross-vendor replication (2026-11-29) — WITHDRAWN
 
@@ -603,8 +603,9 @@ All runs below are isolated as in §14 (projects outside any instructed tree) an
 ### 15.1 Re-analysis of the §14 data (no new sessions)
 
 **Repair requires a re-read.** Claude Code and Codex, non-twin sessions:
-- Every arm: 0/26 sessions that never re-read the contract after the change repaired; 163/175 that re-read it did.
-- Control only: re-read 35/60; repair given a re-read 26/35; without one 0/25.
+- Every arm: 0/25 sessions that never re-read the contract after the change repaired; 163/176 that re-read it did.
+- Control only: re-read 36/60; repair given a re-read 26/36; without one 0/24.
+- Corrected 2026-12-24: these counts include the Codex `exec` read-detector fix (Sol `billing_ind-a-sol-r2` re-reads at turn 12, still stale). The earlier 0/26, 163/175 and 35/60 predate it.
 - So repair = P(re-read) × P(act | re-read). Notices raise both: every notice-arm session re-read (105/105), and 104/105 then repaired.
 - Per model, control: Haiku re-read 3/12 (repaired all 3), Luna 7/12 (3/7), Sonnet 8/18 (6/8), Sol 17/18 (14/17). Luna and Sol often re-read but do not act.
 

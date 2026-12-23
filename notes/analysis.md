@@ -1,6 +1,6 @@
 # Analysis: is the hypothesis validated?
 
-The hypothesis under test (Project Context §9): **agents skip files they were
+The hypothesis under test (`project-context.md` §9): **agents skip files they were
 instructed to read, often enough to matter.** Decision rule committed in
 advance: skip rate ≈ 30% → build Layer 1; ≈ 3% → stop. The claude
 implementation refined it to intervals: CI floor ≥ 15% → build, CI ceiling ≤ 8%
@@ -125,7 +125,7 @@ parts it earned.**
   a near-zero population rate from 16 constructed cases, one model, one task
   family.
 - The subsequent paired intervention experiment (built at user direction
-  after `Next Analysis.md`): guard 4/4 vs control 2/4 corrections, durable
+  after `next-analysis.md`): guard 4/4 vs control 2/4 corrections, durable
   over 10 follow-up turns — demonstrates the actuation path works, while
   disclosing the confound (the guard arm also received a stronger repair
   directive) that keeps it from being an efficacy estimate.

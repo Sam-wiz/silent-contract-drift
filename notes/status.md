@@ -6,7 +6,7 @@ _**Closed 2026-11-28; reopened 2026-11-29 for the paper.** Cross-vendor replicat
 
 > **Agents skip files they were instructed to read, often enough to matter.**
 
-Source: `Project Context.md` §9. The decision gate: if about 30% of skips cause harm, build the product. If about 3% do, stop.
+Source: `project-context.md` §9. The decision gate: if about 30% of skips cause harm, build the product. If about 3% do, stop.
 
 ## What was done
 
@@ -56,4 +56,4 @@ Weaknesses a reviewer will raise:
 | `agent-evals/prose/` | Eval: README, selftest, driver, grader, `run_close.sh`, `results/SUMMARY.md` |
 | `align-chat-merged/` | Maintained implementation (guard: `src/adrift/guard.py`) |
 | `AGENTS.md` | Handoff for Codex and Claude |
-| `ANALYSIS.md`, `Next Analysis.md`, `Project Context.md` | Phase 1 verdict, evidence base, original plan |
+| `analysis.md`, `next-analysis.md`, `project-context.md` | Phase 1 verdict, evidence base, original plan |
