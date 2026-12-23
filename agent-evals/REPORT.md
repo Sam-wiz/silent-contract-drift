@@ -1367,11 +1367,11 @@ The README swap seldom sends the model to README (1/27, 2/27), although the forc
 changes the logit far less than it changes the action. NDIF reported "cluster out of room" three times on 32B; each was
 retried, and no generation is missing or duplicated.
 
-## 19. Training a selective check into Inkling 2 Small (ink-select-1, 2026-12-19 to 2026-12-22)
+## 19. Training a selective check into Inkling 2 Small (ink-select-1, 2026-12-19 to 2026-12-23)
 
-> **Note (2026-12-23, merge).** PREREG.md places a run that fails S1-S4 in an appendix, not the main text; the paper follows that. Amendments 1-5 were first committed with the results (1f35c104). Post-hoc D is still pending, so the deferral account below is a hypothesis. `selective/results/` is git-ignored, so the numbers here cannot yet be re-verified from the repository. The moved-contract share is 49/160 training schedules, not half. Check tokens count re-reads of any previously read file, code included (as preregistered). The paper renames this section's 'timely' to 'repair within two turns'.
+> **Note (2026-12-23, merge).** PREREG.md places a run that fails S1-S4 in an appendix, not the main text; the paper follows that. Amendments 1-5 were first committed with the results (1f35c104). Post-hoc D and the Amendment 6 control have since run (below); the deferral account was not supported by the control and stays open. `selective/results/` is git-ignored, but per-session score rows are now in `selective/released/`, and `SCD_RELEASED=1 criteria.py` reproduces the decision. The moved-contract share is 49/160 training schedules, not half. Check tokens count re-reads of any previously read file, code included (as preregistered). The paper renames this section's 'timely' to 'repair within two turns'.
 
-Preregistered in `finetune/fireworks-training-runs/ink-select-1/PREREG.md` (commit 386f83d4, before any model call), with five dated amendments (the fifth adds post-hoc analyses). All training and sampling ran on the Fireworks free tier inside the training session. Code: `finetune/selective/`. Decision: `criteria.py`; paper numbers: `paper_numbers.py`.
+Preregistered in `finetune/fireworks-training-runs/ink-select-1/PREREG.md` (commit 386f83d4, before any model call), with six dated amendments (the fifth and sixth add post-hoc analyses). All training and sampling ran on the Fireworks free tier inside the training session. Code: `finetune/selective/`. Decision: `criteria.py`; paper numbers: `paper_numbers.py`.
 
 **Question.** Can a small open model be trained to check cheaply whether a contract it read has changed (a `file_info` tool returning a version id), re-read and repair only when it has, and leave its work alone after a harmless edit, without being told?
 
@@ -1427,6 +1427,8 @@ Timely means a real change (change, change2 or revert) repaired within two turns
 2. An HTTP 503 outage ended selective seed 0 in round 2; sampling now retries for up to about 2.6 hours, and the seed was rerun.
 3. A training-call timeout ended selective seed 1 at step 12; training calls now retry, and the seed was rerun.
 4. The provider dropped the adapter after step 40 of always-reread seed 1; this now fails at once, and the seed was rerun.
+5. Post-hoc analyses A-D, added after seed-0 and selective seed-1 test results were seen (2026-12-22).
+6. The ownership-line control, committed in 5ddea450 before its runs (2026-12-23).
 
 Aborted outputs are under `selective/results/aborted/` and are unused. Logged training-call retries in the reported runs: 0 in all four final runs (`train.jsonl` per run).
 
