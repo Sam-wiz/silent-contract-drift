@@ -186,7 +186,8 @@ Paper numbers, regenerated from the released grades and judge codes:
 cd agent-evals/prose
 python3 clean_analysis.py          # Tables 1, 2, 6; 81/81, 116/117, 0/25, 163/176 -> results/clean_rows.json (258 sessions)
 python3 analysis_stats.py          # stratified exact tests, Firth regression, detector check -> results/stats.json
-python3 analysis_repair_timing.py  # repaired during the work vs by session end (Table 10) -> results/repair_timing.json
+python3 analysis_repair_timing.py  # repaired during the work vs by session end (Table 10) -> results/repair_timing.json;
+                                   # P6_GRADES=results6/regrade_exec writes the version the paper uses into that folder
 python3 analysis_owasp.py          # real upstream edits (Table 3) -> results/owasp_summary.json
 python3 analysis_tn.py             # timing x naming forks, unpaired and paired tests -> results_tn/summary.json
 python3 analysis6.py               # Phase-6 forked sessions (Table 7)

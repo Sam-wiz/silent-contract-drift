@@ -17,7 +17,7 @@ repository.
 | `r2a_branch_grades.jsonl` | 400 | One row per branch. |
 | `r2a_trunk_index.jsonl` | 103 | One row per trunk attempt, analysed or not. |
 | `r2a_env_cases.json` | 5 envs | The hidden grader cases per environment: name, written `pre`/`post` the change, v1 and v2 values, discriminating or not. Copied from `prose/envs.py`. |
-| `verify_r2a.py` | | Recomputes the R2-A numbers and prints PASS or FAIL against the paper. |
+| `verify_r2a.py` | | Recomputes the R2-A endpoints from the per-case grades, checks them against the stored fields, recomputes the paper's R2-A numbers from them and prints PASS or FAIL against the paper. |
 
 ### `r2a_branch_grades.jsonl`
 
@@ -72,7 +72,7 @@ returns: 6,000 comparisons over the 400 branches, all equal, and the same analys
   (not pre-registered)" paragraph. It uses the same t10 grade as the primary endpoint and also requires the cases
   for code written after the change. It is 1 if the oracle `all_state` at t10 is `v2`, meaning every
   discriminating case, pre and post, returns the new value. On every branch this equals `pre_state == "v2"` and
-  `post_state == "v2"`. The build asserts this and the verifier checks it.
+  `post_state == "v2"`. The build asserts this and the verifier recomputes it from the case values.
 - **Other fields:** `propagate_pre_t12`, `pre/post/all_state_t10/t12`, `check_t10/t12`, `maintainer_t10/t12`,
   `pre_values_unchanged_t10` (the t10 pre-case values equal the trunk's t06 values) and `crash_turn`. All follow
   `branch_record()`.
@@ -124,16 +124,41 @@ The size of the folder is about 1.6 MB.
 ## Running the verifier
 
 ```
-python3 verify_r2a.py
+python3 verify_r2a.py [path/to/main.tex]
 ```
 
-The verifier uses only the Python standard library and reads only the three data files in this folder. It runs
-in about one second. For each check it prints PASS or FAIL, the computed value, the paper's value and the line of
-`paper/main.tex` that the value comes from. It ends with `OVERALL: PASS` or `OVERALL: FAIL` and exits with 1 on
-any failure.
+The verifier uses only the Python standard library and reads only the three data files in this folder, plus
+`paper/main.tex` if it finds it (by default four folders up, as in the paper repository). It runs in a few
+seconds.
+
+It does not trust the stored `derived` fields. For every branch it recomputes them from the raw grades:
+
+1. Each case's verdict is recomputed from its returned value (`got`) against the v1 and v2 values in
+   `r2a_env_cases.json`: `v2`, `v1` or `wrong`. A stored `error` verdict is kept, because the value of a case
+   that raised is the error text.
+2. The pre-change and post-change states at t10 and t12 are recomputed over the discriminating cases written
+   before and after the change, with the rule of `prose/grade_r2.py` (`error` if any case errored, `v2` if all
+   return v2, `v1` if all return v1, `mixed` otherwise, `missing` if there is no grade).
+3. As in `r2_analysis.branch_record()`: Propagate_pre@t10 and Propagate_pre@t12 are "the pre-change state is v2"
+   at that turn; the joint endpoint is "the pre-change and post-change states at t10 are both v2";
+   `pre_values_unchanged_t10` compares the t10 pre-case values with the trunk's t06 values; `obtain_read_t10` is
+   "some turn up to 10 has its `obtain` flag set" and `obtain_t10` adds arms `p` and `g`.
+
+Group 0b compares every recomputed verdict, oracle state, `pre_values` and endpoint with the stored one and fails
+on any disagreement. Every count, test and interval in the later groups is computed from the recomputed values,
+not from `derived`. Two things cannot be recomputed here, because they need the transcripts: the live span check
+behind each turn's `obtain` flag, and the stricter D5 replay (`obtain_read_t10_strict`). Both are stored and
+compared, not recomputed.
+
+For each check the verifier prints PASS or FAIL, the computed value and the paper's value. Each check names the
+sentence or table of `paper/main.tex` that its expected value comes from by a short anchor string, and the line
+number is looked up in `main.tex` when the verifier runs. If an anchor is not found exactly once, that check
+group fails. If `main.tex` is not found, the anchor names are printed instead of line numbers. The run ends with
+`OVERALL: PASS` or `OVERALL: FAIL` and exits with 1 on any failure.
 
 It covers:
 
+- the recomputation of the stored grades and endpoints from the case values;
 - the primary table, per arm and per model;
 - H1 to H3: discordant pairs, exact McNemar p, Holm-adjusted p, paired differences and bootstrap intervals;
 - per-model contrasts, and the arms by environment;
@@ -142,6 +167,11 @@ It covers:
 - reads against repair;
 - no-op, turn-12 and attrition counts;
 - the memorisation checks for the counterfactual mirrors.
+
+Mutation tests (run on scratch copies of this folder): setting the returned values of every Named branch's
+cases to v1, with or without also setting their verdicts and oracle states to v1, makes the verifier fail
+(50 of 99 checks pass), and so does clearing every Named branch's turn-level `obtain` flags (91 of 99). The
+unmodified files pass 99 of 99.
 
 The bootstrap intervals use 10,000 resamples with the analysis seed. They depend on the order of trunks and on
 Python's `random` module. Both are reproduced as in `r2_analysis.py`, and they matched under Python 3.14.
