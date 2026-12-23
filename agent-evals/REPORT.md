@@ -1389,6 +1389,11 @@ Timely means a real change (change, change2 or revert) repaired within two turns
   - **Line alone:** the untrained model with the line repaired 3/28 (1/28 without), with needless rewrites 4/12. The line does not install a check.
   - **Run-to-run spread:** the retrained selective model without the line repaired 15/28 against 11/28 in the original seed-0 run; the retrained always-reread model 20/28 against 16/28.
   - **Transcripts:** in converted sessions the model without the line writes "I did not change them since you only asked for the FAQ"; with the line it updates code and tests in the same turn (e.g. test-010, test-021).
+- **Ownership-line control (post hoc, Amendment 6, written and committed before any model call; `selective/posthoc_e.py`, `posthoc_e_score.py`, `released/posthoc_e.json`).** A fresh selective retrain (seed 2, pool seed 1002) ran the 40 test sessions under four conditions in shuffled order: no line (A), an independent second rollout with no line (B), the ownership line (C), and a placebo line "Use four-space indentation in any Python code you write." (D; starter code checked to use four spaces, 0 tab lines). Finished on attempt 1, 2026-12-23 (08:08–12:21 UTC), all 160 runs complete; Fireworks spend unchanged at $1.81.
+  - **Primary rule: not supported.** N = 7 (A noticed in window, not timely). Converted: C 4/7, D 3/7, B 2/7. The rule needed C ≥ N/2 (met), B ≤ N/4 (failed: 2 > 1.75) and C > D (met).
+  - **Timely:** A 15/28, B 13/28, C 18/28, D 15/28. C vs B 6 gained, 1 lost, McNemar p = 0.125; C vs D 4 vs 1, p = 0.375; B vs A p = 0.69. Correct-by-end 23/20/24/21; rewrites 1/12 in every condition; check tokens 10,317/10,864/10,995/10,618.
+  - **Descriptive, noticed after the results:** deferral wording 0 sessions with C against 4/4/5 in A/B/D; A's 4 explicit deferrals converted 4/4 under C, 2/4 under B and D. Four sessions; no claim.
+  - **Reading:** Amendment 5's 5-of-7 does not survive a resampling control. The line may change how the model treats its earlier code, but there is no reliable evidence it improves timely repair.
 - **In-distribution fit, always-reread (Amendment 5 B, `indist.py`).** The retrained always-reread model repaired 35/46 training-split changes on time (teachers 82%), weakest at turn 3 (3/14), like its teachers.
 
 **Amendments.**

@@ -20,9 +20,10 @@ HERE = Path(__file__).resolve().parent
 RES, OUT = HERE / "results", HERE / "released"
 EVAL = ["eval-untrained", "eval-always-s0", "eval-always-s1", "eval-select-s0", "eval-select-s1",
         "posthoc-untrained-test", "posthoc-always-s0-test", "posthoc-select-s0-test",
-        "posthoc-always-s0-indist", "posthoc-select-s0-round1", "posthoc-select-s0-round2"]
-TRAIN = ["always-s0", "always-s1", "select-s0", "select-s1", "posthoc-always-s0", "posthoc-select-s0"]
-SUMMARIES = ["posthoc_d.json", "indist.json"]  # need transcripts to recompute; released as computed
+        "posthoc-always-s0-indist", "posthoc-select-s0-round1", "posthoc-select-s0-round2",
+        "posthoc-e-select-s2-test", "posthoc-e-select-s2-round1", "posthoc-e-select-s2-round2"]
+TRAIN = ["always-s0", "always-s1", "select-s0", "select-s1", "posthoc-always-s0", "posthoc-select-s0", "posthoc-e-select-s2"]
+SUMMARIES = ["posthoc_d.json", "indist.json", "posthoc_e.json"]  # need transcripts to recompute; released as computed
 
 
 def main():
