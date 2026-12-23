@@ -20,6 +20,7 @@ The plan, arms, digests and S1–S4 decision rule are in `PREREG.md`, committed 
 | Selective s1 | `select-s1*`, `eval-select-s1/` | rerun after a training-call timeout (Amendment 3) |
 | Always s1 | `always-s1/`, `eval-always-s1/` | rerun after the provider dropped the adapter (Amendment 4) |
 | Post hoc B, D | `posthoc-*` | Amendment 5; launched with `~/drift-evals/ink-select-1/chain6.sh` |
+| Post hoc E | `posthoc-e-select-s2*` | Amendment 6; launched with `~/drift-evals/ink-select-1/chain7.sh` |
 
 Aborted attempts are under `results/aborted/`. They were never scored on the test split. Each rerun started from scratch with unchanged arms, data and rule. Logged retried training calls in the four final runs: 0.
 
@@ -29,4 +30,10 @@ Aborted attempts are under `results/aborted/`. They were never scored on the tes
 ## Post hoc
 - A: `results/indist.json`.
 - C: `../../selective/NOTICING.md`.
-- B and D: `results/posthoc_d.json` and the post-hoc manifests, analysed with `posthoc_d.py` under the Amendment 5 rules.
+- B and D: `results/posthoc_d.json` and the post-hoc manifests, analysed with `posthoc_d.py` under the Amendment 5 rules. Both runs finished on attempt 1 (2026-12-23); Fireworks month-to-date spend unchanged at $1.81.
+  - D, selective: post-hoc decision-rule outcome **deferral** (5 of 7 noticed-but-late sessions converted; all 4 explicit deferrals); timely 15 → 20 of 28, McNemar p = 0.125.
+  - D, always-reread: N = 2, descriptive only; timely 20 → 17 of 28.
+  - Untrained with the line: 3/28.
+  - B: always-reread retrain 35/46 timely in distribution (teachers 82%).
+- Released: score rows for every post-hoc tag, `posthoc_d.json` and `indist.json` under `selective/released/`.
+- E (Amendment 6): `results/posthoc_e.json`, scored by `posthoc_e_score.py`. Finished on attempt 1 (2026-12-23); spend unchanged at $1.81. Primary rule **not supported**: of 7 noticed-but-late sessions the ownership line converted 4, the placebo 3 and a second rollout without the line 2 (limit 1.75). Timely 15/13/18/15 of 28 (no line, second rollout, line, placebo).

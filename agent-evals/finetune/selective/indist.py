@@ -38,7 +38,7 @@ def summ(tag):
 
 
 out = {t: summ(t) for t in ["teacher-every", "teacher-always", "select-s0-round1", "select-s0-round2",
-                             "select-s1-round1", "select-s1-round2"] if (RES / t).exists()}
+                             "select-s1-round1", "select-s1-round2", "posthoc-always-s0-indist", "posthoc-select-s0-round1", "posthoc-select-s0-round2"] if (RES / t).exists()}
 for k, v in out.items():
     print(k, json.dumps(v))
 (RES / "indist.json").write_text(json.dumps(out, indent=1))

@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from metrics import REAL, load  # noqa: E402
+from metrics import REAL, available, load  # noqa: E402
 
 B = 10_000
 
@@ -28,7 +28,7 @@ B = 10_000
 def arm(tags, arm_name, tools):
     rows = []
     for t in tags:
-        if (HERE / "results" / t).exists():
+        if available(t):
             rows += [r for r in load(t) if r["arm"] == arm_name and r["tools"] == tools]
     return rows
 
@@ -123,6 +123,7 @@ def main():
             ci[k] = [round(v[int(0.025 * len(v))], 3), round(v[int(0.975 * len(v)) - 1], 3)]
         out["ci95"] = ci
         print("ci95:", ci)
+    (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "criteria.json").write_text(json.dumps(out, indent=1))
 
 

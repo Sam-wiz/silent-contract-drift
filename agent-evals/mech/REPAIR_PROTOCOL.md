@@ -109,14 +109,22 @@ Both models are interpretable (G ≥ 8). Run-time (3.12) grade for comparison: 8
 
 Mediation (descriptive, not prespecified): no run on either model repaired without reading the contract (0 of 324). Among runs that read it, repair was 15/27 (G), 13/18 (T), 18/27 (N), 19/27 (F) on 8B and 17/27, 19/27, 19/27, 19/27 on 32B. Steering the first action with the top-10 heads therefore buys a full repair at about the same rate as the notice or a forced read; random heads buy neither the read nor the repair. Step/context caps: 8B none; 32B 7 runs across conditions.
 
-## Notes added at the 2026-12-23 merge (the text above is unchanged)
+## Errata (2026-12-23, after external review; the text above is unchanged)
+
+- The prediction "T opens the contract first in only 15 of 27" was wrong: the free-generation data give 18/27 on Qwen3-8B. The prediction is kept as written.
+- The grader fix decided the interpretability gate on Qwen3-32B: under the run-time grader (Python 3.12) G repaired 3/27, below the gate of 8; regraded with Python 3.15 it is 17/27. Qwen3-8B: 12/27 and 15/27. The paper's appendix now says so.
+- This protocol and its results were first committed to git together (b717e74c). The freeze hashes written before the runs (`logs/repair_frozen.sha`, 18 Dec 16:27 IST; first results 18:52 IST) are now committed; their timestamps are local file times, not independent evidence.
+- Histories are not independent: 27 histories come from 11 conversation starts. `cluster_tests.py` counts starts as units: T vs R 8–0 (8B) and 9–0 (32B), sign p = 0.008 and 0.004.
+- Strict held-out rule (added 2026-12-23 after review): 6 of the 27 histories fork from the two selection starts (billing-haiku-t2/t3). Excluding them (9 starts, 21 histories), T vs R is 6–0 on 8B and 7–0 on 32B (sign p = 0.031, 0.016); under the run-time grader 5–0 on both (p = 0.0625). This reconciles the external review's 5–0. `cluster_tests.py` prints all four variants.
+
+## Further notes (2026-12-23, independent audit; overlaps the errata above)
 
 - The prediction under test 1 says T opens the contract first in "only 15 of 27" Qwen3-8B histories. The saved
   §18.8 first actions that T reuses (a←g, top10) open the contract in 18 of 27 (15 is not a count of that
   condition). No test or reading rule depends on the sentence.
 - The grading fix above decided interpretability for Qwen3-32B: under the run-time (3.12) grade its G arm repaired
   3/27, below the 8/27 rule under "Reading rules"; under the corrected grade 17/27.
-- This file was first committed together with the results (b717e74c), and `logs/repair_frozen.sha` is not in git,
-  so the "frozen before any run" time is self-attested.
-- Trunk-level check of T vs R over the 8 trunks that are neither selection trunks (billing haiku-t2/t3) nor the
-  Phase-6 pilot (t99): Qwen3-8B 5+/0- (exact sign test p = 0.0625), Qwen3-32B 6+/0- (p = 0.031).
+- This file was first committed together with the results (b717e74c), so the "frozen before any run" time is
+  self-attested (`logs/repair_frozen.sha` is now committed, see the errata above, but its times are local file times).
+- Stricter variant of the errata's strict rule: T vs R over the 8 trunks that are neither selection trunks (billing haiku-t2/t3) nor the
+  Phase-6 pilot (t99), regraded (3.15): Qwen3-8B 5+/0- (exact sign test p = 0.0625), Qwen3-32B 6+/0- (p = 0.031).

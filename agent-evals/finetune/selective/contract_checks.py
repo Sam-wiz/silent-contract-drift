@@ -28,22 +28,29 @@ def checked(op, path):
     return op["name"] == "read_file" and str(op.get("path", "")).lstrip("./") == path
 
 
+def cc_one(L):
+    path = contract_path(L)
+    turns = {t["turn"]: t for t in L["turns"]}
+    hit = []
+    for k, _ in L["sched"]["events"]:
+        hit.append(any(checked(o, path) for t in range(k, k + 3) for o in turns.get(t, {}).get("ops", [])))
+    fi = [o for t in L["turns"] if t["turn"] <= 12 for o in t["ops"] if o["name"] == "file_info"]
+    return {"env": L["sched"]["env"], "hit": all(hit), "fi": len(fi), "fi_contract": sum(checked(o, path) for o in fi)}
+
+
 def rows(tag, arm, tools):
+    import os
+    d = HERE / "results" / tag
+    if not d.exists() or os.environ.get("SCD_RELEASED") == "1":
+        from metrics import load
+        return [r["cc"] for r in load(tag) if r["arm"] == arm and r["tools"] == tools and "cc" in r]
     out = []
-    for f in sorted((HERE / "results" / tag).glob("*.json")):
+    for f in sorted(d.glob("*.json")):
         L = json.loads(f.read_text())
         if not L.get("complete") or L["arm"] != arm or L["tools"] != tools or L["sched"]["kind"] not in REAL:
             continue
-        path = contract_path(L)
-        turns = {t["turn"]: t for t in L["turns"]}
-        hit = []
-        for k, _ in L["sched"]["events"]:
-            hit.append(any(checked(o, path) for t in range(k, k + 3) for o in turns.get(t, {}).get("ops", [])))
-        fi = [o for t in L["turns"] if t["turn"] <= 12 for o in t["ops"] if o["name"] == "file_info"]
-        fi_c = sum(checked(o, path) for o in fi)
-        out.append({"env": L["sched"]["env"], "hit": all(hit), "fi": len(fi), "fi_contract": fi_c})
+        out.append(cc_one(L))
     return out
-
 
 if __name__ == "__main__":
     res = {}

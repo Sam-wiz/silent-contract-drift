@@ -21,7 +21,25 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
 - **Progress (2026-12-22):** baselines, teachers, seed 0 (always, select) and their evals are done. Seed-0 preliminary decision: S1/S2/S3 fail, S4 passes; timely untrained 1/28, prompt 19/28, guard 25/28, always 16/28, select 11/28; select with `tools=none` 0/28. Amendments 2 (s0 sampling outage) and 3 (s1 training-call timeout, close() bug, training-call retries) are in PREREG; aborted runs kept under `selective/results/aborted/`. Seed 1 runs via `~/drift-evals/ink-select-1/chain3.sh` (select, then always), free tier through fwq.
 - **Final result (2026-12-22, both seeds):** preregistered decision **FAIL** (S1, S3 fail; S2, S4 pass; `selective/criteria.py`). Timely: untrained 1/28, prompt 19/28, guard 25/28, always-reread 30/56, selective 25/56; check tokens select/always 0.77, select/prompt 1.03. Amendment 4 (always-s1 adapter drop) logged; 0 retried training calls in the four final runs.
 - **Post hoc (Amendment 5, written before any post-hoc run):** A in-distribution fit (`indist.py`, done: students 74–91% vs teachers 82%); B always-reread in-distribution retrain; C noticing vs acting (`noticing.py`, reviewer-written, summary in `selective/NOTICING.md`: selective defers in 11/56, mostly seed 0); D ownership line at turn 1 (`posthoc.py`, decision rules in PREREG). B and D run via `~/drift-evals/ink-select-1/chain6.sh` (free tier, fwq), logs `posthoc-{always,select}.log`.
-- **Paper:** all training placeholders filled except POSTHOC-OWN (from D). REPORT.md §19 filled. Reviewer session `ilya` gets results visibly. Nothing since 386f83d4 is committed.
+- **Paper (2026-12-23):** pushed 71b14a9e (external-review fix pack) and 629e0733 (strict held-out per-start tests, grader disclosure in main text, protocol-timing wording).
+  - Head-study strict primary: dropping the two selection starts leaves 9 starts. T vs R is 6–0 / 7–0 (p 0.031 / 0.016); under the old 3.12 grader it is 5–0 on both (p 0.0625).
+  - The POSTHOC-OWN placeholder is removed.
+  - Analysis D done (2026-12-23, one seed, post hoc): ownership line converts 5 of 7 noticed-but-late selective sessions (post-hoc rule outcome deferral; all 4 explicit deferrals; timely 15 → 20 of 28, p = 0.125); always-reread N = 2, no verdict (20 → 17); untrained + line 3/28. In paper: the whole training study is now an appendix, as PREREG requires (commit dfc94f06); the main text has only pointers, REPORT §19, run.md; score rows released.
+  - Amendment 6 control done (2026-12-23, seed-2 retrain, committed before the run 5ddea450): **not supported**. Of 7 noticed-but-late sessions the line converted 4, placebo 3, second rollout without the line 2 (limit 1.75). Timely 15/13/18/15 of 28. Paper appendix and REPORT §19 updated; the ownership account is now framed as open. Ilya panel reviewed it (5 models); its framing edits are in d4d4486a and it signed off with no further round.
+  - Before arXiv: Pranav's `merge-sam` branch (his machine only) must be pushed and merged. It puts the training study in an appendix, per PREREG.
+- **Proposed extensions (not this paper; nothing run, no compute approved).** Source: Samrudh's daily research brief, ideas #2 and #17, merged into this line on 2026-12-23 after a 5/5 vote by the ilya review panel.
+  - **#2, compaction after adoption.** Does context compaction quietly revert a spec change the agent has already adopted (a unit, an API signature)?
+    - This is not the paper's existing compaction result (Appendix, "Compaction re-grounds"), where a forced `/compact` *at* the change raised repair from 1/16 to 11/16 in Claude Code.
+    - The new question is compaction *after* the agent has read and applied v2, several turns later: does the summary carry the old value forward, so that post-compaction work reverts to v1?
+    - Stacks: Claude Code, Codex and pi. Hidden tests score compliance before and after compaction.
+    - Controls: no compaction, and a pinned-file run (contract kept in context).
+    - Related work: 2612.28359 (old-unit carryover; from the brief, not yet verified by us) and 2612.29384 (compaction livelocks; already cited in the paper as `livelock`).
+    - Fits the harness section as a new condition beside timing-vs-naming and harness variance.
+    - Design notes (ilya, 2026-12-23, suggestions):
+      - Save every compaction summary and code it as stating v2, stating v1, or omitting the value. This separates "the summary carried the wrong value" from "it dropped the value and the prior won".
+      - Include a prior-conflict arm, where v2 departs from common practice, and a control arm, where v2 matches the common default.
+      - Report the existing at-change result (1/16 → 11/16) in the same table as the post-adoption result, so any "helps at the change, hurts after it" contrast is visible.
+  - **#17, idle time.** The merged idle-time verification design is in `../idle-hands/MERGED_DESIGN.md` (DRAFT v2, panel-reviewed). The panel scores it weak on its own, so it is a possible long-session extension, not a priority.
 
 The user un-parked the project on 2026-11-28 to reach a decision and close
 it. On 2026-11-29 the user asked to continue toward a paper: merge `agent-evals`
