@@ -337,3 +337,16 @@ Section 10 ("Logged in R2_DEVIATIONS.md (D1-D8 ...)") was not part of the frozen
 035168a8 it read "(none yet)", ec6e2651 replaced it with the pointer, and PROTOCOL_R2.md is not in the Appendix B
 hash list (r2_freeze.py hashes only the files it lists). The pointer is updated to name D1-D15. The frozen
 Sections 1-9 and Appendices A-B are unchanged.
+
+---
+## D16. Correction to D2: bootstrap random streams (written 2026-12-23 06:25:58 IST, AFTER unblinding)
+
+D2 says the revised `r2_analysis.py` keeps "the same algorithm and RNG stream" as the frozen script. That is not
+accurate. The frozen script (git 2ea2464f) draws every bootstrap from one `random.Random(seed)` stream; the
+revised script seeds each contrast separately (`random.Random(f"{seed}|{label}|{h}")`, line 297). The
+synthetic test data used for the D2 equivalence check did not expose this. Effect on the confirmatory data: counts,
+discordant pairs, exact p-values, Holm p-values and risk differences are identical in both scripts; only the
+upper ends of two percentile intervals differ by one trunk in 80 (H2 0.7375 vs 0.75; H3 0.275 vs 0.2875; H1
+identical). The paper reports the analysis of record (revised script) and states the difference in Appendix H.
+Found by the round-5 GPT audit (scd_improve/reviews_r5/gpt_r2a.md) and confirmed by reading both scripts. No
+analysis was changed as a result.
