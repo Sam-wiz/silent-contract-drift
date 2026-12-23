@@ -1,5 +1,11 @@
 # R2-A confirmatory run: results bundle
 
+> **Note (2026-12-24).** Two deviations were logged after unblinding and are not reflected in the text below,
+> which stops at D15: D16 (the bootstrap random streams of the two analysis scripts differ) and D17 (the run
+> stopped after 16:45 IST on 2026-12-21 and was restarted on 2026-12-23 at 00:13 and 03:32 IST; 379 of the 400
+> branches finished after the first restart, and the logs do not record which driver file ran after either
+> restart). See `agent-evals/R2_DEVIATIONS.md`. Nothing else in this bundle changed.
+
 R2-A is the paired-fork confirmatory experiment frozen in `agent-evals/PROTOCOL_R2.md` (frozen at commit
 035168a8, 2026-12-21 11:40 IST), with the deviations D1-D15 logged before unblinding in
 `agent-evals/R2_DEVIATIONS.md`. Each verified turn-6 trunk is forked into five arms at turn 7: `a` (silent change),

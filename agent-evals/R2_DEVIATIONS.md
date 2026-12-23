@@ -386,3 +386,5 @@ section 1.6). No protocol content changed: no arm, prompt, grader, endpoint, ana
   on 23 Dec) there were 58. That none of them was looked at is the authors' record.
 - **Pointers.** PROTOCOL_R2.md Section 10 now also names D16 and D17. The results bundle README
   (`mech/results_r2_confirm/README.md`) still says "D1-D15"; it is left unchanged with the rest of the bundle.
+- **Addendum (2026-12-24).** The bundle README is not in any freeze hash list, so a dated note pointing to D16
+  and D17 was added at its top. Its earlier text and every other file in the bundle are unchanged.

@@ -56,6 +56,14 @@ HOME_ALLOW = {
 }
 
 
+# Files in which the PAIRS strings are intended and must stay. Narrow on purpose: list a file only with a reason.
+PAIRS_ALLOW = {
+    # Maps an old git author identity to Samrudh Vandakudari for `git log --use-mailmap`; the mapping needs the
+    # old identity verbatim, so scrubbing it would break the file. Applies to --check and --worktree only.
+    ".mailmap",
+}
+
+
 def scrub(data: bytes) -> bytes:
     for old, new in PAIRS:
         data = data.replace(old, new)
@@ -81,6 +89,9 @@ def worktree(write: bool) -> int:
         elif home:
             print(f"home path ({home}), remove by hand: {path}")
             hits += home
+        if n and path in PAIRS_ALLOW:
+            print(f"allowed name mapping ({n}): {path}")
+            n = 0
         if n:
             hits += n
             if write:
