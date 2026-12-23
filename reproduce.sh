@@ -13,3 +13,8 @@ if git diff --quiet -- results results6 2>/dev/null; then
 else
   echo "Rebuilt results differ from the committed files:"; git diff --stat -- results results6; exit 1
 fi
+
+# Training study (Appendix): recompute the preregistered decision and the ownership follow-up from released rows.
+cd ../finetune/selective
+SCD_RELEASED=1 python3 criteria.py > /dev/null
+python3 release_ownership.py check
