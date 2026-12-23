@@ -44,9 +44,28 @@ ZERO_UUID = b"00000000-0000-0000-0000-000000000000"
 USER_IDS = re.compile(rb'("creator_user_id"\s*:\s*")user-(?!0+")([A-Za-z0-9]+)')
 
 
+# Strings the owner approved for publication (author contact in the paper).
+# They contain a scrubbed substring, so hide them during replacement.
+ALLOW = [b"sam" b"rudhvvandakudri2005@gmail.com"]
+
+
+def _hide(data: bytes) -> bytes:
+    for i, a in enumerate(ALLOW):
+        data = data.replace(a, b"\x00ALLOW%d\x00" % i)
+    return data
+
+
+def _unhide(data: bytes) -> bytes:
+    for i, a in enumerate(ALLOW):
+        data = data.replace(b"\x00ALLOW%d\x00" % i, a)
+    return data
+
+
 def scrub(data: bytes) -> bytes:
+    data = _hide(data)
     for old, new in PAIRS:
         data = data.replace(old, new)
+    data = _unhide(data)
     data = ACCOUNT_IDS.sub(lambda m: m.group(1) + ZERO_UUID, data)
     return USER_IDS.sub(lambda m: m.group(1) + b"user-" + b"0" * len(m.group(2)), data)
 
@@ -62,7 +81,7 @@ def worktree(write: bool) -> int:
             data = open(path, "rb").read()
         except (FileNotFoundError, IsADirectoryError):
             continue
-        n = sum(data.count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data)) + len(USER_IDS.findall(data))
+        n = sum(_hide(data).count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data)) + len(USER_IDS.findall(data))
         if n:
             hits += n
             if write:
