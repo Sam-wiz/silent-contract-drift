@@ -19,8 +19,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RES, OUT = HERE / "results", HERE / "released"
 EVAL = ["eval-untrained", "eval-always-s0", "eval-always-s1", "eval-select-s0", "eval-select-s1",
-        "posthoc-untrained-test", "posthoc-always-s0", "posthoc-select-s0"]
-TRAIN = ["always-s0", "always-s1", "select-s0", "select-s1"]
+        "posthoc-untrained-test", "posthoc-always-s0-test", "posthoc-select-s0-test",
+        "posthoc-always-s0-indist", "posthoc-select-s0-round1", "posthoc-select-s0-round2"]
+TRAIN = ["always-s0", "always-s1", "select-s0", "select-s1", "posthoc-always-s0", "posthoc-select-s0"]
+SUMMARIES = ["posthoc_d.json", "indist.json"]  # need transcripts to recompute; released as computed
 
 
 def main():
@@ -53,6 +55,10 @@ def main():
         if f.exists():
             (OUT / f"{run}.train.jsonl").write_bytes(f.read_bytes())
             sums.append(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {run}/train.jsonl")
+    for name in SUMMARIES:
+        f = RES / name
+        if f.exists():
+            (OUT / name).write_bytes(f.read_bytes())
     (OUT / "SHA256SUMS").write_text("\n".join(sums) + "\n")
 
 
