@@ -19,6 +19,9 @@ and the verifier's two scripts, which hard-code local paths.
 `expd_extended_descriptive.txt` the tallies by group, arm and exposure. It is not part of the pre-registered test.
 Groups: N = removal (named-notice recipient, generic-notice donor), S = the opposite direction (generic recipient,
 named donor), R = a no-notice donor.
+In S (last row per key, 28 histories), top10 sent 4/28 to the contract, attn5 moved 22/28 away from the edited file
+(18 to the contract, 4 to other documents), and each random set moved 0/28. Six of the 28 attn5 rows ran at batch size 1, in the
+retry after the out-of-memory errors; an earlier count of 18/28 (14 to the contract) left these six out.
 
 Caveats, as in the paper: one model; 12 histories forked from 4 retention trunks, so the trunk-level sign test can
 reach at best one-sided p = 0.0625 (two-sided 0.125); the 12 histories were new to Qwen3-8B but share trunks with the earlier retention hold-out;

@@ -350,3 +350,39 @@ upper ends of two percentile intervals differ by one trunk in 80 (H2 0.7375 vs 0
 identical). The paper reports the analysis of record (revised script) and states the difference in Appendix H.
 Found by the round-5 GPT audit (scd_improve/reviews_r5/gpt_r2a.md) and confirmed by reading both scripts. No
 analysis was changed as a result.
+
+---
+## D17. Stop and restarts of the confirmatory run; notes on D6 and D10 (written 2026-12-23 20:22:09 IST, AFTER unblinding)
+
+Written after unblinding, from the run files only. Found by review round 6 (`scd_improve/reviews_r6/hostile.md`,
+section 1.6). No protocol content changed: no arm, prompt, grader, endpoint, analysis or test statistic.
+
+- **The stop.** The last record before the gap in `mech/results_r2_confirm/attempts.jsonl` is at 2026-12-21
+  16:45:15 IST, and the second driver log (`mech/logs/r2_confirm_driver2.log` in the operator's checkout; the driver logs
+  are not released) ends at 16:45:20. No record from
+  either model falls between 16:45:15 and 2026-12-23 00:16:43. No trunk or branch record has `elapsed_s` above
+  7,507 s, so no process ran across the gap. Every process in flight ended, and its turn in flight was resumed
+  from its snapshot, as PROTOCOL_R2.md Section 6 allows for a process killed from outside.
+- **Why.** According to the operator: an operator pause, the NVIDIA endpoint quota and the Mac sleeping. The run
+  files do not record the reason.
+- **The restarts.** The third driver log starts at 2026-12-23 00:13:38 and ends at 03:22:39. A fourth driver log
+  starts at 03:32:17 and ends with `CONFIRM DONE` at 06:11:23. Neither restart was logged here before.
+- **How much ran after the stop.** Of the 400 branch records, 21 are timestamped before the stop, 202 from
+  00:13 to 03:32 and 177 after 03:32. So 379 of 400 branches finished after the first restart. (The figure 344
+  in the round-6 fix list is the number logged after the D10-D15 entry at 00:46, not after the restart.)
+- **Which driver ran.** The logs do not record the driver file of either restart. At 00:13 the committed driver
+  was 80a35a434da4b3e8 (git 95d4318a). The fixed driver 431c57246aacf9b4 (D10) was committed at 00:47, before the
+  03:32 restart. Completion was decided by `confirm_finish.py` and the D11 analysis gate in either case, not by
+  the driver's marker.
+- **Note on D10.** D10-D15 was written at 00:46, about 33 minutes after the 00:13 restart. Its sentence "The live
+  run was not touched" means only that D10-D15 changed no code or setting of the live run. The run itself had
+  been stopped and restarted. D10 is left as written.
+- **Note on D6 and D9.** D6 (committed 12:54 on 21 Dec) says the revised driver c45fd7ed "was not applied to the
+  live run". That was true when written. At the D9 restart (14:37) the live run moved to the revised driver plus
+  `--model-jobs` (80a35a434da4b3e8, git 95d4318a), as D10 and D14 state. D6's sentence holds only for the run
+  before about 13:55. D6 and D9 are left as written.
+- **Blinding exposure.** When D1-D8 were committed (ec6e2651, 12:54:37 on 21 Dec), 5 branch records were already
+  in `attempts.jsonl`; at D9 (69264ad6, 14:37:47) there were 8; when D10-D15 were committed (55a9303f, 00:47:51
+  on 23 Dec) there were 58. That none of them was looked at is the authors' record.
+- **Pointers.** PROTOCOL_R2.md Section 10 now also names D16 and D17. The results bundle README
+  (`mech/results_r2_confirm/README.md`) still says "D1-D15"; it is left unchanged with the rest of the bundle.

@@ -44,6 +44,18 @@ ZERO_UUID = b"00000000-0000-0000-0000-000000000000"
 USER_IDS = re.compile(rb'("creator_user_id"\s*:\s*")user-(?!0+")([A-Za-z0-9]+)')
 
 
+# Home-directory paths other than the placeholders above. These are reported by
+# --check and never rewritten (a real path has no same-length placeholder), so
+# remove them by hand. Allowed files must say why.
+HOME_PATHS = re.compile(rb"/Users/(?!(?:researcher1|someone|name|Shared)/)[A-Za-z][A-Za-z0-9._-]*/")
+HOME_ALLOW = {
+    # Frozen in the R2 hash list (PROTOCOL_R2.md Appendix B); its default path is logged as deviation D15.
+    "agent-evals/mech/nim_backend.py",
+    # Third-party public text (an issue log quoted in the public corpus), not the operator's path.
+    "align-chat-codex/evidence/public-corpus/cache/4c043694d88b0fae34dcbe13f86f9efb8fbcbd2cb8b3605950bb54347df40835",
+}
+
+
 def scrub(data: bytes) -> bytes:
     for old, new in PAIRS:
         data = data.replace(old, new)
@@ -63,6 +75,12 @@ def worktree(write: bool) -> int:
         except (FileNotFoundError, IsADirectoryError):
             continue
         n = sum(data.count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data)) + len(USER_IDS.findall(data))
+        home = len(HOME_PATHS.findall(data))
+        if home and path in HOME_ALLOW:
+            print(f"allowed home path ({home}): {path}")
+        elif home:
+            print(f"home path ({home}), remove by hand: {path}")
+            hits += home
         if n:
             hits += n
             if write:

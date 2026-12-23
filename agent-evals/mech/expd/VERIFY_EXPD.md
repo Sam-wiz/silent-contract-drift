@@ -5,7 +5,9 @@ VERDICT: CONFIRMED WITH CAVEATS
 > are **not** in this repository (they hard-code local paths; see `README.md` here), and paths such as
 > `mechD/results/primary_snapshot/` correspond to `primary_snapshot/` here. The verifier was an AI agent (Claude), not a
 > human reviewer. The "extended run" mentioned below is the protocol's optional descriptive extension; it is not part of
-> the pre-registered test and is not released or reported in the paper.
+> the pre-registered test. (Updated later on 2026-12-23: the extension is now released in `extended/` and reported
+> descriptively in the paper. Its last row per key gives attn5 in the opposite direction 22/28 away from the edited
+> file, 18 to the contract and 4 to other documents.)
 
 # Independent verification of Exp D (Qwen3-8B pointer-head patching): primary result
 

@@ -202,3 +202,12 @@ Post hoc, like Amendment 5. It **does not change the preregistered decision**, a
 - **Secondary (reported, not decision rules).** Exact two-sided McNemar on the 28 change sessions for C vs B, C vs D, C vs A and B vs A. Needless rewrites and regressions on the 12 harmless-edit and no-edit sessions for every condition. Noticing class counts for every condition.
 - **Code.** `selective/posthoc_e.py` (hash `18c596cf8b3b323d`) runs it; `selective/posthoc_e_score.py` (hash `a6519bf287dd0d66`) scores it. `harness.py`, `pipeline.py`, `sampler.py`, `metrics.py` and `noticing.py` are unchanged.
 - **Budget.** Free tier only, in-session sampling only, through `fwq`. Expected about 3–4 hours (training plus 160 rounds and 160 test runs). If the session drops, the attempt is archived under `selective/results/aborted/posthoc-e-attemptN/` and rerun from scratch, at most three attempts.
+
+## Note added 2026-12-23 (after all runs): metrics.py hash
+
+The Files table lists `metrics.py` as `e49329dac878de4e`. The released file is `60be8c4d1691a22c`. Commit 71b14a9e
+(2026-12-23 01:35 IST) changed only its loader: `load()` now reads the
+released per-session rows in `released/<tag>.jsonl` when the raw logs are absent or `SCD_RELEASED=1`, and a helper
+`available()` was added. `score()` and the other measures are unchanged. Amendment 6's "`metrics.py` unchanged"
+refers to this loader-only version. Every other hash in this file matches the released code (`pipeline.py` and
+`sampler.py` at their latest amendment hashes).
