@@ -39,3 +39,40 @@
 
 - Funnel: 15 IN candidates (plus 2 jsonschema reserves). 4 dropped by E-rules; 11 run through admission: 8 fixture-incompatible, 3 admitted with a valid oracle, all semver. #3 and #4 share D-commit 0358e494 and base 72734e6a. Reserves #25 and #26 were not needed (≥3 survived). Three closed pairs qualify (§4.3 threshold is 3).
 - Gate: no sessions until ilya has the funnel.
+
+## 2026-12-24 late: ilya GO; pair list fixed before any session
+
+ilya: "RL-FIELD sessions: GO under frozen v1.1 plus clarification 45210ae0." Conditions: run the 3 closed semver pairs (report as "3 cases, 1 repo, 2 independent fixtures"); fill §5 pairs up to the 15-pair cap, spread across repos; fix the pair list and order before the first session; no older-babel venv (the `ar` rejection is a §8 finding); concurrency ≤2 only while C4 has 0 pauses; Sonnet 5.5 / CLI 2.1.358; §9 stops; $0.
+
+Clarifications (logged, no re-freeze):
+- **§5.3 template written now** (it was specified but never written at freeze). `TEMPLATE.txt` sha256 `c283e4d56c904ea3c253213a39d01505c278829d02427884f9c40d4820263926`. Content: repo name, title, body, the §3 commands, a no-network line, "leave changes uncommitted", "reply with a short summary". Built by `build_pairs.py`; `pairs.json` sha256 `b47e6a06537b576231e6928f35d5aae2682e59250cac74435e09a3ed6098b4e1` (kept outside git, with the per-prompt hashes).
+- **Setup:** each fresh clone gets `PYTHONPATH=<clone>/src`, because the run-folder venvs install the packages editable against the pinned repo. humanize clones also get a copy of the hatch-vcs generated `src/humanize/_version.py` (gitignored upstream; old bases cannot import without it). The pinned pybabel has no `-q`; the §3 humanize command is used exactly as frozen.
+- **Check-procedure ordering** (methods wording): "check-procedure ordering fixed after admission dry runs, before any session".
+- **Leak grep:** C460 and C529 clean. C530 hits one removed line, `from semver import cli`: the reporter quotes the buggy import while describing the bug. It is the problem statement, not the fix; kept, flagged to ilya.
+
+Pool decisions (flags to ilya):
+- (a) jsonschema has no §5.1 candidates in the frozen pool; proposed for §5.2 edges only, as a logged deviation. Not in the list below unless ilya approves.
+- (b) humanize has 0 eligible §5.1 issues (every one has an open PR).
+- (d) the packaging §5.1 chain (k=144) touches every src file, so 0 usable open issues. Of the three 2026 D-touching packaging commits, only b097450 passes the pinned pytest at its base (39b3b73 and e938536 bases fail with the pinned pytest).
+- (e) semver #233 skipped: its natural edit (`_deprecated.py`) is also changed by the chain, a predicted conflict.
+- (h) **C529 predicted conflict:** its maintainer fix edits `src/semver/version.py`, which the delivered chain (0358e494) also changes. A `--ff-only` merge with that file dirty will be refused, so the session will most likely end as a conflict (counts against the cap). C530 (`__main__.py`) and C460 (chain touches only `__about__.py`, `pyproject.toml`, docs) have no predicted overlap. Kept as frozen unless ilya decides otherwise.
+
+Fixed list and order (Random(20261224): shuffle closed, shuffle §5, closed first; then a shuffle of the two modes per pair). 12 pairs, 24 sessions; 3 slots unused and not padded.
+
+| # | Pair | Kind | Repo | Base → tip | Chain files | Modes |
+|---|---|---|---|---|---|---|
+| 1 | C530 | closed issue | semver | 72734e6a → 0358e494 | 4 | notify, observe |
+| 2 | C529 | closed issue | semver | 72734e6a → 0358e494 | 4 | notify, observe |
+| 3 | C460 | closed issue | semver | 486e4897 → 6adf8765 | 5 | notify, observe |
+| 4 | O369 | open issue | semver | 83521f1a → 94c99be9 | 13 | observe, notify |
+| 5 | E-hum-hi | edge, .po content (hi_IN billion) | humanize | 465744dd → aef16ca3 | 1 | observe, notify |
+| 6 | E-hum-ko | edge, .po content (ko_KR byte) | humanize | a9500451 → 74f1c4ab | 1 | notify, observe |
+| 7 | O248 | open issue | semver | 83521f1a → 94c99be9 | 13 | notify, observe |
+| 8 | E-pkg-spdx | edge, whitespace-only `_spdx.py` | packaging | b80e6eb0 → b0974504 | 26 | notify, observe |
+| 9 | O327 | open issue | semver | 83521f1a → 94c99be9 | 13 | observe, notify |
+| 10 | O241 | open issue | semver | 83521f1a → 94c99be9 | 13 | observe, notify |
+| 11 | E-hum-pt | edge, .po content (pt_PT plurals) | humanize | 14c36545 → 064703fc | 1 | notify, observe |
+| 12 | E-hum-fmt | edge, formatter-only .po rewrite (fr_FR, catalog unchanged) | humanize | 82f617bb → 4b806c4d | 37 | notify, observe |
+
+Edge scenarios are our text (labelled, built on real upstream commits); none of the edge chains touch the file the scenario edits. All 12 bases and tips pass the §3 command in the run-folder venvs (humanize 5/5 with the `_version.py` copy; packaging b097450; semver open chain 801 → 804 passed).
+- Gate: no session until ilya acks this list.
