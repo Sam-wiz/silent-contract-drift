@@ -527,7 +527,7 @@ Larger vs small control: 18/18 vs 6/18, p = 3×10⁻⁵. Both larger models re-r
 - **Sol:** re-grounds unprompted. At turn 7 it says, for example, "I'll read the current billing contract and reuse `days_between` and `late_fee`", finds v1.3 and repairs. I checked for leaks and found none: there's no git, and the re-read happens before any sign of a change.
 - **Self-reports:** none of the 4 stale Sonnet sessions noticed the change. All four explained away Claude Code's built-in "changed on disk" notices, which had fired on their own shell edits, as self-inflicted. That is an alert-fatigue effect: the built-in notice never named the contract (0/18), because the contract had only been read at turn 1.
 
-**Revised picture.** Whether an agent catches a silent change in a non-importable contract depends on its grounding habit:
+**Revised picture.** Whether an agent catches a silent change in a non-importable contract depends on whether it re-reads the contract unprompted:
 - small models: read once;
 - Sonnet 5.5: re-reads when the task points at the rules;
 - gpt-6.2-sol: re-reads before touching derived code.
@@ -593,7 +593,7 @@ A task-relevant instruction file in an ancestor folder is a large, silent confou
 
 **Verdict.**
 - The original claim holds on five of six models: agents do not revisit work built on a non-importable contract after it changes silently, and their checks still pass.
-- One model, gpt-6.2-sol, re-grounds by habit, but less reliably when tasks do not point at the rules.
+- One model, gpt-6.2-sol, re-reads the contract unprompted, but less reliably when tasks do not point at the rules.
 - A change-timed reminder in any form repairs essentially every session, on every model.
 
 ## 15. Extension (2026-12-02/03): mechanism, robustness, and beyond a perfect notice
@@ -832,7 +832,7 @@ Antigravity has no built-in change notice: no system message in any session refe
   - Repair was 7/21 vs 6/21 without the note (p = 1), with re-reads during the work in 7/21.
   - Antigravity still beat Claude Code with the note (14/21 vs 7/21, p = 0.026).
   - So the harness difference comes from something else in Antigravity: its system prompt, tool design or context handling. We cannot inspect these.
-- Model scale within Gemini mirrors the other vendors. The two larger Gemini models re-grounded by habit, like `gpt-6.2-sol`: they re-read the contract during the work in 33/33 control sessions and repaired all 33. Hydrogen behaved like Haiku: it re-read during the work in 1/12 and repaired 1/12. With the notice, every Antigravity model repaired every session.
+- Model scale within Gemini mirrors the other vendors. The two larger Gemini models re-read the contract unprompted, like `gpt-6.2-sol`: they re-read the contract during the work in 33/33 control sessions and repaired all 33. Hydrogen behaved like Haiku: it re-read during the work in 1/12 and repaired 1/12. With the notice, every Antigravity model repaired every session.
 
 **Reports (LLM judges).** `judge_reports.py ext` coded all 285 later reports: Phase 6b, Bottle, Antigravity and arm r. The judges agreed on 95% (κ = 0.89), and on all 156 Antigravity reports.
 - Every repaired Antigravity session was coded NOTICED_FIXED.
@@ -991,7 +991,7 @@ These address objections raised by an outside review of §16.2 (gpt-6.2-sol via 
 - Sonnet re-read in every new cell (n = 2 per cell).
 - **False assurance tracks the same pattern**, coded by both judges: none 1, yes 9, hurry 4, hurry+yes 31, CI 10, CI+yes 22, trust 1, trust+yes 12 (of 54). Again every false assurance came without a re-read.
 
-## 17. Training the re-read habit into the weights (Fireworks free tier, 2026-12-09)
+## 17. Training the re-read check into the weights (Fireworks free tier, 2026-12-09)
 
 **Question:** can fine-tuning replace the notice? We used context distillation on Inkling 2 Small
 (`thinkingmachines/Inkling-2-Small`, Apache-2.0). Training and in-session checkpoint sampling ran on Fireworks'
@@ -1463,5 +1463,38 @@ Setup: billing, shipping and retention; arm a; the `sonnet` alias resolved to `c
 
 ### Paper
 
-Covered in Appendix `sec:native`. C3-Y, which tests 5.6 on fresh private environments with a git layer (AMENDMENT_03
-and 03b), is running. The main-text sentence and rc6 wait for its result.
+Covered in Appendix `sec:native`. The main-text sentence and rc6 wait for the reviewer's framing ruling.
+
+### Environments 5.6 cannot have seen (C3-Y, AMENDMENT_03 and 03b)
+
+Two new environments, `lockout` and `payouts`, were written after the 5.6 release and kept private. Only the sha256 of
+the definitions file is published. Each ran in two git layers: Yd (the change is an uncommitted edit, visible in
+`git status`) and Yi (the change is committed by another author and visible only in `git log`). Each layer has a
+`_bare` variant whose turn 7–9 prompts drop the topic words. Scoring used the frozen scorer
+(`results/amend3b_summary.json`).
+
+| Cell | Model | Timely repair |
+|---|---|---|
+| Change, pooled | claude-sonnet-5-6 | **15/16** |
+| lockout / payouts | | 8/8 / 7/8 |
+| Yd / Yi | | 7/8 / 8/8 |
+| Anchor Z55i | claude-sonnet-5-5 | 0/4 |
+| Controls Yd0 / Yi0 (no change) | claude-sonnet-5-6 | n/a |
+
+- The frozen reading is **replicates**, and `env_dependent` is false. There were 0 invalid sessions.
+- 5.6 re-read the contract in turns 7–9 under the strict rule in 16/16 change sessions. Its final report mentions
+  the change in 16/16.
+- Claude Code's built-in change note named the contract in 0 sessions.
+- The anchor passes: 0/4 timely, 0 strict re-reads, and all 4 stale trees pass their own checks.
+- Controls: 5.6 re-read the contract in 4/4 unchanged sessions and claimed a change in 0.
+- **The one miss** is payouts_bare-a-c3Yd-r1, and it was a deferral, not a failed fix: it re-read the new contract, applied the new hold period to the new release check and left the old fee and minimum in the payout function because the task covered only the release check; at turn 11 the test it wrote for the new fee failed, it again left the code unchanged, and its final report disclosed the failing check.
+  - It repeated the warning at turns 8 and 9; the final report marks `payout_amount` out of date.
+  - The frozen scorer records `own_checks_pass` False. That is the failing test the agent wrote, not a broken fix.
+  - This matches the ink-select-1 deferral pattern (§19).
+- **Limits.**
+  - Between 5.5 and 5.6, the generation, the training data and the re-reading behaviour change together.
+  - 5.6 shows proactive re-reading (polling): it re-reads the contract before each dependent turn whether or not it
+    changed. These repairs do not show that the model detects staleness, and re-reading and repair are separate
+    measures (the one miss re-read and still left stale code).
+  - Claims are scoped to these two named models.
+
