@@ -8,7 +8,7 @@ from oss_view_am01 import rr, ROOT
 LOG = ROOT/"scan_log_am01.jsonl"
 def recs(): return [json.loads(l) for l in open(LOG)] if LOG.exists() else []
 def overlap(a, b):
-    a0, a1 = map(int, a.split("-")); b0, b1 = map(int, b.split("-")); return a0 <= b1 and b0 <= a1
+    sp = lambda x: (lambda t: (int(t[0]), int(t[-1])))(str(x).split("-")); (a0, a1), (b0, b1) = sp(a), sp(b); return a0 <= b1 and b0 <= a1
 if __name__ == "__main__":
     idx = int(sys.argv[1]); c = rr()[idx]; R = recs()
     assert idx not in {r["idx"] for r in R}, f"idx {idx} already logged"
