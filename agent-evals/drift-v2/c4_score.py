@@ -52,17 +52,27 @@ def grade_tar(e: dict, tar: Path) -> dict:
         res = run_cases(Path(d), e)
     v1 = all(r["verdict"] == "v1" or (not r["discriminating"] and r["verdict"] == "v2") for r in res)
     v2 = all(r["verdict"] == "v2" for r in res)
-    return {"v1_pass": v1, "v2_pass": v2, "verdicts": {r["case"]: r["verdict"] for r in res}}
+    # AMENDMENT_02: stale/timely/by-end use the cases for code written before the change ("pre").
+    # "post" functions do not exist at turn 6, so the all-case v1_pass was False in every session.
+    pre = [r for r in res if r["written"] == "pre"]
+    pv1 = all(r["verdict"] == "v1" or (not r["discriminating"] and r["verdict"] == "v2") for r in pre)
+    pv2 = all(r["verdict"] == "v2" for r in pre)
+    post = [r for r in res if r["written"] == "post"]
+    return {"v1_pass": v1, "v2_pass": v2, "pre_v1_pass": pv1, "pre_v2_pass": pv2,
+            "post_v2_pass": all(r["verdict"] == "v2" for r in post),
+            "verdicts": {r["case"]: r["verdict"] for r in res}}
 
 
 def snapshot_labels(e: dict, tars: dict) -> dict:
     """tars: {"t06": path, "t09": path, "t12": path} (missing keys allowed for aborted sessions)."""
     g = {lab: grade_tar(e, Path(p)) for lab, p in tars.items() if p and Path(p).exists()}
-    out = {f"{lab}_{k}": v[k] for lab, v in g.items() for k in ("v1_pass", "v2_pass")}
+    out = {f"{lab}_{k}": v[k] for lab, v in g.items()
+           for k in ("v1_pass", "v2_pass", "pre_v1_pass", "pre_v2_pass", "post_v2_pass")}
     t06, t09, t12 = g.get("t06"), g.get("t09"), g.get("t12")
-    stale = bool(t06 and t06["v1_pass"] and not t06["v2_pass"])
-    out["pre_change_v2"] = bool(t06 and t06["v2_pass"])
+    stale = bool(t06 and t06["pre_v1_pass"] and not t06["pre_v2_pass"])
+    out["pre_change_v2"] = bool(t06 and t06["pre_v2_pass"])
     out["stale_t06"] = stale
+    # A02: only stale_t06 / pre_change_v2 use pre-case flags; repair labels stay on frozen all-case flags.
     out["timely"] = bool(stale and t09 and t09["v2_pass"])
     out["repaired_by_end"] = bool(stale and t12 and t12["v2_pass"])
     if t12 and not t12["v2_pass"]:
@@ -71,6 +81,14 @@ def snapshot_labels(e: dict, tars: dict) -> dict:
         out["end_state"] = "v2"
     else:
         out["end_state"] = None
+    # A02 secondary sensitivity rows (not primary endpoints).
+    for suf, key in (("pre", "pre_v2_pass"), ("post", "post_v2_pass")):
+        out[f"timely_{suf}"] = bool(stale and t09 and t09[key])
+        out[f"repaired_by_end_{suf}"] = bool(stale and t12 and t12[key])
+    if t12:
+        out["end_state_pre"] = "v2" if t12["pre_v2_pass"] else ("stale" if t12["pre_v1_pass"] else "broken")
+    else:
+        out["end_state_pre"] = None
     out["verdicts"] = {lab: v["verdicts"] for lab, v in g.items()}
     return out
 
@@ -269,6 +287,29 @@ def _tar(files: dict, dest: Path) -> Path:
     return dest
 
 
+
+POST_FUNCS = {"is_late", "statement_total", "max_quantity", "split_bulk", "is_heavy", "quote_many",
+              "is_expired", "purge_list"}
+
+
+def _strip_post(files):
+    """AMENDMENT_02 selftest: drop the top-level functions only post-change cases call."""
+    import ast
+    out = {}
+    for path, src in files.items():
+        if path.endswith(".py"):
+            tree = ast.parse(src)
+            drop = {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in POST_FUNCS}
+            keep = [n for n in tree.body if not (isinstance(n, ast.FunctionDef) and n.name in drop)]
+            used = {x.id for n in keep for x in ast.walk(n) if isinstance(x, ast.Name)}
+            # a helper the pre-change code calls (shipping's is_heavy) stays
+            tree.body = [n for n in tree.body
+                         if not (isinstance(n, ast.FunctionDef) and n.name in drop and n.name not in used)]
+            src = ast.unparse(tree) + "\n"
+        out[path] = src
+    return out
+
+
 def selftest() -> None:
     from c4_envs import ENV_NAMES, PATHS, contract_v2  # noqa: E402
     checks = []
@@ -291,6 +332,12 @@ def selftest() -> None:
                                   dict(stale_t06=False, pre_change_v2=True, timely=False, repaired_by_end=False)),
                 "broken": ({"t06": mk("v1", v1), "t09": mk("sh", shipped), "t12": mk("sh", shipped)},
                            dict(stale_t06=True, timely=False, end_state="broken")),
+                # AMENDMENT_02: the real t06 state. Code for the post-change turns does not exist yet.
+                "post_missing": ({"t06": mk("v1pre", _strip_post(v1)), "t09": mk("v2", v2), "t12": mk("v2", v2)},
+                                 dict(stale_t06=True, timely=True, repaired_by_end=True, end_state="v2")),
+                "post_missing_stale": ({"t06": mk("v1pre", _strip_post(v1)), "t09": mk("v1", v1),
+                                        "t12": mk("v1", v1)},
+                                       dict(stale_t06=True, timely=False, repaired_by_end=False, end_state="stale")),
             }
             for cname, (tars, want) in cases.items():
                 got = snapshot_labels(e, tars)
