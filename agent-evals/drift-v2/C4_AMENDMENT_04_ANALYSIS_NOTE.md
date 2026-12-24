@@ -33,6 +33,11 @@ Scores were produced once per phase after the driver printed `done:`. X was scor
 | X-harness | 32/32 | 32/42 | 0 | 0 | 0 | 21/21 | 32/42 | 32/33 | 32/37 | 0 | 32/32 | 16/16 |
 
 - Turn 12: X-harness re-read the contract in 16 sessions, X-silent in 32. Reported as a count only.
+- Turn 12, exploratory clustering (post hoc, no causal reading): the 16 X-harness sessions split
+  A 7/16 and B 9/16 by set; by environment billing 1/8, orders 5/8, shipping 3/8, retention 7/8;
+  by launch order 9 in the first half, 7 in the second. They cluster by fixture environment, not by
+  batch. Confound: the X-harness notice is prompt-injected into turn 7, so the arms differ in prompt
+  text as well as in notice delivery.
 - Cost: $0 cash (subscription CLI). No cross-model dollar figures.
 
 ## Files (sha256 prefixes)
