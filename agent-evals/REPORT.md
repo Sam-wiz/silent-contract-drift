@@ -1458,6 +1458,8 @@ Setup: billing, shipping and retention; arm a; the `sonnet` alias resolved to `c
   on the older CLI, 0/3 and 3/3. The change tracks the model generation; we detect no CLI effect at these sizes."
 - The frozen scorer's loose re-read rule counts heredoc writes that mention the contract as reads; this affects 4 of
   12 sessions on 5.5. Timely counts are identical under both rules (`strict_reread.py`, post hoc).
+- Under the strict rule, 5.5 re-read the contract at turns 7–9 in 0 of 12 sessions; 5.6 in all 30 change sessions
+  (9/9 each in L, R7 and RA, 3/3 in X56o) and in all 6 unchanged controls.
 
 ### Paper
 
