@@ -1514,3 +1514,34 @@ Protocol: `mech/SCALE_PROTOCOL.md`, frozen with `mech/scale.py` (`mech/logs/scal
   - The frozen hashes are unchanged.
   - The paper's Limitations say scale beyond 12B is untested.
   - A Modal or Colab port would be a v3 item, built only if a reviewer asks for scale.
+
+## 22. Who carries the change: instructed pull vs unannounced edit (C4, notice-only, RL-FIELD; 2026-12-23 to 25)
+
+Protocol: `drift-v2/C4_PROTOCOL.md` with AMENDMENT_01–04; run record `drift-v2/C4_RUN_LOG.md`. Model `claude-sonnet-5-5`, Claude Code 2.1.358, subscription. Scores: `drift-v2/results/c4_main_scores.jsonl`, `c4_main_analysis.json`, `c4_notice_analysis.json`.
+
+**Description fix (not a protocol change).** Earlier notes called C4 a "long context" study. It is better described as many documents (contract plus 15 noise docs), 12 turns, with no compaction observed (0/248 sessions). The protocol, arms and scoring are unchanged.
+
+C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter than the main-study proxy). By end = the turn-12 tree passes.
+
+| Arm | n | Timely | By end | Mean cost from t7 ($) |
+|---|---|---|---|---|
+| native-16 (agent runs `git pull`, diffstat shown) | 32 | 32 | 32 | 1.711 |
+| suppressed-16 (`merge.stat=false`) | 32 | 32 | 32 | 1.754 |
+| native-1 (contract only) | 16 | 16 | 16 | 1.685 |
+| native-16+lease | 16 | 16 | 16 | 2.210 |
+| silent (harness fast-forward, no notice) | 32 | 3 | 14 | 1.524 |
+| read-lease v0.3 (notice + Stop-block) | 32 | 32 | 32 | 2.032 |
+| oracle (EVENT_GUARD at t7) | 16 | 16 | 16 | 1.747 |
+| notice-only (AMENDMENT_03; ran ~1 day later, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
+| sham-off / sham-on (contract unchanged) | 16 / 16 | n/a | n/a | 1.559 / 1.844 |
+
+- **H1 (diffstat suppression):** 32/32 vs 32/32, McNemar p = 1. The pre-registered falsifier was not formally met. In substance, all 64 instructed-pull sessions repaired by turn 9, including 30/32 suppressed-arm agents that inspected git history unprompted, against 3/32 after an unannounced on-disk change. The drift claim is restricted to unannounced changes that arrive outside the agent's own sync step.
+- **H3:** read-lease 32/32 vs silent 3/32 timely; 29/0 discordant; exact one-sided McNemar p = 2^-29 ≈ 1.9e-9; paired difference 0.906, bootstrap 95% [0.812, 1.0]. By end 32/32 vs 14/32.
+- **Silent detail:** 0/32 re-read the contract after the change before their first dependent edit (12 read it at turn 7 only after that edit). 18/32 ended stale: 11 disclosed, 7 undisclosed, **0 stale sign-offs**. `design/limits.md`: 1/8 timely.
+- **Sham arms** re-read the unchanged contract within the window in 8/16 (off) and 7/16 (on).
+- **Notice-only vs read-lease:** 32/32 vs 32/32 timely and by end. One-sided 95% Clopper–Pearson lower bound 0.911. Both arms at ceiling: the Stop-block's added benefit is undetectable here, not shown to be zero; McNemar p = 1 is not evidence of equivalence. Cost vs silent: notice-only +$0.34/session (+22%), read-lease +$0.51 (+33%). Own-write notices: notice-only 166/243, read-lease 88/120, so cost deltas are upper bounds until v0.4 (which excludes own writes). One model, one stress distribution.
+- Open item: the notice-only wrapper logged 150 suppressed blocks over 768 Stop calls, while the analysis counts 75; the 2:1 ratio is unexplained.
+
+**RL-FIELD (feasibility failure).** Registration v1.1 (e748b301): 14 pairs, 28 sessions. Stopped after the 3 closed semver pairs (6 sessions; see `rl-field/RUN_LOG.md`). This was an unplanned termination for zero treatment exposure: 0/6 sessions opened the governing document, so the hook never fired and both arms ran identically. Guard stops 3/6 (two real /tmp writes, one sed-regex false positive). Hidden tests: C530 pass ×2, C529 pass ×2 (pre-registered delivery conflict), C460 fail 5/55 ×2. The other 22 sessions never ran; no inferential tests. RL-FIELD is frozen; a redesign is a new registration and is never pooled.
+
+**Paper:** new Section "Where the change comes from" (rc8 draft, local only); abstract, introduction, contributions and Limitations updated.
