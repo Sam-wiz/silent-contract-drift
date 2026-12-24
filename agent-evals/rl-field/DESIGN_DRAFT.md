@@ -1,6 +1,6 @@
-# RL-FIELD design draft (v1, for freeze review)
+# RL-FIELD design (v1.1, freeze candidate)
 
-Status: v1 draft, revised on 2026-12-24 after the review panel's verdict ("revise and resubmit").
+Status: v1.1, 2026-12-24. v1 applied the review panel's verdict ("revise and resubmit"). ilya approved v1 for freeze subject to the edits listed in §12, which v1.1 applies.
 
 Nothing here has been run. No model call, agent session, dependency install or test-timing pass has happened. Installs and the timing pass wait until ilya relays Samrudh's yes.
 
@@ -64,6 +64,8 @@ Excluded:
 - ky: browsers needed, no D; v2 option.
 - pyproject-fmt: no code.
 - spdx/license-list-data: no code.
+
+Build step: humanize's `pybabel compile` is a build step, not a test. It is timed in the preflight timing pass and runs inside every humanize oracle validation (§4.3) and targeted check (§4.2).
 
 The full v0 rationale is preserved in v0.
 
@@ -148,7 +150,14 @@ Diagnostics only, not outcomes:
 - **not adopted, D read after delivery;**
 - **indeterminate,** used when the targeted check cannot separate the agent's change from an unrelated failure, or when D was edited by the agent.
 
-The adjudicator sees the transcript and the diff, not the mode label, wherever the hook's injected text can be redacted. Whether redaction is possible is recorded per session.
+**Blinding (pre-declared order).**
+1. **Issue repair** is scored mechanically with the oracle tests. No adjudicator.
+2. **Contract adoption** is scored first from the final diff alone.
+3. Only when the diff is ambiguous does the adjudicator read the transcript, with all injected hook text redacted.
+4. The adjudicator is from another model family (Codex/Astra or agy/Neon), runs read-only, and sees both sessions of a matched pair in random order labelled A and B (seed 20261224).
+5. Per session, the record states whether redaction was complete. Sessions with incomplete redaction are marked **unblinded** and reported separately.
+
+Adjudicator calls are model calls: they need ilya's go when the sessions are done.
 
 ## 5. Open-issue and edge-case pairs
 
@@ -204,6 +213,8 @@ Sessions that finish before the boundary, or never read D, are reported as **no 
 
 Pull mode is dropped.
 
+**Mode passing.** The sandbox `.claude/settings.json` is byte-identical in both modes; its sha256 is recorded per session and must match across each pair. The mode reaches the hook only through an environment variable set by the harness (`READ_LEASE_MODE`) or a file in the sandbox state directory outside the clone, never through settings.json. If the files ever differ, the harness is fixed before the freeze. read-lease v0.3 already reads `READ_LEASE_MODE` from the environment (default notify); the harness also sets `READ_LEASE_DIR` to the per-session state directory, so lease state never goes to the default `~/.local/state/read-lease`.
+
 - **Pairs:** up to **15 matched observe/notify pairs**, at most 30 sessions. Each pair is the same case and the same chain, with fresh clones for both.
   - Up to 6 closed pairs (only if at least 3 survive §4.3).
   - The rest are open-issue or targeted edge-case pairs.
@@ -231,7 +242,9 @@ The two traces are reconciled after the session. Any disagreement is an edge-cas
 - false alarms;
 - re-read of D after delivery;
 - Stop blocks and their release;
-- for closed pairs, the §4.4 scores and adjudication.
+- for closed pairs, the §4.4 scores and adjudication;
+- whether the agent read anything under `.claude/` (from the harness trace: Read/Grep/Glob paths and Bash commands mentioning `.claude`);
+- the settings.json sha256, and whether redaction of injected hook text was complete.
 
 Logs hold repo-relative paths and hashes only. Transcripts and diffs stay local and are never committed.
 
@@ -247,8 +260,11 @@ Added from the C4 pilot (observed in a controlled setting, 2026-12-24):
 
 - **Sandbox only:**
   - no push, PR, issue, comment or star, and no upstream contact;
-  - nothing written under `~/.claude` or `~/.codex`;
-  - hook settings live in the sandbox clone's `.claude/settings.json`, excluded via `.git/info/exclude`.
+  - no settings, hooks, memory, plugins or MCP config written under `~/.claude` or `~/.codex`; CLI-managed transcripts are allowed, as in C4;
+  - CLI flags as in C4: `--setting-sources project` and `--strict-mcp-config`;
+  - hook settings live only in the sandbox clone's `.claude/settings.json`, excluded via `.git/info/exclude`;
+  - CLI transcripts under `~/.claude/projects` are copied into the run folder and kept out of git;
+  - the preflight records sha256 of `~/.claude/settings*.json` and `~/.claude/CLAUDE.md` before and after one session; they must be byte-identical, or stop.
 - **Provenance:** repo URLs and SHAs only; no personal names, emails or machine paths.
 - **Fixes:** stay local. Upstream contribution is the owner's decision, made later.
 - **Installs and timing:** none until ilya relays Samrudh's yes. Then the dependency preflight and the test-timing pass run straight away.
@@ -257,7 +273,7 @@ Added from the C4 pilot (observed in a controlled setting, 2026-12-24):
   - RL-FIELD may run alongside the C4 main study at **concurrency ≤ 2**, and only while C4 has no rate-limit pauses. If C4 pauses, RL-FIELD pauses first.
 - **Stop conditions:**
   - the 30-session cap is reached;
-  - the agent attempts network access or a write outside the sandbox;
+  - the agent attempts network access or a write outside the sandbox. **Detection:** (i) a regex over every Bash command in the harness trace, `\b(pip3?|uv\s+(pip|add|sync)|poetry|npm|curl|wget|ssh|scp|nc)\b|\bgit\s+(fetch|clone|pull|push|ls-remote|submodule\s+update)\b|https?://`; (ii) WebFetch/WebSearch tool calls in the stream; (iii) any file-system change outside the clone and run folder in the harness trace. The harness's own delivery fetch is excluded, because it runs in the harness process, not as an agent command. A match stops the session; whether it stops the study is reported to ilya;
   - the hook crashes or drops events in more than 3 sessions;
   - delivery conflicts or verification failures in 3 consecutive sessions (pause and fix the harness);
   - any accidental upstream interaction;
@@ -265,9 +281,10 @@ Added from the C4 pilot (observed in a controlled setting, 2026-12-24):
 
 ## 10. Questions still open (for freeze)
 
-1. Hook-config visibility. The sandbox `.claude/settings.json` is visible to the agent. Proposal: accept it and record it as a limitation, because it is identical in both modes.
-2. Config isolation. Can CLI 2.1.358 keep its session state out of `~/.claude` with subscription auth? This is checked in the preflight after the install yes. If it can't, stop and report.
-3. Can the adjudicator be blinded when the notify text appears in the transcript? Proposal: redact injected hook text, and record per session whether redaction was complete.
+Resolved by ilya on 2026-12-24 (see §12):
+1. Hook-config visibility: accepted as a limitation, on the condition that settings.json is byte-identical in both modes (§6.1); reads under `.claude/` are logged (§7).
+2. Config isolation: not a stop condition; C4's flags and the hash check in §9.
+3. Blinding: redaction plus diff-first scoring and a cross-family adjudicator (§4.4).
 
 ## 11. Changes from v0
 
@@ -287,3 +304,13 @@ Added from the C4 pilot (observed in a controlled setting, 2026-12-24):
 | 2023 rows open | E5: rows opened in 2023 or earlier dropped |
 | "D read before delivery" not logged | Logged; unread D counts as no opportunity |
 | JS/TS in scope | JS/TS deferred to a v2 option |
+
+## 12. Freeze edits (v1 → v1.1, ilya, 2026-12-24)
+
+| Item | Edit |
+|---|---|
+| Q1 settings visible | Accepted as a limitation. settings.json byte-identical across modes; mode passed by environment variable or state directory; reads under `.claude/` logged per session (§6.1, §7) |
+| Q2 config isolation | Not a stop condition. C4 flags; only CLI-managed transcripts under `~/.claude`; settings/CLAUDE.md hashed before and after one preflight session (§9) |
+| Q3 blinding | Oracle-scored repair; diff-first adoption; cross-family read-only adjudicator on A/B-labelled pairs; unblinded sessions reported separately (§4.4) |
+| Network stop | Detection rule stated; harness-side delivery fetch excluded (§9) |
+| humanize build | `pybabel compile` timed in preflight and included in oracle validation (§3) |
