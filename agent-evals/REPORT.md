@@ -1545,3 +1545,22 @@ C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter th
 **RL-FIELD (feasibility failure).** Registration v1.1 (e748b301): 14 pairs, 28 sessions. Stopped after the 3 closed semver pairs (6 sessions; see `rl-field/RUN_LOG.md`). This was an unplanned termination for zero treatment exposure: 0/6 sessions opened the governing document, so the hook never fired and both arms ran identically. Guard stops 3/6 (two real /tmp writes, one sed-regex false positive). Hidden tests: C530 pass ×2, C529 pass ×2 (pre-registered delivery conflict), C460 fail 5/55 ×2. The other 22 sessions never ran; no inferential tests. RL-FIELD is frozen; a redesign is a new registration and is never pooled.
 
 **Paper:** new Section "Where the change comes from" (rc8 draft, local only); abstract, introduction, contributions and Limitations updated.
+
+### 22.x Bridge for AMENDMENT_04 (read-lease 0.4 on the C4 model; 2026-12-25)
+
+| Arm | n | Timely (t09) | CP one-sided 95% lower | Repaired by end | Stale sign-off |
+|---|---|---|---|---|---|
+| B-notice | 24 | 24 | 0.883 | 24 | 0 |
+| B-silent | 16 | 0 | 0.000 | 5 | 0 |
+
+**Pass.** The bridge passes: the lower bound is ≥0.80 and there were 0 protocol failures. Read-lease 0.4 does not regress against the C4 bar, so the S6-notice result reads as a read-lease result.
+- **Paired comparison.** Over the 16 paired fixtures there are 16 discordant pairs, all favouring the notice (exact two-sided McNemar 2×0.5^16 ≈ 3.1e-5; the analysis JSON rounds this to 0.0; supporting evidence only).
+- **Silent arm.** 0/16 timely and 5/16 by end. This is a small subset that differs from C4 silent (3/32, 14/32), so no drift-over-time claim is made in either direction.
+
+**Notice delivery.** All 24 notices came via SessionStart:resume at turn 7, before any tool call; 0.3 notified on a tool call instead. What 0.4 tests is therefore "notice at resume". This is a disclosure, not a protocol failure. None of the 24 was preceded by an own-write notice.
+
+**Disclosure 4.** Three sessions were aborted before treatment by rate limits: two at turn 6 and one at turn 4.
+- Following ilya's ruling, they were re-run as attempt 2 with the same commit and hashes. That makes 43 attempts for 40 sessions.
+- The partial runs are kept and not scored.
+
+S6 and X were released by ilya under AMENDMENT_04 (frozen at 4697c93d) on 25 Dec and are running: cap 180 attempts in total, parallelism 2, $0 cash.

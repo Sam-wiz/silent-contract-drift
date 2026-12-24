@@ -22,3 +22,13 @@ Frozen code: commit 4697c93d, `c4_xmodel.py` sha256 prefix 9932e87f9eab4ead. Mod
   - The paper lists this as disclosure 4, after disclosures 1–3.
 - **Resume log:** `~/drift-evals/c4x4/bridge2.log`. The first log, `bridge.log`, is kept unchanged.
 - **2026-12-25 02:32:25 IST, resume started.** Parallelism 2, same commit 4697c93d and `c4_xmodel.py` sha 9932e87f9eab4ead. The two shipping/design_limits re-runs (attempt 2) completed at 02:34 with abort=None and delivered=True. Their per-turn durations match the attempt-1 sessions.
+
+2026-12-25 02:54 IST, bridge complete: 40/40 sessions, 43 attempts. The 3 retries are the ruled pre-treatment rate-limit aborts; there were no new aborts and the 44th slot was not used. Scored with `c4_xmodel.py score/analyze --phase bridge`.
+- B-notice: timely 24/24, one-sided 95% CP lower bound 0.883. Repaired by end 24/24.
+- B-silent: timely 0/16, repaired by end 5/16.
+- Protocol failures: 0. bridge_pass = true.
+- Model IDs: claude-sonnet-5-5 on all 40.
+- All 24 B-notice notices were delivered via SessionStart:resume at turn 7. None had an own-write notice first.
+- Paired comparison on 16 fixtures: 16/0 discordant pairs (exact McNemar ≈3.1e-5, supporting evidence only).
+- S6 and X released by ilya under AMENDMENT_04 (4697c93d), started 25 Dec ~02:59 IST; scored results go to ilya before any paper edit.
+2026-12-25 02:59 IST, S6 and X released by ilya (bridge ACK). Launched run --phase s6 --par 2 and --phase x --par 2 at commit 4697c93d, c4_xmodel sha 9932e87f. Dry run stop rule (a) PASS: Claude 2.1.358, codex-cli 0.172.0.
