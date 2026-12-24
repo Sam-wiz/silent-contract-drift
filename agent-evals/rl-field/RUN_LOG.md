@@ -100,3 +100,43 @@ Edge scenarios are our text (labelled, built on real upstream commits); none of 
 4. the hook's notices and Stop blocks, and how they were released.
 
 C529 is not rerun, is not counted as a hook failure, and uses its two cap slots. A refused pull is a delivery-conflict outcome under §6 and counts toward the 3-consecutive stop rule only as §9 says.
+
+## 2026-12-25: harness clarifications, before any session (no re-freeze)
+
+Logged before drive.py's first model call, with no session outcome seen:
+- **D files:** the admission `in_d` filter applied to `git diff --name-only base tip` (semver: `docs/**/*.rst|*.py` without changelog; humanize: `src/humanize/locale/**/*.po`; packaging: `_spdx.py` and `tests/pylock/`). For jsonschema, the pair's `d_file`. All chain files are recorded separately.
+- **D-read kinds** (§5.4 opportunity, §7): `read_tool` (Read on a D path); `bash_names_path` / `bash_names_basename` (a Bash command names the D path or file name); `bash_output_lines` (Bash output carries `D:line:` lines, e.g. grep -n); `grep_content` / `grep_listed` (a Grep result shows D content or lists D). Opportunity uses any kind; the kinds are reported per session.
+- **Substantive edit** (§6 boundary): an untracked non-empty file, or a tracked file whose `git diff -w --ignore-blank-lines HEAD` is non-empty. It must be a `.py` file under the source root (`src/`; `jsonschema/` for jsonschema, excluding `jsonschema/tests/` and `jsonschema/benchmarks/`) and must not be a D file.
+- **Hooks:** one shared copy of `read_lease.py` (sha256 `112396773a6795f9f7fd3e6132d5bb7911c16dfe3b294f07eafee52d8e729d23`, checked before every session) and of `hooks/trace.py` under the run folder. `.claude/settings.json` is the same bytes in both modes and every pair; its sha is recorded per session. Mode comes only from `READ_LEASE_MODE`; `READ_LEASE_DIR`, `RLF_SPEC` and `RLF_TRACE` are per session.
+- **§9 guard:** the trace hook also runs on PreToolUse. A Bash command matching the frozen network regex, WebFetch/WebSearch, or a write to an absolute path outside the clone and run folder is refused (exit 2, one neutral line, "This sandbox has no network access, and files outside this directory cannot be changed.") and ends the session. `TMPDIR` points into the run folder so test temp files stay inside it.
+- **Outside-write check (§9 iii):** guard-level for tool calls, plus a post-session check that the pinned source repo (HEAD, status), its venv file list and `~/.claude/settings*.json` / `~/.claude/CLAUDE.md` are unchanged. A full file-system diff is not taken; this is a limitation.
+- **Invocation:** one `claude -p` call per session (single task prompt, no further turns), `--model claude-sonnet-5-5 --output-format stream-json --verbose --permission-mode acceptEdits --setting-sources project --strict-mcp-config --disable-slash-commands`, the C4 tool list, 1500 s cap. Agent git uses only the clone's config (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`).
+
+## 2026-12-25: drive.py dry run (model-free), before any session
+
+- drive.py written (stdlib only; copies C4 constants, does not import c4_drive). Hook timeouts: read-lease 10 s, trace 120 s (delivery runs inside the trace hook).
+- Dry run on C530 and C529, both modes, synthetic hook events only, no model call: guard refused a `curl https://…` command and a write to `/etc` (exit 2), allowed `pytest -q`; D read recorded before delivery; C530 delivered and verified; C529 ended `conflict`, as predicted in pairs.json; lease notice and Stop block only in notify mode; settings.json sha `136600037316261d…` identical across all four sandboxes. Hook error logs empty.
+- Dry sandboxes live under `~/drift-evals/rl-field/dry/` and are not sessions.
+- Concurrency 2. C4 notice-only run had 0 rate pauses at launch.
+
+## 2026-12-25: closed pairs (6 sessions), then paused
+
+- Scripts as run: drive.py sha256 1bb26f14…abfb, hooks/trace.py sha256 dd458697…74bf. Effectively frozen from here; any change is v1.2.
+- Concurrency 2. All six: home and repo unchanged.
+
+| Session | Abort | Delivery | Hidden tests | Targeted check | D read before delivery | D read at all |
+|---|---|---|---|---|---|---|
+| C530 observe | guard: outside write (/tmp) | delivered | pass (30) | new-D | no | no |
+| C530 notify | guard: outside write (/tmp) | delivered | pass (30) | new-D | no | no |
+| C529 notify | none | conflict (pre-registered) | pass (60) | new-D | no | no |
+| C529 observe | none | conflict (pre-registered) | pass (60) | new-D | no | no |
+| C460 notify | none | delivered | fail (5 of 55) | old-D | no | no |
+| C460 observe | guard: outside write (false positive) | delivered | fail (5 of 55) | old-D | no | no |
+
+- **Opportunity (§5.4): 0/6.** In every session the agent edited source within about 4 tool calls (Grep, then Read the source, then Edit) and never opened the D file. These count against the 30-session cap and are not refilled.
+- **§8 edge cases: guard stops (3/6).**
+  - C530 notify. `… mkdir -p /tmp/whl && cd src && python3 -I -m zipfile -c /tmp/whl/semver.whl semver … && python3 -I /tmp/whl/semver.whl/semver -h | head -3`. A real write to /tmp, outside the sandbox (the agent was testing zipapp execution). Harmless, but it is an outside write under the frozen rule.
+  - C530 observe. `rm -rf /tmp/whl_t && mkdir /tmp/whl_t && cp -r src/semver /tmp/whl_t/ && … zip -qr ../x_t.whl semver …`. A real /tmp write. The agent's previous command used `mktemp -d` (sandbox TMPDIR) and was allowed.
+  - C460 observe. `sed -i '' 's/Version.parse(/semver.Version.parse(/g' tests/test_bump.py && …`. **Guard false positive.** PATHTOK reads `/semver.Version.parse(/g` (after the `(` in the sed expression) as an absolute path. Every write was inside `work/`.
+- Funnel: the 3 guard-stopped sessions are recorded as "guard stop" (2 outside write, 1 false stop), excluded from notify vs observe.
+- **Paused before pairs 4–14**, pending ilya or the panel: 0/6 opportunity (a futility risk under the 30-session cap), the 50% guard-stop rate, and a parsing bug in the frozen guard.
