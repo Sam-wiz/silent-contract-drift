@@ -1,6 +1,7 @@
-<!-- Public copy of C1_PROTOCOL.md. It differs from the frozen file only in E2 (§3.2), where two repository
-names are withheld. Frozen file sha256 c3dcd9fd7d1f74e3923fb8880d621415835ae9022385ad154a13babf1b264845;
-the frozen file is kept privately and can be shown to reviewers on request. -->
+<!-- PUBLIC COPY WITH ONE REDACTED LINE. This file differs from the frozen C1_PROTOCOL.md only in rule E2
+(§3.2), where two exposed benchmark repository names are replaced by "two benchmark repositories withheld here".
+The frozen sha256 c3dcd9fd7d1f74e3923fb8880d621415835ae9022385ad154a13babf1b264845 covers the UNREDACTED file,
+so this copy's hash differs. The unredacted file is kept privately and can be shown to reviewers on request. -->
 
 # C1: real maintainer edits to contracts of record (protocol, frozen before any candidate search or agent run)
 
