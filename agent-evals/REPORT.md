@@ -1498,3 +1498,19 @@ the definitions file is published. Each ran in two git layers: Yd (the change is
     measures (the one miss re-read and still left stale code).
   - Claims are scoped to these two named models.
 
+
+## 21. Open-weight scale check, Gemma-4 on NDIF (2026-12-23/24)
+
+Protocol: `mech/SCALE_PROTOCOL.md`, frozen with `mech/scale.py` (`mech/logs/scale_frozen.sha`). Run log: `mech/SCALE_RUN_NOTES.md`.
+
+- **gemma-4-12B-it:** complete. Results are in the paper's companion paragraph.
+  - Replay without a notice: 0/27 repaired.
+  - Replay with the named notice: 27/27 read the contract and 24/27 repaired (11 of 11 starts favour it, sign p=0.001).
+  - Unpointed notice: 5/27 repaired.
+  - Two e2e sessions have no outcome because of remote OOM.
+- **gemma-4-31B-it: CLOSED.** Not runnable on NDIF at our context length: 2 infrastructure aborts (about 14:07 and 15:10–15:45 IST, 24 Dec) and 0 graded units.
+  - Both attempts failed on unit 1 with CUDA OOM.
+  - The second attempt followed a successful short probe; all 6 attempts failed in each of the conditions A, E and G, and the frozen kill rule fired.
+  - The frozen hashes are unchanged.
+  - The paper's Limitations say scale beyond 12B is untested.
+  - A Modal or Colab port would be a v3 item, built only if a reviewer asks for scale.

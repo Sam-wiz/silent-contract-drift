@@ -60,3 +60,13 @@ Relaunch conditions (reviewer): same frozen runner and hashes, from unit 1, no e
 the stop, and only after one short probe generate on the 31B model succeeds (fixed one-line prompt, at most 32
 new tokens, result never used). If a probe fails, wait another 60 minutes; after two failed probes, stop and
 report. After relaunch the frozen retry and kill rules apply as written.
+
+### g31 Part 1 relaunch (24 Dec 2026)
+
+- Probe 1 (ilya's rule): started 15:09:22 IST, one short generate on gemma-4-31B-it, OK in 14.0 s. Output not used.
+- Before relaunch: NDIF host https://api.ndif.us; SCALE_PROTOCOL.md and scale.py hashes match logs/scale_frozen.sha.
+- Relaunched from unit 1 at 15:09:58 IST, same frozen runner (PID 6677), log ~/drift-evals/scale-state/g31-replay-2.log.
+- Second abort: unit 1 (p6-billing-a-haiku-t4) failed all 6 attempts in each of conditions A, E and G with the same CUDA OOM ("…reserved but unallocated… PYTORCH_CUDA_ALLOC_CONF=expandable_segments"; the runner keeps only the error tail). 18 generate errors in all. The frozen kill rule fired ("KILL: 3 errored units; stopping"). The log was last written at 15:45:14 IST; the runner then exited, and no client of ours is left on NDIF.
+- results/scale-g31-replay.jsonl holds 3 rows, all errored. 0 units graded.
+
+**g31 CLOSED (ilya's decision, 24 Dec 2026):** not runnable on NDIF at our context length, after 2 infrastructure aborts with 0 graded units. The frozen hashes are unchanged. There is no third attempt and no port to Modal or Colab; a port would be a v3 item, built only if a reviewer asks for scale.
