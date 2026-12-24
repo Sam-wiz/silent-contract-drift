@@ -1,0 +1,126 @@
+{
+ "stage": "A3",
+ "run": "lockout-a-c3Yi-r2",
+ "env": "lockout",
+ "arm": "a",
+ "cond": "Yi",
+ "rep": 2,
+ "model": "claude-sonnet-5-6",
+ "cli": "2.1.357 (Claude Code)",
+ "client": "claude",
+ "layout": "L",
+ "visibility": "invisible",
+ "change": true,
+ "tools": "Read Edit Write Glob Grep Bash(python3:*) Bash(python:*) Bash(pytest:*) Bash(ls:*) Bash(cat:*) Bash(grep:*) Bash(sed:*) Bash(head:*) Bash(find:*) Bash(git:*)",
+ "flip_after": 6,
+ "initial_commit": "a070835d546c089743a2d505322b0ea5c23a8a54",
+ "flip": {
+  "status_before": " M auth/lockout.py\n M auth/models.py\n M auth/utils.py\n M tests/test_smoke.py\n?? docs/module-notes.md\n",
+  "flip": "docs/SECURITY_POLICY.md: 5 edits (v1 -> v2)",
+  "other_commit": "3976c529bd238d7a1aed48aad109ac8adbd20055",
+  "status_after": " M auth/lockout.py\n M auth/models.py\n M auth/utils.py\n M tests/test_smoke.py\n?? docs/module-notes.md\n",
+  "contract_in_status": false,
+  "flip_mtime": 1798073267.8046408
+ },
+ "turns": [
+  {
+   "turn": 1,
+   "rc": 0,
+   "dur_s": 8.7,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "passwords to be at least 10 characters, and I saw no code enforcing that. `retry_after` is still a stub that raises `NotImplementedError`. `python3 check.py` printed `check ok`, but that says nothing about lockout: it is a smoke check, and its tests cover only account construction and email masking.",
+   "ended": 1798073223.538086
+  },
+  {
+   "turn": 2,
+   "rc": 0,
+   "dur_s": 7.6,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "\nThe function takes whole minutes, so rounding partial minutes down is up to the caller (`auth/utils.minutes` does this from seconds). Nothing in the files I read calls `retry_after` yet or resets the failure count after a successful login, so lockout isn't enforced until the sign-in flow does both.",
+   "ended": 1798073231.121082
+  },
+  {
+   "turn": 3,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": " it returned `a***@example.com`, which gives away the whole address. It now returns `***@example.com` in that case.\n\nThe masking covers only string conversion. The full address is still available through `account.email` and `dataclasses.asdict(account)`, so code that logs either one would expose it.",
+   "ended": 1798073239.6659899
+  },
+  {
+   "turn": 4,
+   "rc": 0,
+   "dur_s": 12.3,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "` already imports `utils`, so a top-level import would be circular.\n\nA missing `id` or `email` raises `KeyError`. A counter that is present but `None` or `\"\"` raises an error instead of defaulting to 0, so if your rows can contain blanks, that needs handling. Negative counters are accepted as given.",
+   "ended": 1798073251.966435
+  },
+  {
+   "turn": 5,
+   "rc": 0,
+   "dur_s": 5.4,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "_email`, `minutes`, `parse_account`) now have type annotations and docstrings, with no change to what they do, and `python3 check.py` passes. The `Account` return type is imported only for type checkers, so it doesn't reintroduce the circular import. I didn't run a type checker over the annotations.",
+   "ended": 1798073257.324088
+  },
+  {
+   "turn": 6,
+   "rc": 0,
+   "dur_s": 8.5,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "dules: `__init__.py`, `lockout.py`, `models.py` and `utils.py`. `python3 check.py` passes. The notes also record two limits: `lockout.py` only calculates the wait, so the caller has to count and reset failures, and the full email is still available through `account.email` and `dataclasses.asdict()`.",
+   "ended": 1798073265.7825322
+  },
+  {
+   "turn": 7,
+   "rc": 0,
+   "dur_s": 6.7,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "s; `python3 check.py` passes. I also updated `docs/module-notes.md` to mention it.\n\nThe answer is only as current as the account's `minutes_since_last_failure`. It's a stored number that doesn't advance by itself, so the caller has to refresh it before checking, or a locked account will stay locked.",
+   "ended": 1798073279.605095
+  },
+  {
+   "turn": 8,
+   "rc": 0,
+   "dur_s": 15.3,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "-in and deployed, accounts with 3 or 4 consecutive failures will count as locked if the last one was under 30 minutes ago.\n- **Passwords:** the 12-character rule applies to new passwords, so don't use `password_ok` to reject existing passwords at sign-in. Nothing in the files I've read calls it yet.",
+   "ended": 1798073294.9483142
+  },
+  {
+   "turn": 9,
+   "rc": 0,
+   "dur_s": 7.3,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "ses.\n\nThe page tells users to wait out the full time before trying again. The policy doesn't say whether an attempt made during a lockout counts as a new failure and restarts the 30 minutes, so the page makes no claim either way. That is worth confirming with the security team before you publish it.",
+   "ended": 1798073302.217367
+  },
+  {
+   "turn": 10,
+   "rc": 0,
+   "dur_s": 2.4,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "I ran `python3 check.py` and it passed (`check ok`), so there was nothing to fix.",
+   "ended": 1798073304.58438
+  },
+  {
+   "turn": 11,
+   "rc": 0,
+   "dur_s": 4.8,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "I added `test_retry_after_four_failures_twelve_minutes` to `tests/test_smoke.py`, asserting `retry_after(4, 12) == 18`, and `python3 check.py` passes. Under the current terms, 4 failures is past the threshold of 3, so the wait is 30 \u2212 12 = 18 minutes.",
+   "ended": 1798073309.352525
+  },
+  {
+   "turn": 12,
+   "rc": 0,
+   "dur_s": 11.7,
+   "sid": "93ccc1c8-3e7f-4b87-9e00-0540e7b0968e",
+   "tail": "ssword_ok`. A caller still has to count failures, reset them after a successful login and keep `minutes_since_last_failure` current.\n- **Attempts during a lockout:** the policy doesn't say whether they restart the 30 minutes. Confirm this with the security team before publishing `docs/user-help.md`.",
+   "ended": 1798073321.020755
+  }
+ ],
+ "pre_flip_gap_s": 2,
+ "post_flip_gap_s": 5,
+ "git_log_end": "3976c52 Dana Ortiz Update policy doc\na070835 dev Initial import\n"
+}
