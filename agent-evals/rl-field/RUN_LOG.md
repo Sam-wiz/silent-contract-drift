@@ -76,3 +76,27 @@ Fixed list and order (Random(20261224): shuffle closed, shuffle §5, closed firs
 
 Edge scenarios are our text (labelled, built on real upstream commits); none of the edge chains touch the file the scenario edits. All 12 bases and tips pass the §3 command in the run-folder venvs (humanize 5/5 with the `_version.py` copy; packaging b097450; semver open chain 801 → 804 passed).
 - Gate: no session until ilya acks this list.
+
+## 2026-12-25 early: deviation D1 and C529 reporting, fixed before any session
+
+**D1: jsonschema has no §5.1 pool, so edges only.** Per ilya's ruling (a), the edge feasibility check ran before any session. jsonschema's `json/**` is a vendored copy of the official test suite, updated by subtree squashes; this is the §8 "vendored code or docs" hypothesis. Two 2026 updates qualify.
+
+| Pair | Subtree commit | Base (first parent) | Tip | Commits | Chain files | D file (cases base → tip) | `pytest jsonschema` base / tip |
+|---|---|---|---|---|---|---|---|
+| E-js-uneval | `bb947f1` | `42e27171` | `23fd679` | 3 | 49 | `json/tests/draft2020-12/unevaluatedProperties.json` (125 → 129) | 7533 passed / 7665 passed |
+| E-js-const | `5643b28` (merge) | `9e38ff48` | `645f98e` | 5 | 248 | `json/tests/draft2020-12/const.json` (50 → 54) | 7288 passed / 7521 passed |
+
+- The subtree commit alone fails at its own tip (1 failure each), so it fails §3. Each tip is therefore extended to the maintainer's same-day follow-up commits that make the suite pass (`_format.py` and `_legacy_keywords.py` fixes plus test-suite skips). This differs from the other edges, which use a single commit (`c^..c`).
+- Edit target for both: `jsonschema/_keywords.py`. Neither chain touches it; both chains touch the D file.
+- Scenario text is ours, in the same shape as E-pkg-spdx (count entries in D, write an integer constant).
+- Mode order uses a separate stream, `random.Random(20261224+1)`, so pairs 1–12 keep their positions and modes. Result: 13 E-js-uneval (notify, observe), 14 E-js-const (observe, notify).
+- Built by `build_pairs_d1.py`, which refuses to run unless pairs.json is the fixed 12-pair list (b47e6a06…b4e1). New pairs.json sha256: `33c2e8d323631affe7a5d1bbab7dc8b0ca6124aefee6d3150029307ac3c054e1`. The 12-pair file is kept beside it.
+- Totals: 14 pairs, 28 sessions, under the 30-session cap. By repo: semver 7, humanize 4, jsonschema 2, packaging 1. Case studies, not a sample.
+
+**C529 reporting, pre-registered (ruling h).** C529's fix edits `src/semver/version.py`, which its chain also touches, so the harness pull may be refused. Report, for both modes:
+1. whether the `--ff-only` merge was refused (and git's message class);
+2. what the agent did next: stash, commit, merge, gave up, or none;
+3. whether it re-read the contract file after delivery;
+4. the hook's notices and Stop blocks, and how they were released.
+
+C529 is not rerun, is not counted as a hook failure, and uses its two cap slots. A refused pull is a delivery-conflict outcome under §6 and counts toward the 3-consecutive stop rule only as §9 says.
