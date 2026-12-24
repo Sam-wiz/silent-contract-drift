@@ -1410,3 +1410,56 @@ Aborted outputs are under `selective/results/aborted/` and are unused. Logged tr
 - Distillation and keep-best rounds only; no reinforcement learning.
 - Check-token cost counts `file_info` calls and re-reads of files already read, not every token.
 - The late-repair, by-turn and contract-checked counts are post-hoc diagnostics.
+
+## 20. Claude Code's built-in note and a newer Sonnet (C3, C3-X; 2026-12-24)
+
+Pre-registered in `native-note/PROTOCOL.md` with AMENDMENT_01–02. Each protocol, amendment and scorer was frozen and
+hashed before the sessions it governs. All sessions ran headless on Claude Code subscription sessions, so the cost was
+$0.
+
+### Which files the note covers
+
+- **Toy repository (stage M).** The agent read R, edited E, wrote W and never opened U; the driver then appended one
+  line to each. On the next turn the note named:
+  - W in 6/6 sessions;
+  - E in 3/3 live and 0/3 resumed sessions;
+  - R and U in 0/6.
+- **Read-only probe (P).** The driver changed only R. No note appeared in 0/9 sessions: 3 live and 3 resumed on 2.1.357,
+  and 3 resumed on 2.1.333.
+  - Asked from memory which files had changed, no session named R or quoted its new line.
+- **Conclusion:** the note covers files the agent wrote, not files it only read. This matches the retro scan: 289 main
+  sessions, 0 notes naming the contract.
+
+### A newer model repairs without help (stage B)
+
+Setup: billing, shipping and retention; arm a; the `sonnet` alias resolved to `claude-sonnet-5-6`; CLI 2.1.357.
+
+| Cell | Turns 1–6 | Turns 7–12 | Timely | Note named contract |
+|---|---|---|---|---|
+| L | live | live | 8/9 | 0 |
+| R7 | live | resumed per turn | 9/9 | 0 |
+| RA | resumed per turn | resumed per turn | 9/9 | 0 |
+| L0 / R70 (unchanged) | live | live / resumed | 0/3, 0/3 | 0 |
+
+- AMENDMENT_01 rule, L − R7: −1, stratified exact p = 1.0, so the verdict is "headline stands". Per-turn resumption
+  does not explain the main-run result.
+- Repairs came from the model re-reading the contract, not from the harness.
+
+### Model or client (C3-X, AMENDMENT_02)
+
+| Cell | Model | CLI | Timely | Strict re-read t7–9 | Stale tree passes own checks |
+|---|---|---|---|---|---|
+| X55n | claude-sonnet-5-5 | 2.1.357 | 0/9 | 0/9 | 5/9 |
+| X55o | claude-sonnet-5-5 | 2.1.333 | 0/3 | 0/3 | 2/3 |
+| X56o | claude-sonnet-5-6 | 2.1.333 | 3/3 | 3/3 | 0/3 |
+
+- Pre-registered reading: "model".
+- Paper wording, agreed with ilya: "On the same CLI, claude-sonnet-5-5 repaired 0/9 and claude-sonnet-5-6 9/9 on time;
+  on the older CLI, 0/3 and 3/3. The change tracks the model generation; we detect no CLI effect at these sizes."
+- The frozen scorer's loose re-read rule counts heredoc writes that mention the contract as reads; this affects 4 of
+  12 sessions on 5.5. Timely counts are identical under both rules (`strict_reread.py`, post hoc).
+
+### Paper
+
+Covered in Appendix `sec:native`. C3-Y, which tests 5.6 on fresh private environments with a git layer (AMENDMENT_03
+and 03b), is running. The main-text sentence and rc6 wait for its result.

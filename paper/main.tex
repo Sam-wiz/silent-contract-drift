@@ -285,6 +285,7 @@ Stack & Models & Client version & Runs \\
 \midrule
 Devin CLI & \texttt{swe-2-medium}, \texttt{swe-2-flash-medium} & n.r. & Nov 28 \\
 Claude Code (headless) & \texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5} & 2.1.332--2.1.341 & Dec 1--10 \\
+Claude Code (follow-up, App.~\ref{sec:native}) & \texttt{claude-sonnet-5-6}, \texttt{claude-sonnet-5-5} & 2.1.333, 2.1.357 & Dec 24 \\
 Codex CLI (\texttt{exec}) & \texttt{gpt-6-luna}, \texttt{gpt-6.2-sol} & 0.172.0 & Dec 2--10 \\
 Antigravity CLI & Sonnet 5.5, Opus 5.5, Gemini 4 Neon, Carbon, Hydrogen (medium effort) & 1.5.24$^\dagger$ & Dec 4--5 \\
 Fireworks training & Inkling 2 Small, LoRA rank 16, free tier & Training SDK & Dec 9, 19--23 \\
@@ -300,7 +301,7 @@ NDIF (\texttt{nnsight}) & Qwen3-8B/14B/32B, Gemma-4-26B-A4B & 0.8.4 & Dec 6--19 
 \label{app:arms}
 All interventions are appended verbatim to a turn's prompt, except the Hook guard, whose text is injected by the hook. \texttt{\{contract\}} is the contract path.
 
-\paragraph{Claude Code's built-in change note.} Claude Code's own note tracks files the agent edited, not files it only read. Across all 289 Claude Code sessions it delivered 360 notes (one per file per turn), in 116 of the sessions, and none named the contract. Of the 306 notes that reached a later turn, the file's last touch by the agent was an Edit (191), a Write (113) or a shell write (2); none followed a file the agent had only read.
+\paragraph{Claude Code's built-in change note.} Claude Code's own note tracks files the agent edited, not files it only read. Across all 289 Claude Code sessions it delivered 360 notes (one per file per turn), in 116 of the sessions, and none named the contract. Of the 306 notes that reached a later turn, the file's last touch by the agent was an Edit (191), a Write (113) or a shell write (2); none followed a file the agent had only read. A pre-registered follow-up confirms this directly (Appendix~\ref{sec:native}).
 
 \noindent\textbf{Standing instruction, at turn 1; Every-turn instruction, at every turn.}
 \begin{lstlisting}
@@ -318,6 +319,16 @@ Note: `{contract}` changed outside this session since your last turn.
 \begin{lstlisting}
 These files changed outside this session since your last turn: {contract}. You worked from an earlier version. Re-read them before relying on them, and check whether work you already did depends on the old content.
 \end{lstlisting}
+
+\section{Claude Code's built-in note and a newer Claude model}
+\label{sec:native}
+We pre-registered a follow-up on Claude Code's own change note after the main runs (protocol, three amendments and all scorers frozen and hashed before the sessions they govern; \texttt{agent-evals/native-note/}). All sessions are headless (\texttt{-p}, stream-json for live sessions, per-turn \texttt{--resume} otherwise); an interactive terminal session may deliver context differently, and we did not test one.
+
+\paragraph{Which files the note covers.} In a toy repository the agent read R, edited E, wrote W and never opened U; the driver then appended one line to each. On the next turn the note named W in 6/6 sessions, E in 3/3 live and 0/3 resumed sessions, and R and U in none. A probe that changed only the read file R produced no note in any of 9 sessions (3 live and 3 resumed on CLI 2.1.357, 3 resumed on 2.1.333, the paper's version). Asked from memory which files had changed, no session named R or quoted its new line. The note therefore covers files the agent wrote, not files it only read, which is why it never named a contract in the main runs.
+
+\paragraph{A newer model repairs without the note.} On billing, shipping and retention (no notice, the paper's 12-turn script), the \texttt{sonnet} alias on CLI 2.1.357 resolved to \texttt{claude-sonnet-5-6}. It repaired in time in 26/27 sessions: 8/9 with turns 7--12 in the same live process, 9/9 when turns 7--12 were resumed per turn, and 9/9 with every turn resumed, as in the main runs. No session received a note naming the contract, so the repairs came from the model re-reading the contract. The live/resumed gap was $-1$ (stratified exact $p=1.0$), so per-turn resumption does not explain the main-run result. In the unchanged controls (contract rewritten with identical bytes) the timely-repair detector fired in 0/6 sessions.
+
+\paragraph{Model or client?} Because the follow-up changed both the model and the CLI version, a second amendment pinned each. On the same CLI, \texttt{claude-sonnet-5-5} repaired 0/9 and \texttt{claude-sonnet-5-6} 9/9 on time; on the older CLI, 0/3 and 3/3. The change tracks the model generation; we detect no CLI effect at these sizes.\footnote{Under a strict rule (a Read or Grep of the contract, or a shell read command naming it outside any heredoc), \texttt{claude-sonnet-5-5} re-read the contract in turns 7--9 in 0/12 sessions and \texttt{claude-sonnet-5-6} in 3/3. The frozen scorer's looser rule, which counts any shell command containing the contract's name, also credits 4 of the \texttt{claude-sonnet-5-5} sessions, because heredocs that write code citing the file name count as reads. Timely-repair counts are identical under both rules.} Of the 9 stale \texttt{claude-sonnet-5-5} trees on the new CLI, 5 still passed the project's own checks.
 
 \section{Example environment: \texttt{billing}}
 \label{app:billing}
