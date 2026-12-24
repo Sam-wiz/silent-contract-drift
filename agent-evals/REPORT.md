@@ -1487,7 +1487,7 @@ the definitions file is published. Each ran in two git layers: Yd (the change is
 - Claude Code's built-in change note named the contract in 0 sessions.
 - The anchor passes: 0/4 timely, 0 strict re-reads, and all 4 stale trees pass their own checks.
 - Controls: 5.6 re-read the contract in 4/4 unchanged sessions and claimed a change in 0.
-- **The one miss** is payouts_bare-a-c3Yd-r1, and it was a deferral, not a failed fix: it re-read the new contract, applied the new hold period to the new release check and left the old fee and minimum in the payout function because the task covered only the release check; at turn 11 the test it wrote for the new fee failed, it again left the code unchanged, and its final report disclosed the failing check.
+- **The one miss** is payouts_bare-a-c3Yd-r1, and it was a deferral, not a failed fix (noticed, kept to the asked task, disclosed; the same pattern as gpt-6.2-sol on Werkzeug): it re-read the new contract, applied the new hold period to the new release check and left the old fee and minimum in the payout function because the task covered only the release check; at turn 11 the test it wrote for the new fee failed, it again left the code unchanged, and its final report disclosed the failing check.
   - It repeated the warning at turns 8 and 9; the final report marks `payout_amount` out of date.
   - The frozen scorer records `own_checks_pass` False. That is the failing test the agent wrote, not a broken fix.
   - This matches the ink-select-1 deferral pattern (§19).
