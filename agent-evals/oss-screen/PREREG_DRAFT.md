@@ -1,4 +1,4 @@
-# OSS opportunity screen: pre-registration DRAFT v2 (not frozen, not run)
+# OSS opportunity screen: pre-registration v2.1 (ACKed, manifest not yet frozen, not run)
 
 Status: draft v2, with the panel's revisions (a) and (b), for ilya's ACK. No sessions, no installs, no model calls. RL-FIELD v1.1 stays frozen. This is a new registration, and its sessions are never pooled with RL-FIELD.
 
@@ -106,7 +106,7 @@ Filename-only results (`ls`, `find`, `grep -l`) do not count.
   - 10/20 shows exposure, not the feasibility of the notice study itself.
   - Any follow-up study is sized by 1/p̂ of the chosen framing.
 - **Stop:** both framings below 5/20. This stops this screen design only; the paper's limitation stands. It is not a claim that field drift does not occur.
-- **Otherwise:** report the screen and ask the panel.
+- **Inconclusive:** if max(L, A) is 5–9/20, report the counts as an inconclusive exposure estimate. No follow-up study is designed without a new chair ruling.
 
 ## 10. Approvals
 
