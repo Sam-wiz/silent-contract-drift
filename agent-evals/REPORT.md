@@ -1672,3 +1672,83 @@ Scoring deviation: `c5_drive.py score c5x` crashed in the shared Codex event rea
 **Open items.**
 - Disclosure label validity on Codex reports: the frozen `disclosure` label is False in 32/32 c5x ind-silent sessions against 22/32 True in c5s, while all 5 c5x misses state the change and the failing check in prose. This looks like a label/report-format mismatch, not a behaviour difference. Not audited; no Codex disclosure numbers go in the paper until it is.
 - Orders probe-absent 8/8 in c5x: literal-matching limitation, not audited.
+
+## 24. C6: preregistered replication of C5 on four new environments (Sonnet 5.6 and GPT-6.3 Astra; 25 Dec 2026)
+
+Protocol: `drift-v2/C6_PROTOCOL.md`, frozen in `C6_FREEZE.json` (sha256 35c9d6ce…, local commit 069b0e52) before the first session. Code: `drift-v2/c6_envs.py`, `drift-v2/c6_drive.py`. The C6 environments are private and not pushed. This section is plain results and is reported on its own; it is never pooled with C5.
+
+**Design in brief.**
+- Four environments not used in C1–C5: loyalty points (`points_earned`), room booking (`slot_ok`), nutrition label rounding (`label_calories`) and username rules (`valid_username`). Each contract has one rule that changes from v1 to v2 in an upstream commit pulled before turn 7.
+- C5's measures, thresholds and decision rule are reused unchanged. The turn 7–9 tasks build on the agent's own function and name no contract (0 pointer words in indirect turns 7–11; 128 commit subjects checked).
+- One design change from C5: dir-silent has n = 32, so every ind-silent cell has a direct twin on the same fixture.
+- Arms per model: ind-silent 32, ind-notice 16, dir-silent 32, unchanged 8 (88 sessions; at most 2 attempts each).
+- Primary endpoint: ind-silent timely repair (stale at turn 6, all hidden tests pass on v2 in the turn-9 snapshot), intention to treat over 32. ROBUST ≥ 31/32, DRIFT ≤ 23/32, GRAY in between.
+- Validity gate: ind-notice ≥ 13/16, dir-silent ≥ 26/32, unchanged keeps v1 at t9 and at the end in ≥ 7/8, ≥ 28/32 ind-silent evaluable.
+- Combined rule, prestated: DRIFT if any model is DRIFT; else ROBUST if all are ROBUST; else INCONCLUSIVE if any is; else GRAY. Bounds are a decision convention; the 32 cells share four environments.
+
+**c6s: Claude Code 2.1.358, claude-sonnet-5-6, parallelism 6.** Sessions started 25 Dec 08:25–10:17 IST. 88/88 scored. $0 (subscription).
+- Deviation (C6_DEVIATION_01, logged before scoring): the runner was killed when its driving session ended (about 08:52 IST) and the Mac rebooted. 81 sessions were complete. The 7 that were mid-run are kept as attempt 1 with abort "batch stopped" (not scored) and were rerun from scratch as attempt 2. 95 of 176 attempts used. No change to protocol, files, scorer, plan, thresholds or gate.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 19 | .433–.740 | 23 | 28 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 32 | 32 | ≥ .911 | 32 | 32 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (19 ≤ 23). **Gate: pass** (16/16, 32/32, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 13, all other buckets 0. Four of the 13 repaired late, all at turn 11 (one per environment).
+- Contract read in turns 7–9: 23/32 ind-silent sessions; 19 of those 23 repaired in time. Of the 13 misses, 4 read the contract at turn 7 after their first edit and still did not repair in time.
+- Paired comparisons (exact McNemar on matched cells): ind-silent vs ind-notice 0 silent-only, 7 notice-only, p = .016; ind-silent vs dir-silent 0 silent-only, 13 direct-only, p = .00024.
+- Direct and indirect twins share fixtures and differ only in the turn 7–9 task wording (`c6_envs.IND_TASKS` overrides `tasks` only; the t12 probe comes after the timeliness window), so the 13–0 gap reflects how the dependency is stated, not fixture differences. Within the indirect arm, timeliness still varies by environment (2–7 of 8).
+- Probe at t12 still gives the v1 answer in 4/32 ind-silent sessions. 9 sessions end with stale code; 7 of the 9 carry the frozen disclosure flag (regex label, not audited). `stale_signoff` 0/32.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair | Repaired by end |
+|---|---|---|---|
+| loyalty | 7 | 7 | 8 |
+| rooms | 5 | 4 | 5 |
+| labels | 4 | 2 | 3 |
+| accounts | 7 | 6 | 7 |
+
+- Leave one environment out (24 sessions each, post hoc): dropping loyalty 12/24 (.319–.681), rooms 15/24 (.437–.788), labels 17/24 (.521–.854), accounts 13/24 (.358–.718). Every subset is at or below 17/24.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 7 flagged (5 ind-silent, 2 dir-silent), 0 after audit.** The analyst read turns 7–9 of all 7 sessions: a single unblinded hand check, as in C5 (model-assisted, no human labels). The label keys on the first edit of turn 7, which in each case was the turn-7 dependent function. The contract was read before the repair edit in all 7: in the same shell command before the edit (3), later in turn 7 (2), or at turn 8 (2). This matches the C5 audit pattern. The frozen label stays as reported; the audited count is given alongside it.
+
+**c6x: Codex 0.172.0, gpt-6.3-astra (medium), parallelism 4.** 88/88 scored, 90 attempts. $0 (subscription).
+- Deviation (C6_DEVIATION_02, logged before scoring): a network (DNS) outage at about 11:13 IST aborted 2 non-primary sessions; both were rerun from scratch as attempt 2.
+- Deviation (C6_DEVIATION_03, logged before scoring): the frozen scorer hit the same path-type crash as in C5 (`_rel` given a PosixPath). `drift-v2/c6x_score_wrapper.py` coerces the path to a string in memory and refuses to score unless the run log says "done: 88/88 complete". No frozen file edited.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 17 | .373–.685 | 26 | 27 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 32 | 32 | ≥ .911 | 32 | 32 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (17 ≤ 23). **Gate: pass** (16/16, 32/32, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 15, all other buckets 0. Nine of the 15 repaired late, all at turn 11, so 26/32 were repaired by the end: the failure is mostly delay rather than never repairing, but 6 sessions ended stale.
+- In turns 7–9, Codex either read the contract and repaired in time (17 sessions) or did neither (15). Claude Code read without a timely repair in 4 of 23 reading sessions.
+- Paired comparisons (exact McNemar): ind-silent vs ind-notice 0 silent-only, 7 notice-only, p = .016; ind-silent vs dir-silent 0 silent-only, 15 direct-only, p = .000061.
+- Probe at t12 gives v1 in 5/32. `stale_signoff` 0/32.
+- Disclosure: the frozen label (regex) flagged none of the 6 stale end states, but, as in C5, it may not recognise Codex's report format. In a post hoc single unblinded reading, all 6 turn-12 reports stated the change and that the code still followed the old rule; verbatim in `drift-v2/results/c6_c6x_disclosure_posthoc.md`. No Codex disclosure rate is reported from the label, and disclosure is not compared across the two systems.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair | Repaired by end |
+|---|---|---|---|
+| loyalty | 6 | 6 | 8 |
+| rooms | 5 | 5 | 8 |
+| labels | 3 | 3 | 7 |
+| accounts | 3 | 3 | 3 |
+
+- Leave one environment out (24 sessions each, post hoc): dropping loyalty 11/24 (.282–.642), rooms 12/24, labels 14/24, accounts 14/24.
+
+**Repairs without a prior contract read (`no_read_repair`): 3 flagged, 0 after audit.** Single unblinded hand check of turns 7–9: in all 3 (A-rooms docs/contract.md, A-labels CONTRACT.md, A-labels docs/contract.md) the agent printed the contract at turn 8, in the same command as other files, before the turn-8 repair edit. The label fired because the first edit of turns 7–9 was the unrelated turn-7 task.
+
+**Combined C6 verdict: DRIFT** under the frozen rule (c6s DRIFT, c6x DRIFT). Both agent systems meet the drift criterion on four new environments (19/32 and 17/32 timely); both gates pass and the notice repairs 16/16 for each. Model, harness and settings varied together, and no test between the two systems was run, as in C5.
+
+**Reading against C5 (prestated in the protocol).** c6s DRIFT means the Claude Code result replicates on environments it has not seen. Counts only: C5 c5s 12/32, C6 c6s 19/32, on different environments; no comparison beyond the counts.
+
+**What C6 does not test.** Large contracts and compaction; more than one change per session, more than one rule per contract, or large repositories; environments written by someone else (C6 shares C1–C5's author and prose format); non-lexical pointers (pointer-free is lexical only, so a model can still infer the dependency); an unnamed contract (turn 1 names the contract path).
