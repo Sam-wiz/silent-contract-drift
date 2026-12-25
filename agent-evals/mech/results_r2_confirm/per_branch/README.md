@@ -171,7 +171,14 @@ It covers:
 Mutation tests (run on scratch copies of this folder): setting the returned values of every Named branch's
 cases to v1, with or without also setting their verdicts and oracle states to v1, makes the verifier fail
 (50 of 99 checks pass), and so does clearing every Named branch's turn-level `obtain` flags (91 of 99). The
-unmodified files pass 99 of 99.
+unmodified files pass 99 of 99. (These counts are from before the paper-text check below was added.)
+
+Paper-text check (added 25 Dec 2026, group 12): every integer in an expected value must also appear in each
+paragraph or table row that its check is anchored to in `paper/main.tex`, as digits or a number word. On
+scratch copies of the paper, changing 54/80 to 55/80 in the table, "54 of them repaired" to 53, "8/16" to
+6/16 in the mirrors paragraph, or "22 non-readers" to 21 each makes the verifier fail (99 of 100). The
+unmodified paper passes 100 of 100. This is a presence check: it cannot tell which of two equal numbers in one
+paragraph is meant.
 
 The bootstrap intervals use 10,000 resamples with the analysis seed. They depend on the order of trunks and on
 Python's `random` module. Both are reproduced as in `r2_analysis.py`, and they matched under Python 3.14.

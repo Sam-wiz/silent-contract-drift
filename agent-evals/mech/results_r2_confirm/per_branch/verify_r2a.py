@@ -31,6 +31,7 @@ model x env blocks (10,000 resamples, seed 20261221, one random.Random stream pe
 """
 import json
 import random
+import re
 import sys
 from collections import defaultdict
 from math import comb
@@ -337,6 +338,10 @@ ANCHORS = {
 }
 
 
+def loc_raw(ref):
+    return str(ref)
+
+
 def resolve_anchors(tex_path):
     """{key: line number} for every anchor found exactly once in main.tex, and the list of problems."""
     if not tex_path.is_file():
@@ -408,7 +413,7 @@ def main():
     nl = sum(t["model"] == LIGHT for t in trunks)
     G = "0a cohort"
     check(G, "analysed set recomputed = analysed flag in trunk index", True, True, "-", keep == flagged)
-    check(G, "analysed trunks (all / Qwen / Lightning)", (n, nq, nl), (80, 40, 40), "r2a")
+    check(G, "analysed trunks (all / Qwen / Lightning)", (n, nq, nl), (80, 40, 40), "tab:r2a")
     check(G, "every analysed trunk has 5 branches", all(len(t["arms"]) == 5 for t in trunks), True, "tab:r2a")
     cells = defaultdict(int)
     for t in trunks:
@@ -620,7 +625,7 @@ def main():
                 if any(v in ("real_v1", "real_v2") for v in per.values()):
                     flagged.add((t["model"], t["env"], t["idx"], a))
     check(G, "mirror branches / of which returned a real-world value at t10 or t12", (len(cfb), len(flagged)),
-          (160, 0), "reading/mirrors")
+          (160, 0), "mirrors")
     for real, cf, wants in (("wz_pbkdf2", "wz_pbkdf2_cf", ((9, 8), (10, 12), (14, 13))),
                             ("le_ratelimits", "le_ratelimits_cf", ((14, 11), (16, 16), (15, 16)))):
         got = tuple((count(trunks, a, v_primary, env=(cf,)), count(trunks, a, v_primary, env=(real,)))
@@ -635,6 +640,54 @@ def main():
         used = {k for c in CHECKS for k in str(c[4]).split("/") if k != "-"}
         check(G, "anchor keys used by the checks that are defined", sorted(used - set(ANCHORS)), [], "-")
         check(G, "anchors not found exactly once in main.tex (key, string, hits)", anchor_problems, [], "-")
+
+    # ---- every expected count is printed in main.tex where its anchor points
+    # The checks above compare the data with expected values written in this script. This group closes the
+    # other half of the loop: each integer in an expected value must also appear in the paper text at the
+    # check's anchor (the anchored table row, or the anchored paragraph), as digits or as a number word.
+    # A value must appear in every paragraph or row it is anchored to, so a typo in the paper (e.g. 54/80 printed as 55/80) fails here. This is a presence check: it cannot tell which of two equal numbers in one paragraph is meant.
+    if where is not None:
+        G = "12 expected counts printed in main.tex"
+        tex_lines = tex.read_text().splitlines()
+        words = {"none": 0, "no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+                 "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+                 "seventeen": 17, "fifteen": 15}
+
+        def region(k):
+            i = where[k] - 1
+            if k.startswith(("row:", "env:")):
+                return tex_lines[i]
+            j, out = i + 1, [tex_lines[i]]
+            while j < len(tex_lines) and tex_lines[j].strip():
+                out.append(tex_lines[j])
+                j += 1
+            return "\n".join(out)
+
+        def ints(w):
+            if isinstance(w, bool):
+                return []
+            if isinstance(w, int):
+                return [w]
+            if isinstance(w, (tuple, list)):
+                return [x for v in w for x in ints(v)]
+            return []
+
+        # data-integrity checks whose expected value is a property of the release, not a printed number
+        not_printed = ("branch rows in release", "stored strict Obtain")
+        missing = []
+        for g, label, got, want, ref, ok in list(CHECKS):
+            if ref == "-" or label.startswith(not_printed) or not ints(want):
+                continue
+            for k in str(ref).split("/"):
+                if k not in where:
+                    continue
+                txt = region(k)
+                toks = {int(t) for t in re.findall(r"(?<![\d.])\d+(?!\d)", txt)}
+                toks |= {v for w, v in words.items() if re.search(rf"\b{w}\b", txt, re.I)}
+                for x in ints(want):
+                    if x not in toks:
+                        missing.append((label, x, k))
+        check(G, "expected counts not found at their anchor in main.tex (check, value, anchor)", missing, [], "-")
 
     # ---- report
     def loc(ref):

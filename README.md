@@ -7,8 +7,10 @@ Samrudh Vandakudari and Pranav Aggarwal · Paper: [`paper/main.pdf`](paper/main.
 Coding agents work in repositories that other people edit between the agent's
 turns. Midway through a session we silently change a contract that code cannot
 import, such as a prose specification, and ask whether six models in three
-vendors' agent stacks revise the work they built on it. Unaided repair was rare,
-and the stale code still passed the project's checks. A reminder timed to the
+vendors' agent stacks revise the work they built on it. Unaided repair was rare
+in the main study, and the stale code still passed the project's checks. A newer
+model (Sonnet 5.6, tested later) re-read the contract on its own and repaired
+26 of 27 public and 15 of 16 private sessions. A reminder timed to the
 change brought every tested model to near-complete repair. Asked before merging,
 agents that had not re-read the contract often vouched for stale work.
 
@@ -23,7 +25,8 @@ original environments). Whiskers are Wilson 95% intervals.*
   Sonnet together repaired 1 of 30 Control sessions. Of the 29 stale sessions,
   28 passed the project's checks. One larger model, `gpt-6.2-sol`, usually
   re-read the contract and repaired 8/12.
-- **A change-timed reminder works.** The guard's notice repaired 81/81 sessions,
+- **A change-timed reminder works.** The guard's notice repaired 81/81 sessions
+  (21 live hooks and 60 prompt-delivered notices),
   and any change-timed reminder repaired 116 of 117 across the tested
   model–arm combinations. A one-time standing instruction reached 21/27.
 - **Repair needs a re-read.** No Claude Code or Codex session that skipped

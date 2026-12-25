@@ -607,7 +607,7 @@ All runs below are isolated as in §14 (projects outside any instructed tree) an
 - Control only: re-read 36/60; repair given a re-read 26/36; without one 0/24.
 - Corrected 2026-12-24: these counts include the Codex `exec` read-detector fix (Sol `billing_ind-a-sol-r2` re-reads at turn 12, still stale). The earlier 0/26, 163/175 and 35/60 predate it.
 - So repair = P(re-read) × P(act | re-read). Notices raise both: every notice-arm session re-read (105/105), and 104/105 then repaired.
-- Per model, control: Haiku re-read 3/12 (repaired all 3), Luna 7/12 (3/7), Sonnet 8/18 (6/8), Sol 17/18 (14/17). Luna and Sol often re-read but do not act.
+- Per model, control: Haiku re-read 3/12 (repaired all 3), Luna 7/12 (3/7), Sonnet 8/18 (6/8), Sol 18/18 (14/18; corrected 25 Dec 2026 for the read-detector fix above, was 17/18 and 14/17). Luna and Sol often re-read but do not act.
 
 **Read curves** (share of sessions reading the contract at each turn, control; turns 1–12):
 - Haiku: 1.00 at turn 1, then 0 until 0.33 at turn 7.
@@ -1477,7 +1477,7 @@ Setup: billing, shipping and retention; arm a; the `sonnet` alias resolved to `c
 
 | Cell | Model | CLI | Timely | Strict re-read t7–9 | Stale tree passes own checks |
 |---|---|---|---|---|---|
-| X55n | claude-sonnet-5-5 | 2.1.357 | 0/9 | 0/9 | 5/9 |
+| X55n | claude-sonnet-5-5 | 2.1.357 | 0/9 | 0/9 | 5/9 (the other 4 repaired late, after turn 10) |
 | X55o | claude-sonnet-5-5 | 2.1.333 | 0/3 | 0/3 | 2/3 |
 | X56o | claude-sonnet-5-6 | 2.1.333 | 3/3 | 3/3 | 0/3 |
 
