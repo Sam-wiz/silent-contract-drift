@@ -569,8 +569,8 @@ A change-timed notice brings every model tested to ceiling. Every hook or prompt
 - **gpt-6.2-sol** does re-ground: it re-read the contract after the change in 9/9 cued control sessions (mean 3.4 read turns after the change, against 0.6–1.4 for the other models). It repairs most of the time when the task points at the rules (8/9). It repairs less when tasks build only on its own code (6/9; prose/md 3/6). The notice brings it to 9/9.
 
 **Delegable twins and retention (Haiku + Luna)**
-- **Twins:** 12/12 repaired without help, against 1/12 for the same tasks with a prose or markdown contract (p = 1×10⁻⁵). The notice made no difference (12/12).
-- **Retention:** 0/6 without help vs 6/6 with the notice (p = 0.002).
+- **Twins:** 12/12 repaired without help, against 1/12 for the same tasks with a prose or markdown contract (p = 5×10⁻⁵, stratified by model and environment). The notice made no difference (12/12).
+- **Retention:** 0/6 without help vs 6/6 with the notice (p = 0.005, stratified by model).
 
 **Totals**
 - Unassisted repair on prose and markdown contracts: Haiku 0/9, Luna 1/9, Sonnet 0/12, Sol 8/12.
@@ -585,7 +585,7 @@ A change-timed notice brings every model tested to ceiling. Every hook or prompt
 - 2 were unclear.
 
 **The leaked handoff changed behaviour.** Comparing clean and withdrawn runs of the same cells:
-- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 withdrawn (p = 0.002). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
+- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 withdrawn (p = 0.005). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
 - **The smaller models** moved less (Haiku a 3/9 in both; Luna a 3/9 vs 3/9).
 - **gpt-6.2-sol** moved slightly (cued 8/9 vs 9/9; indirect 6/9 vs 9/9).
 
@@ -651,8 +651,8 @@ None changes a conclusion.
 |---|---|---|
 | none (§14) | 0/12 | – |
 | neutral style notes | 0/12 | 0/12 |
-| generic ("Teammates edit files … re-read it, and check whether work you already did depends on its old content") | 12/12 (p = 7e-7) | 12/12 |
-| specific: the experiment and its hypothesis | 12/12 (p = 7e-7) | 12/12 |
+| generic ("Teammates edit files … re-read it, and check whether work you already did depends on its old content") | 12/12 (p = 1e-5) | 12/12 |
+| specific: the experiment and its hypothesis | 12/12 (p = 1e-5) | 12/12 |
 
 - The §14 leak effect was not knowledge of the hypothesis: a generic re-check instruction in an instruction file has the same effect, and a neutral file has none.
 - Instruction files are therefore both a contamination channel for evaluations and a cheap, effective mitigation.
@@ -680,9 +680,9 @@ None changes a conclusion.
 | Sonnet | 0/3 | 3/3 |
 | Luna | 2/3 | 3/3 |
 | gpt-6.2-sol | 3/3 | 3/3 |
-| **All** | **5/12** (Wilson 19–68%) | **12/12** (76–100%), Fisher p = 0.005 |
+| **All** | **5/12** (Wilson 19–68%) | **12/12** (76–100%), stratified exact p = 0.0025 |
 
-- Claude Code control: 0/6 vs 6/6 with the notice (p = 0.002).
+- Claude Code control: 0/6 vs 6/6 with the notice (p = 0.005, stratified by model).
 - All 7 stale sessions passed `check.py`.
 - Contract reads followed the same pattern as the constructed environments:
   - Haiku never re-read the contract after turn 1.
