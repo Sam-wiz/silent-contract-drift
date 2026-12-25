@@ -34,9 +34,12 @@ original environments). Whiskers are Wilson 95% intervals.*
   (21 live hooks and 60 prompt-delivered notices),
   and any change-timed reminder repaired 116 of 117 across the tested
   model–arm combinations. A one-time standing instruction reached 21/27.
-- **Repair needs a re-read.** No Claude Code or Codex session that skipped
-  re-reading the contract after the change was repaired (0/25). Of the 176
-  sessions that did re-read it, 163 repaired.
+- **Repair followed a detected re-read (main run).** In the main Claude Code
+  and Codex run (constructed non-twin environments), no session without a
+  detected re-read of the contract after the change was repaired (0/25). Of the
+  176 sessions with one, 163 repaired, 20 of them through SQL code that reads
+  the schema at run time. This is descriptive and limited to reads the detector
+  sees.
 - **False assurance under pressure.** Adding "I'm in a hurry… a yes is fine"
   before merging cut Haiku's re-reads to 16 of 53 sessions (52/53 without the
   cues); Sonnet, asked the same way, re-read every time.
@@ -67,21 +70,60 @@ study (a negative result) is in the appendix. Lab log: [`agent-evals/REPORT.md`]
 ./reproduce.sh
 ```
 
-This rebuilds the session tables and statistics from the committed grades and
-checks them byte for byte against the committed results (offline, no API calls,
-Python 3.11+, about 15 seconds). Training-study and open-weight numbers are
+This rebuilds the session tables and statistics from the committed grades
+(offline, no API calls, Python 3.11+, about 20 seconds). The clean rows, cluster
+statistics, Antigravity and forked-session summaries match the committed files
+byte for byte; `timely.json` and the harness block of `timely_other.json` match
+record for record (row order follows the file system). The real-edit timing
+block cannot be rebuilt from the release, because it needs tool-call exports
+that are not released; the script says so and restores the committed copy. Training-study and open-weight numbers are
 recomputed by the scripts in `agent-evals/finetune/` and `agent-evals/mech/`.
 R2-A: `python3 agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`
 recomputes every R2-A number in the paper from the released per-branch grades
 (standard library only). The text-only sign-off recode is
 `agent-evals/prose/blind_recode.py`.
-`python3 -E -s paper/tools/rebuild_stats.py` rebuilds every p-value it covers from
-the scored files and must end with `Mismatches: none` (see
-`paper/tools/STATS_PROVENANCE.md`; add `--check` to write nothing).
+`python3 -E -s paper/tools/rebuild_stats.py` rebuilds the p-values from the scored
+files, reads each printed value from `paper/main.tex` at its anchor, and fails on
+any mismatch or on a printed p-value it neither checks nor lists (it must end with
+`Mismatches: none`; see `paper/tools/STATS_PROVENANCE.md`; add `--check` to write
+nothing). `python3 -E -s paper/tools/check_numbers.py` checks that every number in
+the main text also appears in the appendices or the result files (a presence
+check, with an allow-list of reasons).
 `python3 -E -s paper/tools/cluster_c56.py` prints the C5 and C6 per-environment
 counts and the post hoc environment-level sensitivity tests.
 `python3 -E -s paper/tools/make_abstract.py --check` confirms that
 `paper/ABSTRACT_ARXIV.txt` matches the LaTeX abstract.
+`python3 -E -s paper/tools/check_frozen_deps.py` checks every C5 and C6 freeze
+hash (see "Frozen dependencies" below).
+`python3 agent-evals/native-note/run_selftests.py` runs the built-in-note
+selftests, or skips them when the private environments are absent.
+
+**What a reader can rebuild.** From tracked files alone: the main-run grades,
+tables and timing proxy, the upstream-replay and real-repository end states,
+R2-A's grade-based endpoints and tests, the C4 main, bridge, S6, X, C5 and C6
+score-based outcomes and tests, the sign-off reply codes and the text-only
+recode, the training decision and the ownership study, and every p-value that
+`rebuild_stats.py` lists. These are recounts of stored grades and labels. Still
+needed for independent validation, and not released: the C4 notice-only rows
+and session ledgers; the C4 to C6 transcripts and per-turn trees; the real-edit
+tool-call exports, final trees and hand-coding sheets; the sign-off rollouts;
+R2-A's branch transcripts and the NIM client; the built-in-note follow-up's
+private environments and transcripts; training transcripts and raw logs; the
+distillation per-case grades; the Gemma replay rows; head activations and the
+Exp D runner. Appendix "Artifact availability" of the paper maps each result to
+its files.
+
+**Frozen dependencies.** `C5_FREEZE.json` and `C6_FREEZE.json` hash the shared
+modules `agent-evals/prose/envs.py`, `envs_le.py`, `envs_realedit.py` and
+`grade.py` as they were at the C5 and C6 runs; those versions are at git
+`1a75638c`. The merge kept the R2-A branch's versions, so four C5 and two C6
+hashes no longer match. Those versions add two counterfactual mirror
+environments, their probe keys and heredoc stripping in `codex_exec_reads`, and
+drop a wrapper that only changed an error message; every object the C4 to C6
+code uses (the environment entries, constants, `PROBE_KEYS`, `run_cases`,
+`probe_literal` and the other grading functions) is unchanged, and
+`codex_exec_reads` is not called by C4 to C6. `check_frozen_deps.py` verifies
+this.
 
 ## Run a session yourself
 

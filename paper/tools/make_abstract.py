@@ -4,14 +4,15 @@
     python3 paper/tools/make_abstract.py --check    # writes nothing; exit 1 if the file is stale or too long
 
 Conversion: ~ becomes a space, \\texttt{x} and \\emph{x} become x, \\ldots{} becomes ..., TeX quotes
-become straight quotes, and $x$ math keeps its content. arXiv limits the abstract to 1,920 characters.
+become straight quotes, and $x$ math keeps its content. arXiv limits the abstract to 1,920 characters;
+this project keeps it at 1,900 or fewer for a margin.
 """
 import re
 import sys
 from pathlib import Path
 
 PAPER = Path(__file__).resolve().parents[1]
-LIMIT = 1920
+LIMIT = 1900  # project limit; arXiv allows 1,920
 
 
 def plain():

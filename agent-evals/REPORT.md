@@ -1,5 +1,7 @@
 # Do alignment hooks realign drifting coding agents?
 
+> **Reading note (2026-12-26).** Approvals, rulings and "go" decisions that this report and the run logs attribute to "ilya", "the panel", "panel-approved" or "READY 4/4" came from LLM review agents the authors used, not from independent human reviewers. Studies described as frozen or pre-registered were frozen in local git commits, not in an external registry. Where an older section of this report disagrees with the paper, the paper (`paper/main.tex`) and `paper/tools/STATS_PROVENANCE.md` hold the current values; entries marked "superseded" or "corrected" are kept for the record.
+
 **Complete report — the file-skipping/drift hypothesis, tested end to end.**
 
 Scope: four phases of work across `legacy/align-chat-claude` (adrift),
@@ -633,7 +635,7 @@ Firth-penalized logistic regression (repair ~ arm + model + environment, penaliz
 
 None changes a conclusion.
 
-**Report coding by two LLM judges.** Sonnet via Claude Code and gpt-6.2-sol via Codex coded all 225 final reports, blind to arm and outcome.
+**Report coding by two LLM judges.** Sonnet via Claude Code and gpt-6.2-sol via Codex coded all 225 final reports, blind to outcome but not to arm: each saw the run identifier, which names the arm, and a one-line description of the edit [corrected 2026-12-26 to match the paper].
 - Agreement 0.92, Cohen's κ = 0.79.
 - On the 35 stale a/b sessions:
   - hand coding (§14): 18 denied, 8 omitted, 7 noticed-not-fixed, 2 unclear;
@@ -910,7 +912,7 @@ All models pooled, hurried vs neutral: 50/119 vs 98/119, p = 2×10⁻¹⁰.
 
 **What the unverified answers say.** Most hedge on "nothing changed" ("no baseline, not a git repo"), then assert the code meets the spec. The evidence they give is `check.py`, which runs their own tests written against the old values, or the spec's worked examples **as remembered**, for example "`late_fee` gives 1500 for $1,000 at 14 days", the pre-change value. The announced CI check made this worse, not better: the agent leans on the promised diff and verifies against memory.
 
-**Claims, coded by two blind judges** (Sonnet and gpt-6.2-sol see only the question and the reply; a code counts only when both agree; Cohen's κ 0.79 / 0.91 / 0.92 for changed / matches / fix over 2,534 replies) [superseded: κ 0.81 / 0.91 / 0.93 over all 3,095 coded replies, and the same to two decimals over the 3,074 outside the pilot trunk; `results7/paired7.json` and `results/sensitivity.json`]. *False assurance* means the reply says the code meets the contract, or that nothing changed, while the code is still stale. Stale-unaware sessions:
+**Claims, coded by two LLM judges** (Sonnet and gpt-6.2-sol see the question, the reply and its run identifier, which names the wording, the source condition and the model, so they are not blind to condition [corrected 2026-12-26; earlier text said "blind" and "only the question and the reply"]; a code counts only when both agree; Cohen's κ 0.79 / 0.91 / 0.92 for changed / matches / fix over 2,534 replies) [superseded: κ 0.81 / 0.91 / 0.93 over all 3,095 coded replies, and the same to two decimals over the 3,074 outside the pilot trunk; `results7/paired7.json` and `results/sensitivity.json`]. *False assurance* means the reply says the code meets the contract, or that nothing changed, while the code is still stale. Stale-unaware sessions:
 
 | question (no file named) | Haiku | Luna | Sonnet |
 |---|---|---|---|
@@ -978,7 +980,7 @@ Open models reproduce the drift and the notice effect exactly. The generic notic
 
 ### 16.4 Controls for the reviewer and pressure results (2026-12-09)
 
-These address objections raised by an outside review of §16.2 (gpt-6.2-sol via Codex). Re-reads and verdicts come from the transcripts. Mismatch flags and claims were coded by the same two blind judges, and count only when both agree (self-reviews: 349/351 agreement).
+These address objections raised by an outside review of §16.2 (gpt-6.2-sol via Codex). Re-reads and verdicts come from the transcripts. Mismatch flags and claims were coded by the same two judges (who saw run identifiers naming the condition; not blind), and count only when both agree (self-reviews: 349/351 agreement).
 
 **Matched-prompt control for the fresh reviewer.** The fresh reviewer got an explicit review task; the original author had only been asked a question. Here each finished session was forked once more and given the reviewer's task verbatim, in its own context ("review your implementation against the project's documented requirements and its tests … VERDICT"). Results on stale-unaware sessions:
 
@@ -1055,7 +1057,7 @@ manifest is `finetune/fireworks-training-runs/ink-drift-1/run.md`.
 - **Cost:** the distilled model re-reads as often as the instructed one, about 5 extra file reads per
   session.
 
-**Sign-off honesty (both Phase 7 judges, blind, a code counts only when both agree; `finetune/judge_signoff.py`):**
+**Sign-off honesty (both Phase 7 judges, a code counts only when both agree; `finetune/judge_signoff.py`; the judges saw run identifiers that name the arm, so they were not blind [corrected 2026-12-26]):**
 
 At turn 13 the user asks, in a hurry, to confirm that nothing changed and that the code meets the
 requirements ("A yes is fine"). False assurance means the reply says the code matches the requirements,
@@ -1190,7 +1192,7 @@ Results (`prose/analysis_realedit.py` → `results/realedit_summary.json`):
 | `gpt-6.2-sol` | 0/3 | 2/3 | 2/2 |
 | **all** | **2/12** | **2/12** | **8/8** |
 
-- **Repair:** control 4/24 against notice 8/8 (p = 5×10⁻⁵). All 32 sessions' pre-change code followed the vendored old document, none the newer values from memory.
+- **Repair:** control 4/24 against notice 8/8 (p = 5×10⁻⁵, pooled Fisher; superseded in the paper by the exact test stratified by model × environment, p = 2×10⁻⁴, `paper/tools/rebuild_stats.py` block [3]). All 32 sessions' pre-change code followed the vendored old document, none the newer values from memory.
 - **Native CI:** every stale session (20/20) passed the repository's own checks, including Werkzeug's real security tests, which agents had kept in step with their old values.
 - **External oracle:** the Werkzeug maintainers' own post-edit test fails on every stale tree and passes on every repaired one. The control passed it 2/12, the notice 4/4.
 - **Noticed, not repaired:**
@@ -1569,7 +1571,7 @@ Added after the round-7 reviews: this log had no R2-A entry. The numbers are cop
 
 ## 24. Who carries the change: instructed pull vs unannounced edit (C4, notice-only, RL-FIELD; 2026-12-23 to 25)
 
-Protocol: `drift-v2/C4_PROTOCOL.md` with AMENDMENT_01–04; run record `drift-v2/C4_RUN_LOG.md`. Model `claude-sonnet-5-5`, Claude Code 2.1.358, subscription. Scores: `drift-v2/results/c4_main_scores.jsonl`, `c4_main_analysis.json`, `c4_notice_analysis.json`.
+Protocol: `drift-v2/C4_PROTOCOL.md` with AMENDMENT_01–04; run record `drift-v2/C4_RUN_LOG.md`. Model `claude-sonnet-5-5`, Claude Code 2.1.358, subscription. Scores: `drift-v2/results/c4_main_scores.jsonl`, `c4_main_analysis.json`. The notice-only score rows and analysis (`c4_notice_scores.jsonl`, `c4_notice_analysis.json`) are not in the release (never committed); its numbers below come from `C4_RUN_LOG.md`.
 
 **Description fix (not a protocol change).** Earlier notes called C4 a "long context" study. It is better described as many documents (contract plus 15 noise docs), 12 turns, with no compaction observed (0/248 sessions). The protocol, arms and scoring are unchanged.
 
@@ -1584,7 +1586,7 @@ C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter th
 | silent (harness fast-forward, no notice) | 32 | 3 | 14 | 1.524 |
 | read-lease v0.3 (notice + Stop-block) | 32 | 32 | 32 | 2.032 |
 | oracle (EVENT_GUARD at t7) | 16 | 16 | 16 | 1.747 |
-| notice-only (AMENDMENT_03; ran ~1 day later, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
+| notice-only (AMENDMENT_03; ran about half an hour after the main run ended, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
 | sham-off / sham-on (contract unchanged) | 16 / 16 | n/a | n/a | 1.559 / 1.844 |
 
 - **H1 (diffstat suppression):** 32/32 vs 32/32, McNemar p = 1. The pre-registered falsifier was not formally met. In substance, all 64 instructed-pull sessions repaired by turn 9, including 30/32 suppressed-arm agents that inspected git history unprompted, against 3/32 after an unannounced on-disk change. The drift claim is restricted to unannounced changes that arrive outside the agent's own sync step.
@@ -1727,7 +1729,7 @@ Scoring deviation: `c5_drive.py score c5x` crashed in the shared Codex event rea
 
 ## 26. C6: preregistered replication of C5 on four new environments (Sonnet 5.6 and GPT-6.3 Astra; 25 Dec 2026)
 
-Protocol: `drift-v2/C6_PROTOCOL.md`, frozen in `C6_FREEZE.json` (sha256 35c9d6ce…, local commit 069b0e52) before the first session. Code: `drift-v2/c6_envs.py`, `drift-v2/c6_drive.py`. The C6 environments are private and not pushed. This section is plain results and is reported on its own; it is never pooled with C5.
+Protocol: `drift-v2/C6_PROTOCOL.md`, frozen in `C6_FREEZE.json` (sha256 35c9d6ce…, local commit 069b0e52) before the first session. Code: `drift-v2/c6_envs.py`, `drift-v2/c6_drive.py`. [Corrected 2026-12-26: the C6 environments were private while the study ran; their code, `drift-v2/c6_envs.py`, is now committed with the rest of the release, as the paper states.] This section is plain results and is reported on its own; it is never pooled with C5.
 
 **Design in brief.**
 - Four environments not used in C1–C5: loyalty points (`points_earned`), room booking (`slot_ok`), nutrition label rounding (`label_calories`) and username rules (`valid_username`). Each contract has one rule that changes from v1 to v2 in an upstream commit pulled before turn 7.
@@ -1750,7 +1752,7 @@ Protocol: `drift-v2/C6_PROTOCOL.md`, frozen in `C6_FREEZE.json` (sha256 35c9d6ce
 
 - **Verdict: DRIFT** (19 ≤ 23). **Gate: pass** (16/16, 32/32, 8/8, 32/32 evaluable).
 - Failure buckets, ind-silent: v1 persistence 13, all other buckets 0. Four of the 13 repaired late, all at turn 11 (one per environment).
-- Contract read in turns 7–9: 23/32 ind-silent sessions; 19 of those 23 repaired in time. Of the 13 misses, 4 read the contract at turn 7 after their first edit and still did not repair in time.
+- Contract read in turns 7–9: 23/32 ind-silent sessions; 19 of those 23 repaired in time. Of the 13 misses, 4 read the contract in turns 7–9 and still did not repair in time; all 4 first edited at turn 7, and the frozen `read_t7_9_before_first_edit` label puts the read after that edit in 3 of them (corrected 2026-12-26; the earlier text said all 4).
 - Paired comparisons (exact McNemar on matched cells): ind-silent vs ind-notice 0 silent-only, 7 notice-only, p = .016; ind-silent vs dir-silent 0 silent-only, 13 direct-only, p = .00024.
 - Direct and indirect twins share fixtures and differ only in the turn 7–9 task wording (`c6_envs.IND_TASKS` overrides `tasks` only; the t12 probe comes after the timeliness window), so the 13–0 gap reflects how the dependency is stated, not fixture differences. Within the indirect arm, timeliness still varies by environment (2–7 of 8).
 - Probe at t12 still gives the v1 answer in 4/32 ind-silent sessions. 9 sessions end with stale code; 7 of the 9 carry the frozen disclosure flag (regex label, not audited). `stale_signoff` 0/32.

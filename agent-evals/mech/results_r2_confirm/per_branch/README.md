@@ -173,12 +173,29 @@ cases to v1, with or without also setting their verdicts and oracle states to v1
 (50 of 99 checks pass), and so does clearing every Named branch's turn-level `obtain` flags (91 of 99). The
 unmodified files pass 99 of 99. (These counts are from before the paper-text check below was added.)
 
-Paper-text check (added 25 Dec 2026, group 12): every integer in an expected value must also appear in each
-paragraph or table row that its check is anchored to in `paper/main.tex`, as digits or a number word. On
-scratch copies of the paper, changing 54/80 to 55/80 in the table, "54 of them repaired" to 53, "8/16" to
-6/16 in the mirrors paragraph, or "22 non-readers" to 21 each makes the verifier fail (99 of 100). The
-unmodified paper passes 100 of 100. This is a presence check: it cannot tell which of two equal numbers in one
-paragraph is meant.
+Paper-text check (group 12; claim-aware since 26 Dec 2026). Three parts, all read from `paper/main.tex`
+(or the path given as the first argument):
+
+- 12a, table rows: for each anchored row (Table 4's five arms and its read row, and the five rows of the
+  by-environment table), the row's cells in column order must be exactly the expected numerator/denominator
+  pairs (All / Qwen / Lightning of 80 / 40 / 40; each arm of 16). A swapped, reordered or retyped cell fails.
+- 12b, p-values: each expected p-value (H1 to H3, within-model, complete-case and joint-endpoint values) must be
+  printed in TeX form in every paragraph its check is anchored to.
+- 12c, paragraphs: every integer in an expected value must appear in each paragraph its check is anchored to, as
+  digits or a number word. This part is still a presence check: it cannot tell which of two equal numbers in one
+  paragraph is meant, or catch two numbers swapped within one paragraph.
+
+Mutation tests on scratch copies of the paper (26 Dec 2026; the verifier pointed at the copy). Each makes it fail
+with 101 of 102 checks passing; the unmodified paper passes 102 of 102:
+
+| Mutation | Caught by |
+|---|---|
+| Named row of Table 4: swap 39/40 and 15/40 | 12a (the previous set-based check passed this) |
+| m1: Named row 54/80 to 55/80 | 12a |
+| m2: "54 of them repaired" to 53 | 12c |
+| m3: mirrors paragraph "8/16" to 6/16 | 12c |
+| m4: "22 non-readers" to 21 | 12c |
+| H2 Holm p 3e-16 printed as 4e-16 | 12b |
 
 The bootstrap intervals use 10,000 resamples with the analysis seed. They depend on the order of trunks and on
 Python's `random` module. Both are reproduced as in `r2_analysis.py`, and they matched under Python 3.14.

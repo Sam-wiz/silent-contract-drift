@@ -1,7 +1,7 @@
 """Recompute the R2-A numbers of "Silent Contract Drift in Coding Agents" from this release and compare them
 with the numbers printed in the paper (paper/main.tex).
 
-    python3 verify_r2a.py [path/to/main.tex]
+    python3 verify_r2a.py [path/to/main.tex]      # default: paper/main.tex of this repository
 
 Reads only r2a_branch_grades.jsonl, r2a_trunk_index.jsonl and r2a_env_cases.json (next to this file), plus
 paper/main.tex if it is found (default: ../../../../paper/main.tex), which is used only to print where each
@@ -641,17 +641,22 @@ def main():
         check(G, "anchor keys used by the checks that are defined", sorted(used - set(ANCHORS)), [], "-")
         check(G, "anchors not found exactly once in main.tex (key, string, hits)", anchor_problems, [], "-")
 
-    # ---- every expected count is printed in main.tex where its anchor points
+    # ---- every expected value is printed in main.tex where its anchor points
     # The checks above compare the data with expected values written in this script. This group closes the
-    # other half of the loop: each integer in an expected value must also appear in the paper text at the
-    # check's anchor (the anchored table row, or the anchored paragraph), as digits or as a number word.
-    # A value must appear in every paragraph or row it is anchored to, so a typo in the paper (e.g. 54/80 printed as 55/80) fails here. This is a presence check: it cannot tell which of two equal numbers in one paragraph is meant.
+    # other half of the loop by reading the paper:
+    #   12a table rows (anchors row:* and env:*): the row's cells, in column order, must be exactly the
+    #       expected numerator/denominator pairs (All / Qwen / Lightning of 80/40/40 in Table 4; the five arms
+    #       of 16 in the by-environment table). A swapped, reordered, duplicated or retyped cell fails.
+    #   12b p-values: each expected p-value must be printed, in TeX form, in every paragraph it is anchored to.
+    #   12c paragraphs: each integer in an expected value must appear in every paragraph it is anchored to, as
+    #       digits or as a number word. This part is a presence check: it cannot tell which of two equal numbers
+    #       in one paragraph is meant, or catch a swap of two numbers within one paragraph.
     if where is not None:
-        G = "12 expected counts printed in main.tex"
         tex_lines = tex.read_text().splitlines()
         words = {"none": 0, "no": 0, "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
                  "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
                  "seventeen": 17, "fifteen": 15}
+        denoms = {"row": (80, 40, 40), "env": (16, 16, 16, 16, 16)}
 
         def region(k):
             i = where[k] - 1
@@ -662,6 +667,23 @@ def main():
                 out.append(tex_lines[j])
                 j += 1
             return "\n".join(out)
+
+        def row_cells(line):
+            """Cells after the first, in column order: (num, den) for an x/y cell, else the raw text."""
+            body = line.split("&", 1)[1] if "&" in line else ""
+            body = body.split("\\\\")[0]
+            out = []
+            for c in (x.strip() for x in body.split("&")):
+                m = re.fullmatch(r"(\d+)/(\d+)", c)
+                out.append((int(m.group(1)), int(m.group(2))) if m else c)
+            return out
+
+        def tex_p(s):
+            """Regex for the TeX form of a p-value written in this script ('3e-16' -> 3\\times10^{-16})."""
+            if "e" in s:
+                mant, exp = s.split("e")
+                return rf"(?<![\d.]){re.escape(mant)}\s*\\times\s*10\^\{{{int(exp)}\}}"
+            return rf"(?<![\d.]){re.escape(s)}(?![\d])"
 
         def ints(w):
             if isinstance(w, bool):
@@ -674,19 +696,37 @@ def main():
 
         # data-integrity checks whose expected value is a property of the release, not a printed number
         not_printed = ("branch rows in release", "stored strict Obtain")
-        missing = []
+        rows_bad, p_missing, missing = [], [], []
         for g, label, got, want, ref, ok in list(CHECKS):
-            if ref == "-" or label.startswith(not_printed) or not ints(want):
+            if ref == "-" or label.startswith(not_printed):
                 continue
             for k in str(ref).split("/"):
                 if k not in where:
                     continue
                 txt = region(k)
+                if k.startswith(("row:", "env:")):
+                    exp = list(zip(ints(want), denoms[k.split(":")[0]]))
+                    cells = row_cells(txt)
+                    if cells != exp:
+                        rows_bad.append((label, k, "expected " + " ".join(f"{a}/{b}" for a, b in exp),
+                                         "printed " + " ".join(f"{c[0]}/{c[1]}" if isinstance(c, tuple) else repr(c)
+                                                               for c in cells)))
+                    continue
+                if isinstance(want, str):
+                    if not re.search(tex_p(want), txt):
+                        p_missing.append((label, want, k))
+                    continue
                 toks = {int(t) for t in re.findall(r"(?<![\d.])\d+(?!\d)", txt)}
                 toks |= {v for w, v in words.items() if re.search(rf"\b{w}\b", txt, re.I)}
                 for x in ints(want):
                     if x not in toks:
                         missing.append((label, x, k))
+        G = "12a table rows in main.tex: exact cells in column order"
+        check(G, "anchored table rows whose cells differ from the expected pairs (check, row, expected, printed)",
+              rows_bad, [], "-")
+        G = "12b p-values printed in main.tex"
+        check(G, "expected p-values not printed at their anchor (check, value, anchor)", p_missing, [], "-")
+        G = "12c expected counts printed in main.tex paragraphs"
         check(G, "expected counts not found at their anchor in main.tex (check, value, anchor)", missing, [], "-")
 
     # ---- report
