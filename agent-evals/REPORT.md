@@ -1553,7 +1553,7 @@ C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter th
 | B-notice | 24 | 24 | 0.883 | 24 | 0 |
 | B-silent | 16 | 0 | 0.000 | 5 | 0 |
 
-**Pass.** The bridge passes: the lower bound is ≥0.80 and there were 0 protocol failures. Read-lease 0.4 does not regress against the C4 bar, so the S6-notice result reads as a read-lease result.
+**Pass.** The bridge passes: the lower bound is ≥0.80 and there were 0 protocol failures. Read-lease 0.4 does not regress against the C4 bar, so the S6-notice result was planned to read as a read-lease result (but see the S6 exposure note below: the notice reached 8/32 sessions).
 - **Paired comparison.** Over the 16 paired fixtures there are 16 discordant pairs, all favouring the notice (exact two-sided McNemar 2×0.5^16 ≈ 3.1e-5; the analysis JSON rounds this to 0.0; supporting evidence only).
 - **Silent arm.** 0/16 timely and 5/16 by end. This is a small subset that differs from C4 silent (3/32, 14/32), so no drift-over-time claim is made in either direction.
 
@@ -1563,4 +1563,11 @@ C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter th
 - Following ilya's ruling, they were re-run as attempt 2 with the same commit and hashes. That makes 43 attempts for 40 sessions.
 - The partial runs are kept and not scored.
 
-S6 and X were released by ilya under AMENDMENT_04 (frozen at 4697c93d) on 25 Dec and are running: cap 180 attempts in total, parallelism 2, $0 cash.
+S6 and X were released by ilya under AMENDMENT_04 (frozen at 4697c93d) on 25 Dec and ran: cap 180 attempts in total, parallelism 2, $0 cash.
+
+**S6 and X results (25 Dec).** Full numbers are in `drift-v2/C4_AMENDMENT_04_ANALYSIS_NOTE.md`; both phases had 64 sessions each and 0 aborts.
+- **Timely repair.** S6 (Sonnet 5.6, Claude Code): silent 30/32 (CP lower bound .816), notice 32/32 (.911), McNemar p=0.5. X (GPT-6.3 Astra, Codex): 32/32 in both arms. Any notice benefit is undetectable at ceiling.
+- **S6-notice exposure: the notice was delivered in only 8/32 sessions.** This qualifies the bridge sentence above: S6-notice tested "notice when the hook had leased the contract", not "notice for all sessions", and it is not interpretable as a notice effect. Any write-up of S6 must say so.
+- **Why (read-only diagnosis of the raw sessions).** In all 8 delivered sessions the agent had read the contract with the `Read` tool before the turn-7 change. In the other 24 its only pre-change reads were chained shell commands (`cat README.md CONTRACT.md; ls -R . | ...`), which read-lease 0.4 deliberately skips. 12 of those never leased the contract; 12 leased it only at turn 7, 9 or 11, after the change, so there was nothing pending to announce.
+- **read-lease 0.5 (local, unreleased).** It adds a witness rule: a skipped Bash command leases a file only if it names the file and prints its entire current content. An offline replay of the recorded turn 1-6 commands and outputs leases the contract before the change in 32/32 sessions, against 8/32 live. This is a replay, not live evidence; 0.5 has not been run live. Following ilya's ruling there is no S6 rerun; a 0.5 notice-arm rerun happens only if C5 shows a silent deficit.
+
