@@ -49,7 +49,8 @@ DENY_CAP = 6
 GUARD_BY_SESSION = {**{f"t{n}-{f}": "rlfield-v1.1+sed-expr-skip-1" for n in (1, 3, 4, 5) for f in "LA"},
                     **{f"t6-{f}": "rlfield-v1.2+sed-expr-skip-1+toplevel-exists" for f in "LA"}}  # AMENDMENT_03: pause if more than 6 of the remaining sessions hit a /tmp deny
 FALSE_STOPS = {"t5-L": "guard_false:outside_write_bash", "t5-A": "guard_false:outside_write_bash",
-               "t7-A": "guard_false:net_regex"}  # AMENDMENT_04: `nc` matched inside a python string literal
+               "t7-A": "guard_false:net_regex",  # AMENDMENT_04: `nc` matched inside a python string literal
+               "t9-A": "guard_false:outside_write_bash"}  # AMENDMENT_07: false stop classified in AMENDMENT_05
 # AMENDMENT_04: t7-A read D, then its first source-edit attempt was stopped; strict counts it, lenient does not
 STRICT_OVERRIDE = {"t7-A": 1}
 V13_COMMIT = "af05a1f4"  # frozen v1.3 guard source, used by the dry-run replay
