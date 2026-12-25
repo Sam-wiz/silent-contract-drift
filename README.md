@@ -13,8 +13,8 @@ checks. A newer model (Sonnet 5.6, tested later) re-read the contract on its own
 and repaired 26 of 27 public and 15 of 16 private sessions. Later preregistered
 studies (C4 to C6) scope the claim: Sonnet 5.5 repaired every change it fetched
 with an instructed `git pull`, two newer systems (Claude Code with Sonnet 5.6,
-Codex CLI with GPT-6.3 Astra) repaired on time when follow-up tasks used the
-changed rule directly, and both drifted on four new environments when the rule
+Codex CLI with GPT-6.3 Astra) repaired on time when follow-up tasks pointed to
+the changed rule, and both drifted on four new environments when the rule
 reached later work only through their own earlier code. A reminder timed to the
 change brought every tested model to near-complete repair. Asked before merging,
 agents that had not re-read the contract often vouched for stale work.
@@ -47,8 +47,8 @@ original environments). Whiskers are Wilson 95% intervals.*
   instruction on top (not significantly more than 70/80, p = 0.29).
 - **Newer systems and instructed pulls (C4 to C6, preregistered).** With an
   instructed `git pull`, Sonnet 5.5 in Claude Code repaired in time in 96/96
-  sessions, against 3/32 after an unannounced change. When follow-ups used the
-  changed rule directly, Claude Code with Sonnet 5.6 repaired 30/32 and Codex
+  sessions, against 3/32 after an unannounced change. When follow-ups pointed to
+  the changed rule, Claude Code with Sonnet 5.6 repaired 30/32 and Codex
   CLI with GPT-6.3 Astra 32/32 without a notice. When the rule reached later
   work only through the agent's own functions, they repaired 12/32 and 27/32
   on time (C5), and 19/32 and 17/32 on four new environments (C6); a one-line
@@ -77,7 +77,11 @@ recomputes every R2-A number in the paper from the released per-branch grades
 `agent-evals/prose/blind_recode.py`.
 `python3 -E -s paper/tools/rebuild_stats.py` rebuilds every p-value it covers from
 the scored files and must end with `Mismatches: none` (see
-`paper/tools/STATS_PROVENANCE.md`).
+`paper/tools/STATS_PROVENANCE.md`; add `--check` to write nothing).
+`python3 -E -s paper/tools/cluster_c56.py` prints the C5 and C6 per-environment
+counts and the post hoc environment-level sensitivity tests.
+`python3 -E -s paper/tools/make_abstract.py --check` confirms that
+`paper/ABSTRACT_ARXIV.txt` matches the LaTeX abstract.
 
 ## Run a session yourself
 
@@ -115,6 +119,10 @@ ancestor folder holds an instruction file.
 | `notes/`, `legacy/` | Project notes and the two earlier guard implementations (history only) |
 
 Transcripts are scrubbed; withdrawn runs that leaked harness instructions are not included.
+The C4 to C6 transcripts and tree snapshots are not yet released (their score rows are).
+
+**"ilya" and "the panel".** Protocols, run logs and commit messages record approvals and rulings by
+"ilya" or "the panel". These were LLM review agents the authors used, not independent human reviewers.
 
 **Open-model runs through NVIDIA NIM (R2 protocols).** `agent-evals/mech/nim_backend.py`
 loads an NVIDIA NIM client module that is not part of this repository, from the path in

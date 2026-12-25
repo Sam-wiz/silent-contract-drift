@@ -1,6 +1,8 @@
 """Rebuild every p-value printed in paper/main.tex from the scored files.
 
-    python3 paper/tools/rebuild_stats.py      # from the repo root; writes paper/tools/STATS_REBUILD.txt
+    python3 paper/tools/rebuild_stats.py           # from the repo root; writes paper/tools/STATS_REBUILD.txt
+    python3 paper/tools/rebuild_stats.py --check   # writes nothing; exit code 1 on any mismatch
+                                                   # (--stdout is the same: print only)
 
 Read-only over agent-evals/. Tests follow the paper's methods line: unpaired comparisons use the
 two-sided exact conditional test stratified by model and/or environment (analysis_stats.exact_stratified);
@@ -24,6 +26,7 @@ from analysis_stats import ROWS, arm_tests, exact_stratified  # noqa: E402  (rea
 
 OUT = []
 MISMATCH = []
+WRITE = True
 
 
 def say(s=""):
@@ -99,7 +102,7 @@ def main():
     names, st = strat(small, lambda r: (r["model"], r["env"]), lambda r: r["arm"] == "c", lambda r: r["arm"] == "a",
                       lambda r: r["fixed"])
     table(st, names, "hook", "control")
-    check(135, "Hook guard vs Control, smaller models", "exact stratified", exact_stratified(st), 1e-8)
+    check(135, "Hook guard vs Control, smaller models", "exact stratified", exact_stratified(st), 1.5e-8)
     say("  Holm family, all clean non-twin rows (same function as results/stats.json):")
     for o in arm_tests([r for r in ROWS if r["grp"] != "twin"]):
         say(f"    arm {o['arm']}: {o['arm_k_n'][0]}/{o['arm_k_n'][1]} vs {o['control_k_n'][0]}/{o['control_k_n'][1]} "
@@ -310,9 +313,8 @@ def main():
 
     # ---- line 767: training study ---------------------------------------------------------------------
     say("\n[14] ink-select-1 ownership control (finetune/selective/results/posthoc_d.json)")
-    pdf = AE / "finetune" / "selective" / "results" / "posthoc_d.json"
-    if not pdf.exists():  # results/ is git-ignored; the released copy is the same analysis output
-        pdf = AE / "finetune" / "selective" / "released" / "posthoc_d.json"
+    # The tracked copy: release.py copies results/posthoc_d.json (git-ignored) byte for byte into released/.
+    pdf = AE / "finetune" / "selective" / "released" / "posthoc_d.json"
     pd = json.loads(pdf.read_text())["select"]
     b, c = len(pd["gained"]), len(pd["lost"])
     say(f"    timely {pd['base']['timely']}/28 -> {pd['own']['timely']}/28, discordant {b}:{c}")
@@ -376,9 +378,29 @@ def main():
     table(st, names, "generic", "neutral")
     check(805, "generic vs neutral note", "exact stratified", exact_stratified(st), 1e-5)
 
+    # ---- C5 / C6 post hoc sensitivity, environment as the cluster ----------------------------------------
+    say("\n[18] C5 / C6 post hoc sensitivity, environment as the cluster (paper/tools/cluster_c56.py)")
+    sys.path.insert(0, str(ROOT / "paper" / "tools"))
+    import cluster_c56
+    cres = cluster_c56.results()
+    printed = {("C5", "ind-notice"): ((0.25, 0.0013), (1.0, 0.14)), ("C5", "dir-silent"): ((0.25, 0.034), (1.0, 0.14)),
+               ("C6", "ind-notice"): ((0.25, 0.0051), (0.125, 0.0077)),
+               ("C6", "dir-silent"): ((0.125, 3.1e-5), (0.125, 7.7e-6))}
+    for (study, treat), per_sys in printed.items():
+        for name, (sign_pp, strat_pp) in zip(("Claude Code / Sonnet 5.6", "Codex / GPT-6.3 Astra"), per_sys):
+            a = cres[(study, name, treat)]
+            say(f"    {study} {name} {treat}: environments {a['env_for']}:{a['env_against']} ({a['env_ties']} tied); "
+                f"fixtures {a['treat_only']}:{a['silent_only']}")
+            check("app:c456", f"{study} {name} {treat}, sign test over environments", "sign test", a["sign_p"], sign_pp)
+            check("app:c456", f"{study} {name} {treat}, stratified by environment", "exact stratified",
+                  a["stratified_p"], strat_pp)
+
     say("\nMismatches: " + ("none" if not MISMATCH else "; ".join(MISMATCH)))
-    (ROOT / "paper" / "tools" / "STATS_REBUILD.txt").write_text("\n".join(OUT) + "\n")
+    if WRITE:
+        (ROOT / "paper" / "tools" / "STATS_REBUILD.txt").write_text("\n".join(OUT) + "\n")
+    return 1 if MISMATCH else 0
 
 
 if __name__ == "__main__":
-    main()
+    WRITE = not ({"--check", "--stdout"} & set(sys.argv[1:]))
+    sys.exit(main())

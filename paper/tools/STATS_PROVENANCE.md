@@ -70,4 +70,13 @@ The R2-A branch printed several unpaired p-values from pooled two-sided Fisher t
 | App. sign-off | trust vs CI cue, source pairs | 9:1, 0.021 | 10:1, 0.012 | 0.021: analysis7.py on this branch excludes pilot trunk 99, as every other sign-off count does | block [6] |
 | App. timing forks | early cue composite vs silence | not tested (two chances per trunk) | 0.004 | not printed; per-cue tests 0.0625 and 0.031 and the per-trunk sign test 0.016 are checked instead | block [7] |
 
-`rebuild_stats.py` also reads `finetune/selective/released/posthoc_d.json` when the git-ignored `results/` copy is absent, so it runs on a clean checkout. The check labels keep the rc11c line numbers as identifiers. One-sided tests in the merged paper are only the two pre-registered ones (built-in-note resumption test; head-study replication), each also given two-sided; R2-A's three tests are two-sided as PROTOCOL_R2 specifies and are checked by `agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`, not here.
+`rebuild_stats.py` reads the tracked `finetune/selective/released/posthoc_d.json` (a byte copy of the git-ignored `results/` file made by `release.py`), so it runs on a clean checkout. The check labels keep the rc11c line numbers as identifiers. One-sided tests in the merged paper are only the two pre-registered ones (built-in-note resumption test; head-study replication), each also given two-sided; R2-A's three tests are two-sided as PROTOCOL_R2 specifies and are checked by `agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`, not here.
+
+## Fix pass after the r13 reviews
+
+| Where (main.tex) | Comparison | Before | Now | Source |
+|---|---|---|---|---|
+| §3.1 smaller agents | Hook guard 21/21 vs Control 3/21 (6 cells) | 1e-8 | 1.5e-8 (rebuilt 1.458e-8) | block [1] |
+| App. C4--C6, new paragraph | C5 and C6 notice and direct twins vs indirect silent, environment as the unit (post hoc) | not tested | sign tests over environments: C5 Claude Code 0.25 and 0.25, C5 Codex 1 and 1, C6 Claude Code 0.25 and 0.125, C6 Codex 0.125 and 0.125; exact tests stratified by environment: 0.0013, 0.034, 0.14, 0.14, 0.0051, 3.1e-5, 0.0077, 7.7e-6 | `paper/tools/cluster_c56.py`, block [18] |
+
+`python3 -E -s paper/tools/rebuild_stats.py --check` (or `--stdout`) prints the same output, writes nothing and exits 1 on any mismatch.
