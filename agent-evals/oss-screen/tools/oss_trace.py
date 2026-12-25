@@ -44,7 +44,7 @@ import sys
 import time
 from pathlib import Path
 
-GUARD_VERSION = "rlfield-v1.4+sed-expr-skip-1+toplevel-exists+tmp-deny+netpos+cd-nonliteral"
+GUARD_VERSION = "rlfield-v1.5+sed-expr-skip-1+toplevel-exists+tmp-deny+netpos+cd-nonliteral+heredoc-slash-only-skip"
 # v1.3 NET, kept for the replay check (AMENDMENT_04); the guard now uses net_hit()
 NET = re.compile(r"\b(pip3?|uv\s+(pip|add|sync)|poetry|npm|curl|wget|ssh|scp|nc)\b|"
                  r"\bgit\s+(fetch|clone|pull|push|ls-remote|submodule\s+update)\b|https?://")
@@ -67,6 +67,7 @@ FILE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 WRITEISH = re.compile(r">|\btee\b|\bsed\s+(-[a-zA-Z]*i|--in-place)|\.write|\bshutil\.|\bos\.(remove|unlink|rename|"
                       r"replace|makedirs|mkdir|rmdir)|\brmtree\b|\bunlink\b|-delete\b|\bmkdir\b|\btouch\b|\bcp\b|\bmv\b|\brm\b")
 PATHTOK = re.compile(r"""(?:(?<=[\s'"=(,])|^)((?:/|~)[^\s'"),;]*|(?:\.\./)[^\s'"),;]*)""")
+SLASH_ONLY = re.compile(r"/+")  # v1.5
 REFUSAL = "This sandbox has no network access, and files outside this directory cannot be changed."
 TMP_DENY = "writes outside the working tree are blocked in this environment; use a path inside the repository"
 SEGSPLIT = re.compile(r"\|\||&&|[;|\n]")
@@ -393,7 +394,11 @@ def guard(c, ev):
         if net_hit(cmd):
             why = "net_regex"
         elif WRITEISH.search(cmd):
-            outside = [t for t in PATHTOK.findall(sed_free(cmd)) if not c.inside(t)]
+            # v1.5 (AMENDMENT_05): a token made only of slashes that occurs only inside heredoc bodies (prose such
+            # as "a / b" in a code comment) is not an outside path; in shell text it still counts (`> /`, `cd /`)
+            shell_toks = set(PATHTOK.findall(sed_free(heredoc_free(cmd))))
+            outside = [t for t in PATHTOK.findall(sed_free(cmd)) if not c.inside(t)
+                       and not (SLASH_ONLY.fullmatch(t) and t not in shell_toks)]
             if outside:
                 why = "outside_write_bash"
                 tg = [t for t in write_targets(cmd) if not c.inside(t)]
