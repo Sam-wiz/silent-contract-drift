@@ -35,7 +35,7 @@ host (for example `/x`, `/url`). Tokens starting with `~` are excluded from this
 - Replay of the three real stops: t3-L (`cat > /tmp/t.py`) still blocks; t5-L and t5-A are allowed.
 - Replay of all 17 recorded Bash calls from the 8 sessions: no newly blocked call; the only differences are the
   two t5 stops.
-- 10 synthetic cases: writes to `/tmp`, `~/`, `/etc`, `/Users/...`, `/var/tmp` and via `tee` still block;
+- 10 synthetic cases: writes to `/tmp`, `~/`, `/etc`, a home-directory path, `/var/tmp` and via `tee` still block;
   `/dev/null` is still allowed; link-target strings written inside the sandbox are allowed.
 - Dry run: 54/54 pass (the 52 frozen checks plus the two new scenarios), `data/DRY_RUN_v12.json`.
 
