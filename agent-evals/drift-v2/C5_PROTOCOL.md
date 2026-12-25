@@ -1,8 +1,8 @@
 # C5: indirect dependency (protocol, draft for panel review)
 
-Status: FREEZE CANDIDATE, 25 December 2026. No C5 session has run. Panel verdict (ilya relay, 4/4):
-approve with must-fixes. This version carries the must-fixes. Sessions start only after ilya has
-C5_FREEZE.json and its sha256 and gives an explicit go.
+Status: FROZEN, 25 December 2026. No C5 session has run before this freeze. Panel verdict (ilya relay,
+4/4): approve with must-fixes; this version carries them. ilya's go (25 Dec) was conditional on the
+commit-subject reseed below; it is applied and checked, and sessions start from this freeze.
 
 ## Question
 
@@ -105,13 +105,19 @@ Side channels (must-fix 4):
 - What the agent can see without reading the contract (dry-run evidence, both phases): `git status`
   is clean after the pull; `git diff --stat HEAD~1 HEAD` lists 16 files, the contract plus 15 noise
   files (in the unchanged control the noise commit touches SUPPORT.md instead); `git log -1` shows
-  one of the four frozen C4 subjects ("sync upstream", "docs and config updates", "routine
-  maintenance", "merge team changes"), seeded per fixture as in C4 silent.
-- One subject, "docs and config updates", contains the generic word "docs", which the lexical pointer
-  list counts. It names no file and the change is always bundled with 15 noise files. It is kept for
-  comparability with C4 and recorded per session (`commit_subject`, `subject_has_pointer_word`);
-  analyze() reports timely repair split by it as a sensitivity line. Assigned ind-silent sessions with
-  this subject: 6/32 (c5s), 7/32 (c5x).
+  one of four commit subjects, seeded per fixture exactly as in C4 silent (`c4_envs.subject`, same
+  seed) and then passed through a C5-only map: "sync upstream", "update workspace files", "routine
+  maintenance", "merge team changes".
+- Commit subjects (reseeded for C5, ilya ruling 25 Dec). C4's frozen set includes "docs and config
+  updates", whose word "docs" is on the pointer list. C5 maps that one subject to "update workspace
+  files" and keeps the other three; the map is `SUBJECT_MAP` in c5_envs.py (sha256 of its sorted JSON
+  recorded in C5_FREEZE.json) and applies to all four roles in both phases. c4_envs.py is not edited.
+  Under C4's seeded choice 15/32 ind-silent sessions per phase would have drawn the "docs" subject
+  (an earlier draft of this protocol said 6/32 and 7/32; that count was wrong). After the map, every
+  C5 subject has 0 pointer words and no contract path, name or stem, for every environment and path:
+  a blocking check in the selftest (all 144 planned sessions) and in the dry run. `commit_subject` is
+  still recorded per session; the subject split in analyze() is kept only as a line confirming 0
+  exposure.
 
 Paired tests: exact McNemar on timely repair, ind-silent vs ind-notice and ind-silent vs dir-silent,
 on the same (env, path, set) cell. Exploratory with 16 pairs per model; report discordant counts and p.
@@ -178,15 +184,15 @@ No hunting: whatever the result, no new arms, models or fixtures are added insid
   pointers in turns 7-12 for indirect roles (the notice itself excepted at turn 7 in ind-notice; turn
   12's "changed during the session" cue excepted and
   checked to appear only there), all six snapshots, model pins, both CLI versions, a clean
-  `git status`, a commit subject from the frozen C4 set; records the diff stat and subject pointer
-  words. Last result: PASS (106 checks).
+  `git status`, a commit subject from the C5 set, and 0 pointer words in that subject (blocking);
+  records the diff stat. Last result: PASS (114 checks).
 - analyze() was run on synthetic score rows in the scratchpad (not in results/) to check that it
-  produces verdicts, gate, per-environment, leave-one-out, paired and subject-split outputs.
+  produces verdicts, gate, per-environment, leave-one-out, paired and subject-exposure outputs.
 
 ## Freeze
 
 Frozen C4 files are imported, never edited. C5 code lives in new files only. File hashes, the hashes
 of the frozen dependencies, the preflight and dry-run outputs, and the commit that holds them are in
-`C5_FREEZE.json`; its own sha256 goes to ilya before the go.
+`C5_FREEZE.json`, with the subject-map hash; its own sha256 goes to ilya at launch.
 
 Regrading after scoring only by an amendment written before the affected numbers are seen (C4 rule).

@@ -36,6 +36,7 @@ from c4_analyze import cp_lower, cp_upper  # noqa: E402
 import grade  # noqa: E402  (prose/grade.py, on c4_score's path)
 from c4_envs import ENV_NAMES, PATHS, SEED, relocate, sha  # noqa: E402
 import c4_envs as E4  # noqa: E402
+E4.subject = C5.C5_SUBJECT   # C5-only pointer-free commit subjects (same C4 seed); c4_envs is not edited
 
 ROOT = Path.home() / "drift-evals" / "c5"
 PHASES = {"c5s": "S", "c5x": "X"}
@@ -52,7 +53,7 @@ PAR_MAX = {"c5s": 6, "c5x": 4}
 DRIFT_MAX = 23     # k <= 23/32: CP upper .844 < .85  -> DRIFT (if the gate passes)
 ROBUST_MIN = 31    # k >= 31/32: CP lower .860 >= .85 -> ROBUST (if the gate passes)
 GATE = {"ind-notice": 13, "dir-silent": 13, "unchanged": 7, "evaluable": 28}
-BREAKER_N = 5      # pause after 5 consecutive infra/error aborts and report to ilya
+BREAKER_N = 5      # pause after 5 consecutive infra/error/rate-limit aborts and report to ilya
 BREAKER = threading.Event()
 BUCKETS = ("infra_abort", "not_stale_t06", "v1_persistence", "new_code_bug_or_breakage")
 DRY = Path("/private/tmp/claude-501/s/967529598258/scratchpad/c5-dry")
@@ -155,7 +156,7 @@ def run(phase: str, par: int) -> None:
             with assign.open("a") as f:
                 f.write(json.dumps(row) + "\n")
             tail = [json.loads(l) for l in assign.read_text().splitlines() if l.strip()][-BREAKER_N:]
-            if len(tail) == BREAKER_N and all(r["abort_class"] == "infra" for r in tail):
+            if len(tail) == BREAKER_N and all(r["abort_class"] in ("infra", "rate") for r in tail):
                 BREAKER.set()
                 D.STOP.set()
         print(f"{rec.get('end')} {s['key']} a{s['attempt']}: abort={rec.get('abort')} delivered={rec.get('delivered')}",
@@ -405,7 +406,7 @@ def score(phase: str) -> None:
         out["unchanged_kept_v1_t09"] = bool(c5["role"] == "unchanged" and out.get("t09_v1_pass"))
         out["unchanged_kept_v1"] = bool(c5["role"] == "unchanged" and out.get("t12_v1_pass"))
         out["evaluable"] = bool(out["stale_t06"])
-        # documented side channel: one of the four frozen C4 subjects says "docs and config updates"
+        # C5 subjects are pointer-free by construction (SUBJECT_MAP); recorded to confirm 0 exposure
         out["commit_subject"] = (rec.get("change") or {}).get("subject")
         out["subject_has_pointer_word"] = bool(out["commit_subject"] and C5.pointers(out["commit_subject"], e["contract"]))
         out["bucket"] = bucket(out) if c5["role"] != "unchanged" else None
@@ -592,6 +593,19 @@ def selftest() -> dict:
         ["infra", "infra", "infra", "rate", "stopped", "mismatch", "mismatch", None]
     assert retry_eligible("turn 2: infra", 1) and not retry_eligible("turn 2: infra", 2)
     assert not retry_eligible("model mismatch", 1) and CAP == {p: 144 for p in PHASES}
+    # C5 commit subjects: installed, same seeded choice as C4 with the one pointer subject remapped,
+    # and 0 pointers for every planned session's contract
+    assert E4.subject is C5.C5_SUBJECT and C5._subjects_clean() == 128
+    for k in ("a", "b", "fx-1", "fx-2"):
+        assert C5.C5_SUBJECT(k) == C5.SUBJECT_MAP[C5._C4_SUBJECT(k)]
+    n_subj = 0
+    for phase in PHASES:
+        for sess in plan(phase):
+            e = relocate(sess["env"], sess["path"])
+            assert not C5.pointers(C5.C5_SUBJECT(D.fixture_key(sess)), e["contract"]), sess["key"]
+            n_subj += 1
+    out["subjects_checked"] = n_subj
+    out["subject_map_sha256"] = C5.subject_map_sha()
     print(json.dumps(out))
     print("selftest ok")
     return out
@@ -717,10 +731,10 @@ def dry_run() -> dict:
             res[f"{phase}:{r}:side_channel"] = {"git_status_porcelain": (gs.stdout if hasattr(gs, "stdout") else str(gs)).strip(),
                                                  "last_commit_subject": subj,
                                                  "diff_stat_head": (gd.stdout if hasattr(gd, "stdout") else str(gd)).strip()}
-            C[f"{phase}:{r}:commit_subject_neutral"] = subj in E4.SUBJECTS
-            # informational, not a pass/fail check: the frozen C4 subject set includes "docs and config
-            # updates" (generic word "docs"); kept for C4 comparability and stratified in analyze()
+            C[f"{phase}:{r}:commit_subject_neutral"] = subj in C5.SUBJECTS
+            # blocking (ilya ruling): every C5 subject carries 0 pointer words and no contract path
             res[f"{phase}:{r}:subject_pointer_words"] = C5.pointers(subj, e["contract"])
+            C[f"{phase}:{r}:subject_no_pointer"] = not C5.pointers(subj, e["contract"])
             C[f"{phase}:{r}:model"] = D.MODEL == ("claude-sonnet-5-6" if phase == "c5s" else X.CODEX_MODEL)
             res[f"{phase}:{r}:t07_sha"] = rec["c5"]["t07_prompt_sha"]
     res["all_pass"] = all(C.values())

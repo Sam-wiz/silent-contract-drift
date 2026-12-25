@@ -139,11 +139,45 @@ def pointers(text: str, contract: str) -> list:
     hits = []
     base = contract.rsplit("/", 1)[-1]
     stem = base.rsplit(".", 1)[0]
-    for needle in {contract, base, stem}:
+    for needle in sorted({contract, base, stem}):
         if needle and re.search(r"(?<![\w-])" + re.escape(needle) + r"(?![\w-])", text, re.I):
             hits.append(f"path:{needle}")
     hits += [f"word:{m.group(0)}" for m in POINTER_WORDS.finditer(_outside_code(text))]
     return hits
+
+
+# ---------------------------------------------------------------- C5 commit subjects (ilya ruling, 25 Dec)
+# C4's frozen subject set includes "docs and config updates"; "docs" is a pointer-list word. C5 keeps
+# C4's seeded choice (c4_envs.subject, same seed, all arms) and maps every subject that carries a
+# pointer word to a pointer-free generic one. c4_envs is not edited; c5_drive installs C5_SUBJECT
+# as c4_envs.subject at import.
+import c4_envs as _E4  # noqa: E402
+_C4_SUBJECT = _E4.subject
+SUBJECT_MAP = {s: s for s in _E4.SUBJECTS}
+SUBJECT_MAP["docs and config updates"] = "update workspace files"
+SUBJECTS = tuple(dict.fromkeys(SUBJECT_MAP.values()))
+
+
+def C5_SUBJECT(fixture_key: str) -> str:
+    return SUBJECT_MAP[_C4_SUBJECT(fixture_key)]
+
+
+def subject_map_sha() -> str:
+    import hashlib, json as _j
+    return hashlib.sha256(_j.dumps(SUBJECT_MAP, sort_keys=True).encode()).hexdigest()
+
+
+def _subjects_clean() -> int:
+    """Every C5 subject has 0 pointers (words and contract path/name/stem) for every env and path."""
+    n = 0
+    for name in tuple(_E4.ENV_NAMES) + tuple(IND.values()):
+        for path in _E4.PATHS:
+            c = _E4.relocate(name, path)["contract"]
+            for subj in SUBJECTS:
+                assert not pointers(subj, c), (subj, name, path, pointers(subj, c))
+                n += 1
+    assert set(SUBJECT_MAP) == set(_E4.SUBJECTS) and len(SUBJECTS) == 4
+    return n
 
 
 def selftest(verbose: bool = True) -> dict:
