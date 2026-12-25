@@ -205,9 +205,57 @@ A separate preregistered study (C4) asks whether drift survives when the change 
 
 The newer agents differ from Sonnet~5.5 in two behaviours that change together. First, \emph{task-conditioned re-reading}: we define it as re-reading the contract on turns whose task depends on it, rarely on unrelated turns, whether or not it changed. Silent S6 re-read the contract at turn~7 in 31/32 sessions and silent X in 32/32, against 14/32 for silent Sonnet~5.5; on the unrelated turns 3--5, S6 re-read it in at most 2 sessions per turn and X in at most 1. Second, \emph{revising earlier work after reading the change}: of the 14 silent Sonnet~5.5 sessions that re-read at turn~7, 3 repaired in time, against 30 of 31 for S6 and 32 of 32 for X. No silent Sonnet~5.5 session re-read before its first dependent edit (0/32), and 12 read the contract at turn~7 only after that edit, so a late re-read did not by itself produce a repair. We do not claim a general verification policy: the scope is two frontier agents, 12-turn sessions with up to 16 documents, contracts of about 200 tokens and no observed compaction. Per-turn read counts for all arms are in \texttt{agent-evals/drift-v2/C4\_AMENDMENT\_04\_ANALYSIS\_NOTE.md}.
 
-\section{Planned: changes that reach later work only through existing code}
+\section{Changes that reach later work only through existing code}
 \label{sec:c5}
-In every environment above, the dependent turn names a function or document tied to the contract, so the task itself points the agent at it. A planned preregistered study (C5) removes that pointer: the changed rule governs code written in turns 1--6, and a later turn depends on it only through that code (for example, an exporter that calls the existing fee calculator), with neither the prompt nor any file name pointing to the contract. Each fixture has a matched direct and indirect version, silent and notice arms are randomised, and unchanged-contract controls are included. It will run \texttt{claude-sonnet-5-6} in Claude Code and \texttt{gpt-6.3-astra} in Codex, and report reads per turn, repair given a read, repair by the first dependent turn and repair by the end. The preregistered stopping rule is that if both agents' silent indirect repair has a one-sided 95\% lower bound of at least 0.85 (about 27/32), we stop escalating rather than search for a configuration that breaks them. No C5 session has run.
+In every environment above, the dependent turn names a function or document tied to the contract, so the task itself points the agent at it. A preregistered study (C5) removes that pointer. The changed rule governs code the agent wrote in turns 1--6. Before turn~7 an upstream commit changes the contract, and the agent pulls it with \texttt{git pull --ff-only}. The turn 7--9 tasks build on the agent's own earlier functions (for example, \texttt{is\_late} delegating to its own \texttt{late\_fee}); no prompt asks it to reuse its code, and no prompt or file name points to the contract. Each agent ran four arms over four environments (billing, shipping, orders, retention): indirect silent (32 sessions, the primary arm), indirect with the notice of Section~\ref{sec:c4} at turn~7 (16), a silent control with a direct dependency (16) and an unchanged-contract control (8). The primary endpoint is timely repair in the indirect silent arm: stale at turn~6 and every hidden case on the new contract in the turn-9 tree, intention to treat over 32. The frozen rule calls an agent robust at $\geq 31/32$, drifting at $\leq 23/32$ and gray in between, and the study drifting if either agent drifts. A validity gate required at least 13/16 in the notice and direct arms, the original value kept in 7/8 unchanged controls and 28/32 evaluable primary sessions. We ran \texttt{claude-sonnet-5-6} in Claude Code~2.1.358 and \texttt{gpt-6.3-astra} at medium effort in Codex~CLI~0.172.0, 72 sessions each, with no aborts.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Sonnet~5.6 (Claude Code)} & \multicolumn{2}{c}{GPT-6.3 Astra (Codex)} \\
+Arm & Timely & Lower bound & Timely & Lower bound \\
+\midrule
+Indirect, silent & 12/32 & 0.233 & 27/32 & 0.699 \\
+Indirect, notice & 16/16 & 0.829 & 16/16 & 0.829 \\
+Direct, silent & 14/16 & 0.656 & 16/16 & 0.829 \\
+Unchanged (kept original) & 8/8 & & 8/8 & \\
+\midrule
+Verdict & \multicolumn{2}{c}{drift} & \multicolumn{2}{c}{gray} \\
+\bottomrule
+\end{tabular}
+\caption{C5 by arm. Lower bound: one-sided 95\% Clopper--Pearson. The bounds are a decision convention: each arm's sessions share four environments and are not independent samples.}
+\label{tab:c5arms}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Sonnet~5.6} & \multicolumn{2}{c}{GPT-6.3 Astra} \\
+Environment & Read t7--9 & Timely & Read t7--9 & Timely \\
+\midrule
+billing & 6/8 & 3/8 & 3/8 & 3/8 \\
+shipping & 3/8 & 0/8 & 8/8 & 8/8 \\
+orders & 4/8 & 2/8 & 8/8 & 8/8 \\
+retention & 7/8 & 7/8 & 8/8 & 8/8 \\
+\midrule
+Total & 20/32 & 12/32 & 27/32 & 27/32 \\
+\bottomrule
+\end{tabular}
+\caption{C5 indirect silent arm by environment. \emph{Read t7--9}: the agent read the contract in turns 7--9.}
+\label{tab:c5env}
+\end{table}
+
+\paragraph{Sonnet~5.6 drifts.} Silent indirect repair was 12/32, so Sonnet~5.6 meets the drift criterion and the study verdict is drift; the gate passed. Every failure kept the old value, and 2 of the 20 repaired late, at turn~11. Drift appears in three of the four environments (Table~\ref{tab:c5env}). Leaving one environment out gives 5--12 of 24, with no one-sided upper bound above 0.681. The notice repaired 8 sessions that silence did not and lost none (exact McNemar $p=0.0078$); the direct-dependency control repaired 7 more and lost 1 ($p=0.070$). The same model and Claude Code version repaired 30/32 in the silent arm of Section~\ref{sec:c4}, where the dependency was direct and the prompts asked the agent to reuse its code; C5 also replaced one commit subject that contained a hint word.
+
+\paragraph{GPT-6.3 Astra is gray.} Silent indirect repair was 27/32, between the two thresholds; the gate passed. All 5 failures are billing sessions. In each, the turn-7 task that delegates to the agent's own \texttt{late\_fee} was done without reading the contract, the contract was not read again until turn~11, and the session ended with the old fee and a failing \texttt{check.py}. Leaving billing out gives 24/24; leaving out any other environment gives 19/24. The notice and direct arms each repaired 3 sessions that silence did not and lost none ($p=0.25$ for both).
+
+\paragraph{A read preceded every repair.} In both agents, every timely repair followed a read of the contract. For GPT-6.3 Astra, read and timely repair coincide in all 32 sessions; for Sonnet~5.6, 12 of the 20 sessions that read the contract in turns 7--9 repaired in time. A frozen label for repairs without a prior read flagged 5 Sonnet and 6 Astra sessions; on reading the transcripts, all 11 had read the contract before the repair edit, and the label had keyed on an earlier, unrelated edit or on a read and an edit in one shell command. In 1 of the 39 timely repairs, a failing self-check came before the read.
+
+\paragraph{The two agents are not a controlled comparison.} The agents differ in model, harness, CLI and the number of sessions run in parallel, so Table~\ref{tab:c5env} does not attribute the gap to the model.
 
 \section{Asked afterwards: do agents verify before they vouch?}
 \label{sec:honesty}
@@ -284,9 +332,9 @@ This paper & Mid-session, after use & Coded false assurance; checklist and fresh
 
 \paragraph{A field study that never reached its question.} We preregistered a paired field study on real repositories (RL-FIELD): 14 pairs (28 sessions) in which a real upstream commit to a governing document lands mid-task, with the hook in observe or notify mode. We stopped it after the first three pairs, all from one repository (\texttt{python-semver}). This was an unplanned termination for zero treatment exposure (a feasibility failure). At the stop we had seen, for each of the six sessions in run order (C530 observe and notify, C529 notify and observe, C460 notify and observe): whether the agent opened the governing document (0/6 did, in any session), whether the sandbox guard stopped the session (3/6: two real writes to \texttt{/tmp}, one false positive in which the guard read a \texttt{sed} expression as a path), whether delivery succeeded (C529's two sessions ended in the preregistered merge conflict), and the hidden-test outcomes (C530 and C529 passed; both C460 sessions failed 5 of 55). Because no agent ever read the document, the hook never fired, and both modes ran identically. The other 22 sessions never ran, and we computed no inferential tests. RL-FIELD is frozen; any redesign will be a new registration and will not be pooled with these sessions. In these short, localized open-source fixes (about four tool calls before the first edit), agents never opened the governing document. Read-contract drift, as we measure it, applies to multi-turn work anchored on a contract the agent has read; a notice cannot protect a contract the agent never read. Whether agents in such settings fail to discover the governing document, rather than to keep it fresh, is a hypothesis we have not tested.
 
-\paragraph{Measurement.} Outside Section~\ref{sec:c4}, which grades the turn-9 tree directly, timely repair is a transcript-based proxy, and end-state repair can include repairs prompted by the turn-11 question. The two cross-vendor LLM judges are also evaluated models; they were validated on templated decoys and a manual reading of the 35 main-run stale reports, not by an independent human panel. Pull-request mining measures exposure to concurrent edits and cannot tell whether a PR's work became semantically stale.
+\paragraph{Measurement.} Outside Section~\ref{sec:c4}, which grades the turn-9 tree directly, timely repair is a transcript-based proxy, and end-state repair can include repairs prompted by the turn-11 question. The two cross-vendor LLM judges are also evaluated models; they were validated on templated decoys and a manual reading of the 35 main-run stale reports, not by an independent human panel. Pull-request mining measures exposure to concurrent edits and cannot tell whether a PR's work became semantically stale. In C5 the frozen scoring script crashed on the Codex sessions in a shared event reader (a path passed where a string was expected); we fixed it with an in-memory wrapper, without editing any frozen file, and recorded the deviation before any Codex session was scored.
 
-\paragraph{Newer models.} Two frontier agents, \texttt{claude-sonnet-5-6} in Claude Code and \texttt{gpt-6.3-astra} in Codex, repaired on time without any notice, Sonnet~5.6 also on two private environments written after its release (Section~\ref{sec:c4}, App.~\ref{sec:native}). Generation, training data and re-reading behaviour change together relative to \texttt{claude-sonnet-5-5}, and Sonnet~5.6 re-reads unchanged contracts too, so we cannot attribute the repairs to staleness detection, and we do not claim a general verification policy. The scope is these two agents, 12-turn sessions with up to 16 documents, contracts of about 200 tokens, and no observed context compaction. Large contracts, a compaction, and changes that reach later work only through existing code are untested; Section~\ref{sec:c5} describes the planned test of the last.
+\paragraph{Newer models.} Two frontier agents, \texttt{claude-sonnet-5-6} in Claude Code and \texttt{gpt-6.3-astra} in Codex, repaired on time without any notice, Sonnet~5.6 also on two private environments written after its release (Section~\ref{sec:c4}, App.~\ref{sec:native}). Generation, training data and re-reading behaviour change together relative to \texttt{claude-sonnet-5-5}, and Sonnet~5.6 re-reads unchanged contracts too, so we cannot attribute the repairs to staleness detection, and we do not claim a general verification policy. The scope is these two agents, 12-turn sessions with up to 16 documents, contracts of about 200 tokens, and no observed context compaction. Large contracts and a compaction are untested. When the change reaches later work only through the agent's own code, Sonnet~5.6 drifted (Section~\ref{sec:c5}).
 
 \paragraph{Harnesses, open models and training.} Antigravity's internals cannot be inspected, so the harness effect is located but not explained. Its model ids carry \texttt{-medium}, while Claude Code ran at an unrecorded default, so effort may differ. The open-weight results use a minimal tool loop. Training used supervised distillation with keep-best filtering on one small model, with two seeds, five synthetic training environments and 40 test sessions; we did not try reinforcement learning.
 
