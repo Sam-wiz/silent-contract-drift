@@ -1,7 +1,8 @@
 # C5/C6 stale sessions whose last check.py run failed: final-report excerpts (post hoc)
 
-Post hoc, single unblinded reading. Each of the 72 C5/C6 sessions that ended stale or broken ran `check.py`; the agent's
-last observed run passed in 56 and failed in 16. Below, for each of the 16, the failing test(s), the frozen disclosure
+Post hoc, single unblinded reading. Each of the 40 change-arm C5/C6 sessions that ended stale or broken ran `check.py`;
+the agent's last observed run passed in 24 and failed in 16. (v2: the unchanged-contract controls are excluded; the v1
+header, kept as `c5c6_stale_check_posthoc_v1.md`, wrongly counted them, giving 72 and 56.) Below, for each of the 16, the failing test(s), the frozen disclosure
 label and verbatim lines from the turn-12 final report that mention the change or the failing check (lines without
 those words are omitted, marked `[...]`). Counts: `c5c6_stale_check_posthoc.json`. Source: run folders, not released.
 

@@ -1,4 +1,4 @@
-"""Post hoc (not preregistered): in C5/C6 sessions that ended stale, did the agent's last
+"""Post hoc (not preregistered): in C5/C6 sessions that ended stale (change arms only; v2), did the agent's last
 check.py run in the transcript pass, and did a failing test come from the agent or upstream?
 Reads raw transcripts and sandboxes under ~/drift-evals/{c5,c6} (not in git); writes
 results/c5c6_stale_check_posthoc.json. Run with python3 -I."""
@@ -67,6 +67,8 @@ def main():
         for r in rows:
             if r.get("end_state") not in ("stale", "broken"):
                 continue
+            if r.get("arm", "").endswith("-unchanged"):  # v2: change arms only; v1 also counted the 32 controls
+                continue
             sd = RAW / study / arm / "main-raw" / f"{r['key']}-a{r.get('attempt', 1)}"
             runs = (codex_runs if r["agent"] == "codex" else claude_runs)(sd)
             if not runs:
@@ -88,7 +90,8 @@ def main():
     tot = collections.Counter()
     for v in summary.values():
         tot.update(v)
-    out = {"note": "post hoc; last check.py run observed in the transcript, sessions with end_state stale or broken",
+    out = {"note": "post hoc (v2); last check.py run observed in the transcript, change-arm sessions with end_state "
+                   "stale or broken; unchanged-contract controls excluded (v1, kept as *_v1.json, included them)",
            "by_arm": summary, "total": dict(tot), "failures": failures}
     (HERE / "results" / "c5c6_stale_check_posthoc.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({"by_arm": summary, "total": dict(tot),
