@@ -8,7 +8,7 @@ Coding agents work in repositories that other people edit between the agent's
 turns. Midway through a session we silently change a contract that code cannot
 import, such as a prose specification, and ask whether six models in three
 vendors' agent stacks revise the work they built on it. Unaided repair was rare,
-and the stale code still passed the project's checks. A reminder timed to the
+and the stale code almost always still passed the project's checks. A reminder timed to the
 change brought every tested model to near-complete repair. Asked before merging,
 agents that had not re-read the contract often vouched for stale work.
 
