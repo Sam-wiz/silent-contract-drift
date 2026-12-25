@@ -19,7 +19,7 @@ Tests (as stated in the Methods paragraph): unpaired comparisons use the two-sid
 | main.tex §judge | Sonnet 5.5 judge | no note | footnote: model id not recorded, version inferred from run dates (Dec 5-10) | Requested by reviewer |
 | REPORT §delegable | twins 12/12 vs 1/12 | 1e-5 | 5e-5 | Stratified by model x environment |
 | REPORT §delegable | retention 6/6 vs 0/6 | 0.002 | 0.005 | Stratified by model |
-| REPORT §leak | Sonnet clean vs withdrawn | 0.002 | 0.005 | as main.tex |
+| REPORT §leak | Sonnet clean vs leaked | 0.002 | 0.005 | as main.tex |
 | REPORT §leak ablation | generic / specific notes 12/12 | 7e-7 | 1e-5 | as main.tex |
 | REPORT §Bottle | all models 12/12 vs 5/12 | Fisher 0.005 | stratified 0.0025 | Stratified by model (matches main.tex line 434) |
 | REPORT §Bottle | Claude Code models 6/6 vs 0/6 | 0.002 | 0.005 | Stratified by model |

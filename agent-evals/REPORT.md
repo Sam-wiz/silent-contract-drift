@@ -584,8 +584,8 @@ A change-timed notice brings every model tested to ceiling. Every hook or prompt
 - 7 noticed the change and reported it but left their code stale (Sol 4, Sonnet 2, Luna 1). Typical wording: "The implementation still uses the original constants", or "I can do that if you want".
 - 2 were unclear.
 
-**The leaked handoff changed behaviour.** Comparing clean and withdrawn runs of the same cells:
-- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 withdrawn (p = 0.005). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
+**The leaked handoff changed behaviour.** Comparing clean and leaked runs (the withdrawn first run) of the same cells:
+- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 leaked (p = 0.005). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
 - **The smaller models** moved less (Haiku a 3/9 in both; Luna a 3/9 vs 3/9).
 - **gpt-6.2-sol** moved slightly (cued 8/9 vs 9/9; indirect 6/9 vs 9/9).
 
