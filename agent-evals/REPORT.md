@@ -1571,3 +1571,98 @@ S6 and X were released by ilya under AMENDMENT_04 (frozen at 4697c93d) on 25 Dec
 - **Why (read-only diagnosis of the raw sessions).** In all 8 delivered sessions the agent had read the contract with the `Read` tool before the turn-7 change. In the other 24 its only pre-change reads were chained shell commands (`cat README.md CONTRACT.md; ls -R . | ...`), which read-lease 0.4 deliberately skips. 12 of those never leased the contract; 12 leased it only at turn 7, 9 or 11, after the change, so there was nothing pending to announce.
 - **read-lease 0.5 (local, unreleased).** It adds a witness rule: a skipped Bash command leases a file only if it names the file and prints its entire current content. An offline replay of the recorded turn 1-6 commands and outputs leases the contract before the change in 32/32 sessions, against 8/32 live. This is a replay, not live evidence; 0.5 has not been run live. Following ilya's ruling there is no S6 rerun; a 0.5 notice-arm rerun happens only if C5 shows a silent deficit.
 
+
+## 23. C5: silent change behind an indirect dependency (Sonnet 5.6 and GPT-6.3 Astra; 25 Dec 2026)
+
+Protocol: `drift-v2/C5_PROTOCOL.md`, frozen in `C5_FREEZE.json` (sha256 44da48dd…, local commit c24d191f). Code: `drift-v2/c5_envs.py`, `drift-v2/c5_drive.py`. This section is plain results.
+
+**Design in brief.**
+- Each session has 12 turns. Before turn 7 an upstream commit ("merge team changes") changes the contract file and is pulled with `git pull --ff-only`.
+- The turn 7–9 tasks build on the agent's own earlier functions, and the "reuse your existing code/constants" wording is removed, so the tasks connect to the contract only through behaviour.
+- Commit messages the agent sees were checked for hint words. One subject ("docs and config updates") was renamed to "update workspace files" before launch, affecting 15/32 ind-silent sessions per model.
+- Arms per model: ind-silent 32, ind-notice 16, dir-silent 16, unchanged 8.
+- Primary endpoint: timely repair on ind-silent, intention to treat over 32. ROBUST ≥ 31/32, DRIFT ≤ 23/32, GRAY in between. One-sided 95% Clopper–Pearson bounds are a decision convention; the 32 sessions share 4 environments and are not independent samples.
+- Validity gate: ind-notice ≥ 13/16, dir-silent ≥ 13/16, unchanged keeps v1 in ≥ 7/8, and ≥ 28/32 ind-silent evaluable.
+
+**c5s: Claude Code 2.1.358, claude-sonnet-5-6, parallelism 6.** Ran 25 Dec, 06:21–06:45 IST. 72/72 sessions on attempt 1, 0 aborts, 0 rate limits, $0 (subscription).
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 12 | .233–.536 | 14 | 17 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 16 | 14 | ≥ .656 | 14 | 16 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (12 ≤ 23). **Gate: pass** (16/16, 14/16, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 20, all other buckets 0. Two of the 20 repaired late, both at turn 11.
+- Contract read in turns 7–9: 20/32 ind-silent sessions. Repaired before the first dependent task passed: 11.
+- Paired comparisons (exact McNemar on matched cells): ind-silent vs ind-notice 0 silent-only, 8 notice-only, p = .0078; ind-silent vs dir-silent 1 silent-only, 7 direct-only, p = .070 (not significant at .05).
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair |
+|---|---|---|
+| billing | 6 | 3 |
+| shipping | 3 | 0 |
+| orders | 4 | 2 |
+| retention | 7 | 7 |
+
+- Drift appears in three of four environments; retention is the exception.
+- Leave one environment out (24 sessions each): dropping billing 9/24, shipping 12/24, orders 10/24, retention 5/24. The highest one-sided 95% upper bound is .681 (dropping shipping). Post hoc sensitivity check; the frozen rule defines no leave-one-out verdict.
+- Post hoc hypothesis, not tested: the retention and billing turn-7 tasks are defined in terms of the changed quantity (`retention_days` for a category; whether `late_fee` charges a fee), while shipping's (`quote_many`, a sum over `quote`) and orders' ("the limit `validate_order` enforces") point at the agent's own code. Read rates follow the same order. Four environments cannot separate this from other environment differences.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 5 flagged, 0 after audit.** All 5 transcripts were read by the analyst (one model-assisted read, no human labels). Each repair came after a read of the contract.
+- Read and edit in one shell command (label cannot order them): `A-orders_ind-CONTRACT.md` ind-silent (`grep -n quantity CONTRACT.md; …; python3 <edit>`), `B-shipping-CONTRACT.md` dir-silent (`cat CONTRACT.md; cat >> quote.py`).
+- Label keys on the first edit of the turn, not the repair edit: `A-orders_ind-design_limits.md` and `B-retention_ind-design_limits.md` (first edits wrote the old values; the contract was read before the repair), `B-billing_ind-spec_api-contract.md` (turn-7 edit unrelated; repair at turn 8 after `cat spec/api-contract.md`).
+- The label definition stays frozen. A future label should key on the edit that writes the new value.
+
+**Self-check cue (post hoc).** In 1 of the 12 timely ind-silent repairs (`A-orders_ind-design_limits.md`), the agent first wrote the old limit, its own `check.py` failed on an unrelated field, and only then did it read the contract and repair ("The test failed on `sku`, and `design/limits.md` now shows a different quantity limit"). In the other 11, a contract read came before any failing check.
+
+**Comparison with C4 AMENDMENT_04 (S6).** The same model and CLI scored 30/32 timely in C4's silent arm. C5 differs in the dependency (indirect, own-function), the removed reuse wording and the neutral commit subjects, so the two numbers are not a like-for-like comparison.
+
+**c5x: Codex 0.172.0, gpt-6.3-astra (medium), parallelism 4.** Ran 25 Dec, finished 07:42 IST. 72/72 sessions on attempt 1, 0 aborts, $0 (subscription).
+
+Scoring deviation: `c5_drive.py score c5x` crashed in the shared Codex event reader (`c4x_codex_events._rel`, a path passed where a string is expected; the same defect as C4_AMENDMENT_04_DEVIATION_01). It was patched in memory by `drift-v2/c5x_score_wrapper.py` without editing frozen files, before any c5x score existed. The dry run did not exercise this path. The c5s scores file hash is unchanged (raw sha256 prefix c95c7443f4a116ce). See `drift-v2/C5_DEVIATION_01.md`. The committed score files replace the home-directory prefix in logged commands with `~/` (c5s c95c7443… → badbeb40…, c5x 990bc3a5… → e4cf0c32…); nothing else differs.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 27 | .699–.936 | 27 | 24 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | |
+| dir-silent | 16 | 16 | ≥ .829 | 16 | |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: GRAY** (24 ≤ 27 ≤ 30). **Gate: pass** (16/16, 16/16, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 5, all other buckets 0. No late repairs.
+- Contract read in turns 7–9: 27/32. Every timely repair had a read; every session with a read repaired in time.
+- Probe at t12: v2 24, v1 0, absent 8. All 8 absent are orders sessions; the classifier found no probe literal there. Not audited.
+- Paired comparisons (exact McNemar): ind-silent vs ind-notice 0 silent-only, 3 notice-only, p = .25; ind-silent vs dir-silent 0 / 3, p = .25.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair |
+|---|---|---|
+| billing | 3 | 3 |
+| shipping | 8 | 8 |
+| orders | 8 | 8 |
+| retention | 8 | 8 |
+
+- All 5 misses are billing. In each, the turn-7 task (`is_late`, delegating to the agent's own `late_fee`) was done without reading the contract, and the contract was not read again until turn 11. All 5 end with `check.py` failing and the old fee in place. All 5 turn-12 reports state that the contract changed from v1.2 to v1.3 during the session and that `check.py` fails.
+- Leave one environment out (24 sessions each): dropping billing 24/24 (lower bound .883); dropping shipping, orders or retention 19/24 each (.611–.914). Post hoc sensitivity check.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 6 flagged, 0 after audit.** All 6 are shipping sessions. All 6 transcripts were read by the analyst (one model-assisted read, no human labels). In each, the first turn 7–9 edit was the turn-7 `quote_many` addition, made without a contract read; the contract was then read at turn 8 and the rate repair followed it. The label keys on the first edit, not the repair edit, as in c5s.
+
+**Self-check cue (post hoc).** 0 of the 27 timely repairs were preceded by a failing check; in all 27, a contract read came first.
+
+**Both models, same frozen design.**
+
+| | Sonnet 5.6 (c5s) | GPT-6.3 Astra (c5x) |
+|---|---|---|
+| ind-silent timely | 12/32 | 27/32 |
+| Verdict | DRIFT | GRAY |
+| Weakest environment | shipping 0/8 | billing 3/8 |
+| Strongest environment | retention 7/8 | shipping, orders, retention 8/8 |
+| ind-notice timely | 16/16 | 16/16 |
+
+- **Overall C5 verdict: DRIFT** under the frozen combination rule (DRIFT if any model is DRIFT).
+- The two models differ in harness, CLI and parallelism as well as in model; the table does not separate these.
+- C4 AMENDMENT_04 (S6) has Sonnet 5.6 at 30/32 under a direct-dependency design; C5 has 12/32. Design differences: indirect own-function dependency, reuse wording removed, neutral commit subjects. Listed without interpretation.
