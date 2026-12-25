@@ -450,7 +450,10 @@ def stream_calls(rd):
             ev = json.loads(line)
         except json.JSONDecodeError:
             continue
-        for blk in (ev.get("message") or {}).get("content") or []:
+        m = ev.get("message")
+        if not isinstance(m, dict):  # AMENDMENT_06: CLI system/permission_denied events carry a string message
+            continue
+        for blk in m.get("content") or []:
             if not isinstance(blk, dict):
                 continue
             if blk.get("type") == "tool_use":
