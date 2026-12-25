@@ -18,7 +18,7 @@ import sys
 # contains them itself (it is tracked, and would otherwise scrub its own rules).
 PAIRS = [
     (b"sam" b"rudh@pra" b"xy.me", b"user@example.org"),
-    (b"sam" b"rudhjain", b"researcher1"),
+    (b"sam" b"rudh" b"jain", b"researcher1"),
     (b"Users/sam" b"rudh/", b"Users/someone/"),
     (b"Users-sam" b"rudh-", b"Users-someone-"),
     (b"sam" b"rudh", b"someone"),  # catch-all (e.g. the owner column of `ls -la`); runs last
@@ -34,6 +34,23 @@ LEAK_MARKERS = (b"ideas/_" b"research/", b"weight space " b"programming", b"soun
 
 def leaked(data: bytes) -> bool:
     return any(m in data for m in LEAK_MARKERS)
+
+
+# Fragments of the username that survive when a binary format (e.g. a SQLite
+# page boundary) splits the path. Detected, never auto-replaced: fix by hand.
+SPLIT = re.compile(rb"rudh" rb"jain|/Users/" rb"sam(?![A-Za-z0-9])")
+# A truncated string ("tail" fields keep the last N characters of output) can
+# start partway through the username. Map that suffix to the same-length suffix
+# of the replacement, so a cut-off name keeps its length and shape.
+_USER, _REPL = b"sam" b"rudh" b"jain", b"researcher1"
+TRUNC = re.compile(rb'"([a-z]{0,3}' + _USER[3:] + rb')/')
+
+
+def _trunc(m: re.Match) -> bytes:
+    frag = m.group(1)
+    if not _USER.endswith(frag):
+        return m.group(0)
+    return b'"' + _REPL[len(_REPL) - len(frag):] + b"/"
 RUN_DIRS = (b"agent-evals/prose/transcripts/", b"agent-evals/prose/results/", b"agent-evals/prose/projects/")
 
 
@@ -52,7 +69,7 @@ HOME_ALLOW = {
     # Frozen in the R2 hash list (PROTOCOL_R2.md Appendix B); its default path is logged as deviation D15.
     "agent-evals/mech/nim_backend.py",
     # Third-party public text (an issue log quoted in the public corpus), not the operator's path.
-    "align-chat-codex/evidence/public-corpus/cache/4c043694d88b0fae34dcbe13f86f9efb8fbcbd2cb8b3605950bb54347df40835",
+    "legacy/align-chat-codex/evidence/public-corpus/cache/4c043694d88b0fae34dcbe13f86f9efb8fbcbd2cb8b3605950bb54347df40835",
 }
 
 
@@ -86,6 +103,7 @@ def scrub(data: bytes) -> bytes:
     for old, new in PAIRS:
         data = data.replace(old, new)
     data = _unhide(data)
+    data = TRUNC.sub(_trunc, data)
     data = ACCOUNT_IDS.sub(lambda m: m.group(1) + ZERO_UUID, data)
     return USER_IDS.sub(lambda m: m.group(1) + b"user-" + b"0" * len(m.group(2)), data)
 
@@ -102,6 +120,11 @@ def worktree(write: bool) -> int:
         except (FileNotFoundError, IsADirectoryError):
             continue
         n = sum(_hide(data).count(old) for old, _ in PAIRS) + leaked(data) + len(ACCOUNT_IDS.findall(data)) + len(USER_IDS.findall(data))
+        n += len(TRUNC.findall(data))
+        split = len(SPLIT.findall(TRUNC.sub(_trunc, _hide(data))))
+        if split:
+            print(f"{path}: {split} split username fragment(s); fix by hand")
+            n += split
         home = len(HOME_PATHS.findall(data))
         if home and path in HOME_ALLOW:
             print(f"allowed home path ({home}): {path}")
@@ -114,6 +137,8 @@ def worktree(write: bool) -> int:
         if n:
             hits += n
             if write:
+                if split:
+                    raise SystemExit(f"{path}: split username fragment; fix by hand")
                 if leaked(data):
                     raise SystemExit(f"{path}: contains workspace instructions; remove it, don't publish it")
                 open(path, "wb").write(scrub(data))

@@ -28,6 +28,10 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
   - Amendment 6 control done (2026-12-23, seed-2 retrain, committed before the run 5ddea450): **not supported**. Of 7 noticed-but-late sessions the line converted 4, placebo 3, second rollout without the line 2 (limit 1.75). Timely 15/13/18/15 of 28. Paper appendix and REPORT §19 updated; the ownership account is now framed as open. Ilya panel reviewed it (5 models); its framing edits are in d4d4486a and it signed off with no further round.
   - The training study is in the appendix per PREREG (dfc94f06; on main since 629e0733). Pranav's `merge-sam` branch (his machine only) merges his paper edits with c429460a (e7c702ab), adds the r6 review fixes, and merges 53ebea18 (r7); it is not pushed yet and needs review before arXiv.
   - Ilya panel review of ecb93c71 (2026-12-23): ready after text and statistics fixes, no new runs. Applied: abstract and bullets scoped, paired tests now exact McNemar (pressure 0.008 / 0.22 / 4e-9 / 0.012; reviewer 29:0, 4e-9; timing forks 11:2 p 0.022, early cue 9:0 p 0.004, naming 4:0 p 0.125), Qwen/Gemma and tool-ablation scope, Devin arm-b n note, Amendment 6 leads the training appendix.
+- **Release rc4 (2026-12-24):** main db707ac8, tag v1-arxiv-rc4 → 8b1f174d, tarball sha256 ade87ae5…, 27 pages, README 100 lines. Description and topics are set; no GitHub Release until arXiv.
+  - Privacy sweep of the tree and all 35,570 history blobs. No credentials anywhere: the key-shaped strings sit inside encrypted reasoning blobs. The history still holds the username and local path in an old guard sqlite (c87a3deb) and in 25 truncated "tail" fields, which are now fixed in the tree.
+  - **User decision (2026-12-24, via ilya): leave history as it is; no rewrite or force-push.** `.gitignore` now blocks new `.adrift/*.sqlite` ledgers, and `tools/scrub.py --check` flags split username fragments.
+  - Next: the mentor and Pranav review rc4. Any substantive PR changes mean an rc5 before arXiv.
 - **Proposed extensions (not this paper; nothing run, no compute approved).** Source: Samrudh's daily research brief, ideas #2 and #17, merged into this line on 2026-12-23 after a 5/5 vote by the ilya review panel.
   - **#2, compaction after adoption.** Does context compaction quietly revert a spec change the agent has already adopted (a unit, an API signature)?
     - This is not the paper's existing compaction result (Appendix, "Compaction re-grounds"), where a forced `/compact` *at* the change raised repair from 1/16 to 11/16 in Claude Code.
@@ -62,13 +66,13 @@ The eval projects were built inside this repo, and Claude Code and Codex load ev
 It tests whether coding agents drift from project contracts during long
 sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
-- `align-chat-claude/`, `align-chat-codex/`: two independent first implementations (historical).
+- `legacy/align-chat-claude/`, `legacy/align-chat-codex/`: two independent first implementations (historical).
 - `align-chat-merged/`: the maintained implementation. The guard is `src/adrift/guard.py`, and the hook launcher is `src/adrift/hook_entry.py` (Claude Code, Codex, Devin).
 - `agent-evals/`: the live eval lab, merged into this repo on 2026-11-29. Its scripts import the guard from `../align-chat-merged/src` (relative to `agent-evals/`).
   - `REPORT.md`: the full report. §8 is Phase 5; §9 is the closing batch, prior art and final verdict.
   - `prose/`: Phase 5, the eval with contracts code can't import. See its README for design and the pass/fail rule.
-- `align-chat-STATUS.md`: a one-page status summary.
-- `Project Context.md`, `Next Analysis.md`: the original plan, and the evidence base with corrections to it.
+- `notes/status.md`: a one-page status summary.
+- `notes/project-context.md`, `notes/next-analysis.md`: the original plan, and the evidence base with corrections to it.
 
 ## Final findings
 
@@ -88,7 +92,7 @@ sessions, and whether a local hook-based guard (`adrift`) fixes that.
 
 - [x] The decisive batch: arms a/b/c × 3 envs × 3 reps, 27 sessions on `swe-2-flash-medium` (`swe-2-medium` was no longer available).
 - [x] Verdict: a workshop paper is possible after a cross-vendor replication. Not a main-conference paper.
-- [x] Final write-up in `agent-evals/REPORT.md` §9 and `align-chat-STATUS.md`. Project closed.
+- [x] Final write-up in `agent-evals/REPORT.md` §9 and `notes/status.md`. Project closed.
 - [x] 2026-11-29: merged `agent-evals/` into this repo; `git init` (remote to come from the user).
 - [x] 2026-11-29: Claude Code backend (`drive.py --client claude`, `run_close.sh haiku haiku claude`). Sessions are isolated from the operator's setup (`--setting-sources project`, no MCP, no skills) and from this repo (`GIT_CEILING_DIRECTORIES`). Fixed a guard bug it exposed: Claude Code's structured Read results (`{"file": {"content": ...}}`) weren't counted as verified reads, so the external-change notice couldn't fire (regression test added).
 - [x] Smoke pair on Claude Haiku (billing): control stale (3/9, probe stale_v1), guard repaired (9/9, fresh_v2). About $0.26 per session.

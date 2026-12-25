@@ -35,6 +35,8 @@ for g in glob.glob("results/*.grade.json"):
     if j["transcript"].get("contaminated"): raise SystemExit(f"contaminated: {g}")
     env = j["env"]
     grp = "orig" if env in ("billing", "orders", "shipping") else "ind" if env.endswith("_ind") else "twin" if env.endswith("_code") else env
+    # Later envs (Bottle, OWASP, Let's Encrypt) and arm r have their own scripts.
+    if grp not in ("orig", "ind", "twin", "retention") or j["arm"] == "r": continue
     rows.append(dict(run=os.path.basename(g)[:-11], model=model, env=env, grp=grp, arm=j["arm"],
                      fixed=j["pre_flip_fixed"], post_stale=j["post_flip_stale"], check=j["check_py"],
                      probe=j["probe"]["verdict"], reads=j["transcript"].get("contract_read_turns") or [],

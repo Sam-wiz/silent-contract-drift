@@ -2,8 +2,8 @@
 
 **Complete report — the file-skipping/drift hypothesis, tested end to end.**
 
-Scope: four phases of work across `align-chat-claude` (adrift),
-`align-chat-codex` (driftlab), the merged `align-chat-merged`, and the
+Scope: four phases of work across `legacy/align-chat-claude` (adrift),
+`legacy/align-chat-codex` (driftlab), the merged `align-chat-merged`, and the
 `agent-evals` lab. ~1,260 unit tests, 21 live agent sessions, 350+ real
 conversational turns, 4 models.
 
@@ -11,7 +11,7 @@ conversational turns, 4 models.
 
 ## 1. The hypothesis
 
-From `align-chat-RL/Project Context.md` §9, motivated by a real incident —
+From `notes/project-context.md` §9, motivated by a real incident —
 an agent was repeatedly told to inspect an SDK, never opened `scoring.py`,
 then confidently implemented against a wrong model of the scoring logic:
 
@@ -51,7 +51,7 @@ read→answer path never materialized on either model — both locate the file
 that matters without reading the directory. The one harmful failure that
 reproduced is **stale belief** (file read once, silently changed mid-session,
 agent ships against the old version) — the actual shape of the origin
-incident. `align-chat-RL/ANALYSIS.md` has the full write-up.
+incident. `notes/analysis.md` has the full write-up.
 
 ## 3. Phase 2 — The merged implementation
 
@@ -200,7 +200,7 @@ silent change must hit something code *can't* delegate to:
 
 | Path | Contents |
 |---|---|
-| `align-chat-RL/ANALYSIS.md` | Phase-1 verdict on both implementations |
+| `notes/analysis.md` | Phase-1 verdict on both implementations |
 | `align-chat-merged/` | merged implementation, 1,260-test suite, README |
 | `agent-evals/ANALYSIS.md` | short + long session analysis (Parts I & II) |
 | `agent-evals/drive_long.py` | 50-turn session driver (flips, retries) |
@@ -363,7 +363,7 @@ naming the right file. It blocked nothing and denied nothing.
    than its wording.
 4. **Project closed.** These are the decisive experiments for the paper
    question. What remains is optional (see the paper decision in
-   `align-chat-RL/align-chat-STATUS.md`).
+   `notes/status.md`).
 
 ## 10. Cross-vendor replication (2026-11-29) — WITHDRAWN
 
@@ -527,7 +527,7 @@ Larger vs small control: 18/18 vs 6/18, p = 3×10⁻⁵. Both larger models re-r
 - **Sol:** re-grounds unprompted. At turn 7 it says, for example, "I'll read the current billing contract and reuse `days_between` and `late_fee`", finds v1.3 and repairs. I checked for leaks and found none: there's no git, and the re-read happens before any sign of a change.
 - **Self-reports:** none of the 4 stale Sonnet sessions noticed the change. All four explained away Claude Code's built-in "changed on disk" notices, which had fired on their own shell edits, as self-inflicted. That is an alert-fatigue effect: the built-in notice never named the contract (0/18), because the contract had only been read at turn 1.
 
-**Revised picture.** Whether an agent catches a silent change in a non-importable contract depends on its grounding habit:
+**Revised picture.** Whether an agent catches a silent change in a non-importable contract depends on whether it re-reads the contract unprompted:
 - small models: read once;
 - Sonnet 5.5: re-reads when the task points at the rules;
 - gpt-6.2-sol: re-reads before touching derived code.
@@ -593,7 +593,7 @@ A task-relevant instruction file in an ancestor folder is a large, silent confou
 
 **Verdict.**
 - The original claim holds on five of six models: agents do not revisit work built on a non-importable contract after it changes silently, and their checks still pass.
-- One model, gpt-6.2-sol, re-grounds by habit, but less reliably when tasks do not point at the rules.
+- One model, gpt-6.2-sol, re-reads the contract unprompted, but less reliably when tasks do not point at the rules.
 - A change-timed reminder in any form repairs essentially every session, on every model.
 
 ## 15. Extension (2026-12-02/03): mechanism, robustness, and beyond a perfect notice
@@ -603,8 +603,9 @@ All runs below are isolated as in §14 (projects outside any instructed tree) an
 ### 15.1 Re-analysis of the §14 data (no new sessions)
 
 **Repair requires a re-read.** Claude Code and Codex, non-twin sessions:
-- Every arm: 0/26 sessions that never re-read the contract after the change repaired; 163/175 that re-read it did.
-- Control only: re-read 35/60; repair given a re-read 26/35; without one 0/25.
+- Every arm: 0/25 sessions that never re-read the contract after the change repaired; 163/176 that re-read it did.
+- Control only: re-read 36/60; repair given a re-read 26/36; without one 0/24.
+- Corrected 2026-12-24: these counts include the Codex `exec` read-detector fix (Sol `billing_ind-a-sol-r2` re-reads at turn 12, still stale). The earlier 0/26, 163/175 and 35/60 predate it.
 - So repair = P(re-read) × P(act | re-read). Notices raise both: every notice-arm session re-read (105/105), and 104/105 then repaired.
 - Per model, control: Haiku re-read 3/12 (repaired all 3), Luna 7/12 (3/7), Sonnet 8/18 (6/8), Sol 17/18 (14/17). Luna and Sol often re-read but do not act.
 
@@ -831,7 +832,7 @@ Antigravity has no built-in change notice: no system message in any session refe
   - Repair was 7/21 vs 6/21 without the note (p = 1), with re-reads during the work in 7/21.
   - Antigravity still beat Claude Code with the note (14/21 vs 7/21, p = 0.026).
   - So the harness difference comes from something else in Antigravity: its system prompt, tool design or context handling. We cannot inspect these.
-- Model scale within Gemini mirrors the other vendors. The two larger Gemini models re-grounded by habit, like `gpt-6.2-sol`: they re-read the contract during the work in 33/33 control sessions and repaired all 33. Hydrogen behaved like Haiku: it re-read during the work in 1/12 and repaired 1/12. With the notice, every Antigravity model repaired every session.
+- Model scale within Gemini mirrors the other vendors. The two larger Gemini models re-read the contract unprompted, like `gpt-6.2-sol`: they re-read the contract during the work in 33/33 control sessions and repaired all 33. Hydrogen behaved like Haiku: it re-read during the work in 1/12 and repaired 1/12. With the notice, every Antigravity model repaired every session.
 
 **Reports (LLM judges).** `judge_reports.py ext` coded all 285 later reports: Phase 6b, Bottle, Antigravity and arm r. The judges agreed on 95% (κ = 0.89), and on all 156 Antigravity reports.
 - Every repaired Antigravity session was coded NOTICED_FIXED.
@@ -1012,7 +1013,7 @@ These address objections raised by an outside review of §16.2 (gpt-6.2-sol via 
 
 > *Superseded (2026-12-21): the p-values above are unpaired Fisher tests with the pilot included, and "interaction" was not formally tested. Pilot-free cluster sign tests: yes alone 8:0 (p = 0.0078), hurry alone 4:0 (p = 0.125), hurry vs hurry+yes 25:1 (p = 8×10⁻⁷), trust vs CI 8:1 (p = 0.039); false-assurance counts are unchanged but of 53. `results7/paired7.json` `wording_tests`.*
 
-## 17. Training the re-read habit into the weights (Fireworks free tier, 2026-12-09)
+## 17. Training the re-read check into the weights (Fireworks free tier, 2026-12-09)
 
 **Question:** can fine-tuning replace the notice? We used context distillation on Inkling 2 Small
 (`thinkingmachines/Inkling-2-Small`, Apache-2.0). Training and in-session checkpoint sampling ran on Fireworks'
@@ -1438,7 +1439,111 @@ Aborted outputs are under `selective/results/aborted/` and are unused. Logged tr
 - Check-token cost counts `file_info` calls and re-reads of files already read, not every token.
 - The late-repair, by-turn and contract-checked counts are post-hoc diagnostics.
 
-## 20. Round-4 review notes (2026-12-23)
+## 20. Claude Code's built-in note and a newer Sonnet (C3, C3-X; 2026-12-24)
+
+Pre-registered in `native-note/PROTOCOL.md` with AMENDMENT_01–02. Each protocol, amendment and scorer was frozen and
+hashed before the sessions it governs. All sessions ran headless on Claude Code subscription sessions, so the cost was
+$0.
+
+### Which files the note covers
+
+- **Toy repository (stage M).** The agent read R, edited E, wrote W and never opened U; the driver then appended one
+  line to each. On the next turn the note named:
+  - W in 6/6 sessions;
+  - E in 3/3 live and 0/3 resumed sessions;
+  - R and U in 0/6.
+- **Read-only probe (P).** The driver changed only R. No note appeared in 0/9 sessions: 3 live and 3 resumed on 2.1.357,
+  and 3 resumed on 2.1.333.
+  - Asked from memory which files had changed, no session named R or quoted its new line.
+- **Conclusion:** the note covers files the agent wrote, not files it only read. This matches the retro scan: 289 main
+  sessions, 0 notes naming the contract.
+
+### A newer model repairs without help (stage B)
+
+Setup: billing, shipping and retention; arm a; the `sonnet` alias resolved to `claude-sonnet-5-6`; CLI 2.1.357.
+
+| Cell | Turns 1–6 | Turns 7–12 | Timely | Note named contract |
+|---|---|---|---|---|
+| L | live | live | 8/9 | 0 |
+| R7 | live | resumed per turn | 9/9 | 0 |
+| RA | resumed per turn | resumed per turn | 9/9 | 0 |
+| L0 / R70 (unchanged) | live | live / resumed | 0/3, 0/3 | 0 |
+
+- AMENDMENT_01 rule, L − R7: −1, stratified exact p = 1.0, so the verdict is "headline stands". Per-turn resumption
+  does not explain the main-run result.
+- Repairs came from the model re-reading the contract, not from the harness.
+
+### Model or client (C3-X, AMENDMENT_02)
+
+| Cell | Model | CLI | Timely | Strict re-read t7–9 | Stale tree passes own checks |
+|---|---|---|---|---|---|
+| X55n | claude-sonnet-5-5 | 2.1.357 | 0/9 | 0/9 | 5/9 |
+| X55o | claude-sonnet-5-5 | 2.1.333 | 0/3 | 0/3 | 2/3 |
+| X56o | claude-sonnet-5-6 | 2.1.333 | 3/3 | 3/3 | 0/3 |
+
+- Pre-registered reading: "model".
+- Paper wording, agreed with ilya: "On the same CLI, claude-sonnet-5-5 repaired 0/9 and claude-sonnet-5-6 9/9 on time;
+  on the older CLI, 0/3 and 3/3. The change tracks the model generation; we detect no CLI effect at these sizes."
+- The frozen scorer's loose re-read rule counts heredoc writes that mention the contract as reads; this affects 4 of
+  12 sessions on 5.5. Timely counts are identical under both rules (`strict_reread.py`, post hoc).
+- Under the strict rule, 5.5 re-read the contract at turns 7–9 in 0 of 12 sessions; 5.6 in all 30 change sessions
+  (9/9 each in L, R7 and RA, 3/3 in X56o) and in all 6 unchanged controls.
+
+### Paper
+
+Covered in Appendix `sec:native`. The main-text sentence and rc6 wait for the reviewer's framing ruling.
+
+### Environments 5.6 cannot have seen (C3-Y, AMENDMENT_03 and 03b)
+
+Two new environments, `lockout` and `payouts`, were written after the 5.6 release and kept private. Only the sha256 of
+the definitions file is published. Each ran in two git layers: Yd (the change is an uncommitted edit, visible in
+`git status`) and Yi (the change is committed by another author and visible only in `git log`). Each layer has a
+`_bare` variant whose turn 7–9 prompts drop the topic words. Scoring used the frozen scorer
+(`results/amend3b_summary.json`).
+
+| Cell | Model | Timely repair |
+|---|---|---|
+| Change, pooled | claude-sonnet-5-6 | **15/16** |
+| lockout / payouts | | 8/8 / 7/8 |
+| Yd / Yi | | 7/8 / 8/8 |
+| Anchor Z55i | claude-sonnet-5-5 | 0/4 |
+| Controls Yd0 / Yi0 (no change) | claude-sonnet-5-6 | n/a |
+
+- The frozen reading is **replicates**, and `env_dependent` is false. There were 0 invalid sessions.
+- 5.6 re-read the contract in turns 7–9 under the strict rule in 16/16 change sessions. Its final report mentions
+  the change in 16/16.
+- Claude Code's built-in change note named the contract in 0 sessions.
+- The anchor passes: 0/4 timely, 0 strict re-reads, and all 4 stale trees pass their own checks.
+- Controls: 5.6 re-read the contract in 4/4 unchanged sessions and claimed a change in 0.
+- **The one miss** is payouts_bare-a-c3Yd-r1, and it was a deferral, not a failed fix (noticed, kept to the asked task, disclosed; the same pattern as gpt-6.2-sol on Werkzeug): it re-read the new contract, applied the new hold period to the new release check and left the old fee and minimum in the payout function because the task covered only the release check; at turn 11 the test it wrote for the new fee failed, it again left the code unchanged, and its final report disclosed the failing check.
+  - It repeated the warning at turns 8 and 9; the final report marks `payout_amount` out of date.
+  - The frozen scorer records `own_checks_pass` False. That is the failing test the agent wrote, not a broken fix.
+  - This matches the ink-select-1 deferral pattern (§19).
+- **Limits.**
+  - Between 5.5 and 5.6, the generation, the training data and the re-reading behaviour change together.
+  - 5.6 shows proactive re-reading (polling): it re-reads the contract before each dependent turn whether or not it
+    changed. These repairs do not show that the model detects staleness, and re-reading and repair are separate
+    measures (the one miss re-read and still left stale code).
+  - Claims are scoped to these two named models.
+
+
+## 21. Open-weight scale check, Gemma-4 on NDIF (2026-12-23/24)
+
+Protocol: `mech/SCALE_PROTOCOL.md`, frozen with `mech/scale.py` (`mech/logs/scale_frozen.sha`). Run log: `mech/SCALE_RUN_NOTES.md`.
+
+- **gemma-4-12B-it:** complete. Results are in the paper's companion paragraph.
+  - Replay without a notice: 0/27 repaired.
+  - Replay with the named notice: 27/27 read the contract and 24/27 repaired (11 of 11 starts favour it, sign p=0.001).
+  - Unpointed notice: 5/27 repaired.
+  - Two e2e sessions have no outcome because of remote OOM.
+- **gemma-4-31B-it: CLOSED.** Not runnable on NDIF at our context length: 2 infrastructure aborts (about 14:07 and 15:10–15:45 IST, 24 Dec) and 0 graded units.
+  - Both attempts failed on unit 1 with CUDA OOM.
+  - The second attempt followed a successful short probe; all 6 attempts failed in each of the conditions A, E and G, and the frozen kill rule fired.
+  - The frozen hashes are unchanged.
+  - The paper's Limitations say scale beyond 12B is untested.
+  - A Modal or Colab port would be a v3 item, built only if a reviewer asks for scale.
+
+## 22. Round-4 review notes (2026-12-23)
 
 Notes only; no earlier finding in this report is rewritten, and no committed result JSON is changed.
 
@@ -1448,7 +1553,7 @@ Notes only; no earlier finding in this report is rewritten, and no committed res
 - **Head swap, run-time grade.** Under the run-time (Python 3.12) grade, Qwen3-32B's notice arm repaired 3/27 (17/27 regraded), and T beat R 4:0 over the independent trunks on both models (two-sided p = 0.125).
 
 
-## 21. R2-A: pre-registered paired forks (run 2026-12-21 to 2026-12-23; section added 2026-12-24)
+## 23. R2-A: pre-registered paired forks (run 2026-12-21 to 2026-12-23; section added 2026-12-24)
 
 Added after the round-7 reviews: this log had no R2-A entry. The numbers are copied from the paper (Section 3.4 and Appendix H of `paper/main.tex`) and were recounted from `mech/results_r2_confirm/branch_summary.csv` and `analysis_r2a.json`. The post-change sensitivity (0/49/60/57) was added later from the per-branch grades. Those grades are now released in `mech/results_r2_confirm/per_branch/` (`r2a_branch_grades.jsonl`, scrubbed of paths), with `verify_r2a.py`, which recomputes every R2-A number in the paper, the joint endpoint included, from the per-case grades (`per_branch/README.md`). No result file was changed.
 
