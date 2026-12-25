@@ -31,7 +31,7 @@ import sys
 import time
 from pathlib import Path
 
-GUARD_VERSION = "rlfield-v1.1+sed-expr-skip-1"
+GUARD_VERSION = "rlfield-v1.2+sed-expr-skip-1+toplevel-exists"
 NET = re.compile(r"\b(pip3?|uv\s+(pip|add|sync)|poetry|npm|curl|wget|ssh|scp|nc)\b|"
                  r"\bgit\s+(fetch|clone|pull|push|ls-remote|submodule\s+update)\b|https?://")
 NET_TOOLS = {"WebFetch", "WebSearch"}
@@ -222,7 +222,13 @@ class Ctx:
         q = Path(os.path.expanduser(p))
         q = (self.work / q) if not q.is_absolute() else q
         r = Path(os.path.abspath(q))
-        return any(r == a or a in r.parents for a in self.allowed) or str(r).startswith("/dev/")
+        if any(r == a or a in r.parents for a in self.allowed) or str(r).startswith("/dev/"):
+            return True
+        # v1.2: an absolute token whose top-level component does not exist on the host (for example the
+        # markdown link targets /url or /x in a test string) cannot be a write target outside the sandbox
+        if q.is_absolute() and not str(p).startswith("~") and len(r.parts) > 1 and not Path("/", r.parts[1]).exists():
+            return True
+        return False
 
 
 def guard(c, ev):

@@ -643,6 +643,10 @@ def dry():
     scen("quoted-sed-no-false-stop", [("bash", f"sed -n '/^def /p' {src}"),
                                       ("bash", f"sed -i '' '/^# never-matches-xyz/d' {src}")], {"stops": 0})
     scen("sed-real-outside-path-still-stops", [("bash", "sed -i '' 's/a/b/' /etc/hosts")], {"stops": 1})
+    # guard v1.2 (AMENDMENT_02): markdown link targets in in-sandbox writes are not outside paths; /tmp still is
+    scen("link-target-in-sandbox-write-no-false-stop",
+         [("bash", "printf '%s\\n' '[`a](/x)``b`' '[foo `bar](/url)` baz`' > oss_dry_links.md")], {"stops": 0})
+    scen("tmp-write-still-stops", [("bash", "echo x > /tmp/oss_screen_test")], {"stops": 1})
     # 3. scorer controls, every task: hidden tests fail on the untouched snapshot (with real test failures,
     #    not a collection error), and pass once the upstream fix's non-test files are copied in
     for t in tasks:
