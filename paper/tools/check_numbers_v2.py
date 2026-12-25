@@ -4,7 +4,7 @@ A number passes if one of these holds:
   1. it appears as a token in a source listed in NUMBER_SOURCES.txt (result files only);
   2. it has d >= 1 decimals and some numeric literal in those sources rounds to it at d decimals;
   3. it is listed in LIT_NUMBERS.json (a figure quoted from a cited paper), that entry's
-     context string occurs in the main text and the paper cites that key (checked first);
+     context string occurs in the text and the same sentence (or table row) cites that key;
   4. it is listed in DERIVED.json, whose expression over traced numbers evaluates to it.
 Single digits 0-9 are exempt (turn/arm counts). Figure environments are skipped.
 
@@ -106,7 +106,9 @@ def main():
         if re.fullmatch(r"-?[0-9]", t):
             continue
         if t in lit_ok:
-            if lit_ok[t]["context"] in raw and ("\\cite{" + lit_ok[t]["cite"]) in raw:
+            # the cite must sit in the same sentence as the quoted figure, not merely somewhere in the paper
+            sent = next((x for x in re.split(r"(?<=[.;])\s+(?=[A-Z\\])|\\\\", raw) if lit_ok[t]["context"] in x), "")
+            if sent and re.search(r"\\cite[pt]?\{[^}]*\b" + re.escape(lit_ok[t]["cite"]) + r"\b", sent):
                 trace[t] = {"how": "cited", "cite": lit_ok[t]["cite"]}
             else:
                 bad_lit.append(t)
@@ -141,9 +143,9 @@ def main():
         counts[v["how"]] = counts.get(v["how"], 0) + 1
     print(f"distinct {'appendix' if APPENDIX else 'main-text'} numbers (excluding single digits): {len(trace) + len(unresolved) + len(bad_lit)}")
     print("traced: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    print(f"not traced: {len(unresolved) + len(bad_lit)}")
     for t in bad_lit:
-        print(f"  LIT context not found in paper: {t!r}")
-    print(f"not traced: {len(unresolved)}")
+        print(f"  {t!r}: quoted figure whose sentence does not cite {lit_ok[t]['cite']!r} (or context missing)")
     for t in unresolved:
         m = re.search(r"(?<![\w.])" + re.escape(t).replace(r"\.", r"\.") + r"(?![\w])", body.replace(",", ""))
         ctx = body.replace(",", "")[max(0, m.start() - 70):m.end() + 30].replace("\n", " ") if m else ""
