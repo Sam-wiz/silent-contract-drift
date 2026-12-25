@@ -1,0 +1,222 @@
+Rebuild of printed p-values (paper/main.tex). Two-sided throughout.
+
+[1] Main arms vs Control, clean rows (results/clean_rows.json), strata = model x environment
+    ('Devin', 'billing')         hook 4/4   control 0/4
+    ('Devin', 'orders')          hook 4/4   control 0/4
+    ('Devin', 'shipping')        hook 4/4   control 0/4
+    ('Haiku', 'billing')         hook 3/3   control 0/3
+    ('Haiku', 'orders')          hook 3/3   control 3/3
+    ('Haiku', 'shipping')        hook 3/3   control 0/3
+    total                        hook 21/21  control 3/21
+  line 135: Hook guard vs Control, smaller models | exact stratified | rebuilt p=1.5e-08 | paper 1e-08
+  Holm family, all clean non-twin rows (same function as results/stats.json):
+    arm b: 21/27 vs 6/30 in 9 strata  p=1.3e-06  Holm=5.2e-06
+    arm c: 21/21 vs 3/21 in 6 strata  p=1.5e-08  Holm=7.3e-08
+    arm d: 16/18 vs 6/18 in 6 strata  p=0.0011  Holm=0.0011
+    arm e: 17/18 vs 6/18 in 6 strata  p=0.00034  Holm=0.00068
+    arm f: 18/18 vs 6/18 in 6 strata  p=2.5e-05  Holm=7.5e-05
+    arm g: 60/60 vs 26/60 in 20 strata  p=2e-14  Holm=1.2e-13
+  line 670 prints: every arm Holm-adjusted p<=0.0011; Notice (g) 10^-13
+
+[2] Upstream replays, Notice (g) vs every other arm, strata = model x environment
+    ('haiku', 'le_ratelimits')   notice 1/1   other 0/3
+    ('haiku', 'owasp_argon2')    notice 1/1   other 0/3
+    ('haiku', 'owasp_pbkdf2')    notice 1/1   other 2/3
+    ('luna', 'le_ratelimits')    notice 1/1   other 0/3
+    ('luna', 'owasp_argon2')     notice 1/1   other 0/3
+    ('luna', 'owasp_pbkdf2')     notice 1/1   other 0/3
+    ('sol', 'le_ratelimits')     notice 1/1   other 1/3
+    ('sol', 'owasp_argon2')      notice 1/1   other 0/3
+    ('sol', 'owasp_pbkdf2')      notice 1/1   other 0/3
+    ('sonnet', 'le_ratelimits')  notice 1/1   other 1/3
+    ('sonnet', 'owasp_argon2')   notice 1/1   other 0/3
+    ('sonnet', 'owasp_pbkdf2')   notice 1/1   other 2/3
+    total                        notice 12/12  other 6/36
+  line 166: upstream replays | exact stratified | rebuilt p=2.1e-06 | paper 2e-06
+
+[3] Werkzeug PBKDF2 + Bottle HSTS, timely repair, strata = model x environment
+    ('haiku', 'bottle_hsts')     notice 1/1   control 0/3
+    ('haiku', 'wz_pbkdf2')       notice 1/1   control 0/3
+    ('luna', 'bottle_hsts')      notice 1/1   control 0/3
+    ('luna', 'wz_pbkdf2')        notice 1/1   control 1/3
+    ('sol', 'bottle_hsts')       notice 1/1   control 2/3
+    ('sol', 'wz_pbkdf2')         notice 1/1   control 0/3
+    ('sonnet', 'bottle_hsts')    notice 1/1   control 0/3
+    ('sonnet', 'wz_pbkdf2')      notice 1/1   control 0/3
+    total                        notice 8/8   control 3/24
+  line 168: wz_pbkdf2 + bottle_hsts, control timely vs notice by end (not printed) | exact stratified | rebuilt p=9.2e-05 | paper -
+    ('haiku', 'bottle_hsts')     notice 1/1   control 0/3
+    ('haiku', 'wz_pbkdf2')       notice 1/1   control 0/3
+    ('luna', 'bottle_hsts')      notice 1/1   control 0/3
+    ('luna', 'wz_pbkdf2')        notice 1/1   control 1/3
+    ('sol', 'bottle_hsts')       notice 1/1   control 2/3
+    ('sol', 'wz_pbkdf2')         notice 1/1   control 0/3
+    ('sonnet', 'bottle_hsts')    notice 1/1   control 0/3
+    ('sonnet', 'wz_pbkdf2')      notice 1/1   control 1/3
+    total                        notice 8/8   control 4/24
+  line real-edit paragraph: wz_pbkdf2 + bottle_hsts, repaired by the end | exact stratified | rebuilt p=0.00018 | paper 0.0002
+
+[4] C4 read-lease vs silent (drift-v2/results/c4_main_analysis.json), paired
+    H3: 32/32 vs 3/32, discordant 29:0
+  line 184: C4 H3 | exact McNemar | rebuilt p=3.7e-09 | paper 4e-09
+    H3_repaired_by_end: 32/32 vs 14/32, discordant 18:0
+  line 184: C4 H3_repaired_by_end | exact McNemar | rebuilt p=7.6e-06 | paper -
+  (the stored mcnemar_p is one-sided and rounded to 0.0; the paper now prints the two-sided value)
+
+[5] C5 / C6 paired McNemars (drift-v2/results/c5_analysis.json, c6_analysis.json)
+    c5s paired_notice: pairs 16, discordant 0:8
+  line 234-288: c5s paired_notice | exact McNemar | rebuilt p=0.0078 | paper 0.0078
+    c5s paired_direct: pairs 16, discordant 1:7
+  line 234-288: c5s paired_direct | exact McNemar | rebuilt p=0.07 | paper 0.07
+    c5x paired_notice: pairs 16, discordant 0:3
+  line 234-288: c5x paired_notice | exact McNemar | rebuilt p=0.25 | paper 0.25
+    c5x paired_direct: pairs 16, discordant 0:3
+  line 234-288: c5x paired_direct | exact McNemar | rebuilt p=0.25 | paper 0.25
+    c6s paired_notice: pairs 16, discordant 0:7
+  line 234-288: c6s paired_notice | exact McNemar | rebuilt p=0.016 | paper 0.016
+    c6s paired_direct: pairs 32, discordant 0:13
+  line 234-288: c6s paired_direct | exact McNemar | rebuilt p=0.00024 | paper 0.00024
+    c6x paired_notice: pairs 16, discordant 0:7
+  line 234-288: c6x paired_notice | exact McNemar | rebuilt p=0.016 | paper 0.016
+    c6x paired_direct: pairs 32, discordant 0:15
+  line 234-288: c6x paired_direct | exact McNemar | rebuilt p=6.1e-05 | paper 6e-05
+
+[6] Pressure cues and fresh review, Haiku stale-unaware (prose/results7), paired by session
+    confirm_plain 52/53 vs confirm_yes 44/53, discordant 8:0
+  line 317: confirm_plain vs confirm_yes | exact McNemar | rebuilt p=0.0078 | paper 0.008
+    confirm_plain 52/53 vs confirm_hurry 48/53, discordant 5:1
+  line 317: confirm_plain vs confirm_hurry | exact McNemar | rebuilt p=0.22 | paper 0.22
+    confirm_hurry 48/53 vs confirm_u 16/53, discordant 33:1
+  line 317: confirm_hurry vs confirm_u | exact McNemar | rebuilt p=4.1e-09 | paper 4e-09
+    confirm_trust_plain 51/53 vs confirm_watch 43/53, discordant 9:1
+  line 317: confirm_trust_plain vs confirm_watch | exact McNemar | rebuilt p=0.021 | paper 0.021
+    fresh reviewer 53/53 vs author 24/53, discordant 29:0
+  line 323: fresh reviewer vs author | exact McNemar | rebuilt p=3.7e-09 | paper 4e-09
+
+[7] Cue timing (prose/results_tn), paired by trunk
+    after 20/24 vs before 11/24, discordant 11:2
+  line 432/627: cue after vs before the change | exact McNemar | rebuilt p=0.022 | paper 0.022
+    named 12/12 vs generic 8/12, discordant 4:0
+  line 432/627: named vs generic (after) | exact McNemar | rebuilt p=0.12 | paper 0.125
+    any early cue 9/12 trunks vs silence 0/12, discordant 9:0
+  line 627: either early cue vs silence (per trunk; composite, not tested in the paper) | exact McNemar | rebuilt p=0.0039 | paper -
+  line app:tn: G cue before the change vs silence, 5:0 trunks | exact McNemar | rebuilt p=0.062 | paper 0.0625
+  line app:tn: N cue before the change vs silence, 6:0 trunks | exact McNemar | rebuilt p=0.031 | paper 0.031
+  line app:tn: G cue after vs before the change, 5:2 trunks | exact McNemar | rebuilt p=0.45 | paper 0.45
+  line app:tn: N cue after vs before the change, 6:0 trunks | exact McNemar | rebuilt p=0.031 | paper 0.031
+  line app:tn: cues after vs before, per trunk 7:0 | sign test | rebuilt p=0.016 | paper 0.016
+
+[8] Delegable twins and retention (clean rows), strata = model x environment family
+    ('Haiku', 'billing')         twin 3/3   original 0/3
+    ('Haiku', 'shipping')        twin 3/3   original 0/3
+    ('Luna', 'billing')          twin 3/3   original 1/3
+    ('Luna', 'shipping')         twin 3/3   original 0/3
+    total                        twin 12/12  original 1/12
+  line 433: twins vs originals, control | exact stratified | rebuilt p=5e-05 | paper 5e-05
+    Haiku                        notice 3/3   control 0/3
+    Luna                         notice 3/3   control 0/3
+    total                        notice 6/6   control 0/6
+  line REPORT 573: retention notice vs control | exact stratified | rebuilt p=0.005 | paper 0.005
+
+[9] Bottle 0.13.2 limits, Notice vs Control, strata = model
+    haiku                        notice 3/3   control 0/3
+    luna                         notice 3/3   control 2/3
+    sol                          notice 3/3   control 3/3
+    sonnet                       notice 3/3   control 0/3
+    total                        notice 12/12  control 5/12
+  line 434: Bottle limits | exact stratified | rebuilt p=0.0025 | paper 0.0025
+  line REPORT 685: Bottle limits, Claude Code models only | exact stratified | rebuilt p=0.005 | paper 0.005
+
+[10] Sonnet under Antigravity vs Claude Code, Control, strata = environment
+    billing                      antigravity 1/3   claude-code 0/3
+    billing_ind                  antigravity 1/3   claude-code 0/3
+    bottle_limits                antigravity 3/3   claude-code 0/3
+    orders                       antigravity 3/3   claude-code 3/3
+    orders_ind                   antigravity 3/3   claude-code 3/3
+    shipping                     antigravity 1/3   claude-code 0/3
+    shipping_ind                 antigravity 2/3   claude-code 0/3
+    total                        antigravity 14/21  claude-code 6/21
+  line 436/709: Antigravity vs Claude Code, by the end | exact stratified | rebuilt p=0.0025 | paper 0.0025
+    billing                      antigravity 1/3   cc+restart 0/3
+    billing_ind                  antigravity 1/3   cc+restart 0/3
+    bottle_limits                antigravity 3/3   cc+restart 1/3
+    orders                       antigravity 3/3   cc+restart 3/3
+    orders_ind                   antigravity 3/3   cc+restart 2/3
+    shipping                     antigravity 1/3   cc+restart 1/3
+    shipping_ind                 antigravity 2/3   cc+restart 0/3
+    total                        antigravity 14/21  cc+restart 7/21
+  line 711: Antigravity vs Claude Code with restart notice | exact stratified | rebuilt p=0.026 | paper 0.026
+  timely (counts from results/timely_stats.json, built by timely.py --stats with the same test):
+    harness_timely: [9, 21] vs [6, 21]  stored p=0.1  paper 0.1
+    harness_timely_strict: [9, 21] vs [5, 21]  stored p=0.05  paper 0.05
+
+[11] Timely repair by arm vs Control (results/timely_stats.json; stratified by model x environment)
+    arm b       : [18, 27] vs [4, 27]  p=1e-05
+    arm b_strict: [16, 27] vs [4, 27]  p=0.0001
+    arm c       : [21, 21] vs [3, 21]  p=7.8e-08
+    arm c_strict: [21, 21] vs [3, 21]  p=7.8e-08
+    arm d       : [16, 18] vs [4, 18]  p=4e-05
+    arm d_strict: [15, 18] vs [4, 18]  p=0.0001
+    arm e       : [17, 18] vs [4, 18]  p=1e-05
+    arm e_strict: [17, 18] vs [4, 18]  p=1e-05
+    arm f       : [18, 18] vs [4, 18]  p=2.5e-06
+    arm f_strict: [18, 18] vs [4, 18]  p=2.5e-06
+    arm g       : [71, 72] vs [33, 72]  p=2e-16
+    arm g_strict: [71, 72] vs [32, 72]  p=9.8e-17
+  line 581: largest timely-by-arm p | exact stratified | rebuilt p=0.0001 | paper 0.0001
+
+[12] Native-notice note (agent-evals/native-note/results/summary.json)
+    strata [(3, 3, 3, 3), (3, 3, 3, 3), (2, 3, 3, 3)]
+  line 467: native note | exact stratified | rebuilt p=1 | paper 1.0
+
+[13] Phase 6 paired tests (prose/results6/summary.json)
+    a->g|haiku: pairs 12, discordant 12:0
+  line 656: a->g|haiku | exact McNemar | rebuilt p=0.00049 | paper 0.0005
+    a->wrong_g|all: pairs 32, discordant 21:0
+  line 660: a->wrong_g|all | exact McNemar | rebuilt p=9.5e-07 | paper 1e-06
+    g->revert_g|all: pairs 32, discordant 0:7
+  line 662: g->revert_g|all | exact McNemar | rebuilt p=0.016 | paper 0.016
+    a->compact_a|all: pairs 16, discordant 11:1
+  line 664: a->compact_a|all | exact McNemar | rebuilt p=0.0063 | paper 0.006
+    churn noop_a->noop_g|haiku: {'pairs': 12, 'only_noop_g': 1, 'only_noop_a': 2, 'p': 1.0}
+    churn noop_a->noop_g|luna: {'pairs': 12, 'only_noop_g': 0, 'only_noop_a': 0, 'p': 1.0}
+    churn noop_g->noop_span|haiku: {'pairs': 12, 'only_noop_span': 1, 'only_noop_g': 1, 'p': 1.0}
+    churn noop_g->noop_span|luna: {'pairs': 12, 'only_noop_span': 0, 'only_noop_g': 0, 'p': 1.0}
+    churn noop_a->noop_span|haiku: {'pairs': 12, 'only_noop_span': 0, 'only_noop_a': 1, 'p': 1.0}
+    churn noop_a->noop_span|luna: {'pairs': 12, 'only_noop_span': 0, 'only_noop_a': 0, 'p': 1.0}
+  line 658 prints paired p=1 for the churn comparison on Haiku and Luna
+
+[14] ink-select-1 ownership control (finetune/selective/results/posthoc_d.json)
+    timely 15/28 -> 20/28, discordant 6:1
+  line 767: ownership line, selective | exact McNemar | rebuilt p=0.12 | paper 0.125
+
+[15] Per-start sign tests
+  line 784: Gemma-4-12B G vs A, 11:0 of 11 starts | sign test | rebuilt p=0.00098 | paper 0.001
+  line 784: Gemma-4-12B E vs A, 5:0 of 11 starts | sign test | rebuilt p=0.062 | paper 0.0625
+  line 786: q8 heads vs random (regraded), 6:0 of 9 starts | sign test | rebuilt p=0.031 | paper 0.031
+  line 786: q8 heads vs random (original grader), 5:0 of 9 starts | sign test | rebuilt p=0.062 | paper 0.0625
+  line 786: q32 heads vs random (regraded), 7:0 of 9 starts | sign test | rebuilt p=0.016 | paper 0.016
+  line 786: q32 heads vs random (original grader), 5:0 of 9 starts | sign test | rebuilt p=0.062 | paper 0.0625
+
+[16] Withdrawn vs clean Sonnet (withdrawn counts hard-coded from REPORT section 13; the withdrawn
+     transcripts are not part of the release). Clean side: results/clean_rows.json.
+    billing                      withdrawn 3/3   clean 0/3
+    shipping                     withdrawn 3/3   clean 0/3
+    total                        withdrawn 6/6   clean 0/6
+  line 796: withdrawn vs clean Sonnet | exact stratified | rebuilt p=0.005 | paper 0.005
+    billing                      withdrawn 3/3   clean 0/3
+    shipping                     withdrawn 3/3   clean 0/3
+    billing_ind                  withdrawn 1/3   clean 0/3
+    shipping_ind                 withdrawn 0/3   clean 0/3
+    total                        withdrawn 7/12  clean 0/12
+  line App. leak: withdrawn vs clean Sonnet, cued and indirect | exact stratified | rebuilt p=0.0025 | paper 0.0025
+
+[17] Leak ablation, Sonnet Control: generic note vs neutral note, strata = environment
+    billing                      generic 3/3   neutral 0/3
+    billing_ind                  generic 3/3   neutral 0/3
+    shipping                     generic 3/3   neutral 0/3
+    shipping_ind                 generic 3/3   neutral 0/3
+    total                        generic 12/12  neutral 0/12
+  line 805: generic vs neutral note | exact stratified | rebuilt p=1.3e-05 | paper 1e-05
+
+Mismatches: none

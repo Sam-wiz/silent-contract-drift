@@ -8,9 +8,14 @@ Coding agents work in repositories that other people edit between the agent's
 turns. Midway through a session we silently change a contract that code cannot
 import, such as a prose specification, and ask whether six models in three
 vendors' agent stacks revise the work they built on it. Unaided repair was rare
-in the main study, and the stale code still passed the project's checks. A newer
-model (Sonnet 5.6, tested later) re-read the contract on its own and repaired
-26 of 27 public and 15 of 16 private sessions. A reminder timed to the
+in the main study, and the stale code almost always still passed the project's
+checks. A newer model (Sonnet 5.6, tested later) re-read the contract on its own
+and repaired 26 of 27 public and 15 of 16 private sessions. Later preregistered
+studies (C4 to C6) scope the claim: Sonnet 5.5 repaired every change it fetched
+with an instructed `git pull`, two newer systems (Claude Code with Sonnet 5.6,
+Codex CLI with GPT-6.3 Astra) repaired on time when follow-up tasks used the
+changed rule directly, and both drifted on four new environments when the rule
+reached later work only through their own earlier code. A reminder timed to the
 change brought every tested model to near-complete repair. Asked before merging,
 agents that had not re-read the contract often vouched for stale work.
 
@@ -40,6 +45,14 @@ original environments). Whiskers are Wilson 95% intervals.*
   repaired by turn 10 was 0/80 with a silent change, 54/80 with a notice naming
   the file, 70/80 with the changed provision added, and 74/80 with an update
   instruction on top (not significantly more than 70/80, p = 0.29).
+- **Newer systems and instructed pulls (C4 to C6, preregistered).** With an
+  instructed `git pull`, Sonnet 5.5 in Claude Code repaired in time in 96/96
+  sessions, against 3/32 after an unannounced change. When follow-ups used the
+  changed rule directly, Claude Code with Sonnet 5.6 repaired 30/32 and Codex
+  CLI with GPT-6.3 Astra 32/32 without a notice. When the rule reached later
+  work only through the agent's own functions, they repaired 12/32 and 27/32
+  on time (C5), and 19/32 and 17/32 on four new environments (C6); a one-line
+  notice repaired 16/16 in every such arm.
 - **Importable contracts don't drift.** In matched twins where the rule lives in
   a module, repair was 12/12, against 1/12 for the prose originals.
 
@@ -62,6 +75,9 @@ R2-A: `python3 agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`
 recomputes every R2-A number in the paper from the released per-branch grades
 (standard library only). The text-only sign-off recode is
 `agent-evals/prose/blind_recode.py`.
+`python3 -E -s paper/tools/rebuild_stats.py` rebuilds every p-value it covers from
+the scored files and must end with `Mismatches: none` (see
+`paper/tools/STATS_PROVENANCE.md`).
 
 ## Run a session yourself
 

@@ -70,6 +70,9 @@ HOME_ALLOW = {
     "agent-evals/mech/nim_backend.py",
     # Third-party public text (an issue log quoted in the public corpus), not the operator's path.
     "legacy/align-chat-codex/evidence/public-corpus/cache/4c043694d88b0fae34dcbe13f86f9efb8fbcbd2cb8b3605950bb54347df40835",
+    # Third-party public text: GitHub issue bodies quoted by the OSS opportunity screen (paths of the issue authors),
+    # not the operator's path.
+    "agent-evals/oss-screen/data/with_issue_am01.jsonl",
 }
 
 

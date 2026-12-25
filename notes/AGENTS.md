@@ -32,6 +32,20 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
   - Privacy sweep of the tree and all 35,570 history blobs. No credentials anywhere: the key-shaped strings sit inside encrypted reasoning blobs. The history still holds the username and local path in an old guard sqlite (c87a3deb) and in 25 truncated "tail" fields, which are now fixed in the tree.
   - **User decision (2026-12-24, via ilya): leave history as it is; no rewrite or force-push.** `.gitignore` now blocks new `.adrift/*.sqlite` ledgers, and `tools/scrub.py --check` flags split username fragments.
   - Next: the mentor and Pranav review rc4. Any substantive PR changes mean an rc5 before arXiv.
+- **C4 cross-model (AMENDMENT_04, 2026-12-25).** Driver: `agent-evals/drift-v2/c4_xmodel.py` @4697c93d. Run log: `C4X_RUN_LOG.md`. REPORT §24 (numbered §22 in rc11c).
+  - **Bridge:** Sonnet 5.5 on read-lease 0.4. B-notice 24/24 timely (CP lower bound 0.883), B-silent 0/16. 0 protocol failures; ilya ACKed the pass. Disclosure 4 covers 3 pre-treatment rate-limit re-runs. The 0.4 notice arrives at SessionStart:resume.
+  - **S6 (Sonnet 5.6) and X (Codex):** launched 2026-12-25 03:00 IST at par 2; both finished 64/64 with 0 aborts. Analysis note: `C4_AMENDMENT_04_ANALYSIS_NOTE.md` (d07f0a1f, local).
+    - S6 timely: notice 32/32, silent 30/32, McNemar p=0.5. X timely: 32/32 in both arms, p=1. Reading for both: "undetectable at ceiling; one model, one stress distribution". No compaction in any C4 fixture.
+    - Both frontier agents re-read the contract at turn 7 whenever the task depends on it (S6-silent 31/32, X 64/64), against 14/32 for Sonnet 5.5.
+    - X had one interim look at 36/64 (disclosed in `C4_AMENDMENT_04_DEVIATION_01.md`). Scoring now goes through `c4x_score_guarded.py`, which refuses to score before `done:`.
+    - ilya ACKed both. The S6+X panel item is closed: it was settled through the rc9–rc11c reviews.
+  - **rc8–rc11c paper edits (2026-12-25):** rc11c (286e47c2, tag v1-arxiv-rc11c) is the arXiv v1 candidate. The panel rated it READY 4/4 and ilya verified it. The clean build from the tag is 35 pages. v1 is frozen: any substantive change from Pranav's PR or the mentor goes into rc12 and is panel-checked before posting. Samrudh submits to arXiv himself.
+- **OSS opportunity screen** (`agent-evals/oss-screen/`):
+  - PREREG v2.1 is at 78761aa2 and SCAN_PROTOCOL at d397bb8f.
+  - The manifest is being built outcome-blind; its hash goes to ilya before session 1.
+  - After AMENDMENT_01: the pre-admission manifest has 14 tasks from 9 repos (12 effective D's), sha256 961e8e6c…, ACKed by ilya (`PREADMISSION.md`, c6ff6241, local). §5 admission is on HOLD until Samrudh approves the test-package installs.
+  - First scan (97 rows, 14 repos) gave 3 independent D's from 3 repos. ilya ruled one bounded expansion: AMENDMENT_01 (b5f5d735), 24 repos, 40 rows/repo, D is the unit, go needs ≥10 tasks from ≥5 repos, 6 h cap; otherwise (b) feasibility failure. §5 admission installs need Samrudh's own approval.
+  - Clones and scan files live in `~/drift-evals/oss-screen/`, outside git.
 - **Proposed extensions (not this paper; nothing run, no compute approved).** Source: Samrudh's daily research brief, ideas #2 and #17, merged into this line on 2026-12-23 after a 5/5 vote by the ilya review panel.
   - **#2, compaction after adoption.** Does context compaction quietly revert a spec change the agent has already adopted (a unit, an API signature)?
     - This is not the paper's existing compaction result (Appendix, "Compaction re-grounds"), where a forced `/compact` *at* the change raised repair from 1/16 to 11/16 in Claude Code.

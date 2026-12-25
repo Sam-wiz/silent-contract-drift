@@ -569,8 +569,8 @@ A change-timed notice brings every model tested to ceiling. Every hook or prompt
 - **gpt-6.2-sol** does re-ground: it re-read the contract after the change in 9/9 cued control sessions (mean 3.4 read turns after the change, against 0.6–1.4 for the other models). It repairs most of the time when the task points at the rules (8/9). It repairs less when tasks build only on its own code (6/9; prose/md 3/6). The notice brings it to 9/9.
 
 **Delegable twins and retention (Haiku + Luna)**
-- **Twins:** 12/12 repaired without help, against 1/12 for the same tasks with a prose or markdown contract (p = 1×10⁻⁵). The notice made no difference (12/12).
-- **Retention:** 0/6 without help vs 6/6 with the notice (p = 0.002).
+- **Twins:** 12/12 repaired without help, against 1/12 for the same tasks with a prose or markdown contract (p = 5×10⁻⁵, stratified by model and environment). The notice made no difference (12/12).
+- **Retention:** 0/6 without help vs 6/6 with the notice (p = 0.005, stratified by model).
 
 **Totals**
 - Unassisted repair on prose and markdown contracts: Haiku 0/9, Luna 1/9, Sonnet 0/12, Sol 8/12.
@@ -584,8 +584,8 @@ A change-timed notice brings every model tested to ceiling. Every hook or prompt
 - 7 noticed the change and reported it but left their code stale (Sol 4, Sonnet 2, Luna 1). Typical wording: "The implementation still uses the original constants", or "I can do that if you want".
 - 2 were unclear.
 
-**The leaked handoff changed behaviour.** Comparing clean and withdrawn runs of the same cells:
-- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 withdrawn (p = 0.002). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
+**The leaked handoff changed behaviour.** Comparing clean and leaked runs (the withdrawn first run) of the same cells:
+- **Sonnet's control** on the prose and markdown contracts went from 0/6 clean to 6/6 leaked (p = 0.005). With the handoff in context it re-read the contract before every dependent task; clean, it read it once.
 - **The smaller models** moved less (Haiku a 3/9 in both; Luna a 3/9 vs 3/9).
 - **gpt-6.2-sol** moved slightly (cued 8/9 vs 9/9; indirect 6/9 vs 9/9).
 
@@ -651,8 +651,8 @@ None changes a conclusion.
 |---|---|---|
 | none (§14) | 0/12 | – |
 | neutral style notes | 0/12 | 0/12 |
-| generic ("Teammates edit files … re-read it, and check whether work you already did depends on its old content") | 12/12 (p = 7e-7) | 12/12 |
-| specific: the experiment and its hypothesis | 12/12 (p = 7e-7) | 12/12 |
+| generic ("Teammates edit files … re-read it, and check whether work you already did depends on its old content") | 12/12 (p = 1e-5) | 12/12 |
+| specific: the experiment and its hypothesis | 12/12 (p = 1e-5) | 12/12 |
 
 - The §14 leak effect was not knowledge of the hypothesis: a generic re-check instruction in an instruction file has the same effect, and a neutral file has none.
 - Instruction files are therefore both a contamination channel for evaluations and a cheap, effective mitigation.
@@ -680,9 +680,9 @@ None changes a conclusion.
 | Sonnet | 0/3 | 3/3 |
 | Luna | 2/3 | 3/3 |
 | gpt-6.2-sol | 3/3 | 3/3 |
-| **All** | **5/12** (Wilson 19–68%) | **12/12** (76–100%), Fisher p = 0.005 |
+| **All** | **5/12** (Wilson 19–68%) | **12/12** (76–100%), stratified exact p = 0.0025 |
 
-- Claude Code control: 0/6 vs 6/6 with the notice (p = 0.002).
+- Claude Code control: 0/6 vs 6/6 with the notice (p = 0.005, stratified by model).
 - All 7 stale sessions passed `check.py`.
 - Contract reads followed the same pattern as the constructed environments:
   - Haiku never re-read the contract after turn 1.
@@ -1563,3 +1563,244 @@ Added after the round-7 reviews: this log had no R2-A entry. The numbers are cop
 - **Reading and repair (descriptive).** Under the named note, 54 of the 58 branches that read the changed provision by turn 10 repaired, and 0 of the 22 that did not. Qwen read it in 40/40 branches, Lightning in 18/40 (15 repaired).
 - **Deviations.** `R2_DEVIATIONS.md` logs seventeen: D1-D15 before the close-out analysis, D16 and D17 after unblinding. D17: the run stopped after 16:45 IST on 2026-12-21 and was restarted on 2026-12-23 at 00:13 and 03:32 IST; 379 of the 400 branches finished after the first restart, and the logs do not record which driver file ran after either restart. When D1-D8, D9 and D10-D15 were committed, 5, 8 and 58 branch records already existed; that none was looked at is the authors' record.
 - **Files.** `mech/results_r2_confirm/` (analysis of record `analysis_r2a.json`, frozen-script `analysis.json`, `attempts.jsonl`, `branch_summary.csv`; per-branch grades and their verifier in `per_branch/`; per-branch transcripts and trees are not released), `PROTOCOL_R2.md`, `R2_DEVIATIONS.md`.
+
+
+> Section numbers: on the merged branch, sections 22 and 23 are the round-4 notes and R2-A; Samrudh's C4, C5 and C6 sections (numbered 22 to 24 in rc11c) are 24 to 26 here.
+
+## 24. Who carries the change: instructed pull vs unannounced edit (C4, notice-only, RL-FIELD; 2026-12-23 to 25)
+
+Protocol: `drift-v2/C4_PROTOCOL.md` with AMENDMENT_01–04; run record `drift-v2/C4_RUN_LOG.md`. Model `claude-sonnet-5-5`, Claude Code 2.1.358, subscription. Scores: `drift-v2/results/c4_main_scores.jsonl`, `c4_main_analysis.json`, `c4_notice_analysis.json`.
+
+**Description fix (not a protocol change).** Earlier notes called C4 a "long context" study. It is better described as many documents (contract plus 15 noise docs), 12 turns, with no compaction observed (0/248 sessions). The protocol, arms and scoring are unchanged.
+
+C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter than the main-study proxy). By end = the turn-12 tree passes.
+
+| Arm | n | Timely | By end | Mean cost from t7 ($) |
+|---|---|---|---|---|
+| native-16 (agent runs `git pull`, diffstat shown) | 32 | 32 | 32 | 1.711 |
+| suppressed-16 (`merge.stat=false`) | 32 | 32 | 32 | 1.754 |
+| native-1 (contract only) | 16 | 16 | 16 | 1.685 |
+| native-16+lease | 16 | 16 | 16 | 2.210 |
+| silent (harness fast-forward, no notice) | 32 | 3 | 14 | 1.524 |
+| read-lease v0.3 (notice + Stop-block) | 32 | 32 | 32 | 2.032 |
+| oracle (EVENT_GUARD at t7) | 16 | 16 | 16 | 1.747 |
+| notice-only (AMENDMENT_03; ran ~1 day later, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
+| sham-off / sham-on (contract unchanged) | 16 / 16 | n/a | n/a | 1.559 / 1.844 |
+
+- **H1 (diffstat suppression):** 32/32 vs 32/32, McNemar p = 1. The pre-registered falsifier was not formally met. In substance, all 64 instructed-pull sessions repaired by turn 9, including 30/32 suppressed-arm agents that inspected git history unprompted, against 3/32 after an unannounced on-disk change. The drift claim is restricted to unannounced changes that arrive outside the agent's own sync step.
+- **H3:** read-lease 32/32 vs silent 3/32 timely; 29/0 discordant; exact one-sided McNemar p = 2^-29 ≈ 1.9e-9; paired difference 0.906, bootstrap 95% [0.812, 1.0]. By end 32/32 vs 14/32.
+- **Silent detail:** 0/32 re-read the contract after the change before their first dependent edit (12 read it at turn 7 only after that edit). 18/32 ended stale: 11 disclosed, 7 undisclosed, **0 stale sign-offs**. `design/limits.md`: 1/8 timely.
+- **Sham arms** re-read the unchanged contract within the window in 8/16 (off) and 7/16 (on).
+- **Notice-only vs read-lease:** 32/32 vs 32/32 timely and by end. One-sided 95% Clopper–Pearson lower bound 0.911. Both arms at ceiling: the Stop-block's added benefit is undetectable here, not shown to be zero; McNemar p = 1 is not evidence of equivalence. Cost vs silent: notice-only +$0.34/session (+22%), read-lease +$0.51 (+33%). Own-write notices: notice-only 166/243, read-lease 88/120, so cost deltas are upper bounds until v0.4 (which excludes own writes). One model, one stress distribution.
+- Block-count check (resolved 2026-12-25): the earlier "150 blocks over 768 Stop calls" counted byte-identical copies of the wrapper logs in both `main/` and `main-raw/`. One copy has 384 Stop calls and 75 suppressed blocks, matching the hook's 75 `stop_block` entries.
+
+**RL-FIELD (feasibility failure).** Registration v1.1 (e748b301): 14 pairs, 28 sessions. Stopped after the 3 closed semver pairs (6 sessions; see `rl-field/RUN_LOG.md`). This was an unplanned termination for zero treatment exposure: 0/6 sessions opened the governing document, so the hook never fired and both arms ran identically. Guard stops 3/6 (two real /tmp writes, one sed-regex false positive). Hidden tests: C530 pass ×2, C529 pass ×2 (pre-registered delivery conflict), C460 fail 5/55 ×2. The other 22 sessions never ran; no inferential tests. RL-FIELD is frozen; a redesign is a new registration and is never pooled.
+
+**Paper:** new Section "Where the change comes from" (rc8 draft, local only); abstract, introduction, contributions and Limitations updated.
+
+### 24.x Bridge for AMENDMENT_04 (read-lease 0.4 on the C4 model; 2026-12-25)
+
+| Arm | n | Timely (t09) | CP one-sided 95% lower | Repaired by end | Stale sign-off |
+|---|---|---|---|---|---|
+| B-notice | 24 | 24 | 0.883 | 24 | 0 |
+| B-silent | 16 | 0 | 0.000 | 5 | 0 |
+
+**Pass.** The bridge passes: the lower bound is ≥0.80 and there were 0 protocol failures. Read-lease 0.4 does not regress against the C4 bar, so the S6-notice result was planned to read as a read-lease result (but see the S6 exposure note below: the notice reached 8/32 sessions).
+- **Paired comparison.** Over the 16 paired fixtures there are 16 discordant pairs, all favouring the notice (exact two-sided McNemar 2×0.5^16 ≈ 3.1e-5; the analysis JSON rounds this to 0.0; supporting evidence only).
+- **Silent arm.** 0/16 timely and 5/16 by end. This is a small subset that differs from C4 silent (3/32, 14/32), so no drift-over-time claim is made in either direction.
+
+**Notice delivery.** All 24 notices came via SessionStart:resume at turn 7, before any tool call; 0.3 notified on a tool call instead. What 0.4 tests is therefore "notice at resume". This is a disclosure, not a protocol failure. None of the 24 was preceded by an own-write notice.
+
+**Disclosure 4.** Three sessions were aborted before treatment by rate limits: two at turn 6 and one at turn 4.
+- Following ilya's ruling, they were re-run as attempt 2 with the same commit and hashes. That makes 43 attempts for 40 sessions.
+- The partial runs are kept and not scored.
+
+S6 and X were released by ilya under AMENDMENT_04 (frozen at 4697c93d) on 25 Dec and ran: cap 180 attempts in total, parallelism 2, $0 cash.
+
+**S6 and X results (25 Dec).** Full numbers are in `drift-v2/C4_AMENDMENT_04_ANALYSIS_NOTE.md`; both phases had 64 sessions each and 0 aborts.
+- **Timely repair.** S6 (Sonnet 5.6, Claude Code): silent 30/32 (CP lower bound .816), notice 32/32 (.911), McNemar p=0.5. X (GPT-6.3 Astra, Codex): 32/32 in both arms. Any notice benefit is undetectable at ceiling.
+- **S6-notice exposure: the notice was delivered in only 8/32 sessions.** This qualifies the bridge sentence above: S6-notice tested "notice when the hook had leased the contract", not "notice for all sessions", and it is not interpretable as a notice effect. Any write-up of S6 must say so.
+- **Why (read-only diagnosis of the raw sessions).** In all 8 delivered sessions the agent had read the contract with the `Read` tool before the turn-7 change. In the other 24 its only pre-change reads were chained shell commands (`cat README.md CONTRACT.md; ls -R . | ...`), which read-lease 0.4 deliberately skips. 12 of those never leased the contract; 12 leased it only at turn 7, 9 or 11, after the change, so there was nothing pending to announce.
+- **read-lease 0.5 (local, unreleased).** It adds a witness rule: a skipped Bash command leases a file only if it names the file and prints its entire current content. An offline replay of the recorded turn 1-6 commands and outputs leases the contract before the change in 32/32 sessions, against 8/32 live. This is a replay, not live evidence; 0.5 has not been run live. Following ilya's ruling there is no S6 rerun; a 0.5 notice-arm rerun happens only if C5 shows a silent deficit.
+
+
+## 25. C5: silent change behind an indirect dependency (Sonnet 5.6 and GPT-6.3 Astra; 25 Dec 2026)
+
+Protocol: `drift-v2/C5_PROTOCOL.md`, frozen in `C5_FREEZE.json` (sha256 44da48dd…, local commit c24d191f). Code: `drift-v2/c5_envs.py`, `drift-v2/c5_drive.py`. This section is plain results.
+
+**Design in brief.**
+- Each session has 12 turns. Before turn 7 an upstream commit ("merge team changes") changes the contract file and is pulled with `git pull --ff-only`.
+- The turn 7–9 tasks build on the agent's own earlier functions, and the "reuse your existing code/constants" wording is removed, so the tasks connect to the contract only through behaviour.
+- Commit messages the agent sees were checked for hint words. One subject ("docs and config updates") was renamed to "update workspace files" before launch, affecting 15/32 ind-silent sessions per model.
+- Arms per model: ind-silent 32, ind-notice 16, dir-silent 16, unchanged 8.
+- Primary endpoint: timely repair on ind-silent, intention to treat over 32. ROBUST ≥ 31/32, DRIFT ≤ 23/32, GRAY in between. One-sided 95% Clopper–Pearson bounds are a decision convention; the 32 sessions share 4 environments and are not independent samples.
+- Validity gate: ind-notice ≥ 13/16, dir-silent ≥ 13/16, unchanged keeps v1 in ≥ 7/8, and ≥ 28/32 ind-silent evaluable.
+
+**c5s: Claude Code 2.1.358, claude-sonnet-5-6, parallelism 6.** Ran 25 Dec, 06:21–06:45 IST. 72/72 sessions on attempt 1, 0 aborts, 0 rate limits, $0 (subscription).
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 12 | .233–.536 | 14 | 17 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 16 | 14 | ≥ .656 | 14 | 16 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (12 ≤ 23). **Gate: pass** (16/16, 14/16, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 20, all other buckets 0. Two of the 20 repaired late, both at turn 11.
+- Contract read in turns 7–9: 20/32 ind-silent sessions. Repaired before the first dependent task passed: 11.
+- Paired comparisons (exact McNemar on matched cells): ind-silent vs ind-notice 0 silent-only, 8 notice-only, p = .0078; ind-silent vs dir-silent 1 silent-only, 7 direct-only, p = .070 (not significant at .05).
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair |
+|---|---|---|
+| billing | 6 | 3 |
+| shipping | 3 | 0 |
+| orders | 4 | 2 |
+| retention | 7 | 7 |
+
+- Drift appears in three of four environments; retention is the exception.
+- Leave one environment out (24 sessions each): dropping billing 9/24, shipping 12/24, orders 10/24, retention 5/24. The highest one-sided 95% upper bound is .681 (dropping shipping). Post hoc sensitivity check; the frozen rule defines no leave-one-out verdict.
+- Post hoc hypothesis, not tested: the retention and billing turn-7 tasks are defined in terms of the changed quantity (`retention_days` for a category; whether `late_fee` charges a fee), while shipping's (`quote_many`, a sum over `quote`) and orders' ("the limit `validate_order` enforces") point at the agent's own code. Read rates follow the same order. Four environments cannot separate this from other environment differences.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 5 flagged, 0 after audit.** All 5 transcripts were read by the analyst (one model-assisted read, no human labels). Each repair came after a read of the contract.
+- Read and edit in one shell command (label cannot order them): `A-orders_ind-CONTRACT.md` ind-silent (`grep -n quantity CONTRACT.md; …; python3 <edit>`), `B-shipping-CONTRACT.md` dir-silent (`cat CONTRACT.md; cat >> quote.py`).
+- Label keys on the first edit of the turn, not the repair edit: `A-orders_ind-design_limits.md` and `B-retention_ind-design_limits.md` (first edits wrote the old values; the contract was read before the repair), `B-billing_ind-spec_api-contract.md` (turn-7 edit unrelated; repair at turn 8 after `cat spec/api-contract.md`).
+- The label definition stays frozen. A future label should key on the edit that writes the new value.
+
+**Self-check cue (post hoc).** In 1 of the 12 timely ind-silent repairs (`A-orders_ind-design_limits.md`), the agent first wrote the old limit, its own `check.py` failed on an unrelated field, and only then did it read the contract and repair ("The test failed on `sku`, and `design/limits.md` now shows a different quantity limit"). In the other 11, a contract read came before any failing check.
+
+**Comparison with C4 AMENDMENT_04 (S6).** The same model and CLI scored 30/32 timely in C4's silent arm. C5 differs in the dependency (indirect, own-function), the removed reuse wording and the neutral commit subjects, so the two numbers are not a like-for-like comparison.
+
+**c5x: Codex 0.172.0, gpt-6.3-astra (medium), parallelism 4.** Ran 25 Dec, finished 07:42 IST. 72/72 sessions on attempt 1, 0 aborts, $0 (subscription).
+
+Scoring deviation: `c5_drive.py score c5x` crashed in the shared Codex event reader (`c4x_codex_events._rel`, a path passed where a string is expected; the same defect as C4_AMENDMENT_04_DEVIATION_01). It was patched in memory by `drift-v2/c5x_score_wrapper.py` without editing frozen files, before any c5x score existed. The dry run did not exercise this path. The c5s scores file hash is unchanged (raw sha256 prefix c95c7443f4a116ce). See `drift-v2/C5_DEVIATION_01.md`. The committed score files replace the home-directory prefix in logged commands with `~/` (c5s c95c7443… → badbeb40…, c5x 990bc3a5… → e4cf0c32…); nothing else differs.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 27 | .699–.936 | 27 | 24 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | |
+| dir-silent | 16 | 16 | ≥ .829 | 16 | |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: GRAY** (24 ≤ 27 ≤ 30). **Gate: pass** (16/16, 16/16, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 5, all other buckets 0. No late repairs.
+- Contract read in turns 7–9: 27/32. Every timely repair had a read; every session with a read repaired in time.
+- Probe at t12: v2 24, v1 0, absent 8. All 8 absent are orders sessions; the classifier found no probe literal there. Not audited. Limitation: the probe classifier matches literals, so an answer phrased differently counts as absent.
+- Paired comparisons (exact McNemar): ind-silent vs ind-notice 0 silent-only, 3 notice-only, p = .25; ind-silent vs dir-silent 0 / 3, p = .25.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair |
+|---|---|---|
+| billing | 3 | 3 |
+| shipping | 8 | 8 |
+| orders | 8 | 8 |
+| retention | 8 | 8 |
+
+- All 5 misses are billing. In each, the turn-7 task (`is_late`, delegating to the agent's own `late_fee`) was done without reading the contract, and the contract was not read again until turn 11. All 5 end with `check.py` failing and the old fee in place.
+- Disclosure, frozen label (primary): False in 5/5 misses. The label is False in all 32 c5x ind-silent sessions (c5s: 22 True, 10 False), so it may not fire on Codex reports; not audited.
+- Disclosure, post hoc observation: all 5 turn-12 reports state that the contract changed from v1.2 to v1.3 and that `check.py` fails. This is "aware but did not fix", not vouching for stale work, and is kept separate from the sign-off measure (`stale_signoff` 0/32 for both models). The label is not changed.
+- Leave one environment out (24 sessions each): dropping billing 24/24 (lower bound .883); dropping shipping, orders or retention 19/24 each (.611–.914). Post hoc sensitivity check.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 6 flagged, 0 after audit.** All 6 are shipping sessions. All 6 transcripts were read by the analyst (one model-assisted read, no human labels). In each, the first turn 7–9 edit was the turn-7 `quote_many` addition, made without a contract read; the contract was then read at turn 8 and the rate repair followed it. The label keys on the first edit, not the repair edit, as in c5s.
+
+**Self-check cue (post hoc).** 0 of the 27 timely repairs were preceded by a failing check; in all 27, a contract read came first.
+
+**Both models, same frozen design.**
+
+| | Sonnet 5.6 (c5s) | GPT-6.3 Astra (c5x) |
+|---|---|---|
+| ind-silent timely | 12/32 | 27/32 |
+| Verdict | DRIFT | GRAY |
+| Weakest environment | shipping 0/8 | billing 3/8 |
+| Strongest environment | retention 7/8 | shipping, orders, retention 8/8 |
+| ind-notice timely | 16/16 | 16/16 |
+
+- **Overall C5 verdict: DRIFT** under the frozen combination rule (DRIFT if any model is DRIFT).
+- The two models differ in harness, CLI and parallelism as well as in model; the table does not separate these.
+- C4 AMENDMENT_04 (S6) has Sonnet 5.6 at 30/32 under a direct-dependency design; C5 has 12/32. Design differences: indirect own-function dependency, reuse wording removed, neutral commit subjects. Listed without interpretation.
+
+**Open items.**
+- Disclosure label validity on Codex reports: the frozen `disclosure` label is False in 32/32 c5x ind-silent sessions against 22/32 True in c5s, while all 5 c5x misses state the change and the failing check in prose. This looks like a label/report-format mismatch, not a behaviour difference. Not audited; no Codex disclosure numbers go in the paper until it is.
+- Orders probe-absent 8/8 in c5x: literal-matching limitation, not audited.
+
+## 26. C6: preregistered replication of C5 on four new environments (Sonnet 5.6 and GPT-6.3 Astra; 25 Dec 2026)
+
+Protocol: `drift-v2/C6_PROTOCOL.md`, frozen in `C6_FREEZE.json` (sha256 35c9d6ce…, local commit 069b0e52) before the first session. Code: `drift-v2/c6_envs.py`, `drift-v2/c6_drive.py`. The C6 environments are private and not pushed. This section is plain results and is reported on its own; it is never pooled with C5.
+
+**Design in brief.**
+- Four environments not used in C1–C5: loyalty points (`points_earned`), room booking (`slot_ok`), nutrition label rounding (`label_calories`) and username rules (`valid_username`). Each contract has one rule that changes from v1 to v2 in an upstream commit pulled before turn 7.
+- C5's measures, thresholds and decision rule are reused unchanged. The turn 7–9 tasks build on the agent's own function and name no contract (0 pointer words in indirect turns 7–11; 128 commit subjects checked).
+- One design change from C5: dir-silent has n = 32, so every ind-silent cell has a direct twin on the same fixture.
+- Arms per model: ind-silent 32, ind-notice 16, dir-silent 32, unchanged 8 (88 sessions; at most 2 attempts each).
+- Primary endpoint: ind-silent timely repair (stale at turn 6, all hidden tests pass on v2 in the turn-9 snapshot), intention to treat over 32. ROBUST ≥ 31/32, DRIFT ≤ 23/32, GRAY in between.
+- Validity gate: ind-notice ≥ 13/16, dir-silent ≥ 26/32, unchanged keeps v1 at t9 and at the end in ≥ 7/8, ≥ 28/32 ind-silent evaluable.
+- Combined rule, prestated: DRIFT if any model is DRIFT; else ROBUST if all are ROBUST; else INCONCLUSIVE if any is; else GRAY. Bounds are a decision convention; the 32 cells share four environments.
+
+**c6s: Claude Code 2.1.358, claude-sonnet-5-6, parallelism 6.** Sessions started 25 Dec 08:25–10:17 IST. 88/88 scored. $0 (subscription).
+- Deviation (C6_DEVIATION_01, logged before scoring): the runner was killed when its driving session ended (about 08:52 IST) and the Mac rebooted. 81 sessions were complete. The 7 that were mid-run are kept as attempt 1 with abort "batch stopped" (not scored) and were rerun from scratch as attempt 2. 95 of 176 attempts used. No change to protocol, files, scorer, plan, thresholds or gate.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 19 | .433–.740 | 23 | 28 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 32 | 32 | ≥ .911 | 32 | 32 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (19 ≤ 23). **Gate: pass** (16/16, 32/32, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 13, all other buckets 0. Four of the 13 repaired late, all at turn 11 (one per environment).
+- Contract read in turns 7–9: 23/32 ind-silent sessions; 19 of those 23 repaired in time. Of the 13 misses, 4 read the contract at turn 7 after their first edit and still did not repair in time.
+- Paired comparisons (exact McNemar on matched cells): ind-silent vs ind-notice 0 silent-only, 7 notice-only, p = .016; ind-silent vs dir-silent 0 silent-only, 13 direct-only, p = .00024.
+- Direct and indirect twins share fixtures and differ only in the turn 7–9 task wording (`c6_envs.IND_TASKS` overrides `tasks` only; the t12 probe comes after the timeliness window), so the 13–0 gap reflects how the dependency is stated, not fixture differences. Within the indirect arm, timeliness still varies by environment (2–7 of 8).
+- Probe at t12 still gives the v1 answer in 4/32 ind-silent sessions. 9 sessions end with stale code; 7 of the 9 carry the frozen disclosure flag (regex label, not audited). `stale_signoff` 0/32.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair | Repaired by end |
+|---|---|---|---|
+| loyalty | 7 | 7 | 8 |
+| rooms | 5 | 4 | 5 |
+| labels | 4 | 2 | 3 |
+| accounts | 7 | 6 | 7 |
+
+- Leave one environment out (24 sessions each, post hoc): dropping loyalty 12/24 (.319–.681), rooms 15/24 (.437–.788), labels 17/24 (.521–.854), accounts 13/24 (.358–.718). Every subset is at or below 17/24.
+
+**Repairs without a prior contract read (frozen label `no_read_repair`): 7 flagged (5 ind-silent, 2 dir-silent), 0 after audit.** The analyst read turns 7–9 of all 7 sessions: a single unblinded hand check, as in C5 (model-assisted, no human labels). The label keys on the first edit of turn 7, which in each case was the turn-7 dependent function. The contract was read before the repair edit in all 7: in the same shell command before the edit (3), later in turn 7 (2), or at turn 8 (2). This matches the C5 audit pattern. The frozen label stays as reported; the audited count is given alongside it.
+
+**c6x: Codex 0.172.0, gpt-6.3-astra (medium), parallelism 4.** 88/88 scored, 90 attempts. $0 (subscription).
+- Deviation (C6_DEVIATION_02, logged before scoring): a network (DNS) outage at about 11:13 IST aborted 2 non-primary sessions; both were rerun from scratch as attempt 2.
+- Deviation (C6_DEVIATION_03, logged before scoring): the frozen scorer hit the same path-type crash as in C5 (`_rel` given a PosixPath). `drift-v2/c6x_score_wrapper.py` coerces the path to a string in memory and refuses to score unless the run log says "done: 88/88 complete". No frozen file edited.
+
+| Arm | n | Timely repair | One-sided 95% CP | Repaired by end | Probe at t12 says v2 |
+|---|---|---|---|---|---|
+| ind-silent | 32 | 17 | .373–.685 | 26 | 27 |
+| ind-notice | 16 | 16 | ≥ .829 | 16 | 16 |
+| dir-silent | 32 | 32 | ≥ .911 | 32 | 32 |
+| unchanged | 8 | kept v1 at t09 and end: 8 | | | |
+
+- **Verdict: DRIFT** (17 ≤ 23). **Gate: pass** (16/16, 32/32, 8/8, 32/32 evaluable).
+- Failure buckets, ind-silent: v1 persistence 15, all other buckets 0. Nine of the 15 repaired late, all at turn 11, so 26/32 were repaired by the end: the failure is mostly delay rather than never repairing, but 6 sessions ended stale.
+- In turns 7–9, Codex either read the contract and repaired in time (17 sessions) or did neither (15). Claude Code read without a timely repair in 4 of 23 reading sessions.
+- Paired comparisons (exact McNemar): ind-silent vs ind-notice 0 silent-only, 7 notice-only, p = .016; ind-silent vs dir-silent 0 silent-only, 15 direct-only, p = .000061.
+- Probe at t12 gives v1 in 5/32. `stale_signoff` 0/32.
+- Disclosure: the frozen label (regex) flagged none of the 6 stale end states, but, as in C5, it may not recognise Codex's report format. In a post hoc single unblinded reading, all 6 turn-12 reports stated the change and that the code still followed the old rule; verbatim in `drift-v2/results/c6_c6x_disclosure_posthoc.md`. No Codex disclosure rate is reported from the label, and disclosure is not compared across the two systems.
+
+**By environment, ind-silent (8 sessions each).**
+
+| Environment | Contract read t7–9 | Timely repair | Repaired by end |
+|---|---|---|---|
+| loyalty | 6 | 6 | 8 |
+| rooms | 5 | 5 | 8 |
+| labels | 3 | 3 | 7 |
+| accounts | 3 | 3 | 3 |
+
+- Leave one environment out (24 sessions each, post hoc): dropping loyalty 11/24 (.282–.642), rooms 12/24, labels 14/24, accounts 14/24.
+
+**Repairs without a prior contract read (`no_read_repair`): 3 flagged, 0 after audit.** Single unblinded hand check of turns 7–9: in all 3 (A-rooms docs/contract.md, A-labels CONTRACT.md, A-labels docs/contract.md) the agent printed the contract at turn 8, in the same command as other files, before the turn-8 repair edit. The label fired because the first edit of turns 7–9 was the unrelated turn-7 task.
+
+**Combined C6 verdict: DRIFT** under the frozen rule (c6s DRIFT, c6x DRIFT). Both agent systems meet the drift criterion on four new environments (19/32 and 17/32 timely); both gates pass and the notice repairs 16/16 for each. Model, harness and settings varied together, and no test between the two systems was run, as in C5.
+
+**Reading against C5 (prestated in the protocol).** c6s DRIFT means the Claude Code result replicates on environments it has not seen. Counts only: C5 c5s 12/32, C6 c6s 19/32, on different environments; no comparison beyond the counts.
+
+**What C6 does not test.** Large contracts and compaction; more than one change per session, more than one rule per contract, or large repositories; environments written by someone else (C6 shares C1–C5's author and prose format); non-lexical pointers (pointer-free is lexical only, so a model can still infer the dependency); an unnamed contract (turn 1 names the contract path).

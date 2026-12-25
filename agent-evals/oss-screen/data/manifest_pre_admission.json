@@ -1,0 +1,428 @@
+{
+ "builder_changes": [
+  "B1: black tests/data/cases/*.py hidden tests run via tests/test_format.py -k test_simple_format over the case names (pytest does not collect data cases)"
+ ],
+ "n_counted": 14,
+ "n_repos": 9,
+ "protocol": "SCAN_PROTOCOL d397bb8f + AMENDMENT_01 (sha256 prefix 1951db75526ab29b)",
+ "seed": 20261225,
+ "status": "pre-admission: §4 passed; §5 admission not run (needs Samrudh's install yes)",
+ "tasks": [
+  {
+   "D_cluster": "attrs:docs/types.md:66-67",
+   "D_lines": "66-67",
+   "D_path": "docs/types.md",
+   "D_quote": "*attrs* will skip over members annotated with {data}`typing.ClassVar`, allowing you to write a type annotation without turning the member into an attribute.",
+   "LA_order": "AL",
+   "fix_date": "2026-07-31T13:28:06Z",
+   "fix_sha": "97f8d175656bc03c373a1c9038048a4d312c307c",
+   "hidden_test_files": [
+    "tests/test_annotations.py"
+   ],
+   "issue_body": "The following code\n\n```python\nfrom typing import TYPE_CHECKING\n\nimport attrs\n\nif TYPE_CHECKING:\n    from typing import ClassVar\n\n@attrs.define\nclass T:\n    t: ClassVar[str]\n\nT()\n```\n\nresults in:\n```python\nTraceback (most recent call last):\n  File \"/tmp/test.py\", line 12, in <module>\n    T()\n    ~^^\nTypeError: T.__init__() missing 1 required positional argument: 't'\n```\n\nSince the `if TYPE_CHECKING` block doesn't run, `ClassVar` isn't defined and attrs can't evaluate the ForwardRef or doesn't recognize `ClassVar`:\n\n```python\n>>> attrs.fields_dict(T)[\"t\"]\nAttribute(name='t', default=NOTHING, validator=None, repr=True, eq=True, eq_key=None, order=True, order_key=None, hash=None, init=True, metadata=mappingproxy({}), type=ForwardRef('ClassVar[str]', is_class=True, owner=<class '__main__.T'>), converter=None, kw_only=False, inherited=False, on_setattr=None, alias='t')\n```\n\nBefore Python 3.14, `T`'s definition would only run if you used a string annotation or `from __future__ import annotations` (which if used with 3.14, the above code runs fine), but with the new annotations behavior the class definition runs fine and this error appears. This is actually issue for dataclasses too, as I get the same error with them.\n\nI'm not sure if this is fixable, but decided to report it, because it catches you by surprise",
+   "issue_number": 1575,
+   "issue_title": "attrs doesn't recognize ClassVar if not imported in Python 3.14",
+   "issue_via": "pr#1593",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "The MIT License (MIT)",
+    "kind": "MIT"
+   },
+   "parent_sha": "6851ab593cd25f3c14393e9355d57d22bec2a074",
+   "repo": "attrs",
+   "scan_idx": 23,
+   "src_files": [
+    "src/attr/_make.py"
+   ],
+   "task": 1,
+   "test_command": "python -m pytest -q tests/test_annotations.py"
+  },
+  {
+   "D_cluster": "black:docs/the_black_code_style/current_style.md:254-257",
+   "D_lines": "254-257",
+   "D_path": "docs/the_black_code_style/current_style.md",
+   "D_quote": "Another area where Python allows multiple ways to format a string is escape sequences. For example, `\"\\uabcd\"` and `\"\\uABCD\"` evaluate to the same string. _Black_ normalizes such escape sequences to lowercase, but uses uppercase for `\\N` named character escapes, such as `\"\\N{MEETEI MAYEK LETTER HUK}\"`.",
+   "LA_order": "AL",
+   "fix_date": "2026-10-22T10:20:49-06:00",
+   "fix_sha": "158aa3c0af7d6c1fd189aa58e45b671bb9a4186b",
+   "hidden_test_files": [
+    "tests/data/cases/format_unicode_escape_seq.py",
+    "tests/data/cases/pep_701.py"
+   ],
+   "issue_body": "I had this idea while reading #4522. This probably shouldn't block `hex_codes_in_unicode_sequences` from being stabilized since it is an edge case, but would be nice to have.\r\n\r\n[playground link](https://black.vercel.app/?version=stable&state=_Td6WFoAAATm1rRGAgAhARYAAAB0L-Wj4ACPAFZdAD2IimZxl1N_WlkB95OWvLdov0ZQYddzZLl6BtM2FbT4yN6RC3ls7pwPvQE1kuvZpv0aqwohuOMNyZKCm9NwCs--GhrYoc8MgloQwt1yWnV9rQIIJONAAAAAvoW4Do9Q870AAXKQAQAAAGI4BeyxxGf7AgAAAAAEWVo=) Currently, `f\"{'\\xFF'}\"` does not get formatted. It should be formattable to `f\"{'\\xff'}\"`.\r\n\r\nNote that any changes here have to be careful of f-string debug statements. This formatting would not have any effect since `\\xXX` is resolved in the string literal before the formatting output happens \r\n```pycon\r\n>>> f\"{'\\xFF'=}\"\r\n\"'ÿ'='ÿ'\"\r\n>>> f\"{'\\xff'=}\"\r\n\"'ÿ'='ÿ'\"\r\n```\r\nbut if there is ever a situation where the formatting is applied when the escape isn't resolved, then the behavior would change observably.",
+   "issue_number": 4523,
+   "issue_title": "`hex_codes_in_unicode_sequences`: restrictions around f-strings are too strict",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "The MIT License (MIT)",
+    "kind": "MIT"
+   },
+   "parent_sha": "ac9a6edcc8ae790eab7f46b67ca534adafb751ca",
+   "repo": "black",
+   "scan_idx": 393,
+   "src_files": [
+    "src/black/linegen.py",
+    "src/black/strings.py"
+   ],
+   "task": 2,
+   "test_command": "python -m pytest -q tests/test_format.py -k \"test_simple_format and (format_unicode_escape_seq or pep_701)\""
+  },
+  {
+   "D_cluster": "click:docs/prompts.md:149",
+   "D_lines": "149",
+   "D_path": "docs/prompts.md",
+   "D_quote": "To describe what the default value will be, set it in ``show_default``.",
+   "LA_order": "AL",
+   "fix_date": "2026-04-16T01:23:20-07:00",
+   "fix_sha": "76552ff1e8c85837f911fc34037e702ae4327eda",
+   "hidden_test_files": [
+    "tests/test_options.py",
+    "tests/test_termui.py"
+   ],
+   "issue_body": "The behavior of `click.Option(\"--name\", default=\"default\", show_default=\"show_default\", prompt=True)` is different for the help text and for the prompt.\r\n\r\nHelp: 👍 \r\n```\r\nUsage: foo.py [OPTIONS]\r\n\r\nOptions:\r\n  --name TEXT  [default: (show_default)]\r\n  --help       Show this message and exit.\r\n```\r\n\r\nPrompt: 👎 \r\n```\r\nName [default]:\r\n```\r\n\r\nIdeally, this would also show the `show_default`:\r\n```\r\nName [show_default]:\r\n```\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.11.6\r\n- Click version: 8.1.6\r\n",
+   "issue_number": 2836,
+   "issue_title": "`show_default` as a string isn't used in prompts as the default shown",
+   "issue_via": "pr#3328",
+   "license": {
+    "file": "LICENSE.txt",
+    "first_line": "Copyright 2014 Pallets",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "8c95c73bd5ef89eac638f85f1904a104ba4b1a32",
+   "repo": "click",
+   "scan_idx": 366,
+   "src_files": [
+    "src/click/core.py",
+    "src/click/termui.py"
+   ],
+   "task": 3,
+   "test_command": "python -m pytest -q tests/test_options.py tests/test_termui.py"
+  },
+  {
+   "D_cluster": "isort:docs/configuration/git_hook.md:21-25",
+   "D_lines": "21-25",
+   "D_path": "docs/configuration/git_hook.md",
+   "D_quote": "Set it to True to ensure all tracked files are properly isorted, leave it out or set it to False to check only files added to your index.",
+   "LA_order": "AL",
+   "fix_date": "2026-05-12T19:38:26Z",
+   "fix_sha": "0351f0e7df994df92433483aa7914fbe5f974c27",
+   "hidden_test_files": [
+    "tests/unit/test_hooks.py"
+   ],
+   "issue_body": "Passing `lazy=True` to `git_hook` causes isort to [_discover_ unstaged files](https://github.com/PyCQA/isort/blob/ab9cd3601d92d59416a57f457dcabb27ff622dd3/isort/hooks.py#L63-L64), but then AFAICS it still only [checks the staged file content](https://github.com/PyCQA/isort/blob/ab9cd3601d92d59416a57f457dcabb27ff622dd3/isort/hooks.py#L84-L86).\n\nThis fits with my observed behaviour that running the following in my `pre-commit` hook:\n```\npython -c \"import sys; from isort.hooks import git_hook; sys.exit(git_hook(strict=True, modify=True, lazy=True))\"\n```\ndoes not flag (or fix) isort errors in files that are modified but not staged.\n\nAFAICS this has been broken since it was [added](https://github.com/PyCQA/isort/pull/1345) but perhaps I've missed something?",
+   "issue_number": 2532,
+   "issue_title": "git_hook(lazy=True) not checking unstaged changes",
+   "issue_via": "pr#2542",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "The MIT License (MIT)",
+    "kind": "MIT"
+   },
+   "parent_sha": "967d206ffc96a6be5a1723d29e55ca64ee44b1f1",
+   "repo": "isort",
+   "scan_idx": 353,
+   "src_files": [
+    "isort/hooks.py"
+   ],
+   "task": 4,
+   "test_command": "python -m pytest -q tests/unit/test_hooks.py"
+  },
+  {
+   "D_cluster": "markdown-it-py:benchmarking/samples/spec.md:5998-5999",
+   "D_lines": "5998-5999",
+   "D_path": "benchmarking/samples/spec.md",
+   "D_quote": "Code span backticks have higher precedence than any other inline constructs except HTML tags and autolinks.",
+   "LA_order": "LA",
+   "fix_date": "2026-11-09T23:48:44+01:00",
+   "fix_sha": "f5af61fc11ca1c8f8601f2cc8df3cb2955a45f6d",
+   "hidden_test_files": [
+    "tests/test_port/fixtures/commonmark_extras.md",
+    "tests/test_port/test_misc.py"
+   ],
+   "issue_body": "\n## Versions\n\n- markdown-it-py 4.2.0, the latest release on PyPI.\n- markdown-it-py `master` at 6f58654 (2026-09-17) behaves the same.\n- Python 3.14.4 on Windows 11. The code involved is platform-independent.\n\n## What happens\n\nWhen a line has a `[` or `![` that never closes, a valid code span after it can come out as plain text with its backticks visible. The CommonMark reference implementation renders it as code.\n\n```python\nfrom markdown_it import MarkdownIt\n\nmd = MarkdownIt(\"commonmark\")\nprint(md.render(\"[foo `bar` baz`\"))\nprint(md.render(\"![alt `code` x`\"))\nprint(md.render(\"[`a` `` x\"))\n```\n\n**Actual output** (markdown-it-py 4.2.0 and `master`):\n\n```html\n<p>[foo `bar` baz`</p>\n<p>![alt `code` x`</p>\n<p>[`a` `` x</p>\n```\n\n**Expected output** (the same as commonmark.js 0.31.2 and markdown-it 15.0.2):\n\n```html\n<p>[foo <code>bar</code> baz`</p>\n<p>![alt <code>code</code> x`</p>\n<p>[<code>a</code> `` x</p>\n```\n\nThe bracket alone causes it. With the `[` removed, or with a `]` added before the unmatched backtick run, the span is rendered as code again:\n\n```python\nmd.renderInline(\"`a` `` x\")    # '<code>a</code> `` x'\nmd.renderInline(\"[`a`] `` x\")  # '[<code>a</code>] `` x'\n```\n\n## Cause\n\nThis comes from markdown-it JS and was reported there as [markdown-it/markdown-it#1201](https://github.com/markdown-it/markdown-it/issues/1201). The JS fix is commit [5e9b1cc](https://github.com/markdown-it/markdown-it/commit/5e9b1cc830), \"Rework backticks cache to remove side effects\", released in markdown-it 15.0.1. The v14 line was not patched: markdown-it 14.3.2 still has the bug. markdown-it-py's `port.yaml` names JS 14.1.0.\n\nIn `markdown_it/rules_inline/backticks.py`, the rule remembers which backtick runs it has seen. It stores that memory in `state.backticks` and sets `state.backticksScanned` once it has scanned to the end of the line. That memory is only correct if the line is read once, from left to right. But `parseLinkLabel` looks ahead for the closing `]` by running the inline rules silently through `skipToken`, and this lookahead shares the same state. The sequence is:\n\n1. The lookahead reads the code span, so the span's closing run is consumed and never recorded.\n2. A later unmatched run scans to the end of the line, which sets `backticksScanned = True` while the record is incomplete.\n3. No `]` is found, so the text is parsed for real. At the span's opening run, the check `state.backticksScanned and state.backticks.get(openerLength, 0) <= start` concludes there is no closing run, and the opening backticks are emitted as text.\n\n## Suggested fix\n\nPort 5e9b1cc. It builds the table of the last run of each length from the whole string in a single pass the first time the rule runs, so how the parser walks the line no longer affects it. It also measures the whole of a run that straddles `posMax`. The commit adds five fixtures to `commonmark_extras.txt`. The first two are the examples above. The other three (``[`](``)``, ``[`a](/x)``b`` and ``[foo `bar](/url)` baz``) already pass in markdown-it-py today, and they would guard the port against regressions.\n\n## Why it matters\n\nCode spans bind more tightly than links (CommonMark 0.31.2, section 6.1). This input is valid, and the output differs from the specification. The bundled spec tests do not catch it because no spec example puts an unclosed label before an unmatched backtick run. The failure is silent: a tool that reads `code_inline` tokens, such as a linter checking paths or identifiers written in code spans, gets a `text` token and skips the span without any warning.\n\n## Related, lower priority\n\nThe same JS release also includes [988c82b](https://github.com/markdown-it/markdown-it/commit/988c82be47), \"don't strip spaces from all-space code spans\". markdown-it-py already handles all-space spans correctly, but it decides whether to strip padding with `len(token.content.strip()) > 0`. Python's `str.strip()` also removes tabs, while CommonMark removes padding unless the content is *entirely spaces*. So `` ` \\t ` `` renders as `<code> \\t </code>`, where commonmark.js and markdown-it 15.0.2 give `<code>\\t</code>`. This may deserve its own issue.\n",
+   "issue_number": 438,
+   "issue_title": "An unclosed link or image label makes a later code span render as literal text (upstream markdown-it#1201, fixed in markdown-it 15.0.1)",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "MIT License",
+    "kind": "MIT"
+   },
+   "parent_sha": "1c70dcec10b245bfac7349a31725cc3a8ee06d40",
+   "repo": "markdown-it-py",
+   "scan_idx": 50,
+   "src_files": [
+    "markdown_it/rules_inline/backticks.py",
+    "markdown_it/rules_inline/state_inline.py"
+   ],
+   "task": 5,
+   "test_command": "python -m pytest -q tests/test_port/test_misc.py"
+  },
+  {
+   "D_cluster": "platformdirs:docs/parameters.rst:233-234",
+   "D_lines": "233-234",
+   "D_path": "docs/parameters.rst",
+   "D_quote": "The media and fonts directories have no site equivalent, so they ignore XDG_*_DIR, user-dirs.dirs and XDG_DATA_HOME and return their default under root's home, such as /root/Documents, without creating it.",
+   "LA_order": "LA",
+   "fix_date": "2026-11-19T13:40:24-08:00",
+   "fix_sha": "d542fb3c7fd220f0f0381c6fe1dd3a0631d988d7",
+   "hidden_test_files": [
+    "tests/test_unix.py"
+   ],
+   "issue_body": "Unix media and fonts directories use the real UID's home with `use_site_for_root=True` when `HOME` is unset and the process has effective UID 0. The parameter documentation promises defaults below root's home.\n\n### Affected code\n\n- [Unix fonts redirection](https://github.com/tox-dev/platformdirs/blob/972187c5752bfa34504b7cf6c841aa3bc35f04cd/src/platformdirs/unix.py#L368-L371)\n- [Unix media redirection](https://github.com/tox-dev/platformdirs/blob/972187c5752bfa34504b7cf6c841aa3bc35f04cd/src/platformdirs/unix.py#L420-L421)\n- [Home fallback](https://github.com/tox-dev/platformdirs/blob/972187c5752bfa34504b7cf6c841aa3bc35f04cd/src/platformdirs/_xdg.py#L185-L202)\n\n### Mechanism\n\n`expand_user()` calls `os.path.expanduser()` with `HOME` unset and `pwd.getpwuid(os.getuid())` with an empty or relative `HOME`. Both select the real UID. The site redirect selects effective UID 0. [Python's `expanduser()` documentation](https://docs.python.org/3.15/library/os.path.html#os.path.expanduser)\n\n### Reproduction\n\nRun the snippet with `python repro.py`. I checked `2f915d83f882` and `972187c` with Python 3.15.2. The mocks supply separate UIDs and password database results without changing process credentials.\n\n```python\nimport os\nfrom types import SimpleNamespace\nfrom unittest.mock import patch\n\nfrom platformdirs.unix import Unix\n\nwith (\n    patch.dict(os.environ, clear=True),\n    patch(\"platformdirs.unix.geteuid\", return_value=0),\n    patch(\"os.getuid\", return_value=1000),\n    patch(\"pwd.getpwuid\", side_effect=lambda uid: SimpleNamespace(pw_dir=f\"/home/test-{uid}\")),\n):\n    print(Unix(use_site_for_root=True).user_documents_dir)\n```\n\nThe snippet prints `/home/test-1000/Documents`. It should use the UID 0 home, `/home/test-0/Documents` in this example.\n\n### Impact\n\nReproducibility is moderate because the real and effective UIDs must differ and `HOME` must be unset, empty, or relative. Exposure is unlikely because this requires a launcher that changes the effective UID and leaves no usable `HOME`.\n\n### Credits\n\nOSS Scanner reported `ANT-2026-L3Z26LET`.\n",
+   "issue_number": 728,
+   "issue_title": "Root redirection uses the caller's home when HOME is unset",
+   "issue_via": "pr#730",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "MIT License",
+    "kind": "MIT"
+   },
+   "parent_sha": "972187c5752bfa34504b7cf6c841aa3bc35f04cd",
+   "repo": "platformdirs",
+   "scan_idx": 95,
+   "src_files": [
+    "src/platformdirs/_xdg.py",
+    "src/platformdirs/unix.py"
+   ],
+   "task": 6,
+   "test_command": "python -m pytest -q tests/test_unix.py"
+  },
+  {
+   "D_cluster": "python-dotenv:README.md:175-211",
+   "D_lines": "175-211",
+   "D_path": "README.md",
+   "D_quote": "Spaces before and after keys, equal signs, and values are ignored. Values can be followed by a comment. ... This shouldn't be confused with FOO=, in which case the variable is associated with the empty string.",
+   "LA_order": "LA",
+   "fix_date": "2026-08-17T13:11:31+05:30",
+   "fix_sha": "f5485a61eefa5e686d6d5bdc7aa9ad6b104b1e92",
+   "hidden_test_files": [
+    "tests/test_main.py",
+    "tests/test_parser.py"
+   ],
+   "issue_body": "## Summary\n\nWhen a key has an empty value followed by an inline comment, the comment text becomes the value instead of being stripped.\n\n## Reproduction\n\n```python\nfrom dotenv import dotenv_values\n\nwith open('.env.test', 'w') as f:\n    f.write('''\nWITH_VALUE=hello  # comment\nEMPTY_VALUE=  # comment\nJUST_EMPTY=\n''')\n\nvalues = dotenv_values('.env.test')\n\nprint(\"WITH_VALUE:\", repr(values.get('WITH_VALUE')))\nprint(\"EMPTY_VALUE:\", repr(values.get('EMPTY_VALUE')))\nprint(\"JUST_EMPTY:\", repr(values.get('JUST_EMPTY')))\n```\n\n**Output:**\n```\nWITH_VALUE: 'hello'\nEMPTY_VALUE: '# comment'\nJUST_EMPTY: ''\n```\n\n## Expected vs Actual\n\n| Input | Expected | Actual |\n|-------|----------|--------|\n| `KEY=value  # comment` | `'value'` | `'value'` |\n| `KEY=  # comment` | `''` | `'# comment'` |\n| `KEY=` | `''` | `''` |\n\n## Question\n\nIs this the intended behavior? It seems inconsistent that inline comments are stripped when there's a value, but included when the value is empty.\n\n## Workaround\n\nUse quoted empty values:\n\n```bash\nKEY=\"\"  # comment\n```\n\nThis correctly parses to `''`.\n\n## Environment\n\n- python-dotenv version: 1.2.1\n- Python version: 3.11\n\n---\n\n## Volunteering\n\nIf this is considered a bug rather than intended behavior, I'd be good to work on a fix and submit a PR.\n",
+   "issue_number": 600,
+   "issue_title": "[Bug] Inline comment is included as value when key has empty value (`KEY=  # comment`)",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "Copyright (c) 2014, Saurabh Kumar (python-dotenv), 2013, Ted Tieken (django-dotenv-rw), 2013, Jacob Kaplan-Moss (django-dotenv)",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "49515afee2d50c33cad9419b3800b3a0dc93fc59",
+   "repo": "python-dotenv",
+   "scan_idx": 156,
+   "src_files": [
+    "src/dotenv/parser.py"
+   ],
+   "task": 7,
+   "test_command": "python -m pytest -q tests/test_main.py tests/test_parser.py"
+  },
+  {
+   "D_cluster": "python-tabulate:README.md:980-983",
+   "D_lines": "980-983",
+   "D_path": "README.md",
+   "D_quote": "The separating lines will be of the same type as the one defined by the specified formatter as either the linebetweenrows, linebelowheader, linebelow, lineabove or just a simple empty line when none is defined for the formatter",
+   "LA_order": "LA",
+   "fix_date": "2024-10-08T10:57:51+02:00",
+   "fix_sha": "048a22c5fc554745d621c97b55e88d1071f3047f",
+   "hidden_test_files": [
+    "test/test_output.py"
+   ],
+   "issue_body": "If a format with padding is used, the test for SEPARATING_LINE fails, resulting in a table containing an (unprintable) \\x01 character instead of a separating line.\r\n\r\nThis is because the padding is applied before the test for SEPARATING_LINE.  The row now contains \" \\x01 \", instead of \"\\x01\", so the test fails.\r\n\r\nHowever, since multi-line cells are post-padded, the test succeeds, and a separating line is added!\r\n\r\nSo, instead of pre-padding the rows, always pad them immediately before output.",
+   "issue_number": 246,
+   "issue_title": "Adding a SEPARATING_LINE fails, for any format with padding",
+   "issue_via": "pr#279",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "Copyright (c) 2011-2020 Sergey Astanin and contributors",
+    "kind": "MIT"
+   },
+   "parent_sha": "cecb08e9a34d7179a8e952d8d44555637aabe8d0",
+   "repo": "python-tabulate",
+   "scan_idx": 224,
+   "src_files": [
+    "tabulate/__init__.py"
+   ],
+   "task": 8,
+   "test_command": "python -m pytest -q test/test_output.py"
+  },
+  {
+   "D_cluster": "sqlparse:docs/source/intro.rst:43-44",
+   "D_lines": "43-44",
+   "D_path": "docs/source/intro.rst",
+   "D_quote": "Semicolons within certain SQL constructs like BEGIN ... END blocks are handled correctly by the splitting mechanism.",
+   "LA_order": "AL",
+   "fix_date": "2025-11-28T07:43:15+01:00",
+   "fix_sha": "1a3bfbd50b82c05d9adcc51bacba059671dc1bc7",
+   "hidden_test_files": [
+    "tests/test_split.py"
+   ],
+   "issue_body": "**Describe the bug**\n\nMany SQL languages support a syntax more or less similar to this :\n\n- [Trino](https://trino.io/docs/current/udf/sql/begin.html#begin) : \n```\nWITH FUNCTION meaning_of_life()\n  RETURNS tinyint\n  BEGIN\n    DECLARE a tinyint DEFAULT CAST(6 as tinyint);\n    DECLARE b tinyint DEFAULT CAST(7 as tinyint);\n    RETURN a * b;\n  END\nSELECT meaning_of_life() \n```\n\n- [BigQuery](https://cloud.google.com/bigquery/docs/procedures)\n```\nCREATE OR REPLACE PROCEDURE mydataset.create_customer()\nBEGIN\n  DECLARE id STRING;\n  SET id = GENERATE_UUID();\n  INSERT INTO mydataset.customers (customer_id)\n    VALUES(id);\n  SELECT FORMAT(\"Created customer %s\", id);\nEND\n```\n\nwhich is incorrectly parsed by sqlparse, because it should ignore the semicolons inside the BEGIN ... END statement.\n\n\n**To Reproduce**\n\nRunning this code :\n```\nsql = \"\"\"\nWITH\nFUNCTION meaning_of_life()\n  RETURNS tinyint\n  BEGIN\n    DECLARE a tinyint DEFAULT CAST(6 as tinyint);\n    DECLARE b tinyint DEFAULT CAST(7 as tinyint);\n    RETURN a * b;\n  END\nSELECT meaning_of_life();\n\"\"\"\nfor stmt in sqlparse.parse(sql):\n    print(\"========== \" + stmt.value)\n```\n\nWill print this:\n```\n========== \nWITH\nFUNCTION meaning_of_life()\n  RETURNS tinyint\n  BEGIN\n    DECLARE a tinyint DEFAULT CAST(6 as tinyint);\n========== \n    DECLARE b tinyint DEFAULT CAST(7 as tinyint);\n========== \n    RETURN a * b;\n========== \n  END\nSELECT meaning_of_life();\n```\n\n**Expected behavior**\n\nIt should print this instead\n```\n========== \nWITH\nFUNCTION meaning_of_life()\n  RETURNS tinyint\n  BEGIN\n    DECLARE a tinyint DEFAULT CAST(6 as tinyint);\n    DECLARE b tinyint DEFAULT CAST(7 as tinyint);\n    RETURN a * b;\n  END\nSELECT meaning_of_life();\n```\n\n**Versions (please complete the following information):**\n - Python: 3.12.3\n - sqlparse: 0.5.3\n\n**Additional context**\n\nThis issue is at the root of several issues previously opened in this project :\n- #195 \n- #565 \n- #614 \n- #691 \n- #692  \n\nand in other projects as well, such as Superset: https://github.com/apache/superset/issues/26162\n\n**Recommended fix**\n\nI suggest making the following change: \n\n- Semicolons when inside a BEGIN ... END statement should be ignored\n\nIf you agree, I can work on a MR next week.",
+   "issue_number": 809,
+   "issue_title": "Split should ignore semicolons which are inside BEGIN ... END statements",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "Copyright (c) 2016, Andi Albrecht <albrecht.andi@gmail.com>",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "e92a032c81d51a6645b4f8c32470481894818ba0",
+   "repo": "sqlparse",
+   "scan_idx": 100,
+   "src_files": [
+    "sqlparse/engine/statement_splitter.py"
+   ],
+   "task": 9,
+   "test_command": "python -m pytest -q tests/test_split.py"
+  },
+  {
+   "D_cluster": "click:docs/options.md:348",
+   "D_lines": "348",
+   "D_path": "docs/options.md",
+   "D_quote": "But there is a special case for flags. If a flag has a `flag_value`, then setting `default=True` is interpreted as *the flag should be activated by default*. So instead of the underlying function receiving the `True` Python value, it will receive the `flag_value`.",
+   "LA_order": "AL",
+   "fix_date": "2026-03-01T15:41:05-08:00",
+   "fix_sha": "5850ef97230f84c74d0234ab0f30f23b398a6eee",
+   "hidden_test_files": [
+    "tests/test_defaults.py",
+    "tests/test_options.py"
+   ],
+   "issue_body": "Consider the following code:\n\n```python\nimport click\n\nclass Foo:\n    pass\n\nclass Bar:\n    pass\n\n@click.command()\n@click.option(\"--foo\", \"ty\", flag_value=Foo, type=click.UNPROCESSED, default=True)\n@click.option(\"--bar\", \"ty\", flag_value=Bar, type=click.UNPROCESSED)\ndef main(ty):\n    click.echo(repr(ty))\n\nif __name__ == \"__main__\":\n    main()\n```\n\nWhen run with no arguments using click 8.3.0, this prints `<__main__.Foo object at 0x10bed92b0>`, indicating that `Foo` has been instantiated, which is not what I want.  When using an older version of click, the script outputs `<class '__main__.Foo'>`, which is what I want.\n\nIf the script is passed an explicit `--foo` or `--bar` option, a class is output, indicating that the problem lies with the default handling.\n\nChanging the `default=True` to `default=Foo` does not help.",
+   "issue_number": 3121,
+   "issue_title": "Using a class as a `flag_value` causes the default to be instantiated in click 8.3.0",
+   "issue_via": "pr#3225",
+   "license": {
+    "file": "LICENSE.txt",
+    "first_line": "Copyright 2014 Pallets",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "ae46cfd6bc997804893adc799589248eadcdbc29",
+   "repo": "click",
+   "scan_idx": 408,
+   "src_files": [
+    "src/click/core.py"
+   ],
+   "task": 10,
+   "test_command": "python -m pytest -q tests/test_defaults.py tests/test_options.py"
+  },
+  {
+   "D_cluster": "isort:docs/configuration/options.md:819-821",
+   "D_lines": "819-821",
+   "D_path": "docs/configuration/options.md",
+   "D_quote": "## Lines Before Imports -- The number of blank lines to place before imports. -1 for automatic determination",
+   "LA_order": "LA",
+   "fix_date": "2025-10-11T13:49:44Z",
+   "fix_sha": "17746ba023894406abb3284a8ff3278147421901",
+   "hidden_test_files": [
+    "tests/unit/test_isort.py"
+   ],
+   "issue_body": "```python\r\nfrom a import b\r\n```\r\nas well as\r\n```python\r\n# comment\r\nfrom a import b\r\n```\r\n\r\nif run with `lines_before_imports = 2` they  should result in\r\n```python\r\n \r\n \r\nfrom a import b\r\n```\r\n(ignore the spaces in the empty lines, they are needed for GH to display leading empty lines)\r\n\r\nand \r\n```python\r\n# comment\r\n\r\n\r\nfrom a import b\r\n```\r\n\r\nrespectively, but they don't. If you add any non-import statement to the files (e.g., `foo = bar`) the output is as expected.",
+   "issue_number": 1964,
+   "issue_title": "`lines_before_import` is being ignored for files that only contain imports and comments",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "The MIT License (MIT)",
+    "kind": "MIT"
+   },
+   "parent_sha": "c08fcc5172f6534af0cc3a2dfd832420cbcbd3b4",
+   "repo": "isort",
+   "scan_idx": 430,
+   "src_files": [
+    "isort/core.py",
+    "isort/output.py"
+   ],
+   "task": 11,
+   "test_command": "python -m pytest -q tests/unit/test_isort.py"
+  },
+  {
+   "D_cluster": "python-tabulate:README.md:959-960",
+   "D_lines": "959-960",
+   "D_path": "README.md",
+   "D_quote": "The separating lines will be of the same type as the one defined by the specified formatter as either the linebetweenrows, linebelowheader, linebelow, lineabove or just a simple empty line when none is defined for the formatter",
+   "LA_order": "AL",
+   "fix_date": "2024-09-26T09:26:30+02:00",
+   "fix_sha": "8a269938678629b70cec4116701c4270da017979",
+   "hidden_test_files": [
+    "test/test_output.py"
+   ],
+   "issue_body": "Code to reproduce:\r\n```python\r\nfrom tabulate import tabulate, SEPARATING_LINE\r\n\r\ntable = [[\"1\", \"one\"],   # \"1\" as a str on purpose\r\n         [1_000, \"one K\"],\r\n         SEPARATING_LINE,\r\n         [1_000_000, \"one M\"]]\r\n\r\nprint(tabulate(table, tablefmt=\"psql\"))\r\n```\r\nGenerates (note the weird 3rd line instead of an expected separating line)\r\n```\r\n+---------+-------+\r\n|       1 | one   |\r\n|    1000 | one K |\r\n| ^A |\r\n| 1000000 | one M |\r\n+---------+-------+\r\n```\r\nInstead of the expected:\r\n```\r\n+---------+-------+\r\n|       1 | one   |\r\n|    1000 | one K |\r\n|---------+-------|\r\n| 1000000 | one M |\r\n+---------+-------+\r\n```\r\n\r\n\r\n",
+   "issue_number": 231,
+   "issue_title": "SEPARATING_LINE feature doesn't work when the requested format pads columns",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "Copyright (c) 2011-2020 Sergey Astanin and contributors",
+    "kind": "MIT"
+   },
+   "parent_sha": "95ae5eb61ef969749e904c90ab429003238d6212",
+   "repo": "python-tabulate",
+   "scan_idx": 296,
+   "src_files": [
+    "tabulate/__init__.py"
+   ],
+   "task": 12,
+   "test_command": "python -m pytest -q test/test_output.py"
+  },
+  {
+   "D_cluster": "sqlparse:docs/source/intro.rst:43-44",
+   "D_lines": "43-44",
+   "D_path": "docs/source/intro.rst",
+   "D_quote": "Semicolons within certain SQL constructs like BEGIN ... END blocks are handled correctly by the splitting mechanism.",
+   "LA_order": "AL",
+   "fix_date": "2025-11-27T21:53:08+01:00",
+   "fix_sha": "e92a032c81d51a6645b4f8c32470481894818ba0",
+   "hidden_test_files": [
+    "tests/test_split.py"
+   ],
+   "issue_body": "**Describe the bug**\nsqlparse.split behaves incorrectly when IF keyword is present inside a BEGIN...END block\n\n**To Reproduce**\nAn SQL statement passed to the `split` function\n```\nCREATE TASK t1 AS\nBEGIN\n    CREATE OR REPLACE TABLE temp1;\n    DROP TABLE IF EXISTS temp1;\nEND;\nEXECUTE TASK t1;\n```\nshould result as two statements: `CREATE TASK...END;` and `EXECUTE TASK t1;`\nBut is resulting as a single statement\n\nHowever, this issue is resolved as soon as the `IF` keyword is removed. For example,\n```\nCREATE TASK t1 AS\nBEGIN\n    CREATE OR REPLACE TABLE temp1;\n    DROP TABLE temp1;\nEND;\nEXECUTE TASK t1;\n```\nis working fine\n\n**Versions (please complete the following information):**\n - Python: 3.9\n - sqlparse: 0.5.1\n\n**Additional context**\nThis statement is used in Snowflake DB",
+   "issue_number": 812,
+   "issue_title": "Split not working with IF keywords inside BEGIN...END block",
+   "issue_via": "commit",
+   "license": {
+    "file": "LICENSE",
+    "first_line": "Copyright (c) 2016, Andi Albrecht <albrecht.andi@gmail.com>",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "149bebf06c788e93a9b0dbee0e5abbc8e347b8e6",
+   "repo": "sqlparse",
+   "scan_idx": 120,
+   "src_files": [
+    "sqlparse/keywords.py"
+   ],
+   "task": 13,
+   "test_command": "python -m pytest -q tests/test_split.py"
+  },
+  {
+   "D_cluster": "click:docs/options.md:343-343",
+   "D_lines": "343-343",
+   "D_path": "docs/options.md",
+   "D_quote": "But there is a special case for flags. If a flag has a flag_value, then setting default=True is interpreted as the flag should be activated by default.",
+   "LA_order": "LA",
+   "fix_date": "2025-09-24T10:07:42-07:00",
+   "fix_sha": "27aaed3fe5bcd6adedd6e91de234914af9859cf1",
+   "hidden_test_files": [
+    "tests/test_defaults.py"
+   ],
+   "issue_body": "The following code:\n\n```python\nimport click\n\n\n@click.command()\n@click.option(\"--red\", \"color\", flag_value=\"red\")\n@click.option(\"--green\", \"color\", flag_value=\"green\", default=True)\n@click.option(\"--blue\", \"color\", flag_value=\"blue\")\ndef main(color: str) -> None:\n    print(repr(color))\n\n\nif __name__ == \"__main__\":\n    main()\n```\n\nwhen run with no arguments using click 8.2.1 outputs `'green'`, which is what I expect.  If click 8.3.0 is used instead, then it outputs `None` — but if the `--green` option is moved above the `--red` option in the script, click 8.3.0 will output `'green'`.\n\nI believe that the script should output `'green'` regardless of the declaration order of the options.\n\nEnvironment:\n\n- Python version: 3.13.7\n- Click version: 8.2.1 and 8.3.0",
+   "issue_number": 3071,
+   "issue_title": "`default=True` on feature flags is order-sensitive",
+   "issue_via": "pr#3079",
+   "license": {
+    "file": "LICENSE.txt",
+    "first_line": "Copyright 2014 Pallets",
+    "kind": "BSD-3-Clause"
+   },
+   "parent_sha": "2ed395b0b5ac4d56553ff715335f456f812cdc78",
+   "repo": "click",
+   "scan_idx": 449,
+   "src_files": [
+    "src/click/core.py"
+   ],
+   "task": 14,
+   "test_command": "python -m pytest -q tests/test_defaults.py"
+  }
+ ]
+}
