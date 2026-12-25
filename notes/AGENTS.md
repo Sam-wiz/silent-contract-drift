@@ -38,8 +38,8 @@ updated as work progresses. The root `RL/AGENTS.md` only routes here.
     - S6 timely: notice 32/32, silent 30/32, McNemar p=0.5. X timely: 32/32 in both arms, p=1. Reading for both: "undetectable at ceiling; one model, one stress distribution". No compaction in any C4 fixture.
     - Both frontier agents re-read the contract at turn 7 whenever the task depends on it (S6-silent 31/32, X 64/64), against 14/32 for Sonnet 5.5.
     - X had one interim look at 36/64 (disclosed in `C4_AMENDMENT_04_DEVIATION_01.md`). Scoring now goes through `c4x_score_guarded.py`, which refuses to score before `done:`.
-    - ilya ACKed both. Its panel on S6+X (abstract framing, next experiment, post-now-or-later) is pending. AMENDMENT_05 paper text waits for that ruling.
-  - **rc8 paper edits:** local only, not pushed.
+    - ilya ACKed both. The S6+X panel item is closed: it was settled through the rc9–rc11c reviews.
+  - **rc8–rc11c paper edits (2026-12-25):** rc11c (286e47c2, tag v1-arxiv-rc11c) is the arXiv v1 candidate. The panel rated it READY 4/4 and ilya verified it. The clean build from the tag is 35 pages. v1 is frozen: any substantive change from Pranav's PR or the mentor goes into rc12 and is panel-checked before posting. Samrudh submits to arXiv himself.
 - **OSS opportunity screen** (`agent-evals/oss-screen/`):
   - PREREG v2.1 is at 78761aa2 and SCAN_PROTOCOL at d397bb8f.
   - The manifest is being built outcome-blind; its hash goes to ilya before session 1.
