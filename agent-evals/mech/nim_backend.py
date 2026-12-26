@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 NIM_PATH = Path(os.environ.get(
-    "SCD_NIM_PATH", "/Users/pranavaggarwal/Desktop Files/autocoder/agent_attribution/sprint/code/nim.py"))
+    "SCD_NIM_PATH", str(Path(__file__).resolve().parent / "nim_client.py")))
 HERE = Path(__file__).resolve().parent
 PROBE_FILE = HERE / "results_r2" / "probe_nim.json"
 

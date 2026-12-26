@@ -388,3 +388,14 @@ section 1.6). No protocol content changed: no arm, prompt, grader, endpoint, ana
   (`mech/results_r2_confirm/README.md`) still says "D1-D15"; it is left unchanged with the rest of the bundle.
 - **Addendum (2026-12-24).** The bundle README is not in any freeze hash list, so a dated note pointing to D16
   and D17 was added at its top. Its earlier text and every other file in the bundle are unchanged.
+
+---
+## D18. nim_backend.py default client path replaced before public release (written 2026-12-26, after all runs and analysis)
+
+- **Change.** The default value of `SCD_NIM_PATH` in `mech/nim_backend.py` was an absolute path on the operator's
+  machine (see D15). It is now `nim_client.py` next to the backend. Nothing else in the file changed.
+- **Effect.** None on any run, grade or analysis: all R2 runs finished before this change, and the backend reads the
+  client only when a model is called. The file's sha256 no longer matches the frozen value in PROTOCOL_R2.md
+  Appendix B (fe981b4e9350f56d); the frozen bytes differ only in that one string literal. `tools/scrub.py` no longer
+  allow-lists the file.
+

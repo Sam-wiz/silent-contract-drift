@@ -168,9 +168,9 @@ The C4 to C6 transcripts and tree snapshots are not yet released (their score ro
 
 **Open-model runs through NVIDIA NIM (R2 protocols).** `agent-evals/mech/nim_backend.py`
 loads an NVIDIA NIM client module that is not part of this repository, from the path in
-`SCD_NIM_PATH`; set it to your own client. The backend uses only the module's `URL` and its
+`SCD_NIM_PATH` (default: `nim_client.py` beside the backend); set it to your own client. The backend uses only the module's `URL` and its
 key-rotation helpers. The offline tests (`agent-evals/mech/test_r2_pipeline.py`, `agent-evals/mech/selftest_follow.py`)
-need no client. `nim_backend.py` is a frozen R2-A artefact (`agent-evals/R2_DEVIATIONS.md`, D15).
+need no client. `nim_backend.py` is a frozen R2-A artefact; its default client path was changed before release (`agent-evals/R2_DEVIATIONS.md`, D15 and D18).
 
 ## Citation
 

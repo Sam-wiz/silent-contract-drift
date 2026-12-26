@@ -236,7 +236,7 @@ gate shows that these models can implement v1 and can repair it when told to. It
 
 ## 10. Deviations
 
-Logged in `R2_DEVIATIONS.md`: D1-D8 (written 2026-12-21 12:53 IST), D9 (14:37 IST) and D10-D15 (2026-12-23
+Logged in `R2_DEVIATIONS.md` (now also D16-D18): D1-D8 (written 2026-12-21 12:53 IST), D9 (14:37 IST) and D10-D15 (2026-12-23
 00:46 IST), all before unblinding; D16 (06:25 IST) and D17 (20:22 IST), both after unblinding. The text above is
 left as frozen.
 
