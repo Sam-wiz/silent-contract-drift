@@ -1,6 +1,6 @@
 # Do alignment hooks realign drifting coding agents?
 
-> **Reading note (2026-12-26).** Approvals, rulings and "go" decisions that this report and the run logs attribute to "ilya", "the panel", "panel-approved" or "READY 4/4" came from LLM review agents the authors used, not from independent human reviewers. Studies described as frozen or pre-registered were frozen in local git commits, not in an external registry. Where an older section of this report disagrees with the paper, the paper (`paper/main.tex`) and `paper/tools/STATS_PROVENANCE.md` hold the current values; entries marked "superseded" or "corrected" are kept for the record.
+> **Reading note (2026-12-26).** Approvals, rulings and "go" decisions that this report and the run logs attribute to "ilya", "the panel", "panel-approved" or "READY 4/4" came from LLM review agents the authors used, not from independent human reviewers. Studies described as frozen or pre-registered were frozen in local git commits or by locally recorded hashes, not in an external registry; the paper calls studies whose protocol has no git commit before their results "fixed-protocol". Where an older section of this report disagrees with the paper, the paper (`paper/main.tex`) and `paper/tools/STATS_PROVENANCE.md` hold the current values; entries marked "superseded" or "corrected" are kept for the record.
 
 **Complete report — the file-skipping/drift hypothesis, tested end to end.**
 

@@ -13,6 +13,11 @@
 #                   after the comparison.
 set -euo pipefail
 cd "$(dirname "$0")/agent-evals/prose"
+OUT="results/clean_rows.json results/cluster_stats.json results/summary_agy.json results6/summary.json results/timely.json results/timely_other.json"
+if ! git diff --quiet HEAD -- $OUT; then
+  echo "Refusing to run: these output files have uncommitted changes, which the rebuild would overwrite:"
+  git diff --stat HEAD -- $OUT; exit 2
+fi
 python3 clean_analysis.py          # main tables, Fisher tests -> results/clean_rows.json
 python3 timely.py     > /dev/null  # timely vs late repair      -> results/timely.json, results/timely_other.json
 python3 cluster_stats.py > /dev/null  # trunk-clustered CIs     -> results/cluster_stats.json
@@ -21,10 +26,10 @@ python3 analysis6.py     > /dev/null  # forked-session contrasts -> results6/sum
 
 status=0
 BYTE="results/clean_rows.json results/cluster_stats.json results/summary_agy.json results6/summary.json"
-if git diff --quiet -- $BYTE; then
+if git diff --quiet HEAD -- $BYTE; then
   echo "OK: clean rows, cluster statistics, Antigravity and forked-session summaries match the committed files byte for byte."
 else
-  echo "Rebuilt results differ from the committed files:"; git diff --stat -- $BYTE; status=1
+  echo "Rebuilt results differ from the committed files:"; git diff --stat HEAD -- $BYTE; status=1
 fi
 
 python3 - <<'PY' || status=1
@@ -52,7 +57,7 @@ lost = sum(a != b for a, b in zip(sorted(new["real"], key=lambda r: r["run"]), s
 print(f"SKIP: real-edit timing block ({len(old['real'])} rows; {lost} lose fields without the unreleased tool-call exports).")
 sys.exit(0 if ok else 1)
 PY
-git checkout -- results/timely.json results/timely_other.json
+git checkout HEAD -- results/timely.json results/timely_other.json
 [ "$status" -eq 0 ] || exit 1
 
 # Training study (Appendix): recompute the preregistered decision and the ownership follow-up from released rows.

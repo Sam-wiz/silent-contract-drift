@@ -1,6 +1,6 @@
 # Statistics provenance
 
-Every p-value printed in `paper/main.tex` is covered by one command (see "Fix pass 2" at the end for what changed on 26 Dec 2026): `rebuild_stats.py` rebuilds it from the scored result files and compares it with the value printed at its anchor in the paper, or it is an R2-A value checked by `verify_r2a.py`, or it is listed as not rebuilt with the reason. A printed p-value outside these three groups makes the tool fail. The REPORT values it mirrors are read from `agent-evals/REPORT.md` the same way.
+Every p-value printed in `paper/main.tex` is accounted for by `rebuild_stats.py` (see "Fix pass 2" at the end for what changed on 26 Dec 2026): `rebuild_stats.py` rebuilds it from the scored result files and compares it with the value printed at its anchor in the paper, or it is an R2-A value checked by `verify_r2a.py`, or it is listed as not rebuilt with the reason. A printed p-value outside these three groups makes the tool fail. The REPORT values it mirrors are read from `agent-evals/REPORT.md` the same way.
 
     python3 -E -s paper/tools/rebuild_stats.py
 

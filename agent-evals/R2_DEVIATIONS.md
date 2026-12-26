@@ -398,4 +398,3 @@ section 1.6). No protocol content changed: no arm, prompt, grader, endpoint, ana
   client only when a model is called. The file's sha256 no longer matches the frozen value in PROTOCOL_R2.md
   Appendix B (fe981b4e9350f56d); the frozen bytes differ only in that one string literal. `tools/scrub.py` no longer
   allow-lists the file.
-

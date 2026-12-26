@@ -635,7 +635,8 @@ def main():
     # ---- anchors
     G = "11 anchors in main.tex"
     if where is None:
-        print(f"\nNote: {tex} not found, so the main.tex lines of the expected values are not shown.")
+        # A missing, empty or unreadable paper must not let the run pass with the paper checks skipped.
+        check(G, f"paper file {tex} found and readable (groups 11-12 need it)", False, True, "-")
     else:
         used = {k for c in CHECKS for k in str(c[4]).split("/") if k != "-"}
         check(G, "anchor keys used by the checks that are defined", sorted(used - set(ANCHORS)), [], "-")
