@@ -140,3 +140,23 @@ four C5 and two C6 hashes differ. `paper/tools/check_frozen_deps.py` confirms th
 at `1a75638c`, that 47 of the 48 frozen objects (environment entries, constants, PROBE_KEYS, every function) are
 identical in the current modules and the one that differs, `grade.codex_exec_reads`, is not called by C4 to C6,
 and that the only additions are the two R2-A mirror environments, their probe keys and two helpers.
+
+## Merge of rc12c (f4aa4fed)
+
+Timing forks: the co-author's per-trunk sign-flip tests (`agent-evals/prose/cluster_signflip.py`,
+`results_tn_cluster.json`) are recomputed independently in `rebuild_stats.py` block [7] from
+`prose/results_tn/*-tn-*.json`: the early cues (mean of the two per trunk) against silence 9:0:3, exact sign-flip
+$p=0.0039$ (printed 0.004); Holm over the five trunk-level contrasts gives 0.020 (early cues vs silence), 0.062
+(both cues after vs before) and 0.094 (named cue after vs before). The per-trunk values that equal sign tests
+(7:0 0.016, 6:0 0.031, 5:2 0.45, 4:0 0.125) were already checked. The 24-branch McNemar (0.022) stays printed and
+labelled as a sensitivity check that treats branches as independent.
+
+OSS exposure screen intervals: exact two-sided 95% Clopper-Pearson intervals recomputed (bisection on the
+binomial tail): 0/12 [0, 0.2646], 3/12 [0.0549, 0.5719], 4/12 [0.0992, 0.6511]; rc12 printed [0, 0.27] and
+[0.06, 0.57], corrected to [0, 0.26] and [0.05, 0.57]. `oss-screen/results/score.json` `cp95` holds one-sided 95%
+bounds (0.2209; 0.0719 and 0.5273), not these.
+
+Number check v2 inputs extended for text from merge-sam: `paper/tools/trace_recounts.py` writes
+`TRACE_RECOUNTS.json` (recounted from tracked files); new `NUMBER_SOURCES.txt` entries (R2-A analyses, protocol
+and deviations, sign-off text recode, ink-select-1 preregistration); four `LIT_NUMBERS.json` entries (cited
+figures, cite in the same sentence) and seven `DERIVED.json` sums or differences.

@@ -230,3 +230,80 @@ Outside the list: abstract "rarely re-read the contract" became "rarely repaired
 - Abstract: 1,894 plain-text characters (1,918 before).
 - Main text, LaTeX source from `\begin{abstract}` to `\bibliographystyle`: 9,984 words and 66,310 characters (9,997 and 66,360 at 33ea363b, same counter). Rendered (pdftotext, Abstract to References): 10,101 words (10,111 before).
 - References start on page 17, at layout line 17 (line 20 before). Pages: 62.
+
+## Merge of rc12c (f4aa4fed)
+
+Date: 2026-12-26 (IST). Base: e211d186 on `merge-sam`; merge base 1a75638c. Command: `git merge --no-ff --no-commit origin/main` (f4aa4fed, 18 commits: OSS screen admission, guard and amendments 02 to 07, rc12, rc12b, Number check v2, rc12c). Conflicts: paper/main.tex (12 hunks) and paper/main.pdf (binary, rebuilt). Auto-merged: the OSS-screen appendix at the end of main.tex and the 45 files only his side touched (oss-screen/, drift-v2 post hoc stale check, prose/cluster_signflip.py and results_tn_cluster.json, paper/tools number-check v2 files). His side did not change paper/ABSTRACT_ARXIV.txt, README.md or REPORT.md. No network, no model calls, python under `nice -n 10`, one job at a time; no frozen protocol, amendment, deviation, FREEZE or `*_frozen.sha` file edited; title unchanged.
+
+### main.tex conflict hunks
+
+| # | Region | His rc12 to rc12c change | Resolution |
+|---|---|---|---|
+| 1 | Preamble `\lstset` | a `literate` entry mapping the em-dash character to `\textemdash` | Ours: our `literate` already maps the em dash (and en dash and quote); no em dash added. |
+| 2 | Abstract | Scoped to Haiku, Luna and Sonnet 5.5; new sentence "Not every earlier configuration drifted: gpt-6.2-sol 8 of 12, Opus 5.5 and the two larger Gemini 4 models every control session"; "directly used" wording | One merged abstract (overlap, see below). |
+| 3 | Intro paragraph 2 and contributions | "Such out-of-band edits are common" to "Concurrent edits to such documents are not rare"; contribution bullet scoped to the smaller models | Ours (our "Drift happens" bullet already names the six low models and the stack dependence); his softening applied to our sentence: "Concurrent edits to the base branch are not rare". |
+| 4 | Setup tests sentence | "contrasts that pool several branches of one forked trunk use an exact sign-flip test over trunks" | Ours plus his test: "exact sign or sign-flip tests run over trunks or clusters where pairs share them (for the timing forks, Appendix app:tn)". His Timely-repair and Outcome-codes paragraphs were already superseded by our Metric paragraph. |
+| 5 | Smaller-agent results heading | "Unaided smaller-model agents rarely repaired"; "1/30 by the end" | Ours ("Smaller agents rarely repair earlier work"; our metric is by-end repair by definition). |
+| 6 | C6 section | Claude Code disclosure: frozen regex 7 of 9, post hoc reading of all 9 found each disclosed; full path for c6_c6x_disclosure_posthoc.md | Ours (C6 detail lives in App. app:c456); his reading ported to the C6 details paragraph, worded as: the label flagged 7, the reading found all 9 disclosed, so the label had no false positives and undercounted. The path was already directory-qualified on our side. |
+| 7 | Discussion | Post hoc stale check: 40 C5/C6 change-arm sessions ended stale or broken, last check.py passed 24 and failed 16, all 16 failures from the agent's own tests after reading the change, all 16 reports disclosed (frozen label 7) | Ours (both labels, "What did not fix it") plus his sentences appended to "Late recognition without repair", with "read from the transcripts". |
+| 8 | Related work | `\cite{experiencerot}` added to the quoted Experience Rot sentence | Ours: our related work has no main-text Experience Rot figures; the appendix sentence already cites experiencerot in the same sentence (rc12c's requirement holds). |
+| 9 | Limitations and Conclusion | RL-FIELD item adds the OSS screen (0/12, 3/12, inconclusive); Measurement: check.py and disclosure readings are post hoc and the frozen label undercounts; Conclusion lists the drifting models and the gpt-6.2-sol / Opus / larger Gemini exceptions | Ours plus: OSS-screen sentence in our RL-FIELD item (our RL-FIELD wording kept: "no agent opened the governing document (0/6)"); his Measurement point merged into our "Newer models" item together with our existing Codex-label and check.py sentences (one sentence each, see overlaps); Conclusion: our text plus his model list and exceptions. |
+| 10 | App. sec:earlier, cue timing | "Reminders after the change": per-trunk sign-flip 7:0:5 p=0.016, 4:0:8 p=0.125, Holm sentence | Ours ("When the cue arrives", same values) plus his Holm sentence. |
+| 11 | App. env details vs his sec:tn section | sec:tn rewritten with per-trunk sign-flip tests, early cue vs silence 9:0:3 p=0.004, Holm across five contrasts | Ours (Details paragraph; his sec:tn duplicates our app:tn, mapped in the r13 merge). His new tests ported to app:tn (see overlaps). |
+| 12 | App. forked sessions | "each trunk contributes exactly one session to each condition, so a contrast between two conditions has one pair per trunk" | Ours plus his clarification. |
+
+### Overlaps resolved (one version kept)
+
+| Topic | Ours (e211d186) | His (f4aa4fed) | Kept |
+|---|---|---|---|
+| Abstract scope | "Most models we tested rarely repaired unaided" | "Haiku, Luna and Sonnet 5.5 rarely re-read" + exceptions sentence | "Six of ten main-study models rarely repaired unaided" (intro bullet: ten models, six low) + his exceptions as "Yet gpt-6.2-sol repaired 8 of 12, and Opus 5.5 and two larger Gemini 4 models in Antigravity every control session". To stay under 1,900: "fetched with an instructed git pull" became "Told to run git pull, ... always repaired"; "paired forks" became "forks"; "20 of 20" became "all 20"; "without notice" became "unaided"; "did not replicate" became "did not recur"; the sign-off sentence shortened ("Pressed to sign off", "Sonnet 5.5 re-read in all 31"). All numbers unchanged. |
+| C5/C6 post hoc disclosure | Codex 6 of 6 by reading; C6 Claude Code "7 of 9 flagged (unaudited regex)"; Limitations: "check.py status was not an outcome of C4 to C6 ... five C5 Codex billing misses ended with it failing" | Claude Code all 9 by reading; 40/24/16 stale check; Measurement sentence | One sentence per point: App. C6 details (9 of 9), Discussion (40/24/16), Limitations "Newer models": "the frozen disclosure label undercounts ...: in C6 it flagged none of the 6 stale Codex reports and 7 of the 9 stale Claude Code reports, while a post hoc single unblinded reading found that all 15 stated the change. check.py status was not a frozen outcome of C4 to C6; read post hoc from the transcripts, the agent's last run failed in 16 of the 40 ...". |
+| Timing-fork tests | Trunk-level sign tests 7:0 (0.016), 6:0 (0.031), 5:2 (0.45), 5:0 (0.0625), 6:0 (0.031), 4:0 (0.125); 24-branch McNemar 0.022 labelled as a sensitivity check; the either-early-cue composite not tested | Same per-trunk values as sign-flip tests; early cue vs silence 9:0:3 p=0.004; Holm 0.020, 0.062, 0.094; pooled McNemar "replaced" | Ours plus: his early-cue test, which uses each trunk's mean over the two early cues (one unit per condition per trunk, so our two-chances objection to the composite does not apply), and his Holm correction across the five contrasts, in App. app:tn; a one-line Holm note in App. sec:earlier. Our 24-branch sensitivity McNemar kept, labelled. |
+| Conclusion scope | "most of the coding agents we tested ...; gpt-6.2-sol did so by habit on cued tasks" | Model list; gpt-6.2-sol 8/12, 1/9, 0/3; Opus and larger Gemini all | Ours plus his list and exceptions (all checked against our Tables 3 and 8 and App. sec:earlier). |
+| Intro exposure wording | "Out-of-band edits ... are common" | "not rare" | "Concurrent edits to the base branch are not rare". |
+
+### Numbers checked or recomputed
+
+| Number | Source and check | Result |
+|---|---|---|
+| OSS screen 95% intervals | Exact two-sided Clopper-Pearson by bisection on the binomial tail (scipy absent) | 0/12: [0, 0.2646]; 3/12: [0.0549, 0.5719]; 4/12: [0.0992, 0.6511]. rc12 printed [0, 0.27] and [0.06, 0.57]: corrected to [0, 0.26] and [0.05, 0.57]; [0.10, 0.65] correct. (`score.json` `cp95` are one-sided 95% bounds, 0.2209 and 0.0719/0.5273, not these.) |
+| OSS table | `oss-screen/results/score.json` sessions and `primary_four_ways` | All 12/12/11/9 rows match; "Final guard version only" 0/5 and 2/5 is a recount of the five v1.5 tasks (t10 to t14; score.json's last subsets are v1.3-only and v1.4-only, from scorer code written before v1.5); 4 false stops (t5-L, t5-A, t7-A, t9-A), 4 guard revisions (v1.1 to v1.5), 24 sessions. |
+| 40 / 24 / 16 stale check, frozen label 7 | Tracked score rows (change arms, end_state stale or broken: c5s 20, c5x 5, c6s 9, c6x 6) and `c5c6_stale_check_posthoc.json` | 40 = 20+5+9+6; pass 24, fail 16; disclosure label true in 7 of the 16; failing test in upstream tests 0/16; first post-change read recorded in 16/16. The pass/fail split itself needs the unreleased run folders. |
+| C6 Claude Code 9 stale, label 7 | `c6_c6s_scores.jsonl` | 9 stale, disclosure label 7. The "all 9 disclosed" reading is his; excerpts exist for the 5 whose last check failed (`c5c6_stale_check_posthoc.md`), not for the other 4 (run folders not released). |
+| Sign-flip family | `rebuild_stats.py` block [7], new independent sign-flip and Holm code over `prose/results_tn` | 9:0:3 p=0.0039; 7:0:5 0.0156; 6:0:6 0.0312; 4:0:8 0.125; 5:2:5 0.453; Holm 0.0195, 0.0625, 0.0938; matches `results_tn_cluster.json`. |
+| gpt-6.2-sol 8/12, 1/9, 0/3 | Table 8 brackets (cued [5/6], indirect [3/6]); Table 3 (PBKDF2 0, Argon2 0, Let's Encrypt 1; Werkzeug 0) | Consistent. Opus 12/12, Neon 21/21, Carbon 12/12 from App. sec:earlier. |
+| verify_r2a count in App. r2a | verify_r2a.py output | Text said "100 checks"; the verifier has 102 since fix pass 2: corrected to 102. |
+
+### Number check v2 on the merged paper
+
+Before any extension it failed on 9 main-text and 34 appendix numbers, all in text from merge-sam (none from the merge itself). The check was not changed. Inputs extended, every value traced to a tracked file:
+- `NUMBER_SOURCES.txt`: R2-A `analysis_r2a.json`, `analysis.json`, `results_r2_confirm/README.md`, `PROTOCOL_R2.md`, `R2_DEVIATIONS.md` (CIs, bootstrap ends, 32,000 characters, 32.9 s, HTTP 429), `prose/results7/blind_recode.json` (459 of 530), ink-select-1 `PREREG.md` (6,000 characters).
+- New `paper/tools/trace_recounts.py` writing `TRACE_RECOUNTS.json` (his `appendix_recounts.py` left unchanged): R2-A H2 Holm p in TeX form (3e-16); stale-unaware sign-off replies with a recorded read, Claude Code 679 and Codex 123 (`analysis7.load()`); 161 stale sources; fresh-review groups (173 repaired, 24 benign); judge slice lengths 2,500 and 3,000 read from `judge7.py` and `judge_reports.py`; `retro.py` on the released transcripts with its output redirected to a temp folder (249 sessions, 99 with a note, 299 notes, 257 cross-turn; tracked `retro.json` untouched); ownership Newcombe intervals in points (-9.8/9.8, -0.2/23.0, 0.7/22.1) and 216 runs; ink-select-1 S2 interval [-23, 4] (criteria.py, as in his recount) and distinct training tokens (0.96M initial set, 1.84M and 1.91M).
+- `LIT_NUMBERS.json`: 435 (unfaithful), 62.7 and 28.5 (featurearc), 85.8 (greenci); each sentence carries its cite.
+- `DERIVED.json`: 107 (timing-table control rows), 148 and 149 (116+12+20, 117+12+20), 221 (24+197 in stats.json), -12.5 ((19-26)/56), -3.75 ((10-13)/80, checked by verify_r2a), -10 (S2 margin of 10 points in PREREG.md).
+- Also checked while tracing: "1 of 161 stale sources would change group" with the Sol report judge: 1 (orders-e-luna-r3, NOTICED_FIXED vs UNCLEAR).
+- Untraceable numbers: none. NUMBER_TRACE.json and NUMBER_TRACE_APPENDIX.json regenerated for the merged paper.
+
+### Other files
+
+- `paper/tools/rebuild_stats.py`: block [7] adds the sign-flip test and Holm family; coverage 105/105 printed p-values. STATS_REBUILD.txt regenerated; STATS_PROVENANCE.md section added.
+- Artifact appendix: timing-fork row names `cluster_signflip.py`; C4 to C6 row names the post hoc stale-check files and that they read unreleased transcripts; new OSS-screen row; "Not in the release" adds the OSS session transcripts. The artifact table was split into two tabulars (it had grown past one page: 59 pt overfull).
+- `paper/ABSTRACT_ARXIV.txt` regenerated by make_abstract.py; paper/main.pdf and aux/log/out rebuilt.
+
+### Checks (final tree)
+
+- pdflatex, bibtex, pdflatex x2: 0 errors, 0 undefined references or citations, 0 overfull boxes (the OMS/cmtt font-shape warning remains).
+- `rebuild_stats.py --check`: Mismatches: none (105 printed p-values covered).
+- `check_numbers.py`: not found in reference corpus: 0.
+- `check_numbers_v2.py`: main text 123 numbers, not traced 0; `--appendix` 319 numbers, not traced 0.
+- `make_abstract.py --check`: matches; 1,894 characters.
+- `verify_r2a.py`: OVERALL PASS (102/102).
+- `check_frozen_deps.py`: every mismatch is explained. `cluster_c56.py`: exit 0. `scrub.py --check`: 0 hits.
+- prose/selftest.py ALL PASS; mech/test_r2_pipeline.py ALL PASSED; release_ownership.py check MATCHES; drift-v2/c2_selftest.py ALL OK; finetune/selective/selftest.py PASS; native-note/run_selftests.py SKIP (exit 0, private environments absent).
+- `bash reproduce.sh`: exit 0 (byte-for-byte OK, 258 and 42 records OK, real-edit block SKIP, ownership MATCHES).
+- `git diff --check`: clean. (`git diff HEAD --check` flags a blank line at the end of his two committed files `c5c6_stale_check_posthoc.md` and `_v1.md`; left as committed.)
+
+### Length
+
+- Abstract 1,894 plain-text characters (1,894 before).
+- Rendered main text (pdftotext, Abstract to References): 10,354 words (10,101 before). References start on page 17 at layout line 36 (line 17 before). Pages: 64 (62 before; OSS appendix added).

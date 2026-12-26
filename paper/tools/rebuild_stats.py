@@ -20,6 +20,7 @@ the paper says "unstratified Fisher" or pools); paired comparisons use the two-s
 over trunks, clusters, starts or environments use the same two-sided binomial. One-sided values are marked.
 """
 import glob
+import itertools
 import json
 import re
 import sys
@@ -356,6 +357,36 @@ def main():
     b, c = sum(x and not y for x, y in pairs), sum(y and not x for x, y in pairs)
     check(f"either early cue vs silence, {b}:{c} trunks (composite, not tested in the paper)", "exact McNemar",
           mcnemar(b, c))
+
+    def signflip(d):
+        """Exact two-sided sign-flip test: share of the 2^n sign patterns with |sum| >= the observed |sum|."""
+        obs = abs(sum(d))
+        hits = sum(abs(sum(s * x for s, x in zip(signs, d))) >= obs - 1e-12
+                   for signs in itertools.product((1, -1), repeat=len(d)))
+        return hits / 2 ** len(d)
+
+    def diffs(f):
+        return [f(lambda k: int(tn[t + (k,)])) for t in trunks]
+
+    # Trunk-level family of five post hoc contrasts (co-author's rc12, prose/cluster_signflip.py), recomputed here
+    fam = {
+        "early cues (mean) vs silence": diffs(lambda v: (v("Gpre") + v("Npre")) / 2 - v("S")),
+        "both cues after vs before": diffs(lambda v: (v("Gpost") + v("Npost")) - (v("Gpre") + v("Npre"))),
+        "named cue after vs before": diffs(lambda v: v("Npost") - v("Npre")),
+        "named vs generic after": diffs(lambda v: v("Npost") - v("Gpost")),
+        "generic cue after vs before": diffs(lambda v: v("Gpost") - v("Gpre")),
+    }
+    fp = {k: signflip(d) for k, d in fam.items()}
+    for k, d in fam.items():
+        say(f"    {k}: {sum(x > 0 for x in d)} for, {sum(x < 0 for x in d)} against, "
+            f"{sum(x == 0 for x in d)} tied; sign-flip p={fp[k]:.4g}")
+    check("early cues (mean of the two) vs silence, per trunk", "exact sign-flip", fp["early cues (mean) vs silence"],
+          "over the 12 per-trunk differences, $p=@$;")
+    adj = dict(zip(fp, holm(list(fp.values()))))
+    check("Holm over the five trunk-level contrasts: early cues vs silence", "Holm", adj["early cues (mean) vs silence"],
+          "stay below 0.05 (adjusted $p=@$), while")
+    check("Holm: both cues after vs before", "Holm", adj["both cues after vs before"], "while timing (adjusted $p=@$)")
+    check("Holm: named cue after vs before", "Holm", adj["named cue after vs before"], "the named cue's timing ($p=@$)")
     for cue, at in (("G", "for the generic early cue (exact McNemar $p=@$)"), ("N", "and 6:0 for the named one ($p=@$)")):
         b = sum(tn[t + (cue + "pre",)] and not tn[t + ("S",)] for t in trunks)
         c = sum(tn[t + ("S",)] and not tn[t + (cue + "pre",)] for t in trunks)
