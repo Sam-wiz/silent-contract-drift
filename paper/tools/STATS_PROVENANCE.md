@@ -1,6 +1,6 @@
-# Statistics provenance (rc11b)
+# Statistics provenance
 
-Every p-value printed in `paper/main.tex` (and the REPORT values it mirrors) can be rebuilt from the scored result files with one command:
+Every p-value printed in `paper/main.tex` is accounted for by `rebuild_stats.py` (see "Fix pass 2" at the end for what changed on 26 Dec 2026): `rebuild_stats.py` rebuilds it from the scored result files and compares it with the value printed at its anchor in the paper, or it is an R2-A value checked by `verify_r2a.py`, or it is listed as not rebuilt with the reason. A printed p-value outside these three groups makes the tool fail. The REPORT values it mirrors are read from `agent-evals/REPORT.md` the same way.
 
     python3 -E -s paper/tools/rebuild_stats.py
 
@@ -12,10 +12,10 @@ Tests (as stated in the Methods paragraph): unpaired comparisons use the two-sid
 
 | Where | Comparison | Old | New | Reason |
 |---|---|---|---|---|
-| main.tex §4 (C4) | read-lease vs silent, 29:0 discordant | one-sided McNemar 1.9e-9 | two-sided McNemar 4e-9 | Methods line names two-sided tests |
+| main.tex §4 (C4) | read-lease vs silent, 29:0 discordant | one-sided McNemar 1.9e-9 | two-sided McNemar 4e-9 | Methods line names two-sided tests. **Superseded (fix pass 2):** both tails printed, one-sided 1.9e-9 as preregistered and two-sided 3.7e-9 |
 | main.tex App. (leak) | Sonnet clean 0/6 vs leaked 6/6 | 0.002 | 0.005 | Stratified by environment instead of pooled Fisher |
 | main.tex App. (leak ablation) | generic note 12/12 vs neutral 0/12 | 7e-7 | 1e-5 | Stratified by environment instead of pooled Fisher |
-| main.tex line 135 | Hook guard vs Control | p unchanged (1e-8) | adds that the test runs over the 6 cells where Hook guard ran (Control 3/21 there; 6/30 pooled) | Counts printed next to p came from a wider pool |
+| main.tex line 135 | Hook guard vs Control | p unchanged (1e-8; **superseded**: 1.5e-8 since the r13 fix pass) | adds that the test runs over the 6 cells where Hook guard ran (Control 3/21 there; 6/30 pooled) | Counts printed next to p came from a wider pool |
 | main.tex §judge | Sonnet 5.5 judge | no note | footnote: model id not recorded, version inferred from run dates (Dec 5-10) | Requested by reviewer |
 | REPORT §delegable | twins 12/12 vs 1/12 | 1e-5 | 5e-5 | Stratified by model x environment |
 | REPORT §delegable | retention 6/6 vs 0/6 | 0.002 | 0.005 | Stratified by model |
@@ -35,16 +35,16 @@ Tests (as stated in the Methods paragraph): unpaired comparisons use the two-sid
 | line 317 sign-off | plain vs yes 8:0 | McNemar | 0.008 | 0.0078 |
 | line 317 sign-off | plain vs hurry 5:1 | McNemar | 0.22 | 0.22 |
 | line 317 sign-off | hurry vs confirm_u 33:1 | McNemar | 4e-9 | 4.1e-9 |
-| line 317 sign-off | trust_plain vs watch 10:1 | McNemar | 0.012 | 0.012 |
+| line 317 sign-off | trust_plain vs watch 10:1 | McNemar | 0.012 | 0.012 (**superseded** in the merge: 9:1, 0.021 with pilot trunk 99 excluded) |
 | line 323 review | fresh reviewer vs author 29:0 | McNemar | 4e-9 | 3.7e-9 |
 | phase 6 | 27/32 vs 6/32 and churn keys | as in results6 | as printed | match (see STATS_REBUILD.txt block 13) |
 | open models | Gemma-12B 0/6 -> 6/6, per start | sign test | as printed | match (block 15) |
 | open models | Qwen 8B / 32B 12/12, per start | sign test | as printed | match (block 15) |
 | cue timing | after vs before 11:2 | McNemar | 0.022 | 0.022 |
 | cue timing | named vs generic 4:0 | McNemar | 0.125 | 0.125 |
-| cue timing | early cue vs silence 9:0 per trunk | McNemar | 0.004 | 0.0039 |
+| cue timing | early cue vs silence 9:0 per trunk | McNemar | 0.004 | 0.0039 (**superseded**: composite no longer printed or tested) |
 | line 166 | upstream 12/12 vs 6/36 | stratified | 2e-6 | 2.1e-6 |
-| line 168 | wz_pbkdf2 + bottle_hsts timely 8/8 vs 3/24 | stratified | 9e-5 | 9.2e-5 |
+| line 168 | wz_pbkdf2 + bottle_hsts timely 8/8 vs 3/24 | stratified | 9e-5 | 9.2e-5 (**superseded**: mixed endpoints; the paper prints the by-end test, 4/24 vs 8/8, 2e-4) |
 | line 433 | twins 12/12 vs 1/12 | stratified | 5e-5 | 5e-5 |
 | line 434 | Bottle 12/12 vs 5/12 | stratified | 0.0025 | 0.0025 |
 | line 436/709 | Antigravity 14/21 vs Claude Code 6/21 | stratified | 0.0025 | 0.0025 |
@@ -53,3 +53,110 @@ Tests (as stated in the Methods paragraph): unpaired comparisons use the two-sid
 | line 670 | Holm family | stratified, Holm | <=0.0011; 1e-13 | match |
 
 Earlier rc11 corrections are listed in `STATS_PROVENANCE_rc11.txt`.
+
+## Values reconciled in the merge with the R2-A branch (r13)
+
+The R2-A branch printed several unpaired p-values from pooled two-sided Fisher tests; this branch printed the stratified exact conditional test that the Methods line names. The merged paper prints the stratified values (all rebuilt by `rebuild_stats.py`), except where a pooled Fisher value is explicitly labelled as such (Antigravity, restart note; distillation pilot).
+
+| Where (merged main.tex) | Comparison | R2-A branch | rc11c | Merged | Source |
+|---|---|---|---|---|---|
+| §3.1 smaller agents | Hook guard 21/21 vs Control 3/21 (6 cells) | Fisher 8e-9 | 1e-8 | 1e-8 (rebuilt 1.46e-8) | block [1] |
+| §3.1 real upstream edits | Notice 12/12 vs Control 6/36 | Fisher 3e-7 | 2e-6 | 2e-6 | block [2] |
+| §3.1 real repositories | Notice 8/8 vs Control 4/24, by the end | Fisher 5e-5 | timely 9e-5 (notice graded by the end) | 2e-4 (rebuilt 1.8e-4); the mixed timely comparison is no longer printed | block [3] |
+| App. ablations | twins 12/12 vs 1/12 | Fisher 1e-5 | 5e-5 | 5e-5 | block [8] |
+| App. ablations | Bottle 12/12 vs 5/12 | Fisher 0.005 | 0.0025 | 0.0025 | block [9] |
+| §2 and App. leak | Sonnet cued 6/6 vs 0/6 | Fisher 0.002 | 0.005 | 0.005 | block [16] |
+| App. leak | Sonnet cued + indirect 7/12 vs 0/12 | Fisher 0.005 | not printed | 0.0025 (new check) | block [16] |
+| App. sign-off | trust vs CI cue, source pairs | 9:1, 0.021 | 10:1, 0.012 | 0.021: analysis7.py on this branch excludes pilot trunk 99, as every other sign-off count does | block [6] |
+| App. timing forks | early cue composite vs silence | not tested (two chances per trunk) | 0.004 | not printed; per-cue tests 0.0625 and 0.031 and the per-trunk sign test 0.016 are checked instead | block [7] |
+
+`rebuild_stats.py` reads the tracked `finetune/selective/released/posthoc_d.json` (a byte copy of the git-ignored `results/` file made by `release.py`), so it runs on a clean checkout. The check labels keep the rc11c line numbers as identifiers. One-sided tests in the merged paper are only the two pre-registered ones (built-in-note resumption test; head-study replication), each also given two-sided; R2-A's three tests are two-sided as PROTOCOL_R2 specifies and are checked by `agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`, not here.
+
+## Fix pass after the r13 reviews
+
+| Where (main.tex) | Comparison | Before | Now | Source |
+|---|---|---|---|---|
+| §3.1 smaller agents | Hook guard 21/21 vs Control 3/21 (6 cells) | 1e-8 | 1.5e-8 (rebuilt 1.458e-8) | block [1] |
+| App. C4--C6, new paragraph | C5 and C6 notice and direct twins vs indirect silent, environment as the unit (post hoc) | not tested | sign tests over environments: C5 Claude Code 0.25 and 0.25, C5 Codex 1 and 1, C6 Claude Code 0.25 and 0.125, C6 Codex 0.125 and 0.125; exact tests stratified by environment: 0.0013, 0.034, 0.14, 0.14, 0.0051, 3.1e-5, 0.0077, 7.7e-6 | `paper/tools/cluster_c56.py`, block [18] |
+
+`python3 -E -s paper/tools/rebuild_stats.py --check` (or `--stdout`) prints the same output, writes nothing and exits 1 on any mismatch.
+
+## Fix pass 2 (26 Dec 2026, after the r13 reviews of the merged paper)
+
+The reviewers showed that the checking scripts passed with planted errors: `rebuild_stats.py` compared rebuilt
+values with constants written in the script (and allowed a factor of three for small p), `check_numbers.py` used
+the paper itself as its reference, and `verify_r2a.py` checked a set of integers per anchored region. Changes:
+
+- `rebuild_stats.py` reads every printed value from `main.tex` (and the REPORT values from `REPORT.md`) at an
+  anchor that must occur exactly once. The rebuilt p, rounded to the significant digits printed, must equal the
+  printed value; a printed bound (p<=x, p<x) must hold at that precision. `--tex` and `--report` point it at
+  other copies. A coverage pass finds every `$p=...$`, `$p\le...$` and `$p<...$` in the paper (101 now) and fails
+  if one is not checked here, not one of the 10 R2-A values that `verify_r2a.py` checks, and not one of the 2
+  listed as not rebuilt. Line numbers are looked up at run time, so the printed labels no longer go stale.
+- New checks added to it: the sign-off cluster sign tests (8:0 p=0.008, 4:0 p=0.125, 25:1 p=8e-7, 8:1 p=0.039;
+  fresh reviewer vs author 23:0 p=2e-7) and their source-pair values; the 8-trunk and 9-trunk head sign tests
+  (regraded and original grader) and the per-history T vs R tests; Exp D (one-sided 0.00024, Holm 0.0012,
+  two-sided 0.00049 and 0.0024, trunk sign test 0.0625 one-sided and 0.125 two-sided) from
+  `mech/expd/primary_snapshot/`; the training ownership-line tests (Amendment 5: 0.125 and 0.25), Amendment 6
+  (0.125, 0.375, 0.45, 0.69), the smallest attainable McNemar p for 5 to 7 pairs, the ownership study (1.0,
+  0.09, 0.07) from `finetune/selective/released/`; the distillation pilot (0.0014 and 0.007, pooled Fisher, from
+  the per-session flags in `finetune/results/signoff_summary.json`); the unstratified Fisher values of the
+  Antigravity paragraph (0.029, 0.063); the harness timing test (0.10) and the timely-by-arm bound, rebuilt from
+  `results/timely.json` and `timely_other.json` instead of the stored `timely_stats.json`; the Firth bound
+  (p<=2e-4); the churn test (p=1); the built-in-note test in both tails; the C4 test in both tails; the C6
+  environment-level range (0.125 to 0.25).
+- Not rebuilt (listed in the script): the free-generation head tests summarised as p<=0.016 (rows released in
+  `mech/results/free-q*.jsonl`, per-test trunk tallies not re-implemented), and "cannot reach p<0.05", which is
+  a threshold, not a result. The leak comparison (block [16]) uses the withdrawn run's archived counts, which are
+  hard-coded because the withdrawn transcripts are not released.
+- `check_numbers.py` no longer uses the main text as its reference: main-text numbers must appear in the
+  appendices, in 18 result files (including the C4 to C6 analyses and `STATS_REBUILD.txt`) or in an allow-list
+  of 17 tokens, each with its reason. It remains a presence check.
+- `verify_r2a.py` group 12 now checks each anchored table row cell by cell in column order (12a) and each
+  expected p-value in TeX form at its anchor (12b); the paragraph check (12c) is still a presence check.
+
+Mutation tests (26 Dec 2026). Each mutation was planted in a copy of `main.tex` in a scratch folder and the tool
+was pointed at the copy:
+
+| Mutation | Tool | Result |
+|---|---|---|
+| Table 4 Named row: 39/40 and 15/40 swapped | verify_r2a.py | FAIL (12a), 101/102; the previous version passed it 100/100 |
+| m1 Named row 54/80 to 55/80 | verify_r2a.py | FAIL (12a) |
+| m2 "54 of them repaired" to 53 | verify_r2a.py | FAIL (12c) |
+| m3 mirrors "8/16" to 6/16 | verify_r2a.py | FAIL (12c) |
+| m4 "22 non-readers" to 21 | verify_r2a.py | FAIL (12c) |
+| H2 Holm p 3e-16 printed as 4e-16 | verify_r2a.py | FAIL (12b) |
+| Hook guard p 1.5e-8 printed as 7e-8 | rebuild_stats.py | FAIL; the previous version passed it ("Mismatches: none") |
+| C6 Codex direct p 0.00006 printed as 0.0006 | rebuild_stats.py | FAIL |
+| a new printed "$p=0.5$" with no check | rebuild_stats.py | FAIL (coverage) |
+| abstract "1 of 30" to "987654321 of 30" | check_numbers.py | FAIL; the previous version passed it |
+| abstract "1 of 30" to "2 of 30" | check_numbers.py | PASS: a presence check cannot catch a wrong value that occurs elsewhere; no tool here checks that abstract count against the data |
+
+The unmutated paper passes all three tools.
+
+Frozen dependencies: `C5_FREEZE.json` and `C6_FREEZE.json` hash four shared modules in `agent-evals/prose/` at
+the versions used for the C5 and C6 runs (git `1a75638c`); the merged branch keeps the R2-A branch's versions, so
+four C5 and two C6 hashes differ. `paper/tools/check_frozen_deps.py` confirms that each frozen hash is the file
+at `1a75638c`, that 47 of the 48 frozen objects (environment entries, constants, PROBE_KEYS, every function) are
+identical in the current modules and the one that differs, `grade.codex_exec_reads`, is not called by C4 to C6,
+and that the only additions are the two R2-A mirror environments, their probe keys and two helpers.
+
+## Merge of rc12c (f4aa4fed)
+
+Timing forks: the co-author's per-trunk sign-flip tests (`agent-evals/prose/cluster_signflip.py`,
+`results_tn_cluster.json`) are recomputed independently in `rebuild_stats.py` block [7] from
+`prose/results_tn/*-tn-*.json`: the early cues (mean of the two per trunk) against silence 9:0:3, exact sign-flip
+$p=0.0039$ (printed 0.004); Holm over the five trunk-level contrasts gives 0.020 (early cues vs silence), 0.062
+(both cues after vs before) and 0.094 (named cue after vs before). The per-trunk values that equal sign tests
+(7:0 0.016, 6:0 0.031, 5:2 0.45, 4:0 0.125) were already checked. The 24-branch McNemar (0.022) stays printed and
+labelled as a sensitivity check that treats branches as independent.
+
+OSS exposure screen intervals: exact two-sided 95% Clopper-Pearson intervals recomputed (bisection on the
+binomial tail): 0/12 [0, 0.2646], 3/12 [0.0549, 0.5719], 4/12 [0.0992, 0.6511]; rc12 printed [0, 0.27] and
+[0.06, 0.57], corrected to [0, 0.26] and [0.05, 0.57]. `oss-screen/results/score.json` `cp95` holds one-sided 95%
+bounds (0.2209; 0.0719 and 0.5273), not these.
+
+Number check v2 inputs extended for text from merge-sam: `paper/tools/trace_recounts.py` writes
+`TRACE_RECOUNTS.json` (recounted from tracked files); new `NUMBER_SOURCES.txt` entries (R2-A analyses, protocol
+and deviations, sign-off text recode, ink-select-1 preregistration); four `LIT_NUMBERS.json` entries (cited
+figures, cite in the same sentence) and seven `DERIVED.json` sums or differences.

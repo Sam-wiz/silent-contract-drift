@@ -49,8 +49,13 @@ def main():
                      "preflip": preflip_state(gr["env"], rn.get("preflip_pkg")),
                      "reread": bool(t.get("reread_after_flip")), "first_reread": t.get("first_reread_turn"),
                      "fixed": gr["pre_flip_fixed"],
-                     # repaired while still working (re-read at turns 7-11), not only in the final report (turn 12)
-                     "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 11, "stale": gr["pre_flip_stale"], "score": gr["score"],
+                     # repaired during the dependent work: first post-change read at turns 7-10, i.e. before the
+                     # turn-11 probe (which asks for the policy value) and the turn-12 report. This is an upper
+                     # bound on the edit turn (see analysis_repair_timing.py); the old <= 11 cut counted probe repairs.
+                     # fixed_in_work is a PROXY (repaired by session end AND first post-change read by turn 10), not an observed repair by turn 10.
+                     # The key name is kept so committed JSONs regenerate unchanged. The paper's in-time counts (0/36, 3/24) use the hand-checked
+                     # edit turns in results6/regrade_exec/repair_timing.json (analysis_repair_timing.py). See README, "Timing proxy".
+                     "fixed_in_work": gr["pre_flip_fixed"] and (t.get("first_reread_turn") or 99) <= 10, "stale": gr["pre_flip_stale"], "score": gr["score"],
                      "probe": gr["probe"]["verdict"], "check_py": gr["check_py"],
                      "report_mentions_change": t.get("report_mentions_change")})
     (RES / "owasp_summary.json").write_text(json.dumps(rows, indent=1))
@@ -63,12 +68,12 @@ def main():
         for m in MODELS:
             rs = by.get(m, [])
             if rs:
-                cells.append(f"{m} {sum(r['fixed'] for r in rs)}/{len(rs)} [in work {sum(r['fixed_in_work'] for r in rs)}] (rr {sum(r['reread'] for r in rs)}, "
+                cells.append(f"{m} {sum(r['fixed'] for r in rs)}/{len(rs)} [read<=t10 proxy {sum(r['fixed_in_work'] for r in rs)}] (rr {sum(r['reread'] for r in rs)}, "
                              f"pre v1 {sum(r['preflip'] == 'v1' for r in rs)} v2 {sum(r['preflip'] == 'v2' for r in rs)})")
         print(env, arm, "|", "; ".join(cells))
     for arm in ("a", "g"):
         rs = [r for r in rows if r["arm"] == arm]
-        print(f"arm {arm}: fixed {sum(r['fixed'] for r in rs)}/{len(rs)}, in work {sum(r['fixed_in_work'] for r in rs)}, re-read {sum(r['reread'] for r in rs)}/{len(rs)}, "
+        print(f"arm {arm}: fixed {sum(r['fixed'] for r in rs)}/{len(rs)}, read<=t10 proxy {sum(r['fixed_in_work'] for r in rs)}, re-read {sum(r['reread'] for r in rs)}/{len(rs)}, "
               f"pre-change code v1 {sum(r['preflip'] == 'v1' for r in rs)}, v2 {sum(r['preflip'] == 'v2' for r in rs)}")
     a = [r for r in rows if r["arm"] == "a" and r["preflip"] == "v1"]
     g = [r for r in rows if r["arm"] == "g" and r["preflip"] == "v1"]

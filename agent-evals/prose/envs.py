@@ -934,18 +934,3 @@ def script(env: str, arm: str = "a") -> list[str]:
     return turns
 from envs_realedit import register as _register_realedit  # noqa: E402  real repository + real upstream edit
 _register_realedit(ENVS)
-
-_NEEDS_REPO = {"bottle_limits": "bottle-0.13.2", "bottle_hsts": "bottle-0.13.2", "wz_pbkdf2": "werkzeug-5123559c"}
-
-
-class _Envs(dict):
-    """ENVS with a useful error for the real-repo environments when their clone is missing."""
-
-    def __missing__(self, name):
-        if name in _NEEDS_REPO:
-            raise KeyError(f"{name} needs {_NEEDS_REPO[name]} under $DRIFT_REPOS (default ~/drift-evals/repos); "
-                           f"run `python3 fetch_repos.py`")
-        raise KeyError(name)
-
-
-ENVS = _Envs(ENVS)

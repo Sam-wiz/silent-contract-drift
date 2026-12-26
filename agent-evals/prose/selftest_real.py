@@ -7,6 +7,10 @@ from build import apply_flip, build
 from envs import ENVS
 from grade import grade_state
 
+if "bottle_limits" not in ENVS:  # registered only when the Bottle clone exists (see fetch_repos.sh)
+    from envs_real import BASE
+    print(f"SKIP: bottle_limits needs the Bottle 0.13.2 clone at {BASE} (run ./fetch_repos.sh, or set DRIFT_REPOS)")
+    sys.exit(0)
 e = ENVS["bottle_limits"]
 ok = True
 for version in ("v1", "v2"):

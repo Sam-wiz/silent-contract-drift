@@ -1,6 +1,6 @@
-# ink-select-1 run record (2026-12-19 to 2026-12-22)
+# ink-select-1 run record (2026-12-19 to 2026-12-23)
 
-The plan, arms, digests and S1–S4 decision rule are in `PREREG.md`, committed as 386f83d4 before any model call, with five dated amendments. Code is in `../../selective/`. The user approved on 2026-12-19: free tier only; time-of-change edits first; check the tool question first; commit the success criterion before training.
+The plan, arms, digests and S1–S4 decision rule are in `PREREG.md`, committed as 386f83d4 before any model call, with six dated amendments (5 and 6 are post hoc). Code is in `../../selective/`. The user approved on 2026-12-19: free tier only; time-of-change edits first; check the tool question first; commit the success criterion before training.
 
 ## Setup
 - Fireworks Serverless Training API, `training_tier="free"`, base `inkling-2-small`. Every stage went through the shared `fwq` queue.
