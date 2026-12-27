@@ -36,7 +36,7 @@ assert m and "check passed" in r.stdout, r.stdout[-400:]
 out["newcombe_max_abs_difference"] = m.group(1)
 
 # 3. Main-study Control outcomes and the post_stale / pre_flip_fixed agreement, from the
-#    tracked prose grade files, using the same row filter as clean_analysis.py.
+#    tracked prose grade files, using the same row filter as clean_analysis_phase5.py.
 TAG = {"haiku": "Haiku", "sonnet": "Sonnet", "gpt-6-luna": "Luna", "gpt-6.2-sol": "Sol",
        "swe-2-medium": "Devin", "swe-2-flash-medium": "Devin"}
 rows = []

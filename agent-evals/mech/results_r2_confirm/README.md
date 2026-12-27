@@ -32,6 +32,8 @@ message transcripts), `calls.jsonl` and `think.jsonl`. `recovered_grades.json` d
 close-out step 4 found no branch with a recorded turn and a missing t10 or t12 grade, so the recovery script wrote
 no file (`n_recovered_grade_files: 0` in `analysis_r2a.json`).
 
+Rebuild starts from released per-case grades (`per_branch/verify_r2a.py`, 102/102); raw branch trees are not released.
+
 ## Pre-declared close-out (R2_DEVIATIONS.md, "How the final analysis is run")
 
 1. `confirm_finish.py --check-only` until it prints `COMPLETE`.

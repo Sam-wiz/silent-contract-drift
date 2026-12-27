@@ -12,6 +12,8 @@ AE = HERE.parent
 sys.path.insert(0, str(AE / "prose"))
 import r2_arms  # noqa: E402
 from envs import ENVS  # noqa: E402
+import envs_cf  # noqa: E402
+envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 
 FILES = ["mech/r2.py", "mech/r2_analysis.py", "mech/oss_agent.py", "mech/nim_backend.py", "mech/probe_nim.py", "prose/r2_arms.py",
          "prose/grade_r2.py", "prose/grade.py", "prose/envs.py", "prose/envs_realedit.py", "prose/envs_le.py",

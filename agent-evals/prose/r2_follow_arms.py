@@ -24,6 +24,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from envs import ENVS, FLIP_AFTER, script  # noqa: E402
+import envs_cf  # noqa: E402
+envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 import r2_arms  # noqa: E402
 
 # ------------------------------------------------------------------ exact turn-7 texts

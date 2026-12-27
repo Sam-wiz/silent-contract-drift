@@ -38,6 +38,8 @@ sys.path.insert(0, str(HERE))
 import r2  # noqa: E402
 import r2b_judge as RJ  # noqa: E402
 from envs import ENVS  # noqa: E402
+import envs_cf  # noqa: E402
+envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 
 MAX_REPLY_CHARS = 60000
 BATCH_ITEMS = 10

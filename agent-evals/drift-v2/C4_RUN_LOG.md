@@ -38,3 +38,10 @@ committed in a462e70c at 2026-12-24 23:33:45 IST, C4_AMENDMENT_03 was frozen in 
 notice-only result was committed in ffe0c642 at 2026-12-25 00:09:45. So the main study was scored by 23:34 on
 Dec 24, before Amendment 03 was written (as the amendment states), and the notice-only run began within half an
 hour of the main run's end (23:29). The "~01:00" time is wrong; the line is left as written.
+
+## 2026-12-27 note on the notice-only start time (no result changes)
+
+Local file times on the run machine: `main-run.log` was last written 2026-12-24 23:29:41 IST; `notice-run.log` was
+created 23:51:36 (30 s after the C4_AMENDMENT_03 freeze commit ec53bfbb at 23:51:06) and last written 2026-12-25
+00:04:31; the 32 notice-only session folders were created between 23:51:37 and 00:02:12. So the notice-only run started
+22 minutes after the main run ended. AMENDMENT_03's "about a day after" was the plan at writing time and is left as frozen.

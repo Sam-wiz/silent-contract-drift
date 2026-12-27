@@ -3,8 +3,8 @@
     python3 regrade6_reads.py      # writes results6/regrade_exec/<run>.grade.json and changes.json
 
 grade6.py originally took reads from the adapter only, which misses a Codex `exec` call whose shell command
-is built at run time (e.g. a `cat` mapped over a list of files that includes the contract). grade6.transcript
-now adds grade.codex_exec_reads, as grade.py does for Phase 5. This script recomputes only the `transcript`
+is built at run time (e.g. a `cat` mapped over a list of files that includes the contract). grade6_reads.transcript
+now adds grade_reads.codex_exec_reads (frozen grade.py's Phase-5 rule plus heredoc stripping). This script recomputes only the `transcript`
 block of every Phase-6 grade from transcripts6/ (no project state is needed) and copies every other field from
 the original grade. The original results6/*.grade.json files are left untouched.
 
@@ -19,7 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from envs import ENVS  # noqa: E402
-from grade6 import RESULTS, transcript  # noqa: E402
+from grade6 import RESULTS  # noqa: E402
+from grade6_reads import transcript  # noqa: E402
 
 OUT = RESULTS / "regrade_exec"
 
@@ -41,7 +42,7 @@ def main():
                                  "reread_old": any(x >= first_event for x in old.get("reads", [])),
                                  "reread_new": any(x >= first_event for x in t["reads"])}
         g["transcript"] = t
-        g["regraded"] = "transcript re-parsed with grade.codex_exec_reads (regrade6_reads.py)"
+        g["regraded"] = "transcript re-parsed with grade_reads.codex_exec_reads (regrade6_reads.py)"
         (OUT / f.name).write_text(json.dumps(g, indent=1))
         n += 1
     (OUT / "changes.json").write_text(json.dumps(changes, indent=1))

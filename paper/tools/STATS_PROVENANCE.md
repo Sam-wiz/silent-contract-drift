@@ -84,7 +84,7 @@ The R2-A branch printed several unpaired p-values from pooled two-sided Fisher t
 ## Fix pass 2 (26 Dec 2026, after the r13 reviews of the merged paper)
 
 The reviewers showed that the checking scripts passed with planted errors: `rebuild_stats.py` compared rebuilt
-values with constants written in the script (and allowed a factor of three for small p), `check_numbers.py` used
+values with constants written in the script (and allowed a factor of three for small p), `check_numbers_main.py` used
 the paper itself as its reference, and `verify_r2a.py` checked a set of integers per anchored region. Changes:
 
 - `rebuild_stats.py` reads every printed value from `main.tex` (and the REPORT values from `REPORT.md`) at an
@@ -109,7 +109,7 @@ the paper itself as its reference, and `verify_r2a.py` checked a set of integers
   `mech/results/free-q*.jsonl`, per-test trunk tallies not re-implemented), and "cannot reach p<0.05", which is
   a threshold, not a result. The leak comparison (block [16]) uses the withdrawn run's archived counts, which are
   hard-coded because the withdrawn transcripts are not released.
-- `check_numbers.py` no longer uses the main text as its reference: main-text numbers must appear in the
+- `check_numbers_main.py` no longer uses the main text as its reference: main-text numbers must appear in the
   appendices, in 18 result files (including the C4 to C6 analyses and `STATS_REBUILD.txt`) or in an allow-list
   of 17 tokens, each with its reason. It remains a presence check.
 - `verify_r2a.py` group 12 now checks each anchored table row cell by cell in column order (12a) and each
@@ -129,17 +129,16 @@ was pointed at the copy:
 | Hook guard p 1.5e-8 printed as 7e-8 | rebuild_stats.py | FAIL; the previous version passed it ("Mismatches: none") |
 | C6 Codex direct p 0.00006 printed as 0.0006 | rebuild_stats.py | FAIL |
 | a new printed "$p=0.5$" with no check | rebuild_stats.py | FAIL (coverage) |
-| abstract "1 of 30" to "987654321 of 30" | check_numbers.py | FAIL; the previous version passed it |
-| abstract "1 of 30" to "2 of 30" | check_numbers.py | PASS: a presence check cannot catch a wrong value that occurs elsewhere; no tool here checks that abstract count against the data |
+| abstract "1 of 30" to "987654321 of 30" | check_numbers_main.py | FAIL; the previous version passed it |
+| abstract "1 of 30" to "2 of 30" | check_numbers_main.py | PASS: a presence check cannot catch a wrong value that occurs elsewhere; no tool here checks that abstract count against the data |
 
 The unmutated paper passes all three tools.
 
 Frozen dependencies: `C5_FREEZE.json` and `C6_FREEZE.json` hash four shared modules in `agent-evals/prose/` at
-the versions used for the C5 and C6 runs (git `1a75638c`); the merged branch keeps the R2-A branch's versions, so
-four C5 and two C6 hashes differ. `paper/tools/check_frozen_deps.py` confirms that each frozen hash is the file
-at `1a75638c`, that 47 of the 48 frozen objects (environment entries, constants, PROBE_KEYS, every function) are
-identical in the current modules and the one that differs, `grade.codex_exec_reads`, is not called by C4 to C6,
-and that the only additions are the two R2-A mirror environments, their probe keys and two helpers.
+the versions used for the C5 and C6 runs (git `1a75638c`); all four are byte-identical to those versions in this
+release, and `paper/tools/check_frozen_deps.py` confirms 20/20 C5 and 23/23 C6 hashes with no allowed differences. The R2-A
+mirror environments and the revised Codex read helpers are in new files (`prose/envs_cf.py`, `prose/grade_reads.py`,
+`prose/grade6_reads.py`).
 
 ## Merge of rc12c (f4aa4fed)
 

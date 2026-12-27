@@ -18,7 +18,7 @@ if ! git diff --quiet HEAD -- $OUT; then
   echo "Refusing to run: these output files have uncommitted changes, which the rebuild would overwrite:"
   git diff --stat HEAD -- $OUT; exit 2
 fi
-python3 clean_analysis.py          # main tables, Fisher tests -> results/clean_rows.json
+python3 clean_analysis_phase5.py   # main tables, Fisher tests -> results/clean_rows.json
 python3 timely.py     > /dev/null  # timely vs late repair      -> results/timely.json, results/timely_other.json
 python3 cluster_stats.py > /dev/null  # trunk-clustered CIs     -> results/cluster_stats.json
 python3 analysis_agy.py  > /dev/null  # Antigravity + harness   -> results/summary_agy.json

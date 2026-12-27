@@ -58,7 +58,7 @@ PROTOCOL_R2.md line 26: "Tests are two-sided." R2-A's three tests are two-sided 
 - Pages: 61 (ours 54, his rc11c 35). References start on page 17 in the merged PDF, as in rc11c (ours: page 14). The main text ends about 21 lines into page 17, against about 8 lines in rc11c, so it is roughly rc11c's length, slightly longer (10,165 words before References against 8,892 in rc11c; rc11c has more table space).
 - Abstract: 1,898 characters as plain text (paper/ABSTRACT_ARXIV.txt, generated from the LaTeX abstract by replacing ~ with a space, \texttt{} with its text, \ldots{} with ..., and TeX quotes with straight quotes); 1,902 as extracted by pdftotext. Limit 1,920.
 - `nice -n 10 python3 -E -s paper/tools/rebuild_stats.py`: "Mismatches: none". Changes to the tool: released/posthoc_d.json fallback (results/ is git-ignored, so the tool failed on a clean checkout of either branch), the constants and checks in the table above.
-- `python3 paper/tools/check_numbers.py`: not found in reference corpus: 0.
+- `python3 paper/tools/check_numbers_main.py`: not found in reference corpus: 0.
 - `python3 tools/scrub.py --check`: 0 hits, after adding agent-evals/oss-screen/data/with_issue_am01.jsonl (his OSS screen data; 107 /Users and /home paths of third-party GitHub issue authors) to HOME_ALLOW with a reason.
 - `python3 agent-evals/mech/results_r2_confirm/per_branch/verify_r2a.py`: OVERALL: PASS (100/100). No anchors or expected counts changed.
 - agent-evals/prose/selftest.py: ALL PASS. agent-evals/mech/test_r2_pipeline.py: ALL PASSED. `release_ownership.py check`: MATCHES released ownership.json. agent-evals/drift-v2/c2_selftest.py (PYTHONPATH=../prose): ALL OK. agent-evals/finetune/selective/selftest.py: PASS. His commits since 036baca2 added no new selftest files. native-note/selftest_amend3.py and selftest_amend3b.py need the unreleased private environments and fail here for that reason only (not run as part of the required set).
@@ -136,7 +136,7 @@ Moved out of the main text (still in the appendices): S6 and X per-turn reads on
 
 - pdflatex, bibtex, pdflatex x2: 0 errors, 0 undefined references or citations, 0 overfull boxes (the one font-shape warning both parents give remains).
 - `python3 -E -s paper/tools/rebuild_stats.py`: Mismatches: none (now 18 blocks).
-- `python3 paper/tools/check_numbers.py`: not found in reference corpus: 0.
+- `python3 paper/tools/check_numbers_main.py`: not found in reference corpus: 0.
 - `python3 tools/scrub.py --check`: 0 hits.
 - `verify_r2a.py`: OVERALL: PASS (100/100).
 - prose/selftest.py ALL PASS; mech/test_r2_pipeline.py ALL PASSED; `release_ownership.py check` MATCHES; drift-v2/c2_selftest.py ALL OK; finetune/selective/selftest.py PASS.
@@ -168,7 +168,7 @@ Date: 2026-12-26 (IST). Base: 33ea363b on `merge-sam`. Input: `reviews_r13/FIXLI
 | 14 | DONE | Artifact appendix: base rule stated (agent-evals/, except paper/); paths fixed for polling_cost.json, scale.py and scale-g12-*, OWNERSHIP_PROTOCOL.md (in finetune/fireworks-training-runs/ink-select-1/), retro.py, *.run.json, summary6b.json, ext-*.json, transcripts6/, regrade_exec/, analysis_outcomes3.py, REPAIR_PROTOCOL.md, frozen-hash files, posthoc_d.json, c4_notice_*; all directory-qualified paths resolve (script check: the unresolved ones are bare names inside a row that names their folder, or files listed as not released). |
 | 15 | DONE | `verify_r2a.py` group 12 split: 12a table rows checked cell by cell in column order against numerator/denominator pairs; 12b expected p-values checked in TeX form at their anchors; 12c paragraph presence check kept and documented. 102 checks now. Mutation results below. |
 | 16 | DONE | `rebuild_stats.py` rewritten: every printed value read from main.tex (and REPORT.md) at a unique anchor, compared at printed precision; coverage pass over all 101 printed `$p...$` (89 checked here, 10 by verify_r2a, 2 listed as not rebuilt with reasons); `--tex`/`--report`; line numbers at run time. Added the sign-off cluster tests (0.008, 0.125, 8e-7, 0.039, 2e-7), the 8- and 9-trunk head tests, the per-history T vs R tests, Exp D (0.00024, 0.0012, 0.00049, 0.0024, 0.0625, 0.125), Amendment 5 (0.125, 0.25), Amendment 6 (0.125, 0.375, 0.45, 0.69), the ownership study (1.0, 0.09, 0.07), distillation (0.0014, 0.007), the unstratified Fisher values (0.029, 0.063), the harness timing test (0.10) and timely bound rebuilt from timely.json, the Firth bound, the churn test, both tails of C4 and the built-in-note test. The false "Every p-value printed" claim is now true by construction. |
-| 17 | DONE | `check_numbers.py`: main text no longer in its reference; reference = appendices + 18 result files (adds the C4 to C6 analyses and STATS_REBUILD.txt) + an allow-list of 17 tokens with reasons (each verified: CP bounds 0.233/0.433/0.699/0.829 recomputed; 96 = 32+32+16+16; 104 = main-run reminder sessions repaired, from clean_rows.json without Devin; 107 = sum of the control rows of the timing table; 148/149 = 116+12+20 / 117+12+20; 679 = stale-unaware Claude Code replies with a recorded read, analysis7; 1.9 and 3.7 = mantissas checked by rebuild_stats; 4,700, 200, 435, 128 descriptive or cited). TeX ranges and p exponents are tokenised correctly now. |
+| 17 | DONE | `check_numbers_main.py`: main text no longer in its reference; reference = appendices + 18 result files (adds the C4 to C6 analyses and STATS_REBUILD.txt) + an allow-list of 17 tokens with reasons (each verified: CP bounds 0.233/0.433/0.699/0.829 recomputed; 96 = 32+32+16+16; 104 = main-run reminder sessions repaired, from clean_rows.json without Devin; 107 = sum of the control rows of the timing table; 148/149 = 116+12+20 / 117+12+20; 679 = stale-unaware Claude Code replies with a recorded read, analysis7; 1.9 and 3.7 = mantissas checked by rebuild_stats; 4,700, 200, 435, 128 descriptive or cited). TeX ranges and p exponents are tokenised correctly now. |
 | 18 | DONE (by wrapper) | Both selftests are pinned by AMENDMENT_03_frozen.sha and AMENDMENT_03b_frozen.sha, so they were not edited. New `agent-evals/native-note/run_selftests.py` prints SKIP and exits 0 when c3y_envs.py is absent; when present it checks the file against the frozen hash and runs both. |
 | 19 | SKIPPED | Not needed: after running all required selftests, `find -newer` shows no file written in the worktree (they already use temp dirs; the hostile's sandbox blocked the system temp dir, not the repo). `SCD_RELEASED=1 criteria.py` in reproduce.sh writes a git-ignored results/criteria.json; it is not a selftest and was left. |
 | 20 | DONE | REPORT.md: notice-only "~1 day later" became "about half an hour after the main run ended"; C6 environments corrected (private while the study ran, code now committed); "4 read after first edit" corrected to 3 of 4 by the frozen label (`c6_c6s_scores.jsonl`); judges described as seeing run identifiers at the 2,534/3,095 line, the outside-review line, the report-judge line and the distillation sign-off line (all "blind" claims contradicted the paper); C4 scores line marks c4_notice_* as never committed; top reading note on "ilya", "the panel", "READY 4/4" and local freezes. No frozen file edited. |
@@ -209,15 +209,15 @@ Outside the list: abstract "rarely re-read the contract" became "rarely repaired
 | Hook guard p 1.5e-8 to 7e-8 | rebuild_stats.py --check --tex | FAIL (MISMATCH at l.107); the HEAD version prints "Mismatches: none" (re-run) |
 | extra: C6 Codex direct p 0.00006 to 0.0006 | rebuild_stats.py | FAIL |
 | extra: an unlisted "$p=0.5$" added | rebuild_stats.py | FAIL (coverage) |
-| abstract "1 of 30" to "987654321 of 30" | check_numbers.py --tex | FAIL (1 token not found); the HEAD version passes it (re-run) |
-| abstract "1 of 30" to "2 of 30" | check_numbers.py | PASS: documented limit of a presence check; no tool in the repo checks that abstract count against the data |
+| abstract "1 of 30" to "987654321 of 30" | check_numbers_main.py --tex | FAIL (1 token not found); the HEAD version passes it (re-run) |
+| abstract "1 of 30" to "2 of 30" | check_numbers_main.py | PASS: documented limit of a presence check; no tool in the repo checks that abstract count against the data |
 | unmutated main.tex | all three | PASS (102/102; Mismatches: none; 0 not found) |
 
 ### Checks (final tree)
 
 - pdflatex, bibtex, pdflatex x2: 0 errors, 0 undefined references or citations, 0 overfull boxes (the artifact table first overflowed its page after the path fixes; shortened). The OMS/cmtt font-shape warning both parents give remains.
 - `rebuild_stats.py --check`: Mismatches: none (101 printed p-values covered).
-- `check_numbers.py`: not found in reference corpus: 0 (17 allow-listed tokens).
+- `check_numbers_main.py`: not found in reference corpus: 0 (17 allow-listed tokens).
 - `make_abstract.py --check`: matches; 1,894 characters (limit now 1,900 in the script).
 - `cluster_c56.py`: runs, exit 0. `check_frozen_deps.py`: every mismatch explained.
 - `scrub.py --check`: 0 hits (new files included).
@@ -294,7 +294,7 @@ Before any extension it failed on 9 main-text and 34 appendix numbers, all in te
 
 - pdflatex, bibtex, pdflatex x2: 0 errors, 0 undefined references or citations, 0 overfull boxes (the OMS/cmtt font-shape warning remains).
 - `rebuild_stats.py --check`: Mismatches: none (105 printed p-values covered).
-- `check_numbers.py`: not found in reference corpus: 0.
+- `check_numbers_main.py`: not found in reference corpus: 0.
 - `check_numbers_v2.py`: main text 123 numbers, not traced 0; `--appendix` 319 numbers, not traced 0.
 - `make_abstract.py --check`: matches; 1,894 characters.
 - `verify_r2a.py`: OVERALL PASS (102/102).

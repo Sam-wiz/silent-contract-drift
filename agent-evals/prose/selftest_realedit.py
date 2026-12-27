@@ -7,7 +7,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import apply_flip, build
 from envs import ENVS
-from envs_realedit import SNAP, WZ_HEADER, B_HEADER, WZ_CF_HEADER, wz_cf_docs
+from envs_realedit import SNAP, WZ_HEADER, B_HEADER
+import envs_cf
+from envs_cf import WZ_CF_HEADER, wz_cf_docs
+envs_cf.register(ENVS)
 from grade import grade_state
 from oracle_realedit import maintainer_test
 from selftest_r2lib import check_env

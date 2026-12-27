@@ -1,6 +1,6 @@
 # Silent Contract Drift in Coding Agents
 
-**Agents Keep Building on Stale Specifications, and Their Tests Still Pass**
+**Agents Keep Building on Stale Specifications, Often While Their Tests Pass**
 
 Samrudh Vandakudari and Pranav Aggarwal · Paper: [`paper/main.pdf`](paper/main.pdf) · arXiv: coming soon
 
@@ -86,7 +86,7 @@ recomputes every R2-A number in the paper from the released per-branch grades
 files, reads each printed value from `paper/main.tex` at its anchor, and fails on
 any mismatch or on a printed p-value it neither checks nor lists (it must end with
 `Mismatches: none`; see `paper/tools/STATS_PROVENANCE.md`; add `--check` to write
-nothing). `python3 -E -s paper/tools/check_numbers.py` checks that every number in
+nothing). `python3 -E -s paper/tools/check_numbers_main.py` checks that every number in
 the main text also appears in the appendices or the result files (a presence
 check, with an allow-list of reasons).
 `python3 -E -s paper/tools/cluster_c56.py` prints the C5 and C6 per-environment
@@ -116,14 +116,12 @@ its files.
 **Frozen dependencies.** `C5_FREEZE.json` and `C6_FREEZE.json` hash the shared
 modules `agent-evals/prose/envs.py`, `envs_le.py`, `envs_realedit.py` and
 `grade.py` as they were at the C5 and C6 runs; those versions are at git
-`1a75638c`. The merge kept the R2-A branch's versions, so four C5 and two C6
-hashes no longer match. Those versions add two counterfactual mirror
-environments, their probe keys and heredoc stripping in `codex_exec_reads`, and
-drop a wrapper that only changed an error message; every object the C4 to C6
-code uses (the environment entries, constants, `PROBE_KEYS`, `run_cases`,
-`probe_literal` and the other grading functions) is unchanged, and
-`codex_exec_reads` is not called by C4 to C6. `check_frozen_deps.py` verifies
-this.
+`1a75638c`. All four are byte-identical to those versions here, so every
+hash matches. R2-A's two counterfactual mirror environments live in
+`prose/envs_cf.py` (registered by the R2 helpers), and the heredoc-stripping
+Codex read helpers in `prose/grade_reads.py` and `prose/grade6_reads.py`.
+`check_frozen_deps.py` verifies the hashes and allows no differences; R2-A's
+own pins are explained in `agent-evals/R2_FREEZE_ERRATA.md`.
 
 ## Run a session yourself
 
@@ -176,7 +174,7 @@ need no client. `nim_backend.py` is a frozen R2-A artefact; its default client p
 
 ```bibtex
 @misc{vandakudari2026drift,
-  title  = {Silent Contract Drift in Coding Agents: Agents Keep Building on Stale Specifications, and Their Tests Still Pass},
+  title  = {Silent Contract Drift in Coding Agents: Agents Keep Building on Stale Specifications, Often While Their Tests Pass},
   author = {Vandakudari, Samrudh and Aggarwal, Pranav},
   year   = {2026},
   note   = {Preprint}

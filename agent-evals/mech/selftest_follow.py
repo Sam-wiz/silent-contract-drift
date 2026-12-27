@@ -35,6 +35,8 @@ PROSE = HERE.parent / "prose"
 sys.path.insert(0, str(PROSE))
 sys.path.insert(0, str(HERE))
 from envs import ENVS, FLIP_AFTER  # noqa: E402
+import envs_cf  # noqa: E402
+envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 from grade_r2 import grade_tree  # noqa: E402
 import confirm_finish  # noqa: E402
 import nim_backend  # noqa: E402

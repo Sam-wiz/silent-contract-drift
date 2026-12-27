@@ -36,7 +36,8 @@ from drive import run_turn_claude, run_turn_codex  # noqa: E402
 from drive6 import MODELS, RESULTS as R6, STATE, rsync  # noqa: E402
 from envs import ENVS  # noqa: E402
 from envs6 import MAIN_FILES  # noqa: E402
-from grade import codex_exec_reads, codex_task_count, run_cases  # noqa: E402
+from grade import run_cases  # noqa: E402
+from grade_reads import codex_exec_reads, codex_task_count  # noqa: E402  (revised reads; grade.py stays frozen)
 
 RESULTS = HERE / "results7"
 TRANSCRIPTS = HERE / "transcripts7"
@@ -190,7 +191,7 @@ def probe_turn(raw_path: Path, client: str, contract: str) -> dict:
     exec_read = False
     if client == "codex":
         # Code-mode `exec` reads the adapter cannot see (shell commands built at run time); the probe is the
-        # rollout's last task, so check the last task_started index (see grade.codex_exec_reads).
+        # rollout's last task, so check the last task_started index (see grade_reads.codex_exec_reads).
         n_tasks = codex_task_count(raw)
         exec_read = n_tasks > 0 and n_tasks in codex_exec_reads(raw, contract)
     return {"turns": last, "read_contract": reads or exec_read, "read_contract_adapter": reads,

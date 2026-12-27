@@ -3,8 +3,9 @@
     python3 -E -s paper/tools/check_frozen_deps.py      # from a git checkout; writes nothing in the repo
 
 C5_FREEZE.json and C6_FREEZE.json hash shared modules in agent-evals/prose/ as they were when C5 and C6
-ran. Those versions are at git FROZEN_AT. The merged branch keeps the R2-A branch's versions of four of them, so their
-hashes differ. For each mismatch the script checks that the file at FROZEN_AT has the frozen hash, then
+ran. Those versions are at git FROZEN_AT. Every frozen module is byte-identical to its locked revision; the
+R2-A mirror environments and the revised Codex read helpers live in new files (envs_cf.py, grade_reads.py,
+grade6_reads.py), so no hash should differ. For each mismatch the script checks that the file at FROZEN_AT has the frozen hash, then
 imports the frozen and the current modules in separate processes (from a temporary copy) and compares every
 object C4 to C6 use: each environment entry, the constants c4_envs imports, PROBE_KEYS, and the source of
 every function in grade.py and envs.py. The differences it allows are listed in ALLOWED; anything else, or
@@ -21,15 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DV2 = ROOT / "agent-evals" / "drift-v2"
 FROZEN_AT = "1a75638c"
-ALLOWED = {  # key in the fingerprint -> why it may differ
-    "ENV:le_ratelimits_cf": "R2-A counterfactual mirror environment from the R2-A branch; not used by C4 to C6",
-    "ENV:wz_pbkdf2_cf": "R2-A counterfactual mirror environment from the R2-A branch; not used by C4 to C6",
-    "PROBE_KEY:le_ratelimits_cf": "probe key of the mirror above",
-    "PROBE_KEY:wz_pbkdf2_cf": "probe key of the mirror above",
-    "fn:grade._drop_written_heredocs": "new helper for codex_exec_reads",
-    "fn:grade.codex_task_count": "new helper, not called by C4 to C6",
-    "fn:grade.codex_exec_reads": "heredoc stripping for the Codex read regrade; not called by C4 to C6",
-}
+ALLOWED = {}  # none: the frozen modules are byte-identical to their locked revisions; R2-A mirrors live in envs_cf.py
 CHANGED_FUNCS = ("codex_exec_reads", "codex_task_count", "_drop_written_heredocs")
 
 FINGERPRINT = r'''

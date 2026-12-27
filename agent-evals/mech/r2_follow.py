@@ -51,6 +51,8 @@ sys.path.insert(0, str(PROSE))
 sys.path.insert(0, str(HERE))
 from build import assert_isolated, build  # noqa: E402
 from envs import ENVS, FLIP_AFTER, script  # noqa: E402
+import envs_cf  # noqa: E402
+envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 from grade_r2 import grade_tree  # noqa: E402
 import r2_arms  # noqa: E402
 import r2_follow_arms as FA  # noqa: E402
