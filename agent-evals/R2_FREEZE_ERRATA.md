@@ -27,10 +27,11 @@ To re-run R2 with byte-identical pinned files, use `git worktree add <dir> 03516
 ## `mech/r2_confirm.py` (driver; not an Appendix B pin)
 
 `mech/r2_confirm.py` is not one of the 22 Appendix B pins, so it does not account for the 22 versus 17 gap
-above; the five differing files listed there do. Its hash history is in R2_DEVIATIONS D6, D9, D10 and D14:
-4c0f1f1fff6a4c3e ran the live phase, and the D10 revision 431c57246aacf9b4 was committed before
-unblinding for later phases and close-out only. Pranav's branch head already carries 431c57246aacf9b4, so the
-difference from D6's 4c0f1f1fff6a4c3e predates this branch. This branch adds two lines that register the
-round-2 counterfactual environments from `prose/envs_cf.py`, because the frozen `prose/envs.py` no longer
-defines them; no other line changes. To run the driver exactly as it ran live, use the D6/D9/D10 git commits
-named in R2_DEVIATIONS.
+above; the five differing files listed there do. Its hash history is in R2_DEVIATIONS D6, D9, D10, D14 and D17.
+Per D17, the driver logs do not record which driver file ran after either restart on 23 Dec, and 379 of the 400
+branches finished after the first restart, so the driver that ran most of the live phase is unidentified. The
+candidates are the driver revisions named in D6, D9 and D10 (at the 00:13 restart the committed driver was
+80a35a434da4b3e8, git 95d4318a; the D10 revision 431c57246aacf9b4 was committed at 00:47, before the 03:32
+restart). Pranav's branch head carries 431c57246aacf9b4. This branch's only change to the driver is two lines
+that register the round-2 counterfactual environments from `prose/envs_cf.py`, because the frozen
+`prose/envs.py` no longer defines them; no other line changes.

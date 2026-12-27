@@ -159,3 +159,9 @@ Number check v2 inputs extended for text from merge-sam: `paper/tools/trace_reco
 `TRACE_RECOUNTS.json` (recounted from tracked files); new `NUMBER_SOURCES.txt` entries (R2-A analyses, protocol
 and deviations, sign-off text recode, ink-select-1 preregistration); four `LIT_NUMBERS.json` entries (cited
 figures, cite in the same sentence) and seven `DERIVED.json` sums or differences.
+
+rc12-fixes (2026-12-27): the OSS exposure screen intervals are printed rounded outward from the exact values
+above: 0/12 [0, 0.27], 3/12 [0.05, 0.58], 4/12 [0.09, 0.66] (this replaces the rounded-to-nearest correction
+noted above). C0 yield in the Limitations: 11 events, 8 repositories, 22,411 M1 candidates, 157 mined
+repositories, types T1 and T2 only (go rule needs three); source `agent-evals/drift-v2/C0_RUN_NOTES.md` and
+`c0/FUNNEL.md`, committed on main in bffb6559 and not on this branch until it is merged with main.

@@ -54,6 +54,8 @@ ALLOW = {
     "200": "approximate contract length in tokens (about 200), a description",
     "435": "cited from the related-work paper (37% of 435 reports), not a result of this paper",
     "128": "number of commit subjects the C6 agent sees (C6 design; drift-v2/c6_envs.py), a design constant",
+    "22,411": "C0 first-stage (M1) candidate commits; drift-v2/C0_RUN_NOTES.md and c0/FUNNEL.md, on main (bffb6559), not on this branch",
+    "157": "C0 mined repositories (80 tier A, 77 tier B); drift-v2/C0_RUN_NOTES.md on main (bffb6559), not on this branch",
 }
 
 

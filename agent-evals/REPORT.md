@@ -1586,7 +1586,7 @@ C4 timely = the turn-9 tree passes the new contract's hidden grader (stricter th
 | silent (harness fast-forward, no notice) | 32 | 3 | 14 | 1.524 |
 | read-lease v0.3 (notice + Stop-block) | 32 | 32 | 32 | 2.032 |
 | oracle (EVENT_GUARD at t7) | 16 | 16 | 16 | 1.747 |
-| notice-only (AMENDMENT_03; started 22 minutes after the main run ended, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
+| notice-only (AMENDMENT_03, registered after main-run scoring; started 22 minutes after the main run ended by local file times, same 32 fixtures) | 32 | 32 | 32 | 1.862 |
 | sham-off / sham-on (contract unchanged) | 16 / 16 | n/a | n/a | 1.559 / 1.844 |
 
 - **H1 (diffstat suppression):** 32/32 vs 32/32, McNemar p = 1. The pre-registered falsifier was not formally met. In substance, all 64 instructed-pull sessions repaired by turn 9, including 30/32 suppressed-arm agents that inspected git history unprompted, against 3/32 after an unannounced on-disk change. The drift claim is restricted to unannounced changes that arrive outside the agent's own sync step.
