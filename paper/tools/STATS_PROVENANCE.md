@@ -164,3 +164,12 @@ above: 0/12 [0, 0.27], 3/12 [0.05, 0.58], 4/12 [0.09, 0.66] (this replaces the r
 noted above). C0 yield in the Limitations: 11 events, 8 repositories, 22,411 M1 candidates, 157 mined
 repositories, types T1 and T2 only (go rule needs three); source `agent-evals/drift-v2/C0_RUN_NOTES.md` and
 `c0/FUNNEL.md`, committed in 67121eae (merged into main with PR #1).
+
+## Study A (added for v2)
+
+`python3 -I agent-evals/drift-v2/a_recount.py > agent-evals/drift-v2/results/a/A_RECOUNT.txt` recounts every
+Study A number from the released rows (`results/a/a_sessions.jsonl`, `a_scores.jsonl`, `A_ASSIGNMENTS.jsonl`) and
+checks it against the frozen `A_REPORT.json`; it must end with `RESULT: all recounts match`. Its output and
+`A_REPORT.json` are reference sources for `check_numbers_main.py` and `check_numbers_v2.py`. The released rows
+replace the run's home directory with `<RUN_ROOT>` (see `results/a/MANIFEST.json`); no count depends on that path.
+The frozen `check_numbers.py` is unchanged.

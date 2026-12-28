@@ -35,6 +35,7 @@ DEFAULT_SOURCES = [  # result files the main text cites
     "agent-evals/drift-v2/results/c4_x4_x_analysis.json", "agent-evals/drift-v2/results/c4_x4_bridge_analysis.json",
     "agent-evals/drift-v2/results/c5_analysis.json", "agent-evals/drift-v2/results/c6_analysis.json",
     "paper/tools/STATS_REBUILD.txt",
+    "agent-evals/drift-v2/results/a/A_REPORT.json", "agent-evals/drift-v2/results/a/A_RECOUNT.txt",
 ]
 # Main-text numbers with no token in the appendices or result files, and why each is legitimate.
 ALLOW = {
