@@ -32,8 +32,8 @@ To re-run R2 with byte-identical pinned files, use `git worktree add <dir> 03516
 
 ## `mech/r2_confirm.py` (driver; not an Appendix B pin)
 
-`mech/r2_confirm.py` is not one of the 22 Appendix B pins, so it does not account for the 22 versus 17 gap
-above; the five differing files listed there do. Its hash history is in R2_DEVIATIONS D6, D9, D10, D14 and D17.
+`mech/r2_confirm.py` is not one of the 22 Appendix B pins, so it does not account for the 22 versus 18 gap
+above; the four differing files listed there do. Its hash history is in R2_DEVIATIONS D6, D9, D10, D14 and D17.
 Per D17, the driver logs do not record which driver file ran after either restart on 23 Dec, and 379 of the 400
 branches finished after the first restart, so the driver that ran most of the live phase is unidentified. The
 candidates are the driver revisions named in D6, D9 and D10 (at the 00:13 restart the committed driver was
