@@ -31,8 +31,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import r2  # noqa: E402  (paths, mtag, RES)
-import envs, envs_cf  # noqa: E402,E401
-envs_cf.register(envs.ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
 
 PHASE = "confirm"
 FORK_FAIL_MAX = 3

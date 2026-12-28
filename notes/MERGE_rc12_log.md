@@ -307,3 +307,43 @@ Before any extension it failed on 9 main-text and 34 appendix numbers, all in te
 
 - Abstract 1,894 plain-text characters (1,894 before).
 - Rendered main text (pdftotext, Abstract to References): 10,354 words (10,101 before). References start on page 17 at layout line 36 (line 17 before). Pages: 64 (62 before; OSS appendix added).
+
+## Reconcile of PR #1 head 79016850 (28 Dec 2026)
+
+Pranav's PR #1 head (6261b1c8, 1849a14f D19, 79016850) merged into main 9ad5e98e on branch `reconcile-pr1`.
+
+- Layout: D19 adopted (it keeps every frozen hash and changes fewer pinned paths). Locked files are byte-identical
+  to their pins: `mech/r2_analysis.py` 869a3d05 (revised analysis in `mech/r2_analysis_revised.py`),
+  `prose/grade.py` 67611b89 (Codex heredoc read fix in `prose/grade_codex.py`), `mech/r2_confirm.py` 431c5724.
+  R2 mirrors come from `prose/envs_cf.py`.
+- Removed main-only `prose/grade_reads.py` and `prose/grade6_reads.py` (same functions now in `grade_codex.py`
+  and `grade6.py`).
+- `prose/clean_analysis.py` kept at its locked bytes (main). PR #1 had added the Phase-5 filter to that file
+  itself; main already holds the filtered version as `prose/clean_analysis_phase5.py`, so no number changes.
+- `paper/tools/check_numbers.py` kept at its frozen bytes.
+- `agent-evals/R2_FREEZE_ERRATA.md` rewritten for the D19 layout (dated note, no number changes).
+- This log, deleted on PR #1, is kept.
+- `paper/main.tex`: Pranav's wording taken where equal or more careful (reasoning-effort, both-judge rule,
+  "nineteen deviations" = D1..D19 in R2_DEVIATIONS.md, OSS CI phrasing, stack-difference heading). Main kept where
+  more precise: the built-in-note protocol and Amendment 1 were committed one minute before the first result rows
+  (cef6fc21 05:55, 7a4afe6c 05:56, 24 Dec), not in the same commit; the C5 environment commit dates; the single
+  rerun sentence in the isolation paragraph. PR #1's title is superseded by the panel's v2 title (next commit).
+- `prose/grade6.py`: PR #1 version taken (it imports `codex_exec_reads` from `grade_codex.py`). No freeze or lock
+  file pins `grade6.py`; it appears only in R2_FREEZE_ERRATA.md and REPORT.md.
+- `paper/tools/STATS_PROVENANCE.md`: main's file with only the "Frozen dependencies" paragraph replaced by PR #1's
+  D19 wording. PR #1 had dropped the rc12-fixes paragraph and renamed `check_numbers_main.py`, which made
+  `check_numbers_v2.py` report one untraced number (22411); with main's text it reports 0.
+- `README.md`: subtitle and BibTeX title kept as in main.tex ("Often While Their Tests Pass") until the v2 title
+  change; tool name `check_numbers_main.py` restored; PR #1's D19 frozen-dependency paragraph kept.
+- `paper/ABSTRACT_ARXIV.txt` regenerated (1,900 characters); `paper/main.pdf` rebuilt.
+
+### Checks on the reconciled tree
+
+- `tools/verify_locks.py`: C5/C6 43/43, R2-A Appendix B 22/22 at 035168a8, native note 18/18; all locks hold.
+- `paper/tools/check_frozen_deps.py`: C5 20/20, C6 23/23, A 16/16, R2 18/22 with the listed D18 and D19
+  exceptions; the five R2-A environments are byte-identical to the lock.
+- `check_numbers_v2.py`: 0 untraced. `check_numbers_main.py`: 0 not found. `rebuild_stats.py --check`: 105/105,
+  no mismatches. `verify_r2a.py`: 102/102.
+- Selftests: mech/test_r2_pipeline ALL PASSED; mech/selftest_r2b ALL PASS (372); mech/selftest_follow ALL PASS
+  (227); prose/selftest ALL PASS; prose/selftest_realedit ALL PASS; prose/selftest_reads 0 failures
+  (selftest_r2lib is the shared library these two import).

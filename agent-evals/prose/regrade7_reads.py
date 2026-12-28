@@ -3,7 +3,7 @@
     python3 regrade7_reads.py      # writes results7/codex_exec_reads.json; analysis7.py then uses it
 
 The recorded `turn.read_contract` of a Codex reply came from the adapter alone, which misses an `exec` call
-whose shell command is built at run time. interrogate.probe_turn now adds grade_reads.codex_exec_reads. This script
+whose shell command is built at run time. interrogate.probe_turn now adds grade.codex_exec_reads. This script
 re-parses each Codex reply's raw rollout with the fixed probe_turn. It looks for the rollout in
 transcripts7/<run>/t13.jsonl (where interrogate.py saved it) and then in ~/.codex/sessions by the fork's
 session id (the machine that ran the experiment keeps it there). Replies whose rollout is found go into

@@ -51,8 +51,7 @@ sys.path.insert(0, str(PROSE))
 sys.path.insert(0, str(HERE))
 from build import assert_isolated, build  # noqa: E402
 from envs import ENVS, FLIP_AFTER, script  # noqa: E402
-import envs_cf  # noqa: E402
-envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
+import envs_cf  # noqa: E402,F401  R2-A counterfactual mirrors
 from grade_r2 import grade_tree  # noqa: E402
 import r2_arms  # noqa: E402
 import r2_follow_arms as FA  # noqa: E402
@@ -60,8 +59,8 @@ from nim_backend import CALL_RE, SYSTEM_NATIVE  # noqa: E402
 from oss_agent import TEMPERATURE, make_agent, norm_path  # noqa: E402
 import r2  # noqa: E402
 import confirm_finish  # noqa: E402
-import r2_analysis  # noqa: E402
-from r2_analysis import binom_two_sided, holm  # noqa: E402
+import r2_analysis_revised as r2_analysis  # noqa: E402  (revised analysis of record, D2/D11/D12)
+from r2_analysis_revised import binom_two_sided, holm  # noqa: E402
 from r2b import final_reply, select_sources, tree_digest  # noqa: E402
 from r2b import out_dir as r2b_out_dir  # noqa: E402
 from r2b_analysis import newcombe_paired_ci, wilson_ci  # noqa: E402

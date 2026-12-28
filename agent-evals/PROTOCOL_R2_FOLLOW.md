@@ -20,7 +20,7 @@ Code:
 - `prose/r2_follow_arms.py`: every exact text below, receipts, reply audits.
 - `prose/r2_arms.py`: imported unchanged. Its sha256 stays `986f5bcbd23880a1` (PROTOCOL_R2 Appendix B).
 - R2-A completion and recovery (merged from branch `r2a-analysis-fix`): `mech/confirm_finish.py`,
-  `mech/r2_recover_grades.py`, the revised `mech/r2_analysis.py`, `R2_DEVIATIONS.md`.
+  `mech/r2_recover_grades.py`, the revised `mech/r2_analysis_revised.py` (named `mech/r2_analysis.py` until 27 Dec; D19), `R2_DEVIATIONS.md`.
 - Offline test: `mech/selftest_follow.py` (no network).
 
 ## 0. What changed from the previous draft
@@ -83,11 +83,11 @@ All tests are two-sided. Families are fixed in Section 8.
    - its `n_analysed` must equal the cohort size.
 
 The pre-declared order is the one in `R2_DEVIATIONS.md`: `confirm_finish.py`, then `r2_recover_grades.py`, then
-`r2_analysis.py`, then this `select`.
+`r2_analysis_revised.py`, then this `select`.
 
 ### 2.2 The cohort
 
-The cohort is the R2-A analysed set, computed by `r2_analysis.load`: per model x env cell, the first `target`
+The cohort is the R2-A analysed set, computed by `r2_analysis_revised.load`: per model x env cell, the first `target`
 eligible trunks by index whose contract is still v1 at t06.
 - Unforkable, ineligible and beyond-target trunks are excluded.
 - The models are those present in the run, so a fallback swap is consumed, not assumed.

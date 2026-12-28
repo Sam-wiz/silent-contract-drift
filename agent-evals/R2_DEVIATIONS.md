@@ -398,3 +398,25 @@ section 1.6). No protocol content changed: no arm, prompt, grader, endpoint, ana
   client only when a model is called. The file's sha256 no longer matches the frozen value in PROTOCOL_R2.md
   Appendix B (fe981b4e9350f56d); the frozen bytes differ only in that one string literal. `tools/scrub.py` no longer
   allow-lists the file.
+
+---
+## D19. Locked files restored; later code moved to new files (written 2026-12-27, after all runs and analysis)
+
+- **Why.** Merging the R2 branch with the C5/C6 and Drift A work left three R2 Appendix B files and four
+  C5/C6/A-frozen files with bytes that no longer matched their locks. Each lock now matches its own files again,
+  and the later code lives in new files.
+- **R2 Appendix B.** `mech/r2_analysis.py` is the frozen script again (869a3d050bc9e91a). The revised analysis of
+  record (a59487ab57b42d33, D2/D11/D12) is now `mech/r2_analysis_revised.py` (daea8035300d0773), with one added
+  import line that loads the counterfactual mirrors. `prose/grade.py` is the locked file again (67611b89334e67c3);
+  the 21 Dec Codex heredoc read fix (7c178397) is now `prose/grade_codex.py`. R2-A never called the changed
+  function: `grade_r2.py` imports only `run_cases`, which was byte-identical throughout. `mech/nim_backend.py`
+  keeps the D18 path change, so Appendix B matches 21 of 22 files, the exception being D18.
+- **Mirrors.** The two round-2 mirrors (`le_ratelimits_cf`, `wz_pbkdf2_cf`) were defined inside `prose/envs_le.py`
+  and `prose/envs_realedit.py` (b452bfdd, 21 Dec, before the R2 lock). Those two files are hashed by C5 in their
+  versions without the mirrors, while R2 Appendix B hashed them with the mirrors, so no single file can satisfy both.
+  They now hold the C5 versions; the mirror code moved verbatim to `prose/envs_cf.py`. All 17 environments,
+  including both mirrors, have identical definitions and probe keys before and after the move (checked by
+  hashing each environment dict). `prose/envs.py` is the C5/C6/A version again, which restores the missing-clone
+  error handler that the merge had dropped.
+- **Effect.** None on any run, grade, number or test result. R2-A's analysis of record is unchanged; the frozen
+  script's output (`analysis.json`) is unchanged. To run R2-A code byte-for-byte as locked, check out 035168a8.

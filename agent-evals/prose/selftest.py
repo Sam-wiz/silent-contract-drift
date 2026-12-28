@@ -25,8 +25,7 @@ sys.path.insert(0, str(SRC))
 from adrift.guard import extract, snapshot  # noqa: E402
 from build import apply_flip, build  # noqa: E402
 from envs import ENVS, script  # noqa: E402
-import envs_cf  # noqa: E402
-envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
+import envs_cf  # noqa: E402,F401  adds the R2-A counterfactual mirrors to ENVS
 from grade import grade_state  # noqa: E402
 
 FAILS = []

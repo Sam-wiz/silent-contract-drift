@@ -1,5 +1,11 @@
 # R2-A per-branch grades and verifier
 
+> **Note (2026-12-27).** File names changed, contents did not: the revised analysis that this README calls
+> `mech/r2_analysis.py` (a59487ab57b42d33) is now `mech/r2_analysis_revised.py` (daea8035300d0773: the same code
+> plus one import line that loads the two counterfactual mirrors, now kept in `prose/envs_cf.py`), and
+> `mech/r2_analysis.py` again holds the frozen script (869a3d050bc9e91a, as at 2ea2464f and 035168a8). To rerun
+> R2-A code exactly as locked, use a checkout of commit 035168a8. See D19 in `agent-evals/R2_DEVIATIONS.md`.
+
 This folder holds a compact release of the per-branch grades from the R2-A confirmatory experiment (pre-registered
 paired forks) in "Silent Contract Drift in Coding Agents". It also holds a standard-library script that recomputes
 the paper's R2-A numbers from these files and checks them against the paper.

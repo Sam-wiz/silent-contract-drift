@@ -1,15 +1,19 @@
-"""Codex read detection, revised (post-freeze). The frozen grade.py is unchanged; this module adds to it.
+"""Codex code-mode read detection with heredoc stripping (moved out of grade.py on 27 Dec 2026).
 
-grade.codex_exec_reads (frozen, C4 to C6 lock 67611b89) drops patch bodies before looking for a contract read.
-The revision here also drops heredoc bodies that are written to a file (`cat > f <<'EOF' ... EOF`): such a body
-is new file content, so a mention of the contract inside it is not a read. Used by the Codex read regrades
-(regrade6_reads.py, regrade7_reads.py), interrogate.py, grade6_reads.py, drive_tn.py and selftest_reads.py.
-Logged as deviation D13 for R2-A; the R2-A grader itself is reproduced from the frozen commit 035168a8.
+grade.py is hashed by the C5, C6, A and R2 freezes, so it stays byte-identical to the locked version.
+This module holds the later Phase 6 / Phase 7 parser (commit 7c178397): codex_exec_reads here also drops
+heredoc bodies that a shell command writes to a file (a mention of the contract there is not a read), and
+codex_task_count numbers turns the same way. Phase 6/7 regrades, interrogate.py, grade6.py and
+selftest_reads.py import from here. R2-A and C4-C6 never call these functions.
 """
 import json
 import re
+import sys
+from pathlib import Path
 
-from grade import READ_CMD  # frozen read-command pattern, shared
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grade import READ_CMD  # noqa: E402
+
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1")
 WRITE_REDIRECT = re.compile(r"(?<![0-9&=-])>{1,2}(?!&)(?!\s*/dev/null)|\btee\b")
@@ -51,8 +55,7 @@ def codex_task_count(raw: str) -> int:
 
 def codex_exec_reads(raw: str, contract: str) -> list:
     """Codex CLI >= 0.17x wraps shell commands in a JavaScript `exec` custom tool, which the adapter does not
-    parse. Count a turn as reading the contract when one of its `exec` calls runs a read command on it.
-    Same as grade.codex_exec_reads except that heredoc bodies written to files are dropped as well."""
+    parse. Count a turn as reading the contract when one of its `exec` calls runs a read command on it."""
     turn, out = 0, []
     for line in raw.splitlines():
         try:

@@ -5,7 +5,7 @@ model or NIM call, and nothing under results_r2/confirm is read or written.
     python3 test_r2_pipeline.py analysis cohort equiv obtain recover finish driver
 
 Sections:
-  analysis  r2_analysis.py on a hand-built results tree with hand-computed answers (primary, Holm, literal,
+  analysis  r2_analysis_revised.py on a hand-built results tree with hand-computed answers (primary, Holm, literal,
             complete-case, worst/best bounds, ITT, per-model, attrition + reasons + memorisation classes,
             Obtain and P(Propagate|Obtain), t12 secondaries with le probe-exposed, _cf real-value check,
             recovered-grade merge, error branches, completeness gate)
@@ -13,7 +13,7 @@ Sections:
             forced (then marked and written to analysis_r2a.INCOMPLETE.json); cap reached below target is accepted;
             a trunk whose t06 grade has no contract state (None) is unforkable in both the analysis and
             confirm_finish
-  equiv     the statistics equal the frozen r2_analysis.py (git 2ea2464f) when nothing crashed
+  equiv     the statistics of r2_analysis_revised.py equal the frozen r2_analysis.py (git 2ea2464f, restored at mech/r2_analysis.py) when nothing crashed
   obtain    r2_obtain_strict.span_hits_strict vs the frozen oss_agent.span_hits on real tool calls in built trees
   recover   r2_recover_grades.py grading real snapshot trees with the frozen grade_r2
   finish    confirm_finish.py completeness check, done flag, de-duplication with backup
@@ -34,8 +34,7 @@ PROSE = HERE.parent / "prose"
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(PROSE))
 from envs import ENVS  # noqa: E402
-import envs_cf  # noqa: E402
-envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
+import envs_cf  # noqa: E402,F401  R2-A counterfactual mirrors
 from grade_r2 import state_of  # noqa: E402
 import r2_arms  # noqa: E402
 
@@ -182,7 +181,7 @@ def build_synthetic(root, phase="syn", with_recovered=True):
 # ------------------------------------------------------------------ sections
 def test_analysis():
     print("[analysis]")
-    import r2_analysis as A
+    import r2_analysis_revised as A
     root = TMP / "syn"
     build_synthetic(root)
     COH = ["--models", M1, M2, "--envs", "le_ratelimits", "wz_pbkdf2", "wz_pbkdf2_cf", "le_ratelimits_cf"]
@@ -268,7 +267,7 @@ def test_analysis():
 def test_cohort():
     print("[cohort]")
     import confirm_finish as F
-    import r2_analysis as A
+    import r2_analysis_revised as A
     env = "le_ratelimits"
     base_args = lambda root, ph: ["--root", str(root), "--phase", ph, "--boot", "0", "--quiet"]  # noqa: E731
 
@@ -341,7 +340,7 @@ def test_equiv():
     print("[equiv]")
     import random
     import types
-    import r2_analysis as A
+    import r2_analysis_revised as A
     src = subprocess.run(["git", "show", "2ea2464f:agent-evals/mech/r2_analysis.py"], cwd=HERE, capture_output=True,
                          text=True, check=True).stdout
     F = types.ModuleType("r2_analysis_frozen")
@@ -477,7 +476,7 @@ def test_recover():
     check(s["graded_now"] == 0, "idempotent: second run grades nothing new")
     b = json.loads((root / phase / "model-one" / "le_ratelimits" / "t1" / "f" / "branch.json").read_text())
     check(b["grades"] == {}, "branch.json untouched")
-    import r2_analysis as A
+    import r2_analysis_revised as A
     out = A.main(["--root", str(root), "--phase", phase, "--boot", "0", "--quiet", "--allow-incomplete"])
     check(out["attrition"][f"{m}|le_ratelimits"]["branches"]["f"]["t10_recovered"] == 1, "analysis merges recovered grades")
     check(out["arm_rates"]["f"]["k"] == n, "recovered t10 v2 counts as Propagate = 1")

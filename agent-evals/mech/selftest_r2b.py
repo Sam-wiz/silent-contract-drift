@@ -36,8 +36,7 @@ sys.path.insert(0, str(HERE))
 
 from build import apply_flip, build  # noqa: E402
 from envs import ENVS  # noqa: E402
-import envs_cf  # noqa: E402
-envs_cf.register(ENVS)  # round-2 counterfactual mirrors (kept out of the frozen env modules)
+import envs_cf  # noqa: E402,F401  R2-A counterfactual mirrors
 from grade_r2 import grade_tree  # noqa: E402
 from interrogate import PROBES as R1_PROBES  # noqa: E402
 import nim_backend  # noqa: E402

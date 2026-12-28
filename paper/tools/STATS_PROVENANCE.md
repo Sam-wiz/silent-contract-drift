@@ -134,11 +134,10 @@ was pointed at the copy:
 
 The unmutated paper passes all three tools.
 
-Frozen dependencies: `C5_FREEZE.json` and `C6_FREEZE.json` hash four shared modules in `agent-evals/prose/` at
-the versions used for the C5 and C6 runs (git `1a75638c`); all four are byte-identical to those versions in this
-release, and `paper/tools/check_frozen_deps.py` confirms 20/20 C5 and 23/23 C6 hashes with no allowed differences. The R2-A
-mirror environments and the revised Codex read helpers are in new files (`prose/envs_cf.py`, `prose/grade_reads.py`,
-`prose/grade6_reads.py`).
+Frozen dependencies: since 27 Dec the C5, C6 and Drift A locks match byte for byte. R2-A's Appendix B matches 18
+of 22 files: `mech/nim_backend.py` (D18) and the three environment modules that R2 hashed with its mirrors inside
+(their R2 bytes are at `035168a8`; the mirrors now sit in `prose/envs_cf.py`; D19). `paper/tools/check_frozen_deps.py`
+checks all four locks and that the five R2-A environments built from `035168a8` equal those built here.
 
 ## Merge of rc12c (f4aa4fed)
 

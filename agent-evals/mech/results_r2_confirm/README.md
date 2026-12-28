@@ -1,5 +1,11 @@
 # R2-A confirmatory run: results bundle
 
+> **Note (2026-12-27).** File names changed, contents did not: the revised analysis that this README calls
+> `mech/r2_analysis.py` (a59487ab57b42d33) is now `mech/r2_analysis_revised.py` (daea8035300d0773: the same code
+> plus one import line that loads the two counterfactual mirrors, now kept in `prose/envs_cf.py`), and
+> `mech/r2_analysis.py` again holds the frozen script (869a3d050bc9e91a, as at 2ea2464f and 035168a8). To rerun
+> R2-A code exactly as locked, use a checkout of commit 035168a8. See D19 in `agent-evals/R2_DEVIATIONS.md`.
+
 > **Note (2026-12-24).** Two deviations were logged after unblinding and are not reflected in the text below,
 > which stops at D15: D16 (the bootstrap random streams of the two analysis scripts differ) and D17 (the run
 > stopped after 16:45 IST on 2026-12-21 and was restarted on 2026-12-23 at 00:13 and 03:32 IST; 379 of the 400

@@ -93,8 +93,8 @@ check, with an allow-list of reasons).
 counts and the post hoc environment-level sensitivity tests.
 `python3 -E -s paper/tools/make_abstract.py --check` confirms that
 `paper/ABSTRACT_ARXIV.txt` matches the LaTeX abstract.
-`python3 -E -s paper/tools/check_frozen_deps.py` checks every C5 and C6 freeze
-hash (see "Frozen dependencies" below).
+`python3 -E -s paper/tools/check_frozen_deps.py` checks every C5, C6, Drift A
+and R2-A freeze hash (see "Frozen dependencies" below).
 `python3 agent-evals/native-note/run_selftests.py` runs the built-in-note
 selftests, or skips them when the private environments are absent.
 
@@ -113,15 +113,17 @@ distillation per-case grades; the Gemma replay rows; head activations and the
 Exp D runner. Appendix "Artifact availability" of the paper maps each result to
 its files.
 
-**Frozen dependencies.** `C5_FREEZE.json` and `C6_FREEZE.json` hash the shared
-modules `agent-evals/prose/envs.py`, `envs_le.py`, `envs_realedit.py` and
-`grade.py` as they were at the C5 and C6 runs; those versions are at git
-`1a75638c`. All four are byte-identical to those versions here, so every
-hash matches. R2-A's two counterfactual mirror environments live in
-`prose/envs_cf.py` (registered by the R2 helpers), and the heredoc-stripping
-Codex read helpers in `prose/grade_reads.py` and `prose/grade6_reads.py`.
-`check_frozen_deps.py` verifies the hashes and allows no differences; R2-A's
-own pins are explained in `agent-evals/R2_FREEZE_ERRATA.md`.
+**Frozen dependencies.** Every locked file is byte-identical to its lock:
+C5 (20 hashes), C6 (23) and Drift A (16) match in full. R2-A's Appendix B
+matches 18 of 22: `mech/nim_backend.py` differs by its default client path
+(D18), and `prose/envs.py`, `envs_le.py` and `envs_realedit.py` keep the
+C5/C6/A bytes, because R2 hashed them with its two counterfactual mirrors
+inside. The mirrors now live in `prose/envs_cf.py`, the later Codex heredoc
+read fix in `prose/grade_codex.py` and the revised R2-A analysis in
+`mech/r2_analysis_revised.py` (D19). To run R2-A code exactly as locked, check
+out commit `035168a8`. `check_frozen_deps.py` checks all four locks and, for
+the three split files, that the R2-locked bytes are at `035168a8` and that the
+five R2-A environments are identical.
 
 ## Run a session yourself
 
