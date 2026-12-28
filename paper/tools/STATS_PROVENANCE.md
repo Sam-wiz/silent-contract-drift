@@ -164,4 +164,4 @@ rc12-fixes (2026-12-27): the OSS exposure screen intervals are printed rounded o
 above: 0/12 [0, 0.27], 3/12 [0.05, 0.58], 4/12 [0.09, 0.66] (this replaces the rounded-to-nearest correction
 noted above). C0 yield in the Limitations: 11 events, 8 repositories, 22,411 M1 candidates, 157 mined
 repositories, types T1 and T2 only (go rule needs three); source `agent-evals/drift-v2/C0_RUN_NOTES.md` and
-`c0/FUNNEL.md`, committed on main in bffb6559 and not on this branch until it is merged with main.
+`c0/FUNNEL.md`, committed in 67121eae (merged into main with PR #1).
