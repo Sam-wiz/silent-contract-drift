@@ -207,6 +207,8 @@ def main():
     table(st, names, "hook", "control")
     check("Hook guard vs Control, smaller models", "exact stratified", exact_stratified(st),
           "control repaired 3/21 and the hook guard 21/21 ($p=@$)")
+    check("Hook guard vs Control, smaller models (main text)", "exact stratified", exact_stratified(st),
+          "repaired 21/21 against 3/21 for control ($p=@$)")
     say("  Holm family, all clean non-twin rows (same function as results/stats.json):")
     fam = arm_tests([r for r in ROWS if r["grp"] != "twin"])
     for o in fam:
@@ -228,7 +230,9 @@ def main():
     names, st = strat(up, lambda r: (r["model"], r["env"]), lambda r: r["arm"] == "g", lambda r: r["arm"] != "g",
                       lambda r: r["j"]["pre_flip_fixed"])
     table(st, names, "notice", "other")
-    check("upstream replays", "exact stratified", exact_stratified(st), "against 12/12 with the notice ($p=@$")
+    check("upstream replays", "exact stratified", exact_stratified(st), "6/36 sessions, against 12/12 with the notice ($p=@$")
+    check("upstream replays (main text)", "exact stratified", exact_stratified(st),
+          "6/36 replayed-edit runs against 12/12 with the notice ($p=@$")
 
     # ---- [3] wz_pbkdf2 + bottle_hsts ---------------------------------------------------------------------
     say("\n[3] Werkzeug PBKDF2 + Bottle HSTS, strata = model x environment")
@@ -256,15 +260,18 @@ def main():
     table(st, names, "notice", "control")
     check("wz_pbkdf2 + bottle_hsts, repaired by the end", "exact stratified", exact_stratified(st),
           "4/24 sessions and with the notice 8/8 ($p=@$)")
+    check("wz_pbkdf2 + bottle_hsts, repaired by the end (main text)", "exact stratified", exact_stratified(st),
+          "real repositories they repaired 4/24 against 8/8 ($p=@$)")
 
     # ---- [4] C4 read-lease vs silent ---------------------------------------------------------------------
     say("\n[4] C4 read-lease vs silent (drift-v2/results/c4_main_analysis.json), paired")
     c4 = json.loads((AE / "drift-v2" / "results" / "c4_main_analysis.json").read_text())
     b, c = map(int, re.findall(r"\d+", c4["H3"]["discordant"]))
-    say(f"    H3: {c4['H3']['a_rate']} vs {c4['H3']['b_rate']}, discordant {b}:{c} (preregistered one-sided)")
-    check("C4 H3, one-sided as preregistered", "exact McNemar, one-sided", one_sided(b, c),
+    say(f"    H3: {c4['H3']['a_rate']} vs {c4['H3']['b_rate']}, discordant {b}:{c} (one-sided in the frozen protocol)")
+    check("C4 H3, one-sided as in the frozen protocol", "exact McNemar, one-sided", one_sided(b, c),
           "all favouring read-lease; exact McNemar $p=@$ one-sided")
-    check("C4 H3, two-sided", "exact McNemar", mcnemar(b, c), "one-sided as preregistered, $@$ two-sided")
+    check("C4 H3, two-sided", "exact McNemar", mcnemar(b, c), "one-sided as fixed in the frozen protocol, $@$ two-sided")
+    check("C4 H3, two-sided (main text)", "exact McNemar", mcnemar(b, c), "(29 discordant pairs to 0, $p=@$)")
     b, c = map(int, re.findall(r"\d+", c4["H3_repaired_by_end"]["discordant"]))
     check(f"C4 H3 by the end, {b}:{c}", "exact McNemar", mcnemar(b, c))
 
@@ -283,6 +290,9 @@ def main():
         b, c = [v for k, v in d.items() if k.endswith("_only")]
         say(f"    {phase} {arm}: pairs {d['pairs']}, discordant {b}:{c}")
         check(f"{phase} {arm}", "exact McNemar", mcnemar(b, c), at)
+        if (study, arm) == ("c6", "paired_direct"):
+            check(f"{phase} {arm} (main text)", "exact McNemar", mcnemar(b, c),
+                  "(13 and 15 discordant pairs to 0, $p=@$ and $@$", which=0 if phase == "c6s" else 1)
 
     # ---- [6] sign-off: pressure cues and fresh review ----------------------------------------------------
     say("\n[6] Pressure cues and fresh review, Haiku stale-unaware (prose/results7); source pairs and clusters")
@@ -668,7 +678,7 @@ def main():
         st.append((k, n, *kn(c, lambda r: r["fixed"])))
     table(st, names, "withdrawn", "clean")
     p = exact_stratified(st)
-    check("withdrawn vs clean Sonnet (Setup)", "exact stratified", p, "contracts from 0/6 to 6/6 ($p=@$")
+    check("withdrawn vs clean Sonnet (Setup; moved to the appendix, not printed in the main text)", "exact stratified", p)
     check("withdrawn vs clean Sonnet (App. leak)", "exact stratified", p, "to 6/6 (leaked), $p=@$ (exa")
     # Cued plus indirect prose/markdown (leaked 7/12: 6/6 cued and 1/6 indirect, REPORT section 13 gives only the
     # pooled indirect count; with every clean cell at 0 the stratified p does not depend on its split).
@@ -726,6 +736,10 @@ def main():
           "environment-level sign tests: $p=@$--$")
     check("C6 environment-level sign tests, largest", "sign test", max(c6_sign),
           "sign tests: $p=0.125$--$@$, 0.125")
+    check("C6 environment-level sign tests, smallest (main text)", "sign test", min(c6_sign),
+          "environment-level sign tests give $p=@$--$")
+    check("C6 environment-level sign tests, largest (main text)", "sign test", max(c6_sign),
+          "sign tests give $p=0.125$--$@$")
     check("smallest sign test over four environments (4:0)", "sign test", mcnemar(4, 0),
           "no sign test can fall below $p=@$")
 
@@ -742,6 +756,33 @@ def main():
     say(f"    probe value: distilled {kd}/{nd}, control {kc}/{nc}")
     check("distilled vs control, probe value", "Fisher (pooled; one model)", fisher(kd, nd, kc, nc),
           "(8/8 vs 2/8, $p=@$)")
+
+    # ---- [20] Study A: live read-lease vs concurrent silent arm ------------------------------------------
+    say("\n[20] Study A, read-lease vs silent, paired by fixture cell (drift-v2/results/a/a_scores.jsonl)")
+    ar = [json.loads(x) for x in (AE / "drift-v2" / "results" / "a" / "a_scores.jsonl").read_text().splitlines() if x.strip()]
+    a_two, a_one, a_sign = [], [], []
+    for stv in ("5S", "6S"):
+        L = {x["cell"]: x for x in ar if x["arm"] == f"A{stv}-lease"}
+        S = {x["cell"]: x for x in ar if x["arm"] == f"A{stv}-silent"}
+        ks = sorted(set(L) & set(S))
+        b = sum(L[k]["timely"] and not S[k]["timely"] for k in ks)
+        c = sum(S[k]["timely"] and not L[k]["timely"] for k in ks)
+        envd = defaultdict(int)
+        for k in ks:
+            envd[L[k]["env"]] += int(L[k]["timely"]) - int(S[k]["timely"])
+        pos, neg = sum(v > 0 for v in envd.values()), sum(v < 0 for v in envd.values())
+        say(f"    {stv}: {len(ks)} pairs, discordant {b}:{c}; environments {pos}:{neg} ({len(envd) - pos - neg} tied)")
+        a_two.append(mcnemar(b, c)); a_one.append(one_sided(b, c)); a_sign.append(mcnemar(pos, neg))
+    assert len(set(a_two)) == 1 and len(set(a_one)) == 1 and len(set(a_sign)) == 1, "strata differ; print both"
+    check("Study A lease vs silent, two-sided (abstract)", "exact McNemar", a_two[0],
+          "for a concurrent silent arm (two-sided exact McNemar $p=@$")
+    check("Study A environment sign test (abstract)", "sign test", a_sign[0],
+          "(environment-level sign test $p=@$)")
+    check("Study A lease vs silent, two-sided", "exact McNemar", a_two[0],
+          "per stratum (exact McNemar, two-sided $p=@$)")
+    check("Study A lease vs silent, one-sided (frozen gate, deviation note)", "exact McNemar, one-sided", a_one[0],
+          "the one-sided version of this test ($p=@$;")
+    check("Study A environment sign test", "sign test", a_sign[0], "in each stratum (sign test $p=@$)")
 
     # ---- coverage: every printed p-value is checked, verified elsewhere, or listed ------------------------
     say("\n[coverage] Every $p=...$, $p\\le...$ and $p<...$ in main.tex")

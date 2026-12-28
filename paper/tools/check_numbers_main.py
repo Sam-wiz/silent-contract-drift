@@ -39,24 +39,11 @@ DEFAULT_SOURCES = [  # result files the main text cites
 ]
 # Main-text numbers with no token in the appendices or result files, and why each is legitimate.
 ALLOW = {
-    "0.233": "Table 5: one-sided 95% Clopper-Pearson lower bound for 12/32 (counts in c5_analysis.json)",
-    "0.433": "Table 5: Clopper-Pearson lower bound for 19/32 (counts in c6_analysis.json)",
-    "0.699": "Table 5: Clopper-Pearson lower bound for 27/32 (counts in c5_analysis.json)",
-    "0.829": "Table 5: Clopper-Pearson lower bound for 16/16",
     "96": "sum of the four C4 pull arms, 32 + 32 + 16 + 16 (c4_main_analysis.json)",
-    "104": "main-run change-timed reminder sessions that repaired (105 re-read, one Generic-note failure; clean_rows.json)",
-    "107": "sum of the control rows of the By-end column of the timing table (appendix)",
-    "148": "116 constructed + 12 bottle_limits + 20 real-edit notice sessions that repaired",
-    "149": "117 + 12 + 20 notice sessions",
-    "679": "stale-unaware Claude Code sign-off replies with a recorded read (prose/analysis7.py load())",
-    "1.9": "mantissa of the C4 one-sided p (1.9e-9), checked at its anchor by rebuild_stats.py block [4]",
     "3.7": "mantissa of the C4 two-sided p (3.7e-9), checked at its anchor by rebuild_stats.py block [4]",
-    "4,700": "length of the vendored bottle.py (4,700 lines), a property of the upstream file",
     "200": "approximate contract length in tokens (about 200), a description",
     "435": "cited from the related-work paper (37% of 435 reports), not a result of this paper",
-    "128": "number of commit subjects the C6 agent sees (C6 design; drift-v2/c6_envs.py), a design constant",
-    "22,411": "C0 first-stage (M1) candidate commits; drift-v2/C0_RUN_NOTES.md and c0/FUNNEL.md (commit 67121eae)",
-    "157": "C0 mined repositories (80 tier A, 77 tier B); drift-v2/C0_RUN_NOTES.md (commit 67121eae)",
+    "6.25": "Study A frozen margin P3 in agent-evals/drift-v2/A_PROTOCOL.md (6.25 percentage points = 2 of 32 cells), a protocol constant",
 }
 
 
