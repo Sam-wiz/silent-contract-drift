@@ -155,7 +155,7 @@ Infrastructure only; arms, data, hyperparameters and criteria are unchanged.
 
 ## Amendment 3 (2026-12-22, before any seed-1 test evaluation)
 
-- **What happened.** The first `train select --seed 1` attempt (2026-12-19) stopped at round-0 training step 12 of 70, when a `forward_backward` call timed out and the training call had no retry. The free session closed and its weights were lost. A secondary bug in session cleanup (`close()` on a sampler that was never created) is also fixed. No seed-1 session had been sampled.
+- **What happened.** The first `train select --seed 1` attempt (2026-12-19) stopped at round-0 training step 12 of 36 (corrected 2026-12-23: the original text said "of 70", which is the always-reread step count; selective round 0 trains 71 sessions, batch 4, 2 epochs = 36 steps), when a `forward_backward` call timed out and the training call had no retry. The free session closed and its weights were lost. A secondary bug in session cleanup (`close()` on a sampler that was never created) is also fixed. No seed-1 session had been sampled.
 - **Change.** Training calls (`forward_backward`, `optim_step`) now retry 20 times with back-off capped at 10 minutes, like sampling (`sampler.py`, hash `36f96550e3dca2e5`; `fw_agent.py`, hash `ada7e17d11f4d65b`). A retried `forward_backward` may apply its batch twice if the timed-out call had in fact completed; each step's retry count is logged in `train.jsonl` and reported. Arms, data, filters, settings and the decision rule are unchanged.
 - **Rerun.** Seed 1 of selective training is rerun from scratch; the aborted log and partial `train.jsonl` are kept under `selective/results/aborted/select-s1-attempt1/` and not used. Always-reread seed 1 runs afterwards. Seed 0 results (both arms) were completed before this amendment and are not rerun.
 
@@ -183,7 +183,7 @@ These analyses were added after seed-0 and selective seed-1 test results were se
 ## Note added 2026-12-23 (after external review)
 
 - Amendments 1–5 were first committed to git together with the results (1f35c104). Their dates are as written at the time; git does not independently confirm them.
-- Line "reported as a negative result in an appendix and does not enter the main text": every public draft from 1f35c104 (the results commit) through 197f7875 carried the result in the main text (abstract, contributions, a main-text section and the Discussion), which broke this rule. Fixed in dfc94f06: the full section is now an appendix ("Training the check into the model (preregistered negative result)"). The main text keeps one sentence each in the abstract, introduction and Discussion pointing to it, with no numbers.
+- Line "reported as a negative result in an appendix and does not enter the main text": every public draft from 1f35c104 (the results commit) through 197f7875 carried the result in the main text (abstract, contributions, a main-text section and the Discussion), which broke this rule. Fixed in dfc94f06: the full section is now an appendix ("Training the check into the model (preregistered negative result)"). The main text keeps one sentence each in the abstract, introduction and Discussion pointing to it, with no numbers. (In the merged paper the abstract has no pointer, to keep it within the arXiv length limit; the introduction and Discussion keep theirs.)
 - Results are now reproducible from the repository: `finetune/selective/released/` holds per-session score rows (no transcripts) and SHA-256 sums of every raw log; `SCD_RELEASED=1 python3 criteria.py` reproduces the decision exactly.
 
 ## Amendment 6 (2026-12-23): ownership-line control, specified before any model call
@@ -202,3 +202,12 @@ Post hoc, like Amendment 5. It **does not change the preregistered decision**, a
 - **Secondary (reported, not decision rules).** Exact two-sided McNemar on the 28 change sessions for C vs B, C vs D, C vs A and B vs A. Needless rewrites and regressions on the 12 harmless-edit and no-edit sessions for every condition. Noticing class counts for every condition.
 - **Code.** `selective/posthoc_e.py` (hash `18c596cf8b3b323d`) runs it; `selective/posthoc_e_score.py` (hash `a6519bf287dd0d66`) scores it. `harness.py`, `pipeline.py`, `sampler.py`, `metrics.py` and `noticing.py` are unchanged.
 - **Budget.** Free tier only, in-session sampling only, through `fwq`. Expected about 3–4 hours (training plus 160 rounds and 160 test runs). If the session drops, the attempt is archived under `selective/results/aborted/posthoc-e-attemptN/` and rerun from scratch, at most three attempts.
+
+## Note added 2026-12-23 (after all runs): metrics.py hash
+
+The Files table lists `metrics.py` as `e49329dac878de4e`. The released file is `60be8c4d1691a22c`. Commit 71b14a9e
+(2026-12-23 01:35 IST) changed only its loader: `load()` now reads the
+released per-session rows in `released/<tag>.jsonl` when the raw logs are absent or `SCD_RELEASED=1`, and a helper
+`available()` was added. `score()` and the other measures are unchanged. Amendment 6's "`metrics.py` unchanged"
+refers to this loader-only version. Every other hash in this file matches the released code (`pipeline.py` and
+`sampler.py` at their latest amendment hashes).

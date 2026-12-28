@@ -61,6 +61,27 @@ ZERO_UUID = b"00000000-0000-0000-0000-000000000000"
 USER_IDS = re.compile(rb'("creator_user_id"\s*:\s*")user-(?!0+")([A-Za-z0-9]+)')
 
 
+# Home-directory paths other than the placeholders above. These are reported by
+# --check and never rewritten (a real path has no same-length placeholder), so
+# remove them by hand. Allowed files must say why.
+HOME_PATHS = re.compile(rb"/Users/(?!(?:researcher1|someone|name|Shared)/)[A-Za-z][A-Za-z0-9._-]*/")
+HOME_ALLOW = {
+    # Third-party public text (an issue log quoted in the public corpus), not the operator's path.
+    "legacy/align-chat-codex/evidence/public-corpus/cache/4c043694d88b0fae34dcbe13f86f9efb8fbcbd2cb8b3605950bb54347df40835",
+    # Third-party public text: GitHub issue bodies quoted by the OSS opportunity screen (paths of the issue authors),
+    # not the operator's path.
+    "agent-evals/oss-screen/data/with_issue_am01.jsonl",
+}
+
+
+# Files in which the PAIRS strings are intended and must stay. Narrow on purpose: list a file only with a reason.
+PAIRS_ALLOW = {
+    # Maps an old git author identity to Samrudh Vandakudari for `git log --use-mailmap`; the mapping needs the
+    # old identity verbatim, so scrubbing it would break the file. Applies to --check and --worktree only.
+    ".mailmap",
+}
+
+
 # Strings the owner approved for publication (author contact in the paper).
 # They contain a scrubbed substring, so hide them during replacement.
 ALLOW = [b"sam" b"rudhvvandakudri2005@gmail.com"]
@@ -105,6 +126,15 @@ def worktree(write: bool) -> int:
         if split:
             print(f"{path}: {split} split username fragment(s); fix by hand")
             n += split
+        home = len(HOME_PATHS.findall(data))
+        if home and path in HOME_ALLOW:
+            print(f"allowed home path ({home}): {path}")
+        elif home:
+            print(f"home path ({home}), remove by hand: {path}")
+            hits += home
+        if n and path in PAIRS_ALLOW:
+            print(f"allowed name mapping ({n}): {path}")
+            n = 0
         if n:
             hits += n
             if write:

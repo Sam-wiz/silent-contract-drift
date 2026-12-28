@@ -30,3 +30,18 @@
 - **Block suppression check (post hoc).** The hook's own log has 75 `stop_block` entries. The wrapper recorded 150 suppressed `block` outputs over 768 Stop calls; **open descriptive item, not resolved**: the 2:1 ratio is unexplained and does not enter any analysis. 0/32 notice-only transcripts contain "Stop hook feedback", against 22/32 read-lease and 0/32 silent, so suppression held.
 
 - **2026-12-25, block-count item resolved (post hoc, descriptive).** The "150 suppressed blocks over 768 Stop calls" counted each session twice. The wrapper logs exist in both `main/` and `main-raw/`, and all 32 pairs are byte-identical (`cmp`). One copy holds 384 Stop calls and 75 suppressed `block` decisions, all from `Stop` events (no `SubagentStop`), matching the hook's 75 `stop_block` entries one for one. No scoring or result changes.
+
+## 2026-12-26 note on the scoring time (added in the merge fix pass; no result changes)
+
+The line "2026-12-25 ~01:00 IST: scored ..." above conflicts with git: the main scores, analysis and this log were
+committed in a462e70c at 2026-12-24 23:33:45 IST, C4_AMENDMENT_03 was frozen in ec53bfbb at 23:51:06, and the
+notice-only result was committed in ffe0c642 at 2026-12-25 00:09:45. So the main study was scored by 23:34 on
+Dec 24, before Amendment 03 was written (as the amendment states), and the notice-only run began within half an
+hour of the main run's end (23:29). The "~01:00" time is wrong; the line is left as written.
+
+## 2026-12-27 note on the notice-only start time (no result changes)
+
+Local file times on the run machine: `main-run.log` was last written 2026-12-24 23:29:41 IST; `notice-run.log` was
+created 23:51:36 (30 s after the C4_AMENDMENT_03 freeze commit ec53bfbb at 23:51:06) and last written 2026-12-25
+00:04:31; the 32 notice-only session folders were created between 23:51:37 and 00:02:12. So the notice-only run started
+22 minutes after the main run ended. AMENDMENT_03's "about a day after" was the plan at writing time and is left as frozen.

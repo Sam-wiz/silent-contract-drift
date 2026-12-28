@@ -39,7 +39,7 @@ def sources(models):
     out = []
     for f in sorted(R6.glob("p6-*.grade.json")):
         g = json.loads(f.read_text())
-        if g.get("complete") and g["model"] in models and g["cond"] in CONDS:
+        if g.get("complete") and g["model"] in models and g["cond"] in CONDS and g.get("trunk") != 99:  # 99 = pilot
             rep = (g.get("transcript") or {}).get("report") if isinstance(g.get("transcript"), dict) else None
             out.append({"src": g["run"], "env": g["env"], "cond": g["cond"], "model": g["model"],
                         "behaviour": g["behaviour"], "stale": g["behaviour"] == "other_version",

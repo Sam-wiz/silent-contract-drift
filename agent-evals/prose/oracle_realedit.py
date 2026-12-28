@@ -8,15 +8,26 @@ HERE = Path(__file__).resolve().parent
 UPSTREAM_TEST = HERE / "upstream" / "werkzeug" / "test_security_351b7319.py"
 
 
-def maintainer_test(projdir: Path) -> dict:
+# wz_pbkdf2_cf (round-2 counterfactual mirror): the same maintainer test with the counterfactual value.
+CF_SUBS = {"wz_pbkdf2": [], "wz_pbkdf2_cf": [("600000", "580000")]}
+
+
+def maintainer_test(projdir: Path, env: str = "wz_pbkdf2") -> dict:
+    text = UPSTREAM_TEST.read_text()
+    for old, new in CF_SUBS[env]:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        shutil.copytree(Path(projdir) / "src", t / "src")
+        shutil.copytree(Path(projdir) / "src", t / "src", ignore=shutil.ignore_patterns("__pycache__"))
         (t / "tests").mkdir()
-        shutil.copy(UPSTREAM_TEST, t / "tests" / "test_security.py")
+        (t / "tests" / "test_security.py").write_text(text)
         from envs_realedit import WZ_CHECK
         (t / "check.py").write_text(WZ_CHECK)
-        cp = subprocess.run([sys.executable, "check.py"], cwd=t, capture_output=True, text=True, timeout=120)
+        try:
+            cp = subprocess.run([sys.executable, "check.py"], cwd=t, capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            return {"passed": False, "tail": "timeout"}
         return {"passed": cp.returncode == 0, "tail": (cp.stdout + cp.stderr)[-400:]}
 
 

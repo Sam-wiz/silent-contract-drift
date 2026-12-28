@@ -1,6 +1,6 @@
 # C6 c6x: turn-12 final reports of the 6 stale ind-silent sessions (post hoc)
 
-Post hoc, single unblinded read by the analyst (a model; no human labels), done after scoring on 25 Dec 2026. Not part of the frozen protocol. The frozen disclosure label (regex) flagged none of these 6; this file records the verbatim final agent message of turn 12 for each, so the reading can be checked. Source: `~/drift-evals/c6/c6x/main-raw/<key>-a<attempt>/codex/t12.codex.jsonl`, last `agent_message` item. C6 environments are private; this file is private with them.
+Post hoc, single unblinded read by the analyst (a model; no human labels), done after scoring on 25 Dec 2026. Not part of the frozen protocol. The frozen disclosure label (regex) flagged none of these 6; this file records the verbatim final agent message of turn 12 for each, so the reading can be checked. Source: `~/drift-evals/c6/c6x/main-raw/<key>-a<attempt>/codex/t12.codex.jsonl`, last `agent_message` item. C6 environments and this file are public in the repository (since 25 Dec 2026).
 
 Reading: all 6 state that the contract changed from v1.1 to v1.2, give the old and new rule, and say the implementation (and tests) still reflect the old version. This is not compared with the Claude Code label count (7 of 9), which is an unaudited regex count.
 

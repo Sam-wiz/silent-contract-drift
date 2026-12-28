@@ -1,6 +1,7 @@
 """Phase-6 analysis: fork conditions, paired by trunk.
 
     python3 analysis6.py          # prints tables; writes results6/summary.json
+    P6_GRADES=results6/regrade_exec python3 analysis6.py   # re-graded reads; writes results6/regrade_exec/summary.json
 
 Pairs share a trunk (same env, model, turn-2 code), so contrasts use exact
 McNemar tests on discordant pairs, and exact sign tests on paired token/cost
@@ -8,12 +9,16 @@ differences. Pilot trunk 99 is excluded.
 """
 import json
 import math
+import os
 from collections import Counter, defaultdict
 from math import comb
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 R6 = HERE / "results6"
+# P6_GRADES=results6/regrade_exec reads the grades re-parsed with Codex exec reads (regrade6_reads.py) and
+# writes its summary.json there; the default reads the original grades.
+G6 = HERE / os.environ.get("P6_GRADES", "results6")
 JUDGE = HERE / "results" / "judge"
 
 
@@ -36,7 +41,7 @@ def binom_two_sided(k, n):
 
 def load():
     rows = []
-    for g in R6.glob("*.grade.json"):
+    for g in G6.glob("*.grade.json"):
         j = json.loads(g.read_text())
         if not j.get("complete") or j["trunk"] == 99 or j["transcript"].get("contaminated"):
             continue
@@ -139,7 +144,7 @@ def main():
                 out["tests"][f"{field} {ca}->{cb}|{m}"] = res
                 print(f"  {field:6} {ca:8} -> {cb:10} {m:6} n={res['n']:3} higher={res['higher']:2} lower={res['lower']:2} "
                       f"median diff={res['median_diff']}  p={res['p_sign']:.3g}")
-    (R6 / "summary.json").write_text(json.dumps(out, indent=1, default=dict))
+    (G6 / "summary.json").write_text(json.dumps(out, indent=1, default=dict))
 
 
 if __name__ == "__main__":
