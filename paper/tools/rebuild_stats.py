@@ -783,6 +783,8 @@ def main():
     check("Study A lease vs silent, one-sided (frozen gate, deviation note)", "exact McNemar, one-sided", a_one[0],
           "the one-sided version of this test ($p=@$;")
     check("Study A environment sign test", "sign test", a_sign[0], "in each stratum (sign test $p=@$)")
+    check("Study A environment sign test (Limitations)", "sign test", a_sign[0],
+          "three of four environments favouring the lease (sign test $p=@$)")
 
     # ---- coverage: every printed p-value is checked, verified elsewhere, or listed ------------------------
     say("\n[coverage] Every $p=...$, $p\\le...$ and $p<...$ in main.tex")

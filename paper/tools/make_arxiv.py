@@ -37,7 +37,7 @@ Authors: Samrudh Vandakudari, Pranav Aggarwal
 Primary category: cs.SE
 Cross-lists: cs.LG, cs.AI
 License (proposed; Samrudh decides at submission): CC BY 4.0
-Comments: code, data and preregistrations at https://github.com/Sam-wiz/silent-contract-drift
+Comments: code, data and frozen protocols at https://github.com/Sam-wiz/silent-contract-drift
 Source: compile main.tex with pdflatex (bibliography supplied as main.bbl; no shell-escape)
 
 Abstract ({len(abstract)} characters):
