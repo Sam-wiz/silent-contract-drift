@@ -173,3 +173,34 @@ checks it against the frozen `A_REPORT.json`; it must end with `RESULT: all reco
 `A_REPORT.json` are reference sources for `check_numbers_main.py` and `check_numbers_v2.py`. The released rows
 replace the run's home directory with `<RUN_ROOT>` (see `results/a/MANIFEST.json`); no count depends on that path.
 The frozen `check_numbers.py` is unchanged.
+
+## C7 (added for v2.4)
+
+C7 is the randomized one-sentence pointer study (frozen protocol `agent-evals/drift-v2/c7/C7_PROTOCOL.md`;
+freeze record `C7_FREEZE.json`, sha256 `05292b346f3d38c159ad44298a81b4401d9615644a68effa8e6e1421b00a860d`,
+committed in the private run repository at 8d9d055 before any model call). Codex was scored under
+`C7_DEVIATION_01.md` (sha256 `29a1fdb7fec3500051bb64c67dbe8857f10ebe9f5bfe1df63ad531defc9749ff`), written before
+any Codex result was read; `C7_LOCK.md` (sha256 `1491bfb68dac828cddb810dded314850c8b394daa88636dec6b2d5c8ff28d42c`)
+records the result hashes at lock time.
+
+Every printed C7 number traces to `agent-evals/drift-v2/c7/results/c7_analysis.json`, sha256
+`1052abc2dc35cb489eace3b2cd058051fdceee61721fbd29f59e2aee66342247` (identical to the lock). Score rows: the lock
+hashes are `251b3a07…f932ff202` (c7s) and `c5381b27…6739b839` (c7x). The released copies replace the run's home
+directory in the `read_log` field with `~/` and hash to `e22b4d678a1beaab…` (c7s) and `e46dc69745ee012c…` (c7x); no
+score field changed. `python3 -I agent-evals/drift-v2/c7/c7_recount.py` reruns the frozen `analyze_rows`
+on the released rows and reproduces the analysis file byte for byte (it ends `RESULT: recount matches`).
+
+| Printed | Source key in `c7_analysis.json` | Rebuilt by |
+| --- | --- | --- |
+| 22/32 → 32/32 timely, Claude Code | `c7s.chg-nocue.timely_itt`, `c7s.primary.{both,c_cue_only}` | rebuild_stats [21] |
+| 0/32 → 32/32 timely, Codex | `c7x.chg-nocue.timely_itt`, `c7x.primary.c_cue_only` | rebuild_stats [21] |
+| $p=0.0020$, $p=4.7\times10^{-10}$ | `c7{s,x}.primary.mcnemar_p` (exact two-sided McNemar on b/c) | rebuild_stats [21] |
+| sign-flip $p=0.016$, $0.0078$ | environment-level differences, recomputed from score rows | rebuild_stats [21] |
+| LOEO counts and $p$ | leave-one-environment-out, recomputed from score rows | rebuild_stats [21] |
+| repaired by end 24/32 and 32/32 | `c7{s,x}.chg-nocue.repaired_by_end_itt` | rebuild_stats [21] (discordant 0:8 and 0:0 with 32/32 pointed) |
+| no spurious edits in sham pairs (16/16 kept v1 at turn 9 and at the end, per system) | `c7{s,x}.sham_cue_harm` | rebuild_stats [21] assert |
+| exploratory 10, 10, 12, 8 to 0 (Claude Code) | `c7s.exploratory` | rebuild_stats [21] |
+
+The C7 McNemar test is a randomization test over the fixed eight-environment panel; generalisation statements
+rest on the sign-flip and LOEO results (as stated in the analysis file's `note`). The 0/77 and 4/152 generic-notice
+counts in the C7 paragraph are the existing open-weight counts (Supplement, open-weight section), not C7 data.

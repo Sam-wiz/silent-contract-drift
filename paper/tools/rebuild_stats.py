@@ -775,7 +775,7 @@ def main():
         a_two.append(mcnemar(b, c)); a_one.append(one_sided(b, c)); a_sign.append(mcnemar(pos, neg))
     assert len(set(a_two)) == 1 and len(set(a_one)) == 1 and len(set(a_sign)) == 1, "strata differ; print both"
     check("Study A lease vs silent, two-sided (abstract)", "exact McNemar", a_two[0],
-          "for a concurrent silent arm (two-sided exact McNemar $p=@$")
+          "for a concurrent silent arm (exact McNemar $p=@$")
     check("Study A environment sign test (abstract)", "sign test", a_sign[0],
           "(environment-level sign test $p=@$)")
     check("Study A lease vs silent, two-sided", "exact McNemar", a_two[0],
@@ -785,6 +785,74 @@ def main():
     check("Study A environment sign test", "sign test", a_sign[0], "in each stratum (sign test $p=@$)")
     check("Study A environment sign test (Limitations)", "sign test", a_sign[0],
           "three of four environments favouring the lease (sign test $p=@$)")
+
+    # ---- [21] C7: a bare pointer to the contract, randomized within matched pairs ------------------------
+    say("\n[21] C7, pointer vs none, paired by fixture (drift-v2/c7/results/c7_<sys>_scores.jsonl, cond == chg)")
+
+    def signflip(d):
+        """Two-sided exact sign-flip test on environment-level paired differences."""
+        obs, n, hit = abs(sum(d)), len(d), 0
+        for m in range(2 ** n):
+            hit += abs(sum(v if (m >> i) & 1 else -v for i, v in enumerate(d))) >= obs
+        return hit / 2 ** n
+
+    c7 = {}
+    for sy in ("c7s", "c7x"):
+        rows = [json.loads(x) for x in (AE / "drift-v2" / "c7" / "results" / f"c7_{sy}_scores.jsonl").read_text().splitlines() if x.strip()]
+        P = {cu: {x["group"]: x for x in rows if x["cond"] == "chg" and x["cue"] == cu} for cu in ("cue", "nocue")}
+        ks = sorted(set(P["cue"]) & set(P["nocue"]))
+        sham = [x for x in rows if x["cond"] == "sham"]
+        assert len(sham) == 16 and all(x["sham_kept_v1_t09"] and x["sham_kept_v1_end"] for x in sham), sy  # "no spurious edits"
+        assert len(ks) == 32 and len(P["cue"]) == 32 and len(P["nocue"]) == 32, sy
+
+        def disc(f):
+            b = sum(bool(P["nocue"][k][f]) and not P["cue"][k][f] for k in ks)
+            c = sum(bool(P["cue"][k][f]) and not P["nocue"][k][f] for k in ks)
+            return b, c
+        b, c = disc("timely")
+        envd = defaultdict(int)
+        for k in ks:
+            envd[P["cue"][k]["base"]] += int(P["cue"][k]["timely"]) - int(P["nocue"][k]["timely"])
+        loeo = {}
+        for e in sorted(envd):
+            kk = [k for k in ks if P["cue"][k]["base"] != e]
+            bb = sum(P["nocue"][k]["timely"] and not P["cue"][k]["timely"] for k in kk)
+            cc = sum(P["cue"][k]["timely"] and not P["nocue"][k]["timely"] for k in kk)
+            loeo[e] = (bb, cc, mcnemar(bb, cc))
+        ex = {f: disc(f) for f in ("read_by_t9", "t09_post_ok", "read_t7_9_before_first_edit", "repaired_by_end")}
+        tn = sum(bool(P["nocue"][k]["timely"]) for k in ks); tc = sum(bool(P["cue"][k]["timely"]) for k in ks)
+        say(f"    {sy}: timely none {tn}/32, pointer {tc}/32; discordant {b}:{c}; env D {dict(envd)}")
+        say(f"    {sy}: LOEO {loeo}")
+        say(f"    {sy}: exploratory {ex}")
+        c7[sy] = dict(b=b, c=c, p=mcnemar(b, c), sf=signflip(list(envd.values())), loeo=loeo, ex=ex, tn=tn, tc=tc)
+    s7, x7 = c7["c7s"], c7["c7x"]
+    assert (s7["tn"], s7["tc"], x7["tn"], x7["tc"]) == (22, 32, 0, 32), "C7 counts changed; update the text"
+    check("C7 Claude Code pointer vs none (main text)", "exact McNemar", s7["p"], "(exact McNemar $p=@$ and $p=@$)", which=0)
+    check("C7 Codex pointer vs none (main text)", "exact McNemar", x7["p"], "(exact McNemar $p=@$ and $p=@$)", which=1)
+    check("C7 Claude Code env sign-flip (main text)", "sign-flip", s7["sf"], "sign-flip tests ($p=@$, $p=@$)", which=0)
+    check("C7 Codex env sign-flip (main text)", "sign-flip", x7["sf"], "sign-flip tests ($p=@$, $p=@$)", which=1)
+    check("C7 Claude Code pointer vs none (appendix)", "exact McNemar", s7["p"], "($b=0$, $c=10$, exact McNemar $p=@$;")
+    check("C7 Codex pointer vs none (appendix)", "exact McNemar", x7["p"], "($b=0$, $c=32$, $p=@$;")
+    check("C7 Claude Code env sign-flip (appendix)", "sign-flip", s7["sf"], "(one tie; sign-flip $p=@$)")
+    check("C7 Codex env sign-flip (appendix)", "sign-flip", x7["sf"], "and all eight for Codex ($p=@$)")
+    L = s7["loeo"]
+    assert {L[e][:2] for e in ("commission", "grading", "helpdesk", "overtime")} == {(0, 9)}
+    assert L["transit"][:2] == (0, 10) and {L[e][:2] for e in ("leave", "parking", "returns")} == {(0, 8)}
+    assert {v[:2] for v in x7["loeo"].values()} == {(0, 28)}
+    check("C7 LOEO Claude Code, c=9", "exact McNemar", L["commission"][2], "or overtime gives 9 discordant pairs to 0 ($p=@$)")
+    check("C7 LOEO Claude Code, c=10", "exact McNemar", L["transit"][2], "dropping transit 10 to 0 ($p=@$)")
+    check("C7 LOEO Claude Code, c=8", "exact McNemar", L["leave"][2], "parking or returns 8 to 0 ($p=@$)")
+    check("C7 LOEO Codex, c=28", "exact McNemar", x7["loeo"]["leave"][2], "every drop gives 28 to 0 ($p=@$)")
+    E = s7["ex"]
+    assert E["read_by_t9"] == (0, 10) and E["t09_post_ok"] == (0, 10)
+    assert E["read_t7_9_before_first_edit"] == (0, 12) and E["repaired_by_end"] == (0, 8)
+    assert x7["ex"]["repaired_by_end"] == (0, 0)
+    assert {x7["ex"][f] for f in ("read_by_t9", "t09_post_ok", "read_t7_9_before_first_edit")} == {(0, 32)}
+    check("C7 exploratory read t7-9, Claude Code", "exact McNemar", mcnemar(*E["read_by_t9"]), "contract read in turns 7--9, 10 to 0 ($p=@$)")
+    check("C7 exploratory turn-9 cases, Claude Code", "exact McNemar", mcnemar(*E["t09_post_ok"]), "turn-9 tree, 10 to 0 ($p=@$)")
+    check("C7 exploratory read before first edit, Claude Code", "exact McNemar", mcnemar(*E["read_t7_9_before_first_edit"]), "first edit of those turns, 12 to 0 ($p=@$)")
+    check("C7 exploratory repaired by end, Claude Code", "exact McNemar", mcnemar(*E["repaired_by_end"]), "repaired by the end, 8 to 0 ($p=@$)")
+    check("C7 exploratory first three, Codex", "exact McNemar", mcnemar(0, 32), "the first three are 32 to 0 ($p=@$)")
 
     # ---- coverage: every printed p-value is checked, verified elsewhere, or listed ------------------------
     say("\n[coverage] Every $p=...$, $p\\le...$ and $p<...$ in main.tex")
