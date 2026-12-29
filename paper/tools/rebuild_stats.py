@@ -740,6 +740,9 @@ def main():
           "environment-level sign tests give $p=@$--$")
     check("C6 environment-level sign tests, largest (main text)", "sign test", max(c6_sign),
           "sign tests give $p=0.125$--$@$")
+    for treat in ("ind-notice", "dir-silent"):
+        check(f"C5 Codex {treat} environment-level sign test (main text)", "sign test",
+              cres[("C5", "Codex / GPT-6.3 Astra", treat)]["sign_p"], "except $p=@$ for C5 Codex")
     check("smallest sign test over four environments (4:0)", "sign test", mcnemar(4, 0),
           "no sign test can fall below $p=@$")
 
@@ -786,7 +789,7 @@ def main():
     check("Study A environment sign test (Limitations)", "sign test", a_sign[0],
           "three of four environments favouring the lease (sign test $p=@$)")
 
-    # ---- [21] C7: a bare pointer to the contract, randomized within matched pairs ------------------------
+    # ---- [21] C7: a bare pointer to the contract, matched pairs with seeded run order ------------------------
     say("\n[21] C7, pointer vs none, paired by fixture (drift-v2/c7/results/c7_<sys>_scores.jsonl, cond == chg)")
 
     def signflip(d):
@@ -802,7 +805,7 @@ def main():
         P = {cu: {x["group"]: x for x in rows if x["cond"] == "chg" and x["cue"] == cu} for cu in ("cue", "nocue")}
         ks = sorted(set(P["cue"]) & set(P["nocue"]))
         sham = [x for x in rows if x["cond"] == "sham"]
-        assert len(sham) == 16 and all(x["sham_kept_v1_t09"] and x["sham_kept_v1_end"] for x in sham), sy  # "no spurious edits"
+        assert len(sham) == 16 and all(x["sham_kept_v1_t09"] and x["sham_kept_v1_end"] for x in sham), sy  # "sham runs kept the scored rule and the pre-change function unchanged"
         assert len(ks) == 32 and len(P["cue"]) == 32 and len(P["nocue"]) == 32, sy
 
         def disc(f):
